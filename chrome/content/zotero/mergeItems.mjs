@@ -436,8 +436,13 @@ async function moveRelations(fromItem, toItem) {
 	Zotero.DB.requireTransaction();
 
 	let replPred = Zotero.Relations.replacedItemPredicate;
+	let diffPred = Zotero.Relations.differentItemPredicate;
 	let fromURI = Zotero.URI.getItemURI(fromItem);
 	let toURI = Zotero.URI.getItemURI(toItem);
+
+	// Remove all different-item relations pointing in either direction
+	fromItem.removeRelation(diffPred, toURI);
+	toItem.removeRelation(diffPred, fromURI);
 
 	// Add relations to toItem
 	let oldRelations = fromItem.getRelations();

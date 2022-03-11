@@ -373,6 +373,8 @@ item-menu-relate-items =
     .label = Relate Items
 item-menu-unrelate-items =
     .label = Unrelate Items
+item-menu-mark-as-different =
+    .label = Hide in Duplicate Items
 
 view-online = View Online
 item-menu-option-view-online =

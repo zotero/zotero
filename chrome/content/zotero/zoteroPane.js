@@ -2209,6 +2209,30 @@ var ZoteroPane = new function () {
 			await libraryView.getElement('zotero-attachment-box').updateItemIndexedState();
 		}
 	};
+
+
+	/**
+	 * Add differentItemPredicate relations to each selected item and save.
+	 * @return {Promise}
+	 */
+	this.markSelectedItemsAsDifferent = async function () {
+		let items = this.getSelectedItems();
+		await Zotero.DB.executeTransaction(async () => {
+			for (let i = 0; i < items.length; i++) {
+				let subject = items[i];
+				for (let j = 0; j < items.length; j++) {
+					if (i === j) continue;
+					let object = items[j];
+					subject.addRelation(Zotero.Relations.differentItemPredicate, Zotero.URI.getItemURI(object));
+				}
+				await subject.save();
+
+				// Reusing a little hack from mergeItems() to remove
+				// without fully recalculating duplicates
+				await Zotero.Notifier.trigger('removeDuplicatesMaster', 'item', subject.id);
+			}
+		});
+	};
 	
 	
 	/**
@@ -4036,6 +4060,7 @@ var ZoteroPane = new function () {
 			'changeParentItem',
 			'addToCollection',
 			'removeItems',
+			'markAsDifferent',
 			'duplicateAndConvert',
 			'duplicateItem',
 			'restoreToLibrary',
@@ -4238,6 +4263,15 @@ var ZoteroPane = new function () {
 				// Add in attachment separator
 				if (canCreateParent || canRecognize || canUnrecognize || canIndex) {
 					show.add(m.sep5);
+				}
+
+				if (collectionTreeRows[0].isDuplicates()) {
+					show.add(m.markAsDifferent);
+					let setFromFirst = collectionTreeRows[0].ref.getSetItemsByItemID(items[0].id);
+					if (!(items.length == setFromFirst.length
+						&& items.every(item => setFromFirst.includes(item.id)))) {
+						disable.add(m.markAsDifferent);
+					}
 				}
 				
 				// Block certain actions on files if no access and at least one item is a file
