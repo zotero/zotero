@@ -1036,6 +1036,12 @@
 			<menuitem class="menuitem-iconic zotero-menuitem-move-to-trash" oncommand="ZoteroPane_Local.deleteSelectedItems(true, true);"/>
 			<menuitem class="menuitem-iconic zotero-menuitem-delete-from-lib" oncommand="ZoteroPane_Local.deleteSelectedItems(false, true)"/>
 			<menuitem class="menuitem-iconic zotero-menuitem-merge-items" label="&zotero.items.menu.mergeItems;" oncommand="ZoteroPane_Local.mergeSelectedItems();"/>
+			<menu class="menu-iconic zotero-menuitem-merge-all-duplicates" data-l10n-id="item-menu-merge-all-duplicates">
+				<menupopup id="zotero-merge-all-duplicates-popup">
+					<menuitem data-l10n-id="item-menu-merge-all-duplicates-into-newest" oncommand="ZoteroPane_Local.mergeAllDuplicates('dateAdded', true)"/>
+					<menuitem data-l10n-id="item-menu-merge-all-duplicates-into-oldest" oncommand="ZoteroPane_Local.mergeAllDuplicates('dateAdded', false)"/>
+				</menupopup>
+			</menu>
 			<menuitem class="menuitem-iconic zotero-menuitem-relate-items" data-l10n-id="item-menu-relate-items" oncommand="ZoteroPane_Local.relateSelectedItems();"/>
 			<menuitem class="menuitem-iconic zotero-menuitem-unrelate-items" data-l10n-id="item-menu-unrelate-items" oncommand="ZoteroPane_Local.unrelateSelectedItems();"/>
 			<menuseparator/>

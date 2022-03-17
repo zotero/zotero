@@ -375,6 +375,12 @@ item-menu-unrelate-items =
     .label = Unrelate Items
 item-menu-mark-as-different =
     .label = Hide in Duplicate Items
+item-menu-merge-all-duplicates =
+    .label = Merge All Duplicates
+item-menu-merge-all-duplicates-into-newest =
+    .label = Into Newest Matching Item
+item-menu-merge-all-duplicates-into-oldest =
+    .label = Into Oldest Matching Item
 
 view-online = View Online
 item-menu-option-view-online =
