@@ -54,6 +54,10 @@ function loadScope(addon, globalVars = {}) {
 		if (existingPermissions === currentPermissions) {
 			Zotero.debug(`Reusing existing scope for plugin ${addon.id}`);
 			loadedAddons.set(addon.id, addon);
+			// Ensure the moz-extension:// policy is still active
+			PluginProtocol.register(
+				addon.id, addon.getResourceURI(), addon.syncGUID
+			);
 			return;
 		}
 		Zotero.debug(`Permissions changed for plugin ${addon.id}, recreating scope`);
