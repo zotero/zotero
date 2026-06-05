@@ -37,6 +37,8 @@ Zotero.Plugins = new function () {
 			Ci.amIAddonManagerStartup,
 		],
 	});
+	var { Utils } = ChromeUtils.importESModule("chrome://zotero/content/xpcom/plugins/utils.mjs");
+	var { WindowScopeVariables } = ChromeUtils.importESModule("chrome://zotero/content/xpcom/plugins/variables.mjs");
 	var PluginSandbox = ChromeUtils.importESModule("chrome://zotero/content/xpcom/plugins/sandbox.mjs");
 
 	var observers = new Set();
@@ -137,7 +139,9 @@ Zotero.Plugins = new function () {
 			return Promise.resolve();
 		}
 		mainWindows.add(window);
-		return _callWindowHook('onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window });
+		return _callWindowHook('onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, addon => ({
+			window: WindowScopeVariables.createSafeWindow(window, addon.id, { rootNode: null })
+		}));
 	};
 	
 	
@@ -150,7 +154,9 @@ Zotero.Plugins = new function () {
 		if (!mainWindows.delete(window)) {
 			return Promise.resolve();
 		}
-		return _callWindowHook('onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, { window });
+		return _callWindowHook('onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, addon => ({
+			window: WindowScopeVariables.createSafeWindow(window, addon.id, { rootNode: null })
+		}));
 	};
 	
 	
@@ -168,9 +174,16 @@ Zotero.Plugins = new function () {
 		}
 		libraryViews.add(libraryView);
 		let window = libraryView.ownerDocument.defaultView;
-		return _callWindowHook(
-			'onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, { window, libraryView }
-		);
+		return _callWindowHook('onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, (addon) => {
+			let params = {
+				window: WindowScopeVariables.createSafeWindow(window, addon.id, { rootNode: null })
+			};
+			// Unprivileged plugins don't get direct DOM access
+			if (Utils.isPrivilegedPermission(addon)) {
+				params.libraryView = libraryView;
+			}
+			return params;
+		});
 	};
 	
 	
@@ -184,9 +197,16 @@ Zotero.Plugins = new function () {
 			return Promise.resolve();
 		}
 		let window = libraryView.ownerDocument.defaultView;
-		return _callWindowHook(
-			'onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, { window, libraryView }
-		);
+		return _callWindowHook('onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, (addon) => {
+			let params = {
+				window: WindowScopeVariables.createSafeWindow(window, addon.id, { rootNode: null })
+			};
+			// Unprivileged plugins don't get direct DOM access
+			if (Utils.isPrivilegedPermission(addon)) {
+				params.libraryView = libraryView;
+			}
+			return params;
+		});
 	};
 	
 	
@@ -198,12 +218,12 @@ Zotero.Plugins = new function () {
 	 *
 	 * @param {String} method
 	 * @param {Number} reason
-	 * @param {Object} params
+	 * @param {Function} getParams - Returns the hook params for a given add-on
 	 * @return {Promise} - Resolved when all the hooks have finished
 	 */
-	function _callWindowHook(method, reason, params) {
+	function _callWindowHook(method, reason, getParams) {
 		let addons = PluginSandbox.getLoadedAddons().filter(addon => addon.isActive);
-		return Promise.all(addons.map(addon => _callMethod(addon, method, reason, params)));
+		return Promise.all(addons.map(addon => _callMethod(addon, method, reason, getParams(addon))));
 	}
 	
 	
@@ -255,7 +275,11 @@ Zotero.Plugins = new function () {
 			}
 			let result;
 			try {
-				result = func.call(scope, Cu.cloneInto(params, scope), Cu.cloneInto(reason, scope));
+				if (!Utils.isPrivilegedPermission(addon)) {
+					params = Cu.cloneInto(params, scope);
+					reason = Cu.cloneInto(reason, scope);
+				}
+				result = func.call(scope, params, reason);
 				// If bootstrap method returns a promise, wait for it
 				if (result && result.then) {
 					await result;
