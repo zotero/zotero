@@ -51,7 +51,6 @@ function loadScope(addon, globalVars = {}) {
 		let existingPermissions = Utils.getPermissionsString(existingScope?.PERMISSIONS);
 		if (existingPermissions === currentPermissions) {
 			Zotero.debug(`Reusing existing scope for plugin ${addon.id}`);
-			ChromeUtils.defineLazyGetter(existingScope, "console", ScopeVariables.getConsole(addon));
 			loadedAddons.set(addon.id, addon);
 			return;
 		}
