@@ -31,7 +31,6 @@ Zotero.Plugins = new function () {
 		Blocklist: "resource://gre/modules/Blocklist.sys.mjs",
 		VarCheck: "chrome://zotero/content/xpcom/plugins/utils.mjs",
 		ScopeUtils: "chrome://zotero/content/xpcom/plugins/utils.mjs",
-		WindowScopeVariables: "chrome://zotero/content/xpcom/plugins/variables.mjs",
 		PluginSandbox: "chrome://zotero/content/xpcom/plugins/sandbox.mjs",
 		PluginProtocol: "chrome://zotero/content/xpcom/plugins/protocol.mjs",
 	});
@@ -141,9 +140,7 @@ Zotero.Plugins = new function () {
 			return Promise.resolve();
 		}
 		mainWindows.add(window);
-		return _callWindowHook('onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, addon => ({
-			window: lazy.WindowScopeVariables.createSafeWindow(window, addon.id, { rootNode: null })
-		}));
+		return _callWindowHook('onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window });
 	};
 	
 	
@@ -156,9 +153,7 @@ Zotero.Plugins = new function () {
 		if (!mainWindows.delete(window)) {
 			return Promise.resolve();
 		}
-		return _callWindowHook('onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, addon => ({
-			window: lazy.WindowScopeVariables.createSafeWindow(window, addon.id, { rootNode: null })
-		}));
+		return _callWindowHook('onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, { window });
 	};
 	
 	
@@ -176,16 +171,9 @@ Zotero.Plugins = new function () {
 		}
 		libraryViews.add(libraryView);
 		let window = libraryView.ownerDocument.defaultView;
-		return _callWindowHook('onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, (addon) => {
-			let params = {
-				window: lazy.WindowScopeVariables.createSafeWindow(window, addon.id, { rootNode: null })
-			};
-			// Unprivileged plugins don't get direct DOM access
-			if (lazy.VarCheck.isPrivilegedPermission(addon)) {
-				params.libraryView = libraryView;
-			}
-			return params;
-		});
+		return _callWindowHook(
+			'onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, { window, libraryView }
+		);
 	};
 	
 	
@@ -199,16 +187,9 @@ Zotero.Plugins = new function () {
 			return Promise.resolve();
 		}
 		let window = libraryView.ownerDocument.defaultView;
-		return _callWindowHook('onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, (addon) => {
-			let params = {
-				window: lazy.WindowScopeVariables.createSafeWindow(window, addon.id, { rootNode: null })
-			};
-			// Unprivileged plugins don't get direct DOM access
-			if (lazy.VarCheck.isPrivilegedPermission(addon)) {
-				params.libraryView = libraryView;
-			}
-			return params;
-		});
+		return _callWindowHook(
+			'onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, { window, libraryView }
+		);
 	};
 	
 	
@@ -216,16 +197,20 @@ Zotero.Plugins = new function () {
 	 * Call a window or library view hook on all active plugins
 	 *
 	 * Each plugin's hook is called right away, so hooks run in the order of the events. A hook
-	 * that returns a promise isn't waited for before other hooks are called.
+	 * that returns a promise isn't waited for before other hooks are called. Only privileged
+	 * plugins get the params, since they hold DOM objects.
 	 *
 	 * @param {String} method
 	 * @param {Number} reason
-	 * @param {Function} getParams - Returns the hook params for a given add-on
+	 * @param {Object} params
 	 * @return {Promise} - Resolved when all the hooks have finished
 	 */
-	function _callWindowHook(method, reason, getParams) {
+	function _callWindowHook(method, reason, params) {
 		let addons = lazy.PluginSandbox.getLoadedAddons().filter(addon => addon.isActive);
-		return Promise.all(addons.map(addon => _callMethod(addon, method, reason, getParams(addon))));
+		return Promise.all(addons.map((addon) => {
+			let extraParams = lazy.VarCheck.isPrivilegedPermission(addon) ? params : {};
+			return _callMethod(addon, method, reason, extraParams);
+		}));
 	}
 	
 	
