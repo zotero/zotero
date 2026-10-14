@@ -115,7 +115,7 @@ Zotero.Plugins = new function () {
 			// Unblocking in shouldBlockPlugin() can run onEnabling(), which already loads and
 			// starts the plugin
 			if (lazy.PluginSandbox.getScope(addon.id)) continue;
-			lazy.PluginSandbox.loadScope(addon, REASONS);
+			await lazy.PluginSandbox.loadScope(addon, REASONS);
 			setDefaultPrefs(addon);
 			await registerLocales(addon);
 			await _callMethod(addon, 'startup', REASONS.APP_STARTUP);
@@ -1221,7 +1221,7 @@ Zotero.Plugins = new function () {
 				return;
 			}
 			
-			lazy.PluginSandbox.loadScope(addon, REASONS);
+			await lazy.PluginSandbox.loadScope(addon, REASONS);
 			setDefaultPrefs(addon);
 			await registerLocales(addon);
 			await _callMethod(addon, 'install', reason);
@@ -1235,7 +1235,7 @@ Zotero.Plugins = new function () {
 				return;
 			}
 			Zotero.debug("Enabling plugin " + addon.id);
-			lazy.PluginSandbox.loadScope(addon, REASONS);
+			await lazy.PluginSandbox.loadScope(addon, REASONS);
 			setDefaultPrefs(addon);
 			await registerLocales(addon);
 			await _callMethod(addon, 'startup', REASONS.ADDON_ENABLE);
