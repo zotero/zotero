@@ -882,8 +882,22 @@ var Zotero_Tabs = new function () {
 		for (let i = 0; i < tabs.length; i++) {
 			let tab = tabs[i];
 			let { tabContentType } = this.parseTabType(tab.type);
+			// Skip a tab that can't be restored, such as one of a type from a newer version, and
+			// keep restoring the rest
+			if (!this._hasHook(tabContentType, 'restoreState')) {
+				Zotero.debug(`Skipping tab of unknown type '${tab.type}' in session state`);
+				continue;
+			}
 			let restoreStateHook = this._getHook(tabContentType, 'restoreState');
-			let { itemID, id } = await restoreStateHook(tab, i, context);
+			let result;
+			try {
+				result = await restoreStateHook(tab, i, context);
+			}
+			catch (e) {
+				Zotero.logError(e);
+				continue;
+			}
+			let { itemID, id } = result || {};
 			if (itemID) {
 				itemIDs.push(itemID);
 			}

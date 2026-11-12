@@ -1682,6 +1682,47 @@ describe("Zotero_Tabs", function() {
 			}
 		});
 		
+		it("should skip a tab of an unknown type when restoring a saved window state", async function () {
+			let attachment = await importPDFAttachment(item);
+			let sessionState = {
+				type: 'pane',
+				geometry: {},
+				tabs: [
+					{
+						type: 'library',
+						title: collection.name,
+						data: { state: { collections: ['C' + collection.id] } }
+					},
+					{
+						type: 'unknown',
+						title: 'Unknown',
+						data: {}
+					},
+					{
+						type: 'reader',
+						title: item.getField('title'),
+						selected: true,
+						data: { itemID: attachment.id }
+					}
+				]
+			};
+			let newWin;
+			try {
+				newWin = Zotero.openMainWindow({ sessionState });
+				await waitForCallback(() => newWin.ZoteroPane?.getState(), 100, 10);
+				let newTabs = newWin.Zotero_Tabs;
+				assert.deepEqual(
+					newTabs._tabs.map(tab => newTabs.parseTabType(tab.type).tabContentType),
+					['library', 'reader']
+				);
+				assert.equal(newTabs._tabs[1].data.itemID, attachment.id);
+				assert.equal(newTabs.selectedID, newTabs._tabs[1].id);
+			}
+			finally {
+				newWin?.close();
+			}
+		});
+		
 		it("should open a library tab in a window restored without tabs", async function () {
 			let sessionState = { type: 'pane', geometry: {}, tabs: [] };
 			let newWin;
