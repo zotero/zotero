@@ -14,6 +14,9 @@ pref("network.http.speculative-parallel-limit", 0);
 // Let operations run as long as necessary
 pref("dom.max_chrome_script_run_time", 0);
 
+// Enable touch events when a touchscreen is present, on all platforms (non-macOS-only by default)
+pref("dom.w3c_touch_events.enabled", 2);
+
 pref("intl.locale.requested", '');
 pref("intl.regional_prefs.use_os_locales", false);
 
