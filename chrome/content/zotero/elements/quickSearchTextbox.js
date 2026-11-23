@@ -46,15 +46,14 @@
 		}
 
 		get _searchModes() {
-			let modes = {
+			// Best Match ranks with the semantic engine when one is enabled
+			// and with the lexical engine otherwise, so it's always offered
+			return {
 				titleCreatorYear: Zotero.getString('quickSearch.mode.titleCreatorYear'),
 				fields: Zotero.getString('quickSearch.mode.fieldsAndTags'),
-				everything: Zotero.getString('quickSearch.mode.everything')
+				everything: Zotero.getString('quickSearch.mode.everything'),
+				bestMatch: Zotero.getString('quickSearch-mode-best-match')
 			};
-			if (Zotero.Embeddings.isEnabled()) {
-				modes.bestMatch = Zotero.getString('quickSearch-mode-best-match');
-			}
-			return modes;
 		}
 
 		_searchModePopup = null;
@@ -68,9 +67,9 @@
 		}
 
 		disconnectedCallback() {
-			if (this._modelPrefObserverID) {
-				Zotero.Prefs.unregisterObserver(this._modelPrefObserverID);
-				this._modelPrefObserverID = null;
+			if (this._semanticSearchObserverID) {
+				Zotero.Prefs.unregisterObserver(this._semanticSearchObserverID);
+				this._semanticSearchObserverID = null;
 			}
 		}
 
@@ -146,17 +145,11 @@
 				this._advancedButton = advancedButton;
 			}
 
-			// Disabling semantic search in the preferences invalidates an active
-			// best-match mode: fall back to Fields & Tags and rerun any active
-			// search under the new mode
-			this._modelPrefObserverID = Zotero.Prefs.registerObserver('embeddings.model', () => {
-				if (Zotero.Prefs.get('search.quicksearch-mode') === 'bestMatch'
-						&& !Zotero.Embeddings.isEnabled()) {
-					Zotero.Prefs.set('search.quicksearch-mode', 'fields');
-					this.updateMode();
-					if (this.value) {
-						this.dispatchEvent(new Event('command'));
-					}
+			// Turning semantic ranking on or off changes what an active
+			// best-match search ranks with: rerun it under the new engine
+			this._semanticSearchObserverID = Zotero.Prefs.registerObserver('search.bestMatch.enableSemantic', () => {
+				if (Zotero.Prefs.getForWindow(window, 'search.quicksearch-mode') === 'bestMatch' && this.value) {
+					this.dispatchEvent(new Event('command'));
 				}
 			});
 
@@ -234,7 +227,7 @@
 			}
 			popup.replaceChildren();
 			this._populateSearchModePopup(popup);
-			let active = Zotero.Prefs.get('search.quicksearch-mode');
+			let active = Zotero.Prefs.getForWindow(window, 'search.quicksearch-mode');
 			popup.querySelector(`menuitem[value="${active}"]`)?.setAttribute('checked', 'true');
 		}
 		
@@ -254,7 +247,16 @@
 			this._syncSearchModePopup();
 			this.searchModePopup.querySelector(`menuitem[value="${mode}"]`)
 				.setAttribute('checked', 'true');
-			document.l10n.setAttributes(this.searchTextbox.inputField, "quicksearch-input", { placeholder: this._searchModes[mode] });
+			// A selected saved search's own best-match query ranks in place of a typed one
+			let saved = mode === 'bestMatch' && this.closest('library-view')?.getSavedBestMatchQuery();
+			this.searchTextbox.disabled = !!saved;
+			document.l10n.setAttributes(this.searchTextbox.inputField, "quicksearch-input", {
+				placeholder: saved ? saved.query : this._searchModes[mode]
+			});
+			if (saved && this.value) {
+				this.searchTextbox.value = '';
+				this.dispatchEvent(new Event('command'));
+			}
 
 			let advancedSearchDeck = this.closest('library-view')?.getElement('zotero-advanced-search-pane-deck');
 			if (advancedSearchDeck) {

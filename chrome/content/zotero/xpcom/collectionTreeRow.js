@@ -546,6 +546,8 @@ Zotero.CollectionTreeRow.prototype.getChildTags = function () {
 /**
  * Returns all the tags used by items in the current view
  *
+ * @param {Number[]} [types]
+ * @param {Number[]} [tagIDs]
  * @return {Promise<Object[]>}
  */
 Zotero.CollectionTreeRow.prototype.getTags = async function (types, tagIDs) {
@@ -553,10 +555,10 @@ Zotero.CollectionTreeRow.prototype.getTags = async function (types, tagIDs) {
 		// TODO: implement?
 		case 'share':
 			return [];
-		
+
 		case 'bucket':
 			return [];
-			
+
 		case 'feeds':
 			return [];
 	}
@@ -566,10 +568,11 @@ Zotero.CollectionTreeRow.prototype.getTags = async function (types, tagIDs) {
 
 
 /**
- * Returns all the tags used by items across multiple rows' views
+ * Returns all the tags used by items across rows' views
  *
- * Combines the rows' search results into a single temporary table and runs one tag
- * query, rather than creating a temp table and running a separate query per row.
+ * A single row queries its own cached temp table. Multiple rows' search results
+ * are combined into one temporary table and queried once, rather than creating
+ * a temp table and running a separate query per row.
  *
  * @param {Zotero.CollectionTreeRow[]} rows
  * @param {Number[]} [types]
@@ -582,6 +585,9 @@ Zotero.CollectionTreeRow.getTagsAcrossRows = async function (rows, types, tagIDs
 	if (!tagRows.length) {
 		return [];
 	}
+	if (tagRows.length == 1) {
+		return tagRows[0].getTags(types, tagIDs);
+	}
 	// Combine the rows' search results into a single set of item IDs
 	var itemIDs = new Set();
 	for (let ids of await Promise.all(tagRows.map(row => row.getSearchResults(false)))) {
@@ -589,7 +595,97 @@ Zotero.CollectionTreeRow.getTagsAcrossRows = async function (rows, types, tagIDs
 			itemIDs.add(id);
 		}
 	}
-	var tmpTable = await Zotero.Search.idsToTempTable([...itemIDs]);
+	return Zotero.CollectionTreeRow.getTagsWithin([...itemIDs], types, tagIDs);
+};
+
+
+/**
+ * Returns the items in the given rows' views as one list. Where a best-match
+ * query ranks them, the rows' results are scored together, each with the
+ * attachments, notes and annotations beneath it and never with what's above
+ * it, and only those within the margin of the best are kept, along with what
+ * matched beneath them.
+ *
+ * @param {Object[]} rows - Collection tree rows, or stand-ins with part of their API
+ * @param {Object} [options]
+ * @param {Zotero.BestMatch.Session} [options.session] - The session an earlier
+ *     call returned, which is kept while the query stays the same
+ * @param {Function} [options.shouldCancel] - Return true to abandon the scoring
+ * @return {Promise<Object>} - { items, session }, the session being the one
+ *     that ranked the items, or null when they aren't ranked
+ * @throws {Zotero.BestMatch.ScoringCancelledError}
+ */
+Zotero.CollectionTreeRow.getItemsAcrossRows = async function (rows, { session = null, shouldCancel } = {}) {
+	let items = new Set();
+	for (let rowItems of await Promise.all(rows.map(row => row.getItems()))) {
+		for (let item of rowItems) {
+			items.add(item);
+		}
+	}
+	items = [...items];
+	// A saved search's own conditions aren't necessarily loaded, since its
+	// search runs on a clone
+	await Promise.all(rows
+		.filter(row => row.isSearch?.() && row.ref instanceof Zotero.Search)
+		.map(row => row.ref.loadDataType('conditions')));
+	let ranking = Zotero.CollectionTreeRow.findBestMatchQuery(rows);
+	if (!ranking) {
+		session?.dispose();
+		return { items, session: null };
+	}
+	// The earlier session stays as it is until this pass is through, so that
+	// an abandoned one leaves it usable
+	let earlier = session;
+	if (!session || session.queryText !== ranking.query || session.engine !== ranking.engine) {
+		session = Zotero.BestMatch.createSession(ranking.query, { engine: ranking.engine });
+	}
+	let results = items.filter(item => item instanceof Zotero.Item);
+	let resultIDs = new Set(results.map(item => item.id));
+	let includeTrashed = !!rows[0]?.isTrash?.();
+	let beneath = [...new Set(results.flatMap(item => item.getDescendants(includeTrashed)))]
+		.filter(item => !resultIDs.has(item.id));
+	try {
+		await session.score([...resultIDs, ...beneath.map(item => item.id)], { shouldCancel });
+		// A cancellation that lands after the last passage is derived lets
+		// score() resolve
+		if (shouldCancel?.()) {
+			throw new Zotero.BestMatch.ScoringCancelledError();
+		}
+	}
+	catch (e) {
+		if (session !== earlier) {
+			session.dispose();
+		}
+		if (e instanceof Zotero.BestMatch.ScoringCancelledError) {
+			throw e;
+		}
+		Zotero.logError(e);
+		earlier?.dispose();
+		// A search's results are shown unranked; a quick search's scope shows
+		// nothing rather than everything
+		return { items: ranking.source == 'quick' ? [] : items, session: null };
+	}
+	if (session !== earlier) {
+		earlier?.dispose();
+	}
+	// The ranks cover every item with a match anywhere beneath it
+	return {
+		items: [...results, ...beneath].filter(item => session.ranks.has(item.treeViewID)),
+		session
+	};
+};
+
+
+/**
+ * Returns all the tags used by the given items
+ *
+ * @param {Number[]} itemIDs
+ * @param {Number[]} [types]
+ * @param {Number[]} [tagIDs]
+ * @return {Promise<Object[]>}
+ */
+Zotero.CollectionTreeRow.getTagsWithin = async function (itemIDs, types, tagIDs) {
+	var tmpTable = await Zotero.Search.idsToTempTable(itemIDs);
 	try {
 		return await Zotero.Tags.getAllWithin({ tmpTable, types, tagIDs });
 	}
@@ -702,83 +798,41 @@ Zotero.CollectionTreeRow.prototype.isSearchMode = function () {
 }
 
 /**
- * The search whose root-level bestMatch condition drives semantic ranking on
- * this row: the transient Advanced Search when one is set (it replaces the
- * row's own filtering, so it takes precedence even on a saved-search row), or
- * a selected saved search whose definition carries the marker. False when
- * neither does -- including for a best-match quick search, which ranks by the
- * quick search text instead.
+ * What this row's results are ranked by, or false when they aren't ranked: a
+ * saved search's own bestMatch condition ahead of any other, then the Advanced
+ * Search's, then a quick search in best-match mode, which ranks with both
+ * engines. The results are a scored set that the items list orders by the
+ * Relevance column.
  *
- * @return {Zotero.Search|false}
- */
-Zotero.CollectionTreeRow.prototype.getBestMatchSource = function () {
-	if (this.advancedSearch) {
-		return this.advancedSearch.getBestMatchQuery() ? this.advancedSearch : false;
-	}
-	// An active best-match quick search overrides a selected saved search's
-	// own marker, so the user's typed query wins
-	if (this.searchText && Zotero.Embeddings.normalizeQuery(this.searchText)
-			&& (this.searchMode || Zotero.Prefs.get('search.quicksearch-mode')) === 'bestMatch') {
-		return false;
-	}
-	if (this.isSearch() && this.ref.getBestMatchQuery()) {
-		return this.ref;
-	}
-	return false;
-};
-
-/**
- * Whether an active search on this row ranks semantically -- a quick search
- * in best-match mode, or an advanced or saved search with a root-level
- * bestMatch condition. The results are a scored set that the items list
- * orders by the Relevance column; the scoring itself is applied to the
- * merged results by the items view's row provider.
- */
-Zotero.CollectionTreeRow.prototype.isBestMatchSearch = function () {
-	if (this.advancedSearch) {
-		return !!this.advancedSearch.getBestMatchQuery();
-	}
-	if (this.getBestMatchSource()) {
-		return true;
-	}
-	return !!(this.searchText && Zotero.Embeddings.normalizeQuery(this.searchText))
-		&& (this.searchMode || Zotero.Prefs.get('search.quicksearch-mode')) === 'bestMatch';
-};
-
-/**
- * Query text an active best-match search ranks by (see isBestMatchSearch())
- *
- * @return {String|false}
+ * @return {Object|false} - { query, engine, source }, the source being
+ *     'saved', 'advanced' or 'quick'
  */
 Zotero.CollectionTreeRow.prototype.getBestMatchQuery = function () {
-	if (!this.isBestMatchSearch()) {
-		return false;
+	let saved = this.isSearch() && this.ref.getBestMatchQuery?.();
+	if (saved) {
+		return { ...saved, source: 'saved' };
 	}
-	let source = this.getBestMatchSource();
-	return source ? source.getBestMatchQuery().query : this.searchText;
+	if (this.advancedSearch) {
+		let advanced = this.advancedSearch.getBestMatchQuery();
+		return advanced ? { ...advanced, source: 'advanced' } : false;
+	}
+	let mode = this.searchMode || Zotero.Prefs.get('search.quicksearch-mode');
+	if (mode === 'bestMatch' && this.searchText && Zotero.BestMatch.isSearchableQuery(this.searchText)) {
+		return { query: this.searchText, engine: 'hybrid', source: 'quick' };
+	}
+	return false;
 };
 
 /**
- * Whether an active best-match search has a top-K cutoff, which trims
- * membership by score and so makes the underlying
- * Zotero.Search.prototype.search() itself depend on the embeddings. Without
- * one, the search results are stable across embedding changes, so they can be
- * reused while only the ranking is recomputed.
+ * What the items list of the given rows is ranked by, or false: a saved
+ * search's query ahead of any other, then the first row's that has one
  *
- * @return {Boolean}
+ * @param {Object[]} rows - Collection tree rows, or stand-ins with part of their API
+ * @return {Object|false} - As getBestMatchQuery() gives it
  */
-Zotero.CollectionTreeRow.prototype.hasBestMatchCutoff = function () {
-	let source = this.getBestMatchSource();
-	if (source) {
-		return !!source.getBestMatchQuery().topK;
-	}
-	// A quick-search best-match doesn't trim membership itself, but a selected
-	// saved search may still carry its own top-K cutoff
-	if (this.isSearch() && this.ref instanceof Zotero.Search) {
-		let query = this.ref.getBestMatchQuery();
-		return !!(query && query.topK);
-	}
-	return false;
+Zotero.CollectionTreeRow.findBestMatchQuery = function (rows) {
+	let queries = rows.map(row => row.getBestMatchQuery?.()).filter(Boolean);
+	return queries.find(query => query.source == 'saved') || queries[0] || false;
 };
 
 Zotero.CollectionTreeRow.prototype.isSortable = function () {

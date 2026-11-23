@@ -63,33 +63,38 @@ Zotero_Preferences.Advanced = {
 
 
 	initSemanticSearch: function () {
-		// Populate the model menu from the model registry. The menu isn't
-		// bound to the pref, since a mode change needs a confirmation prompt
-		// before the pref -- and with it the stored index -- is touched.
-		let modelMenu = document.getElementById('semantic-search-model');
-		let modelPopup = modelMenu.querySelector('menupopup');
-		for (let { name, l10nID } of Zotero.Embeddings.getAvailableModels()) {
-			let menuitem = document.createXULElement('menuitem');
-			menuitem.setAttribute('value', name);
-			document.l10n.setAttributes(menuitem, l10nID);
-			modelPopup.append(menuitem);
-		}
-		modelMenu.value = Zotero.Embeddings.getModelName();
-		modelMenu.addEventListener('command', () => this.handleSemanticSearchModeChange());
+		// Bound by hand rather than through the `preference` attribute, which
+		// would write the menu's string value to a boolean preference
+		let enableMenu = document.getElementById('semantic-search-enable');
+		enableMenu.value = String(Zotero.Embeddings.isEnabled());
+		enableMenu.addEventListener('command', () => {
+			Zotero.Prefs.set('search.bestMatch.enableSemantic', enableMenu.value === 'true');
+		});
 
 		// Live progress updates from the background indexer
 		this._semanticSearchListener = status => this.updateSemanticSearchUI(status);
 		Zotero.Embeddings.Indexing.addProgressListener(this._semanticSearchListener);
-		let modelPrefObserverID = Zotero.Prefs.registerObserver(
-			'embeddings.model',
+		// Full engine threads while the user is watching indexing progress
+		Zotero.Embeddings.setThreadBoost('prefs-open', true);
+		let enablePrefObserverID = Zotero.Prefs.registerObserver(
+			'search.bestMatch.enableSemantic',
 			() => {
-				modelMenu.value = Zotero.Embeddings.getModelName();
+				enableMenu.value = String(Zotero.Embeddings.isEnabled());
+				this.updateSemanticSearchUI(Zotero.Embeddings.Indexing.getStatus());
 			}
 		);
 
+		// Background extraction of document structure, which passages are
+		// cut from
+		this._sdtStatusListener = status => this.updateSDTStatusUI(status);
+		Zotero.SDT.AutoIndex.addListener(this._sdtStatusListener);
+		Zotero.SDT.AutoIndex.refreshStatus();
+
 		document.getElementById('zotero-prefpane-advanced').addEventListener('unload', () => {
 			Zotero.Embeddings.Indexing.removeProgressListener(this._semanticSearchListener);
-			Zotero.Prefs.unregisterObserver(modelPrefObserverID);
+			Zotero.SDT.AutoIndex.removeListener(this._sdtStatusListener);
+			Zotero.Embeddings.setThreadBoost('prefs-open', false);
+			Zotero.Prefs.unregisterObserver(enablePrefObserverID);
 		});
 
 		document.getElementById('semantic-search-resume').addEventListener('command', () => {
@@ -100,58 +105,84 @@ Zotero_Preferences.Advanced = {
 			Zotero.Embeddings.Indexing.stopIndexing();
 		});
 
+		document.getElementById('semantic-search-endpoint-configure').addEventListener('command', () => {
+			this.openSemanticSearchEndpointDialog();
+		});
+
+		// The endpoint's stored verdict is read lazily; have it in memory
+		// before the status line first renders
+		Zotero.Embeddings.Endpoint.load().then(() => {
+			this.updateSemanticSearchUI(Zotero.Embeddings.Indexing.getStatus());
+		});
+
 		// Render current state, then compute up-to-date per-library counts
 		this.updateSemanticSearchUI(Zotero.Embeddings.Indexing.getStatus());
 		Zotero.Embeddings.Indexing.refreshStatus();
 	},
 
 
-	handleSemanticSearchModeChange: async function () {
-		let modelMenu = document.getElementById('semantic-search-model');
-		let oldValue = Zotero.Embeddings.getModelName();
-		let newValue = modelMenu.value;
-		if (newValue === oldValue) {
+	updateSDTStatusUI: function ({ enabled, settled, total }) {
+		let row = document.getElementById('sdt-status-row');
+		row.hidden = total === null;
+		if (row.hidden) {
 			return;
 		}
-		// Leaving an enabled mode wipes the stored index (and, when disabling,
-		// the downloaded data), so confirm first. Enabling from Disabled just
-		// starts indexing.
-		if (Zotero.Embeddings.isEnabled()) {
-			let [title, text, button] = await document.l10n.formatValues(
-				(newValue
-					? ['switch-title', 'switch-text', 'switch-button']
-					: ['disable-title', 'disable-text', 'disable-button'])
-					.map(id => ({ id: `preferences-advanced-semantic-search-${id}` }))
-			);
-			let ps = Services.prompt;
-			let index = ps.confirmEx(
-				window,
-				title,
-				text,
-				ps.BUTTON_POS_0 * ps.BUTTON_TITLE_IS_STRING
-					+ ps.BUTTON_POS_1 * ps.BUTTON_TITLE_CANCEL
-					+ ps.BUTTON_POS_1_DEFAULT,
-				button, null, null, null, {}
-			);
-			if (index !== 0) {
-				modelMenu.value = oldValue;
-				return;
-			}
+		let value = document.getElementById('sdt-status-value');
+		if (enabled) {
+			document.l10n.setAttributes(value, 'preferences-advanced-sdt-status-value', { settled, total });
 		}
-		Zotero.Prefs.set('embeddings.model', newValue);
+		else {
+			document.l10n.setAttributes(value, 'preferences-advanced-sdt-status-off');
+		}
 	},
 
+	// While the server embeds, name the libraries left out of syncing, which
+	// it can't embed for
+	updateUnsyncedLibrariesUI: function (shown) {
+		let hint = document.getElementById('semantic-search-unsynced');
+		let names = shown
+			? Zotero.Embeddings.Indexing.Sources.getUnsyncedLibraries().map(library => library.name)
+			: [];
+		hint.hidden = !names.length;
+		if (names.length) {
+			let libraries = new Intl.ListFormat(Zotero.locale, { type: 'conjunction' }).format(names);
+			document.l10n.setAttributes(hint, 'preferences-advanced-semantic-search-unsynced', { libraries });
+		}
+	},
 
 	updateSemanticSearchUI: function (status) {
 		let statusBox = document.getElementById('semantic-search-status');
 		statusBox.hidden = !status.enabled;
+		// The endpoint, the bars and the rate all describe indexing here,
+		// which the server's embedding replaces
+		this.updateSemanticSearchEndpointUI(status.endpoint, status.enabled && !status.server);
+		this.updateUnsyncedLibrariesUI(status.enabled && status.server);
 		if (!status.enabled) {
+			return;
+		}
+		let phaseLabel = document.getElementById('semantic-search-phase');
+		let resumeButton = document.getElementById('semantic-search-resume');
+		let stopButton = document.getElementById('semantic-search-stop');
+		let rateLabel = document.getElementById('semantic-search-rate');
+		document.getElementById('semantic-search-progress').hidden = status.server;
+		if (status.server) {
+			rateLabel.hidden = true;
+			resumeButton.hidden = true;
+			stopButton.hidden = true;
+			// One line: the data comes by sync, and this much of it is here
+			let done = status.items.done + status.attachments.done;
+			let total = status.items.total + status.attachments.total;
+			document.l10n.setAttributes(phaseLabel, status.syncing
+				? 'preferences-advanced-semantic-search-synced-downloading'
+				: 'preferences-advanced-semantic-search-synced', { done, total });
 			return;
 		}
 
 		// Phase / status message
-		let phaseLabel = document.getElementById('semantic-search-phase');
-		let hasRemaining = status.libraries.some(lib => lib.indexed < lib.eligible);
+		// Work a run can do: attachments rather than chunks, since the chunk
+		// counts cover only the documents cut so far
+		let hasRemaining = status.items.done < status.items.total
+			|| status.attachments.done < status.attachments.total;
 		if (status.error) {
 			document.l10n.setAttributes(phaseLabel, 'preferences-advanced-semantic-search-error', { error: status.error });
 		}
@@ -171,6 +202,22 @@ Zotero_Preferences.Advanced = {
 				document.l10n.setAttributes(phaseLabel, 'preferences-advanced-semantic-search-downloading');
 			}
 		}
+		// Preparing shows how far through the library's attachments its pass
+		// has got, since nothing else reports that step
+		else if (status.phase === 'preparing') {
+			if (status.sweep.total) {
+				document.l10n.setAttributes(phaseLabel, 'preferences-advanced-semantic-search-preparing-progress', {
+					done: status.sweep.done,
+					total: status.sweep.total
+				});
+			}
+			else {
+				document.l10n.setAttributes(phaseLabel, 'preferences-advanced-semantic-search-preparing');
+			}
+		}
+		else if (status.phase === 'indexing-documents') {
+			document.l10n.setAttributes(phaseLabel, 'preferences-advanced-semantic-search-indexing-documents');
+		}
 		else if (status.phase === 'indexing') {
 			document.l10n.setAttributes(phaseLabel, 'preferences-advanced-semantic-search-indexing');
 		}
@@ -182,36 +229,89 @@ Zotero_Preferences.Advanced = {
 		}
 
 		// Offer a manual restart when enabled but not currently indexing and
-		// indexing is stopped or there's outstanding work (or the last run
-		// errored out)
-		document.getElementById('semantic-search-resume').hidden
-			= status.indexing || !(status.error || status.paused || hasRemaining);
+		// indexing is stopped, there's outstanding work, or the last run
+		// errored out
+		resumeButton.hidden = status.indexing || !(status.error || status.paused || hasRemaining);
 
 		// Offer to stop indexing while it's running; a requested stop takes
 		// effect once the current batch finishes, so disable the button in
 		// the meantime
-		let stopButton = document.getElementById('semantic-search-stop');
 		stopButton.hidden = !status.indexing;
 		stopButton.disabled = !!status.stopping;
 
-		// Per-library "indexed / total" counts
-		let grid = document.getElementById('semantic-search-libraries');
-		if (grid.childElementCount !== status.libraries.length * 2) {
-			grid.textContent = '';
-			for (let i = 0; i < status.libraries.length; i++) {
-				grid.append(document.createXULElement('label'), document.createXULElement('label'));
-			}
+		// One bar for items, notes and annotations, one for attachment full
+		// text
+		document.getElementById('semantic-search-items-row').hidden = !status.items.total;
+		this._updateSemanticSearchBar('items', status.items);
+		document.getElementById('semantic-search-attachments-row').hidden = !status.attachments.total;
+		this._updateSemanticSearchBar('attachments', status.attachments);
+
+		// While documents are embedded, how fast and how long is left: the
+		// last two minutes' rate when there is one, the run's otherwise
+		let rate = status.diagnostics.window || status.diagnostics.run;
+		rateLabel.hidden = status.phase !== 'indexing-documents' || !rate;
+		if (!rateLabel.hidden) {
+			let eta = status.eta === null ? null : Math.max(0, Math.round(status.eta));
+			document.l10n.setAttributes(rateLabel,
+				eta === null
+					? 'preferences-advanced-semantic-search-rate'
+					: 'preferences-advanced-semantic-search-rate-eta',
+				{
+					rate: rate.chunksPerSecond.toLocaleString(undefined, {
+						maximumFractionDigits: 1, minimumFractionDigits: 1
+					}),
+					hours: eta === null ? 0 : Math.floor(eta / 3600),
+					minutes: eta === null ? 0 : Math.ceil(eta % 3600 / 60)
+				});
 		}
-		status.libraries.forEach((lib, i) => {
-			grid.children[i * 2].setAttribute(
-				'value',
-				Zotero.Utilities.Internal.stringWithColon(lib.name)
-			);
-			grid.children[i * 2 + 1].setAttribute(
-				'value',
-				`${lib.indexed.toLocaleString()} / ${lib.eligible.toLocaleString()}`
-			);
-		});
+	},
+
+
+	// Whether the model can be served at all, and how the configured
+	// server stands
+	updateSemanticSearchEndpointUI: function (endpoint, enabled) {
+		let row = document.getElementById('semantic-search-endpoint-row');
+		// Shown only while semantic search is on and the model can be served
+		row.hidden = !enabled || !Zotero.Embeddings.Endpoint.isSupported();
+		if (row.hidden) {
+			return;
+		}
+		let label = document.getElementById('semantic-search-endpoint-status');
+		let id = {
+			off: 'off',
+			unknown: null,
+			unverified: 'unverified',
+			ok: 'valid',
+			unreachable: 'unreachable'
+		}[endpoint.state];
+		if (id === null) {
+			label.removeAttribute('data-l10n-id');
+			label.value = '';
+			return;
+		}
+		document.l10n.setAttributes(label, `preferences-advanced-semantic-search-endpoint-${id || 'invalid'}`);
+	},
+
+
+	openSemanticSearchEndpointDialog: function () {
+		let io = { ok: false };
+		window.openDialog('chrome://zotero/content/preferences/embeddingsEndpoint.xhtml',
+			'zotero-preferences-embeddingsEndpoint', 'chrome,modal,centerscreen', io);
+		this.updateSemanticSearchUI(Zotero.Embeddings.Indexing.getStatus());
+	},
+
+
+	// Fill one progress bar. The percentage is rounded down, so it reads
+	// 100% only when everything is done.
+	_updateSemanticSearchBar: function (name, { done, total }) {
+		let bar = document.getElementById(`semantic-search-${name}-progress`);
+		bar.max = Math.max(total, 1);
+		bar.value = done;
+		document.l10n.setAttributes(
+			document.getElementById(`semantic-search-${name}-value`),
+			'preferences-advanced-semantic-search-progress-value',
+			{ percent: total ? Math.floor(done / total * 100) : 0 }
+		);
 	},
 	
 	
@@ -551,13 +651,13 @@ Zotero_Preferences.Advanced = {
 		document.getElementById('fulltext-stats-notes').textContent = stats.notesIndexed.toLocaleString();
 		document.getElementById('fulltext-stats-not-available').textContent = stats.notAvailable.toLocaleString();
 
-		// Indexed + Partial + indexed notes are already what's in the search index, so they're the
-		// bar's numerator. Pending work across the auto-draining queues: extracted content not yet
-		// in the index (remaining), indexable attachments not yet extracted (unindexedQueue), and
-		// notes not yet indexed or edited since their last index update (noteQueue). Show the bar
-		// while anything's pending; otherwise "up to date". Items with no local file or content
-		// aren't counted here -- nothing local can index them -- so "up to date" can sit next to a
-		// nonzero "not available".
+		// Indexed + Partial + indexed notes are already what's in the search index, so they're
+		// the bar's numerator. Pending work across the auto-draining queues: extracted content
+		// not yet in the index (remaining), indexable attachments not yet extracted
+		// (unindexedQueue), and notes not yet indexed or edited since their last index update
+		// (noteQueue). Show the bar while anything's pending; otherwise "up to date". Items with
+		// no local file or content aren't counted here -- nothing local can index them -- so "up
+		// to date" can sit next to a nonzero "not available".
 		let inIndex = stats.indexed + stats.partial + stats.notesIndexed;
 		let pending = stats.remaining + stats.unindexedQueue + stats.noteQueue;
 		let total = inIndex + pending;

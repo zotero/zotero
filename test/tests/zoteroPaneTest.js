@@ -469,6 +469,24 @@ describe("ZoteroPane", function () {
 			assert.equal(attachment.attachmentContentType, 'application/epub+zip');
 		});
 
+		it("should open a file while the window has no library view", async function () {
+			let attachment = await importFileAttachment('test.pdf');
+			// As when a window is restored to a reader tab and its library
+			// tab hasn't been loaded
+			let noView = sinon.stub(zp, 'collectionsView').get(() => null);
+			let open = sinon.stub(Zotero.FileHandlers, 'open').resolves();
+			try {
+				await zp.viewAttachment(attachment.id, null, false, { location: { position: { pageIndex: 0 } } });
+				assert.isTrue(open.calledOnce);
+				assert.equal(open.firstCall.args[0].id, attachment.id);
+				assert.deepEqual(open.firstCall.args[1].location, { position: { pageIndex: 0 } });
+			}
+			finally {
+				noView.restore();
+				open.restore();
+			}
+		});
+
 		it("should handle Windows paths on macOS/Linux", async function () {
 			if (!Zotero.isMac && !Zotero.isLinux) {
 				this.skip();

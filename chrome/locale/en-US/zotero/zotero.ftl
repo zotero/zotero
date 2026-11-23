@@ -490,10 +490,27 @@ items-column-added-by = Added By
 items-column-modified-by = Modified By
 items-column-last-read = Last Read
 items-column-relevance = Relevance
+items-column-relevance-hybrid = Relevance: Words + Meaning
+items-column-relevance-lexical = Relevance: Words
+items-column-relevance-semantic = Relevance: Meaning
+items-sort-relevance-hybrid = Words + Meaning
+items-sort-relevance-lexical = Words
+items-sort-relevance-semantic = Meaning
 items-column-relevance-rank = Rank { $rank }
+items-column-relevance-rank-engines = Rank { $rank } · Words { $words }% · Meaning { $meaning }%
 
 items-best-match-indexing = Indexing in progress — { $indexed } of { $total } items indexed
-items-best-match-indexing-paused = Indexing is paused — { $indexed } of { $total } items indexed
+items-best-match-paused = Indexing is paused — { $indexed } of { $total } items indexed
+items-best-match-synced = Semantic data is downloaded when you sync — { $indexed } of { $total } items received
+# $page (String) - a page label, e.g. "12" or "ix"
+items-search-match-page = p. { $page }
+# A row under an item's search results that shows more of them when clicked
+# $count (Number) - how many more results the click shows
+items-search-match-more =
+    { $count ->
+        [one] Display { $count } more result
+       *[other] Display { $count } more results
+    }
 
 report-error =
     .label = Report Error…
@@ -718,6 +735,14 @@ section-related =
     .label = { $count } Related
 section-attachment-info =
     .label = { pane-attachment-info }
+section-search-results =
+    .label = { $count ->
+                 [one] { $count } Search Result
+                *[other] { $count } Search Results
+             }
+search-result-row-fulltext = Full Text
+search-result-row-show-more = Show More
+search-result-row-show-less = Show Less
 
 section-button-remove =
     .tooltiptext = { general-remove }
@@ -1008,11 +1033,14 @@ advanced-search-best-match-prefix =
 advanced-search-best-match-input =
     .aria-label = Sort results by best match for
     .placeholder = Enter a topic or phrase
-advanced-search-best-match-topk-prefix =
-    .value = Keep top:
-advanced-search-best-match-topk-input =
-    .aria-label = Number of results to keep
-    .placeholder = all
+advanced-search-best-match-engine =
+    .aria-label = How to rank
+advanced-search-best-match-engine-hybrid =
+    .label = by words and meaning
+advanced-search-best-match-engine-lexical =
+    .label = by words
+advanced-search-best-match-engine-semantic =
+    .label = by meaning
 advanced-search-level-warning-mixed = These conditions cannot all match the same item, so this search will never return results. Try matching “{ $matchAny }” of them, or set the result type to “{ $topLevelItems }”.
 advanced-search-level-warning-unreachable = This search has a condition that cannot apply to the chosen result type. Set the result type to “{ $topLevelItems }” or remove the incompatible condition.
 advanced-search-group-warning-unreachable =
@@ -1126,6 +1154,7 @@ search-conditions-annotationColor = Annotation Color
 search-conditions-annotationAuthor = Annotation Author
 search-conditions-anyField = Any Field
 search-conditions-titleCreatorYear = Title, Creator, Year
+search-conditions-bestMatch = Best Match
 
 # Submenu headings grouping the attachment- and annotation-level conditions
 search-conditions-submenu-attachment = Attachment

@@ -1,0 +1,399 @@
+// The section's icon is the quick-search magnifier, the same one the search
+// bar uses. The section head otherwise derives its icon from the pane name,
+// so it needs pointing at the shared file.
+collapsible-section[data-pane="search-results"] > .head .title::before {
+	background-image: icon-url("16/universal/magnifier.svg");
+}
+
+search-results-box {
+	display: flex;
+	flex-direction: column;
+
+	&[hidden] {
+		display: none;
+	}
+
+	& > collapsible-section {
+		& > .body {
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+
+			@include comfortable {
+				gap: 8px;
+			}
+		}
+	}
+}
+
+// The parts search-result-row adds on top of the shared annotation-row look
+// (see _annotationRow.scss): the page label in the head, and the clamp
+// toggle under the quote
+search-result-row {
+	// A click on the head opens the passage
+	> .head {
+		gap: 16px;
+		cursor: pointer;
+
+		.location {
+			margin-inline-start: auto;
+			align-self: flex-start;
+			color: var(--fill-secondary);
+			white-space: nowrap;
+		}
+	}
+
+	// The path takes three lines at most, however long its last heading
+	// or narrow the pane
+	> .head .title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+	}
+
+	// A passage's paragraph breaks are kept, and its text can be selected,
+	// which the window otherwise disallows, to annotate it
+	.body .quote {
+		border-inline-start-color: var(--fill-tertiary);
+		white-space: pre-line;
+		user-select: text;
+		cursor: text;
+	}
+
+	&.expanded .body .quote {
+		-webkit-line-clamp: none;
+	}
+
+	// Where the query's words are in the passage
+	.body .quote .match {
+		@include search-match-highlight;
+	}
+
+	// A passage shown as the document's blocks, where its structure is
+	// known. The separators between blocks stay in the text, for offsets
+	// into it to count through the quote, so whitespace collapses here
+	.body .quote.structured {
+		white-space: normal;
+
+		.block {
+			margin: 0;
+		}
+
+		.block + .block {
+			margin-top: 0.4em;
+		}
+
+		h4.block {
+			font-size: inherit;
+			font-weight: 600;
+		}
+
+		pre.block {
+			white-space: pre-wrap;
+			font-family: monospace;
+			font-size: 0.9em;
+		}
+
+		figcaption.block, aside.block {
+			font-size: 0.9em;
+			font-style: italic;
+		}
+
+		// A table or an image stands as a placeholder; its text is kept
+		// for offsets' sake but not shown
+		figure.block {
+			font-style: italic;
+			color: var(--fill-tertiary);
+
+			&.table::before {
+				content: '[Table]';
+			}
+
+			&.image::before {
+				content: '[Image]';
+			}
+
+			.hidden-text {
+				display: none;
+			}
+		}
+
+		.block.math {
+			font-family: monospace;
+			color: var(--fill-tertiary);
+		}
+
+		ul.block, ol.block {
+			padding-inline-start: 1.2em;
+		}
+	}
+
+	// The attachment's annotations over the passage, in their own colors:
+	// a highlight as a wash behind the words, an underline beneath them
+	.body .quote .annotation.highlight {
+		background: color-mix(in srgb, var(--annotation-color) 35%, transparent);
+	}
+
+	.body .quote .annotation.underline {
+		border-bottom: 2px solid var(--annotation-color);
+	}
+
+	// The line the tree row quotes, in the primary color against the
+	// quote's secondary
+	.body .quote .snippet {
+		color: var(--fill-primary);
+	}
+
+	// The popup over selected text, after the reader's: the annotation colors
+	// in a row, the highlight/underline choice as a pill with the active tool
+	// raised, and the tags of the annotation to make
+	.selection-popup {
+		--pointer-size: 8px;
+
+		// The panel is only the floating window: the card is drawn by the
+		// body, leaving a band for the pointer the card aims at the caret
+		&::part(content) {
+			padding: 0;
+			border: 0;
+			background: transparent;
+			box-shadow: none;
+			overflow: visible;
+		}
+
+		.head {
+			padding: 4px 0;
+			border-bottom: none;
+		}
+
+		tags-box .body {
+			padding-inline: 4px;
+		}
+
+		.popup-body {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			// A set width, the color row's plus the padding as in the reader's
+			// popup, so the tag rows added can't widen the popup
+			width: 206px;
+			box-sizing: border-box;
+			padding: 8px;
+			background: var(--material-toolbar);
+			border: 1px solid var(--color-panedivider);
+			border-radius: 6px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+			// The pointer: a border-colored triangle with the background's
+			// drawn over it, at the caret's x
+			&::before, &::after {
+				content: "";
+				position: absolute;
+				left: var(--pointer-x, 50%);
+				transform: translateX(-50%);
+				border: var(--pointer-size) solid transparent;
+			}
+		}
+
+		&.pointer-top .popup-body {
+			margin-top: var(--pointer-size);
+
+			&::before, &::after {
+				border-top-width: 0;
+			}
+
+			&::before {
+				top: calc(-1 * var(--pointer-size) - 2px);
+				border-bottom-color: var(--color-panedivider);
+			}
+
+			&::after {
+				top: calc(-1 * var(--pointer-size) - 1px);
+				border-bottom-color: var(--material-toolbar);
+			}
+		}
+
+		&.pointer-bottom .popup-body {
+			margin-bottom: var(--pointer-size);
+
+			&::before, &::after {
+				border-bottom-width: 0;
+			}
+
+			&::before {
+				bottom: calc(-1 * var(--pointer-size) - 2px);
+				border-top-color: var(--color-panedivider);
+			}
+
+			&::after {
+				bottom: calc(-1 * var(--pointer-size) - 1px);
+				border-top-color: var(--material-toolbar);
+			}
+		}
+
+		// The swatches spread over the row, the first and last at its edges
+		.colors {
+			display: flex;
+			justify-content: space-between;
+		}
+
+		// One of the two is shown at a time; the display set below would
+		// otherwise override the hidden attribute
+		.selection-tools[hidden], .annotation-editor[hidden] {
+			display: none;
+		}
+
+		// The selection's tools, stacked with a gap between the row of
+		// colors and the pill
+		.selection-tools {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		// An existing annotation, laid out as the reader's annotation popup:
+		// its type and page in a head, the comment, and the tags beneath a
+		// rule, the whole wider than the colors need
+		&.annotation .popup-body {
+			width: 260px;
+			padding: 0;
+			gap: 0;
+		}
+
+		.annotation-editor {
+			display: flex;
+			flex-direction: column;
+
+			.head {
+				display: flex;
+				align-items: center;
+				gap: 4px;
+				padding: 6px 8px;
+				border-bottom: 1px solid var(--fill-quinary);
+
+				.icon {
+					width: 16px;
+					height: 16px;
+					-moz-context-properties: fill;
+					fill: var(--annotation-color, var(--fill-secondary));
+				}
+
+				.title {
+					font-weight: 600;
+				}
+			}
+
+			.comment {
+				width: 100%;
+				box-sizing: border-box;
+				padding: 4px;
+
+				.input {
+					min-height: 3.5em;
+				}
+			}
+
+			.tags-editor {
+				min-width: 0;
+				width: 100%;
+				border-top: 1px solid var(--fill-quinary);
+			}
+		}
+
+		// The reader's color buttons: a 14px swatch in a 20px button that
+		// tints when hovered or pressed
+		.color-button {
+			appearance: none;
+			width: 20px;
+			height: 20px;
+			padding: 3px;
+			border: 0;
+			border-radius: 5px;
+			background: none;
+
+			&:hover {
+				background: var(--fill-quinary);
+			}
+
+			&:active {
+				background: var(--fill-quarternary);
+			}
+
+			&::before {
+				content: "";
+				display: block;
+				width: 14px;
+				height: 14px;
+				border-radius: 2px;
+				background: var(--color);
+				box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+			}
+		}
+
+		.tool-toggle {
+			display: flex;
+			padding: 1px;
+			height: 22px;
+			border-radius: 6px;
+			background: var(--fill-quinary);
+
+			button {
+				appearance: none;
+				flex: 1;
+				height: 20px;
+				padding: 0;
+				border: 0.5px solid transparent;
+				border-radius: 6px;
+				background: none;
+				color: var(--fill-secondary);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+
+				&::before {
+					content: "";
+					width: 16px;
+					height: 16px;
+					-moz-context-properties: fill;
+					fill: currentColor;
+					background: no-repeat center;
+				}
+
+				&.highlight::before {
+					background-image: icon-url("16/universal/annotate-highlight.svg");
+				}
+
+				&.underline::before {
+					background-image: icon-url("16/universal/annotate-underline.svg");
+				}
+
+				&.active {
+					background: var(--material-background);
+					border-color: var(--fill-senary);
+					color: var(--fill-primary);
+				}
+			}
+		}
+	}
+
+	.show-more {
+		align-self: flex-start;
+		margin: 0 8px 4px 16px;
+		padding: 0;
+		border: none;
+		background: transparent;
+		color: var(--fill-secondary);
+		font: inherit;
+		cursor: pointer;
+
+		&:hover {
+			text-decoration: underline;
+		}
+
+		&[hidden] {
+			display: none;
+		}
+	}
+}

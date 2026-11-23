@@ -536,6 +536,89 @@ Zotero.Sync.APIClient.prototype = {
 	},
 	
 	
+	/**
+	 * What has changed in a library's embeddings of a model since a version,
+	 * in the shape of an upload's results: per item key, the version its
+	 * embeddings last changed at, or why the server declined to embed it.
+	 * The library's embeddings version comes in Last-Modified-Version, as
+	 * full-text versions do.
+	 *
+	 * @param {String} model - Zotero.Embeddings.getModelVersion()
+	 * @param {Integer} [since]
+	 * @return {Promise<Object|false>} - { version,
+	 *     successful: { key: version }, declined: { key: { code, message } } },
+	 *     or false when nothing has changed since `since`
+	 */
+	getEmbeddingVersions: async function (libraryType, libraryTypeID, model, since) {
+		var params = {
+			libraryType: libraryType,
+			libraryTypeID: libraryTypeID,
+			target: "embeddings",
+			format: "versions",
+			model
+		};
+		if (since) {
+			params.since = since;
+		}
+		var uri = this.buildRequestURI(params);
+		var options = {
+			successCodes: [200, 304]
+		};
+		if (since) {
+			options.headers = {
+				"If-Modified-Since-Version": since
+			};
+		}
+		var xmlhttp = await this.makeRequest("GET", uri, options);
+		if (xmlhttp.status == 304) {
+			return false;
+		}
+		var json = this._parseJSON(xmlhttp.responseText);
+		return {
+			version: parseInt(this._getLastModifiedVersion(xmlhttp)),
+			successful: json.successful || {},
+			declined: json.declined || {}
+		};
+	},
+
+
+	/**
+	 * An item's embeddings in a model, as full text is fetched: one request
+	 * per item, the version in Last-Modified-Version, and 404 when the
+	 * server has none for it.
+	 *
+	 * @param {String} model - Zotero.Embeddings.getModelVersion()
+	 * @param {String} itemKey
+	 * @return {Promise<Object|false>} - { version, dtype, contentHash,
+	 *     extractor, chunks, rows: [{ chunkIndex, embedding, anchor }] },
+	 *     each embedding base64 of the model's raw output in the encoding
+	 *     `dtype` names, `extractor` the identity of what cut the chunks; or
+	 *     false
+	 */
+	getEmbedding: async function (libraryType, libraryTypeID, model, itemKey) {
+		var params = {
+			libraryType: libraryType,
+			libraryTypeID: libraryTypeID,
+			target: `items/${itemKey}/embeddings`,
+			model
+		};
+		var uri = this.buildRequestURI(params);
+		var xmlhttp = await this.makeRequest("GET", uri, { successCodes: [200, 404] });
+		if (xmlhttp.status == 404) {
+			return false;
+		}
+		var json = this._parseJSON(xmlhttp.responseText);
+		return {
+			version: parseInt(this._getLastModifiedVersion(xmlhttp)),
+			dtype: json.dtype || null,
+			contentHash: json.contentHash,
+			extractor: json.extractor || null,
+			chunks: json.chunks,
+			rows: json.rows || []
+		};
+	},
+
+
 	createAPIKeyFromCredentials: async function (username, password) {
 		var body = JSON.stringify({
 			username,
@@ -826,7 +909,8 @@ Zotero.Sync.APIClient.prototype = {
 			'direction',
 			'since',
 			'sincetime',
-			'restoreToServer'
+			'restoreToServer',
+			'model'
 		];
 		queryParams = {};
 		

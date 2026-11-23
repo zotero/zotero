@@ -55,6 +55,8 @@
 						<tags-box id="zotero-editpane-tags" class="zotero-editpane-tags" data-pane="tags"/>
 
 						<related-box id="zotero-editpane-related" class="zotero-editpane-related" data-pane="related"/>
+
+
 					</html:div>
 				</html:div>
 			</hbox>
@@ -66,6 +68,18 @@
 
 		set item(item) {
 			this._item = item;
+		}
+
+		/**
+		 * Words to mark in the item's fields (see editable-text's
+		 * highlightTerms), handed to every section on render
+		 */
+		get highlightTerms() {
+			return this._highlightTerms ?? null;
+		}
+
+		set highlightTerms(terms) {
+			this._highlightTerms = terms ?? null;
 		}
 
 		get extraItems() {
@@ -255,6 +269,7 @@
 				box.item = item;
 				box.extraItems = this.extraItems;
 				box.collectionTreeRows = this.collectionTreeRows;
+				box.highlightTerms = this.highlightTerms;
 				if (this.extraItems.length > 0) {
 					// mark everything, except the header and the info pane, as hidden
 					box.hidden = box.dataset.pane !== 'info' && box !== this._header;

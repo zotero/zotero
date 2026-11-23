@@ -267,6 +267,10 @@
 				this._searchElem.scopeLibraryIDs = [this._search.libraryID];
 			}
 			this._searchElem.search = this._search;
+			// A selected saved search's own best-match query ranks in place of this one
+			this._searchElem.rootGroup.lockBestMatch(
+				this.type === 'temporary' ? this._libraryView.getSavedBestMatchQuery() : null
+			);
 			this._saveButton.disabled = this.type === 'temporary' && !this._canSaveInSelection();
 		}
 

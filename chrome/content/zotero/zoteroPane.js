@@ -2346,6 +2346,10 @@ var ZoteroPane = new function () {
 	 * @return {Boolean}
 	 */
 	this.canDeleteSelectedItems = function () {
+		// Search-match rows are passages of items, not items
+		if (this.itemsView.getSelectedSearchMatches().length) {
+			return false;
+		}
 		let collectionTreeRows = this.getCollectionTreeRows();
 		if (collectionTreeRows[0].isTrash()) {
 			for (let index of this.itemsView.selection.selected) {
@@ -3257,7 +3261,7 @@ var ZoteroPane = new function () {
 	
 	this.selectAll = function () {
 		if (this.itemsView && this.itemsView.domEl.contains(document.activeElement)) {
-			this.itemsView.selection.selectAll();
+			this.itemsView.selectAll();
 		}
 		else {
 			const command = "cmd_selectAll";
@@ -4391,10 +4395,11 @@ var ZoteroPane = new function () {
 				show.add(m.showInLibrary);
 				show.add(m.sep1);
 			}
-			
 			[
 				m.showInLibrary,
 				m.duplicateItem,
+				m.changeParentItem,
+				m.addToCollection,
 				m.removeItems,
 				m.moveToTrash,
 				m.deleteFromLibrary,
@@ -4402,7 +4407,7 @@ var ZoteroPane = new function () {
 				m.createBib,
 				m.loadReport
 			].forEach(x => disable.add(x));
-			
+
 		}
 		
 		// Show "Export Note…" if all notes or attachments
@@ -5386,6 +5391,14 @@ var ZoteroPane = new function () {
 		let collectionsView = this.collectionsView;
 		for (let i = 0; i < items.length; i++) {
 			let item = items[i];
+			// A search-match row stands in for a passage of its attachment
+			// rather than for an item, so it opens at that passage
+			if (!(item instanceof Zotero.Item)) {
+				if (item.itemID && item.entry) {
+					await this.viewSearchMatch(item.itemID, item.entry, event);
+				}
+				continue;
+			}
 			if (item.isRegularItem()) {
 				// Prefer local file attachments
 				let attachment = await item.getBestAttachment();
@@ -5443,7 +5456,7 @@ var ZoteroPane = new function () {
 	this.viewAttachment = Zotero.serial(async function (itemIDs, event, noLocateOnMissing, extraData) {
 		// If view isn't editable, don't show Locate button, since the updated
 		// path couldn't be sent back up
-		if (!this.collectionsView.editable) {
+		if (!this.collectionsView?.editable) {
 			noLocateOnMissing = true;
 		}
 		
@@ -5654,6 +5667,32 @@ var ZoteroPane = new function () {
 	
 	this.viewPDF = async function (itemID, location) {
 		await this.viewAttachment(itemID, null, false, { location });
+	};
+	
+	
+	/**
+	 * Open the attachment a best-match search passage came from, at the
+	 * passage.
+	 *
+	 * A PDF passage carries the page geometry the reader scrolls to and
+	 * highlights. An EPUB or snapshot passage carries none -- their views
+	 * navigate by DOM selector, which a chunk doesn't know -- so those open
+	 * where the attachment was left.
+	 *
+	 * @param {Number} itemID - The attachment the passage belongs to
+	 * @param {Object} entry - A preview entry (see
+	 *     Zotero.BestMatch.Session#getPreviews())
+	 * @param {Event} [event]
+	 * @return {Promise}
+	 */
+	this.viewSearchMatch = async function (itemID, entry, event = null) {
+		let item = Zotero.Items.get(itemID);
+		if (!item || !item.isFileAttachment()) {
+			return;
+		}
+		let position = entry?.position;
+		await this.viewAttachment(itemID, event, false,
+			position ? { location: { position } } : undefined);
 	};
 	
 	
