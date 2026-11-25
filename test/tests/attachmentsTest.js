@@ -1232,6 +1232,9 @@ describe("Zotero.Attachments", function () {
 			// Make sure both items have attachments
 			assert.equal(item1.numAttachments(), 1);
 			assert.equal(item2.numAttachments(), 1);
+			// And that it returns them by item
+			assert.equal(attachments.get(item1).id, item1.getAttachments()[0]);
+			assert.equal(attachments.get(item2).id, item2.getAttachments()[0]);
 		});
 		
 		it("should wait between requests that resolve to the same domain", async function () {
@@ -1279,6 +1282,7 @@ describe("Zotero.Attachments", function () {
 			assert.equal(item1.numAttachments(), 1);
 			assert.equal(item2.numAttachments(), 0);
 			assert.equal(item3.numAttachments(), 1);
+			assert.isFalse(attachments.get(item2));
 		});
 		
 		it("should wait between requests to the same domain after a 429", async function () {
