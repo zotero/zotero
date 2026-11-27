@@ -1355,7 +1355,7 @@
 			if (tree) {
 				// The words are joined to the conditions with "all", so an "any"
 				// query becomes a group rather than something they're OR'd into
-				Zotero.SearchQuery.addToSearch(search, parts.length && tree.joinMode === 'any'
+				search.addConditionTree(parts.length && tree.joinMode === 'any'
 					? { joinMode: 'all', children: [tree] }
 					: tree);
 			}

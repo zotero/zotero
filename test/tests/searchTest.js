@@ -2332,4 +2332,104 @@ describe("Zotero.Search", function () {
 			assert.throws(f, /^Unknown search property/);
 		});
 	});
+
+	describe("#addConditionTree()", function () {
+		it("should build a search from a condition tree that matches the right items", async function () {
+			let match = await createDataObject('item', {
+				itemType: 'book',
+				title: "Grounded theory and its discontents"
+			});
+			match.setCreators([{ firstName: "Alice", lastName: "Smith", creatorType: "author" }]);
+			match.addTag("methodology");
+			await match.saveTx();
+
+			let wrongCreator = await createDataObject('item', { itemType: 'book' });
+			wrongCreator.addTag("methodology");
+			await wrongCreator.saveTx();
+
+			let wrongTag = await createDataObject('item', { itemType: 'book' });
+			wrongTag.setCreators([{ firstName: "Alice", lastName: "Smith", creatorType: "author" }]);
+			await wrongTag.saveTx();
+
+			let search = new Zotero.Search();
+			search.libraryID = Zotero.Libraries.userLibraryID;
+			search.addConditionTree({
+				joinMode: 'all',
+				children: [
+					{ condition: 'creator', operator: 'contains', value: 'smith' },
+					{
+						joinMode: 'any',
+						children: [
+							{ condition: 'tag', operator: 'is', value: 'methodology' },
+							{ condition: 'tag', operator: 'is', value: 'missing' },
+						],
+					},
+				],
+			});
+			let ids = await search.search();
+
+			assert.include(ids, match.id);
+			assert.notInclude(ids, wrongCreator.id);
+			assert.notInclude(ids, wrongTag.id);
+		});
+	});
+
+	describe("#setConditionTree()", function () {
+		it("should replace conditions and round-trip nested groups, child-scoped leaves, and options", function () {
+			let s = new Zotero.Search();
+			let tree = {
+				joinMode: 'any',
+				level: 'item',
+				children: [
+					{ condition: 'title', operator: 'contains', value: 'climate' },
+					{ condition: 'annotationComment', operator: 'contains', value: 'check', level: 'annotation' },
+					{
+						joinMode: 'all',
+						level: 'attachment',
+						children: [
+							{ condition: 'fulltextContent', mode: 'regexp', operator: 'contains', value: 'foo.*bar' },
+							{ condition: 'tag', operator: 'is', value: 'important' },
+						],
+					},
+				],
+				options: [
+					{ condition: 'recursive', operator: 'true', value: '' },
+				],
+			};
+			// Replaced by the tree
+			s.addCondition('creator', 'contains', 'smith');
+			s.setConditionTree(tree);
+			assert.deepEqual(s.getConditionTree(), tree);
+		});
+	});
+
+	describe("#getConditionTree()", function () {
+		it("should map legacy noChildren to level 'item' and omit it when false", function () {
+			let s = new Zotero.Search();
+			s.addCondition('title', 'contains', 'test');
+			s.addCondition('noChildren', 'true');
+			assert.equal(s.getConditionTree().level, 'item');
+			
+			// Unchecked, it's neither a level nor a condition
+			s = new Zotero.Search();
+			s.addCondition('title', 'contains', 'test');
+			s.addCondition('noChildren', 'false');
+			let tree = s.getConditionTree();
+			assert.isUndefined(tree.level);
+			assert.deepEqual(tree.children, [{ condition: 'title', operator: 'contains', value: 'test' }]);
+		});
+	});
+
+	describe("#getResultLevel()", function () {
+		it("should return explicit resultLevel and keep 'any' for legacy noChildren", function () {
+			let s = new Zotero.Search();
+			s.addCondition('resultLevel', 'item');
+			assert.equal(s.getResultLevel(), 'item');
+
+			s = new Zotero.Search();
+			s.addCondition('title', 'contains', 'test');
+			s.addCondition('noChildren', 'true');
+			assert.equal(s.getResultLevel(), 'any');
+		});
+	});
 });
