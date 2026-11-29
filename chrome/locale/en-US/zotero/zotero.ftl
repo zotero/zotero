@@ -379,6 +379,8 @@ item-menu-option-view-online =
     .label = {view-online}
 item-button-view-online =
     .tooltiptext = {view-online}
+locate-view-on-service =
+    .label = View on { $service }
 
 file-renaming-file-renamed-to = File renamed to { $filename }
 

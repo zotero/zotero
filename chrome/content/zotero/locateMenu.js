@@ -170,7 +170,9 @@ var Zotero_LocateMenu = new function () {
 		for (let item of selectedItems) {
 			for(var viewOption in ViewOptions) {
 				if (!optionsToShow[viewOption]
-						&& (!isToolbarMenu || !ViewOptions[viewOption].hideInToolbar)) {
+						&& (isToolbarMenu
+							? !ViewOptions[viewOption].hideInToolbar
+							: !ViewOptions[viewOption].hideInContextMenu)) {
 					optionsToShow[viewOption] = await ViewOptions[viewOption].canHandleItem(item, { locateMode });
 				}
 			}
@@ -549,6 +551,63 @@ var Zotero_LocateMenu = new function () {
 				}
 			}
 			
+			return false;
+		};
+	};
+
+	/**
+	 * "View on PubMed" option
+	 *
+	 * Should appear only when an item has a PMID
+	 */
+	ViewOptions.pubmed = new function () {
+		this.className = "zotero-menuitem-view-online";
+		this.l10nId = "locate-view-on-service";
+		this.l10nArgs = { service: "PubMed" };
+		this.hideInContextMenu = true;
+		
+		this.canHandleItem = async function (item) {
+			return !!_getURL(item);
+		};
+		this.handleItems = async function (items, event) {
+			ZoteroPane_Local.loadURI(items.map(item => _getURL(item)).filter(url => !!url), event);
+		};
+		
+		var _getURL = function (item) {
+			let pmid = item.getField('PMID').trim();
+			if (/^\d+$/.test(pmid)) {
+				return `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`;
+			}
+			return false;
+		};
+	};
+
+	/**
+	 * "View on PubMed Central" option
+	 *
+	 * Should appear only when an item has a PMCID
+	 */
+	ViewOptions.pmc = new function () {
+		this.className = "zotero-menuitem-view-online";
+		this.l10nId = "locate-view-on-service";
+		this.l10nArgs = { service: "PubMed Central" };
+		this.hideInContextMenu = true;
+		
+		this.canHandleItem = async function (item) {
+			return !!_getURL(item);
+		};
+		this.handleItems = async function (items, event) {
+			ZoteroPane_Local.loadURI(items.map(item => _getURL(item)).filter(url => !!url), event);
+		};
+		
+		var _getURL = function (item) {
+			let pmcid = item.getField('PMCID').trim().toUpperCase();
+			if (/^\d+$/.test(pmcid)) {
+				pmcid = `PMC${pmcid}`;
+			}
+			if (/^PMC\d+$/.test(pmcid)) {
+				return `https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/`;
+			}
 			return false;
 		};
 	};
