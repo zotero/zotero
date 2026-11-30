@@ -102,6 +102,44 @@ describe("ZoteroPane", function () {
 			assert.equal(selected, noteID);
 		})
 	})
+
+	describe("#updateNewNoteMenu()", function () {
+		async function openNoteMenu() {
+			let button = zp.libraryView.getElement('zotero-tb-note-add');
+			let popup = button.querySelector('menupopup');
+			let shown = new Promise(resolve => popup.addEventListener('popupshown', resolve, { once: true }));
+			button.open = true;
+			await shown;
+			let childNoteItem = popup.querySelector('menuitem[command="cmd_zotero_newChildNote"]');
+			let disabled = childNoteItem.disabled;
+			let hidden = new Promise(resolve => popup.addEventListener('popuphidden', resolve, { once: true }));
+			popup.hidePopup();
+			await hidden;
+			return disabled;
+		}
+
+		it("should enable New Item Note when a regular item is selected", async function () {
+			await selectLibrary(win);
+			var item = await createDataObject('item');
+			await zp.itemsView.selectItem(item.id);
+			assert.isFalse(await openNoteMenu());
+		});
+
+		it("should enable New Item Note when a child note is selected", async function () {
+			await selectLibrary(win);
+			var item = await createDataObject('item');
+			var note = await createDataObject('item', { itemType: 'note', parentID: item.id });
+			await zp.itemsView.selectItem(note.id);
+			assert.isFalse(await openNoteMenu());
+		});
+
+		it("should disable New Item Note when a standalone note is selected", async function () {
+			await selectLibrary(win);
+			var note = await createDataObject('item', { itemType: 'note' });
+			await zp.itemsView.selectItem(note.id);
+			assert.isTrue(await openNoteMenu());
+		});
+	});
 	
 	describe("#newCollection()", function () {
 		it("should create a collection", async function () {
@@ -141,6 +179,18 @@ describe("ZoteroPane", function () {
 			assert.equal(deck.state, 'closed');
 			
 			await newSearches[0].eraseTx();
+		});
+	});
+
+	describe("Edit menu", function () {
+		it("should label the text-editing commands and set their shortcuts", async function () {
+			await doc.l10n.ready;
+			for (let id of ['menu_undo', 'menu_redo', 'menu_cut', 'menu_copy', 'menu_paste', 'menu_delete', 'menu_selectAll']) {
+				assert.ok(doc.getElementById(id).label, id);
+			}
+			for (let id of ['key_cut', 'key_copy', 'key_paste', 'key_selectAll']) {
+				assert.ok(doc.getElementById(id).getAttribute('key'), id);
+			}
 		});
 	});
 	
@@ -1003,7 +1053,36 @@ describe("ZoteroPane", function () {
 			assert.isFalse(cv.getRowIndexByID(id));
 			assert.isFalse(JSON.parse(Zotero.Prefs.get('unfiledLibraries'))[userLibraryID])
 		});
-		
+
+		it("should show and hide a virtual collection in other windows", async function () {
+			await cv.refresh();
+			var id = "U" + userLibraryID;
+			var win2 = await loadZoteroPane();
+			try {
+				let cv2 = win2.ZoteroPane.collectionsView;
+				assert.ok(await cv2.selectByID(id));
+
+				await zp.setVirtual(userLibraryID, 'unfiled', false);
+				await waitForCallback(() => cv2.getRowIndexByID(id) === false, 50, 20);
+				// The hidden row's library is selected in its place
+				await waitForCallback(
+					() => win2.ZoteroPane.getCollectionTreeRows()[0]?.id == "L" + userLibraryID,
+					50,
+					20
+				);
+
+				let collection = await createDataObject('collection');
+				await selectCollection(win2, collection);
+				await zp.setVirtual(userLibraryID, 'unfiled', true);
+				await waitForCallback(() => cv2.getRowIndexByID(id) !== false, 50, 20);
+				// The selection is kept
+				assert.equal(win2.ZoteroPane.getCollectionTreeRows()[0].id, collection.treeViewID);
+			}
+			finally {
+				win2.close();
+			}
+		});
+
 		it("should hide a virtual collection in a group", async function () {
 			await cv.refresh();
 			
@@ -1133,6 +1212,39 @@ describe("ZoteroPane", function () {
 			assert.isTrue(win.document.getElementById('loadReport').disabled);
 
 			await group.eraseTx();
+		});
+		
+		it("should apply to a right-clicked unselected row without selecting it", async function () {
+			let c1 = await createDataObject('collection');
+			let c2 = await createDataObject('collection');
+			await selectCollectionRows(["C" + c1.id]);
+			let cv = zp.collectionsView;
+			let menu = win.document.getElementById('zotero-collectionmenu');
+			let rowEl = getVisibleRowElement(cv, cv.getRowIndexByID("C" + c2.id));
+			
+			let shown = new Promise(resolve => menu.addEventListener('popupshown', resolve, { once: true }));
+			rowEl.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, button: 2 }));
+			await shown;
+			assert.equal(zp.getCollectionTreeRows()[0].ref, c1);
+			assert.isTrue(rowEl.classList.contains('target'));
+			
+			let promptService = win.Services.prompt;
+			win.Services.prompt = { confirmEx: () => 0 };
+			try {
+				let hidden = new Promise(resolve => menu.addEventListener('popuphidden', resolve, { once: true }));
+				// Wait for the trash refresh, which comes after the collection is trashed and
+				// reloads the tree
+				let refreshed = waitForNotifierEvent('refresh', 'trash');
+				menu.activateItem(win.document.getElementById('deleteCollection'));
+				await Promise.all([hidden, refreshed]);
+			}
+			finally {
+				win.Services.prompt = promptService;
+			}
+			assert.isTrue(c2.deleted);
+			assert.isFalse(c1.deleted);
+			assert.equal(zp.getCollectionTreeRows()[0].ref, c1);
+			assert.isNull(cv.domEl.querySelector('.row.target'));
 		});
 	});
 
@@ -1272,6 +1384,34 @@ describe("ZoteroPane", function () {
 			await zp.buildItemContextMenu();
 			assert.isTrue(removeItems.hidden, "Not offered alongside a saved search");
 			assert.isFalse(moveToTrash.hidden, "Move to Trash is still offered");
+
+			await selectLibrary(win);
+		});
+
+		it("should offer Remove from Collection when parent items are selected along with their child items", async function () {
+			let collection = await createDataObject('collection');
+			let item = await createDataObject('item', { collections: [collection.id] });
+			let note = await createDataObject('item', { itemType: 'note', parentID: item.id });
+
+			let menu = win.document.getElementById('zotero-itemmenu');
+			let removeItems = menu.querySelector('.zotero-menuitem-remove-items');
+
+			await zp.collectionsView.selectByID("C" + collection.id);
+			await waitForItemsLoad(win);
+
+			await zp.itemsView.selectItems([note.id]);
+			await zp.buildItemContextMenu();
+			assert.isTrue(removeItems.hidden, "Not offered for a child item on its own");
+
+			await zp.itemsView.selectItems([item.id, note.id]);
+			assert.equal(zp.itemsView.selection.count, 2);
+			await zp.buildItemContextMenu();
+			assert.isFalse(removeItems.hidden, "Offered for a parent item and its child");
+
+			await zp.itemsView.deleteSelection();
+			assert.isFalse(item.inCollection(collection.id));
+			assert.isFalse(note.deleted);
+			assert.equal(note.parentItemID, item.id);
 
 			await selectLibrary(win);
 		});
@@ -1420,6 +1560,44 @@ describe("ZoteroPane", function () {
 			var menu = win.document.getElementById('zotero-itemmenu');
 			var restoreMenuItem = menu.querySelector('.zotero-menuitem-restore-to-library');
 			assert.isTrue(restoreMenuItem.disabled);
+		});
+		
+		it("should show “Unrelate Items” only when some selected items are related to each other", async function () {
+			let item1 = await createDataObject('item');
+			let item2 = await createDataObject('item');
+			let item3 = await createDataObject('item');
+			item1.addRelatedItem(item3);
+			await item1.saveTx();
+			item3.addRelatedItem(item1);
+			await item3.saveTx();
+			
+			let menu = win.document.getElementById('zotero-itemmenu');
+			let unrelateMenuItem = menu.querySelector('.zotero-menuitem-unrelate-items');
+			
+			await zp.selectItems([item1.id, item2.id]);
+			await zp.buildItemContextMenu();
+			assert.isTrue(unrelateMenuItem.hidden);
+			
+			await zp.selectItems([item1.id, item2.id, item3.id]);
+			await zp.buildItemContextMenu();
+			assert.isFalse(unrelateMenuItem.hidden);
+		});
+	});
+	
+	describe("#unrelateSelectedItems()", function () {
+		it("should remove relations among the selected items only", async function () {
+			let item1 = await createDataObject('item');
+			let item2 = await createDataObject('item');
+			let item3 = await createDataObject('item');
+			await zp.selectItems([item1.id, item2.id, item3.id]);
+			await zp.relateSelectedItems();
+			
+			await zp.selectItems([item1.id, item2.id]);
+			await zp.unrelateSelectedItems();
+			
+			assert.sameMembers(item1.relatedItems, [item3.key]);
+			assert.sameMembers(item2.relatedItems, [item3.key]);
+			assert.sameMembers(item3.relatedItems, [item1.key, item2.key]);
 		});
 	});
 
@@ -1837,7 +2015,7 @@ describe("ZoteroPane", function () {
 				}
 			}
 			doc.activeElement.dispatchEvent(shiftTab);
-			assert.equal(doc.activeElement.className, "tab selected");
+			assert.includeMembers([...doc.activeElement.classList], ["tab", "selected"]);
 
 			doc.activeElement.dispatchEvent(shiftTab);
 			// Toggle Item/Context Pane button
@@ -2210,6 +2388,7 @@ describe("ZoteroPane", function () {
 
 			// Right click on the selected collection
 			await zp.collectionsView.selectByID("C" + collectionChild.id);
+			await zp.buildCollectionContextMenu();
 			zp.buildCopyCollectionMenu({});
 
 			// Delay for menus to get disabled
@@ -2220,6 +2399,7 @@ describe("ZoteroPane", function () {
 
 			// Right click on the parent of the copies collection
 			await zp.collectionsView.selectByID("C" + collection.id);
+			await zp.buildCollectionContextMenu();
 			zp.buildCopyCollectionMenu({});
 			// Delay for menus to get disabled
 			await Zotero.Promise.delay();
@@ -2684,6 +2864,19 @@ describe("ZoteroPane", function () {
 			// The button must stay within the items pane rather than overflowing under the item pane
 			assert.isAtMost(advButton.getBoundingClientRect().right, container.getBoundingClientRect().right,
 				"Advanced Search button's right edge is within the items pane");
+		});
+	});
+	
+	describe("#serializePersist()", function () {
+		afterEach(function () {
+			Zotero.Prefs.clear('pane.persist');
+		});
+		
+		it("should keep the library view's saved layout when the window has no library view", function () {
+			Zotero.Prefs.set('pane.persist', JSON.stringify({ 'zotero-collections-pane': { width: '321' } }));
+			zp.serializePersist(null);
+			let values = JSON.parse(Zotero.Prefs.get('pane.persist'));
+			assert.deepEqual(values['zotero-collections-pane'], { width: '321' });
 		});
 	});
 })

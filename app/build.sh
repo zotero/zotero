@@ -427,6 +427,16 @@ echo "" >> $prefs_file
 
 rm -rf defaults-z
 
+# Update the OneCRL list applied by CertRevocations at startup
+if [ $quick_build -eq 0 ]; then
+	"$CALLDIR/scripts/fetch_onecrl" defaults/settings/security-state/onecrl.json
+fi
+
+# Replace the built-in plugin blocklist with the published one
+if [ $quick_build -eq 0 ]; then
+	"$CALLDIR/scripts/fetch_plugin_blocklist" resource/schema/plugin-blocklist/blocked-plugins.json
+fi
+
 # Platform-specific prefs
 if [ $BUILD_MAC == 1 ]; then
 	perl -pi -e 's/pref\("browser\.preferences\.instantApply", false\);/pref\("browser\.preferences\.instantApply", true);/' $prefs_file
@@ -538,7 +548,10 @@ if [ -z "$VERSION" ]; then
 	echo "Version number not found in version file"
 	exit 1
 fi
-rm version
+# Record the version in the code and in a separate resource file, so the app can detect code from
+# one build running with resources from another
+perl -pi -e "s/\{\{BUILD_VERSION}}/$VERSION/" chrome/content/zotero/xpcom/zotero.js
+mv version resource/version
 
 echo
 echo "Version: $VERSION"

@@ -863,6 +863,35 @@ describe("CollectionViewItemTree", function () {
 			assert.ok(await win.ZoteroPane.itemSelected.returnValues[1]);
 		});
 		
+		it("shouldn't add a duplicate row for a new item already shown at row 0", async function () {
+			var collection = await createDataObject('collection');
+			await select(win, collection);
+			itemsView = zp.itemsView;
+
+			var observerID = Zotero.Notifier.registerObserver(
+				{
+					notify: async (event) => {
+						if (event == 'add') {
+							await itemsView.refresh();
+						}
+					}
+				},
+				['item'],
+				'test',
+				1
+			);
+			try {
+				var item = await createDataObject('item', { collections: [collection.id] });
+			}
+			finally {
+				Zotero.Notifier.unregisterObserver(observerID);
+			}
+
+			assert.equal(itemsView.rowCount, 1);
+			assert.equal(itemsView.getRow(0).ref.id, item.id);
+			assert.sameMembers(itemsView.getSelectedItems(true), [item.id]);
+		});
+
 		it("shouldn't select a new item if skipNotifier is passed", async function () {
 			// Select existing item
 			await itemsView.selectItem(existingItemID);
@@ -935,6 +964,37 @@ describe("CollectionViewItemTree", function () {
 			var selected = itemsView.getSelectedItems();
 			assert.lengthOf(selected, 1);
 			assert.equal(selected[0].id, item.id);
+		});
+		
+		it("should only clear search and select new item in the active window", async function () {
+			var quicksearch = win.document.getElementById('zotero-tb-search');
+			var win2 = await loadZoteroPane();
+			try {
+				sinon.stub(Zotero, 'getActiveZoteroPane').returns(win2.ZoteroPane);
+
+				var searchString = Zotero.Items.get(existingItemID).getField('title');
+				quicksearch.searchTextbox.value = searchString;
+				quicksearch.doCommand();
+				await itemsView._refreshPromise;
+				await itemsView.selectItem(existingItemID);
+				
+				var item = await createDataObject('item', { title: Zotero.Utilities.randomString() });
+				
+				// The inactive window keeps its search and selection
+				assert.equal(quicksearch.value, searchString);
+				assert.isFalse(itemsView.getRowIndexByID(item.id));
+				assert.sameMembers(itemsView.getSelectedItems(true), [existingItemID]);
+				
+				// The active window selects the new item
+				assert.sameMembers(win2.ZoteroPane.itemsView.getSelectedItems(true), [item.id]);
+			}
+			finally {
+				Zotero.getActiveZoteroPane.restore?.();
+				win2.close();
+				quicksearch.searchTextbox.value = '';
+				quicksearch.doCommand();
+				await itemsView._refreshPromise;
+			}
 		});
 		
 		it("shouldn't clear quicksearch if skipSelect is passed", async function () {
@@ -2208,7 +2268,7 @@ describe("CollectionViewItemTree", function () {
 			var event = { dataTransfer };
 			// On macOS, ItemTree checks modifier keys, not just the dropEffect
 			if (Zotero.isMac
-					&& dataTransfer.types.includes('application/x-moz-file')) {
+					&& dataTransfer.types.includes('Files')) {
 				switch (dataTransfer.dropEffect) {
 					case 'link':
 						event.metaKey = true;
@@ -2319,7 +2379,49 @@ describe("CollectionViewItemTree", function () {
 			
 			assert.equal(attachment.parentItemID, item2.id);
 		});
-		
+
+		it("should add items dragged from another view to the list's collection", async function () {
+			var collection = await createDataObject('collection');
+			var item1 = await createDataObject('item', { collections: [collection.id] });
+			var item2 = await createDataObject('item');
+			await selectCollection(win, collection);
+			itemsView = zp.itemsView;
+
+			var dataTransfer = {
+				dropEffect: 'copy',
+				effectAllowed: 'copyMove',
+				types: ['zotero/item'],
+				getData: function (type) {
+					if (type == 'zotero/item') {
+						return item2.id + "";
+					}
+					return "";
+				},
+				mozItemCount: 1
+			};
+			// Over a regular item, which can't take the dragged item as a child
+			var index = itemsView.getRowIndexByID(item1.id);
+			var rowEl = {
+				classList: { contains: () => false },
+				getBoundingClientRect: () => ({ y: 0, height: 100 })
+			};
+			Zotero.DragDrop.currentDragSource = cv.getRow(cv.getRowIndexByID('L' + item2.libraryID));
+			itemsView.onDragOver({
+				preventDefault: () => {},
+				stopPropagation: () => {},
+				currentTarget: rowEl,
+				target: rowEl,
+				clientY: 50,
+				dataTransfer
+			}, index);
+			assert.equal(dataTransfer.dropEffect, 'copy');
+
+			await drop(index, 0, dataTransfer);
+
+			assert.isTrue(collection.hasItem(item2.id));
+			assert.isNull(Zotero.DragDrop.currentDragSource);
+		});
+
 		it("should move a child item from last item in list to another", async function () {
 			var collection = await createDataObject('collection');
 			await waitForItemsLoad(win);
@@ -2363,7 +2465,7 @@ describe("CollectionViewItemTree", function () {
 			drop(0, -1, {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2379,6 +2481,36 @@ describe("CollectionViewItemTree", function () {
 				((await Zotero.File.getBinaryContentsAsync(path))),
 				((await Zotero.File.getBinaryContentsAsync(file)))
 			);
+		});
+		
+		it("should create top-level attachments for multiple dragged files", async function () {
+			var files = ['test.png', 'test.pdf'].map((name) => {
+				let file = getTestDataDirectory();
+				file.append(name);
+				return file;
+			});
+			
+			var promise = waitForItemEvent('add');
+			// A multi-file drag from the macOS Finder, which also includes a file URL
+			drop(0, -1, {
+				dropEffect: 'copy',
+				effectAllowed: 'copy',
+				types: ['text/x-moz-url', 'Files'],
+				mozItemCount: files.length,
+				mozGetDataAt: function (type, i) {
+					if (type == 'application/x-moz-file') {
+						return files[i];
+					}
+				},
+				getData: function (type) {
+					if (type == 'text/x-moz-url') {
+						return Zotero.File.pathToFileURI(files[0].path) + '\n' + files[0].leafName;
+					}
+				}
+			});
+			var items = Zotero.Items.get(await promise);
+			
+			assert.sameMembers(items.map(item => item.attachmentFilename), ['test.png', 'test.pdf']);
 		});
 		
 		it("should add a dragged file to all selected collections", async function () {
@@ -2401,7 +2533,7 @@ describe("CollectionViewItemTree", function () {
 			drop(0, -1, {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2436,7 +2568,7 @@ describe("CollectionViewItemTree", function () {
 			var fileDataTransfer = {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2462,7 +2594,7 @@ describe("CollectionViewItemTree", function () {
 			await group.eraseTx();
 		});
 
-		it("should allow a blank-space file drop for a mixed collection and saved-search selection regardless of order", async function () {
+		it("should reject a blank-space file drop for a mixed collection and saved-search selection", async function () {
 			var collection = await createDataObject('collection');
 			var search = await createDataObject('search');
 
@@ -2471,7 +2603,7 @@ describe("CollectionViewItemTree", function () {
 			var fileDataTransfer = {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2480,21 +2612,78 @@ describe("CollectionViewItemTree", function () {
 				}
 			};
 
-			// Select the saved search first (so it's focused), then add the collection
-			await cv.selectByID("S" + search.id);
+			// Select the collection first (so it's focused), then add the saved search
+			await cv.selectByID("C" + collection.id);
 			await waitForItemsLoad(win);
-			cv.selection.toggleSelect(cv.getRowIndexByID("C" + collection.id));
+			cv.selection.toggleSelect(cv.getRowIndexByID("S" + search.id));
 			await zp.onCollectionSelected();
 			await zp.itemsView.waitForLoad();
 			itemsView = zp.itemsView;
 
-			// Allowed even though the focused row is a search, since a selected
-			// collection can receive the file
-			assert.isTrue(itemsView.canDropCheck(-1, -1, fileDataTransfer));
+			assert.isFalse(itemsView.canDropCheck(-1, -1, fileDataTransfer));
 
 			await selectLibrary(win);
 		});
 
+		it("should create a top-level attachment when a file is dropped into blank space in Unfiled Items", async function () {
+			var userLibraryID = Zotero.Libraries.userLibraryID;
+			await zp.setVirtual(userLibraryID, 'unfiled', true, true);
+			await waitForItemsLoad(win);
+			itemsView = zp.itemsView;
+			
+			var file = getTestDataDirectory();
+			file.append('test.png');
+			var fileDataTransfer = {
+				dropEffect: 'copy',
+				effectAllowed: 'copy',
+				types: ['Files'],
+				mozItemCount: 1,
+				mozGetDataAt: function (type, i) {
+					if (type == 'application/x-moz-file' && i == 0) {
+						return file;
+					}
+				}
+			};
+			
+			assert.isTrue(itemsView.canDropCheck(-1, -1, fileDataTransfer));
+			
+			var promise = waitForItemEvent('add');
+			await drop(-1, -1, fileDataTransfer);
+			var ids = await promise;
+			var item = Zotero.Items.get(ids[0]);
+			assert.isTrue(item.isTopLevelItem());
+			assert.lengthOf(item.getCollections(), 0);
+			
+			await selectLibrary(win);
+		});
+		
+		it("should reject a blank-space file drop into views a new item doesn't belong to", async function () {
+			var userLibraryID = Zotero.Libraries.userLibraryID;
+			
+			var file = getTestDataDirectory();
+			file.append('test.png');
+			var fileDataTransfer = {
+				dropEffect: 'copy',
+				effectAllowed: 'copy',
+				types: ['Files'],
+				mozItemCount: 1,
+				mozGetDataAt: function (type, i) {
+					if (type == 'application/x-moz-file' && i == 0) {
+						return file;
+					}
+				}
+			};
+			
+			await zp.setVirtual(userLibraryID, 'duplicates', true, true);
+			await waitForItemsLoad(win);
+			assert.isFalse(zp.itemsView.canDropCheck(-1, -1, fileDataTransfer));
+			
+			await selectTrash(win);
+			assert.isFalse(zp.itemsView.canDropCheck(-1, -1, fileDataTransfer));
+			
+			await selectLibrary(win);
+		});
+		
 		it("should create a stored top-level attachment when a file URI is dragged", async function () {
 			var promise = itemsView.waitForSelect();
 			var pdfFile = getTestDataDirectory();
@@ -2588,7 +2777,7 @@ describe("CollectionViewItemTree", function () {
 			drop(0, -1, {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2644,7 +2833,7 @@ describe("CollectionViewItemTree", function () {
 			drop(0, -1, {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozGetDataAt: function (type) {
 					if (type == 'application/x-moz-file') {
 						return file;
@@ -2683,7 +2872,7 @@ describe("CollectionViewItemTree", function () {
 			drop(parentRow, 0, {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2724,7 +2913,7 @@ describe("CollectionViewItemTree", function () {
 			drop(parentRow, 0, {
 				dropEffect: 'link',
 				effectAllowed: 'link',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2765,7 +2954,7 @@ describe("CollectionViewItemTree", function () {
 			drop(parentRow, 0, {
 				dropEffect: 'link',
 				effectAllowed: 'link',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2798,7 +2987,7 @@ describe("CollectionViewItemTree", function () {
 			drop(parentRow, 0, {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2834,7 +3023,7 @@ describe("CollectionViewItemTree", function () {
 			drop(parentRow, 0, {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2866,7 +3055,7 @@ describe("CollectionViewItemTree", function () {
 			drop(parentRow, 0, {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 2,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i <= 1) {
@@ -2903,7 +3092,7 @@ describe("CollectionViewItemTree", function () {
 			let dataTransfer = {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {
@@ -2939,7 +3128,7 @@ describe("CollectionViewItemTree", function () {
 			drop(itemIndex, 0, {
 				dropEffect: 'copy',
 				effectAllowed: 'copy',
-				types: ['application/x-moz-file'],
+				types: ['Files'],
 				mozItemCount: 1,
 				mozGetDataAt: function (type, i) {
 					if (type == 'application/x-moz-file' && i == 0) {

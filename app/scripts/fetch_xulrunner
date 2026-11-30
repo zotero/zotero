@@ -239,26 +239,6 @@ function modify_omni {
 	rm -rf default-theme
 	popd
 	
-	# fcntl() is variadic, but js-ctypes declares it with a fixed third argument, which violates
-	# the ABI on every platform. It's harmless on Linux, where variadic and fixed integer
-	# arguments are passed in the same registers, but Apple's arm64 ABI passes variadic
-	# arguments on the stack, so the flag goes into a register the callee never reads and
-	# fcntl() takes it from an uninitialized stack slot instead. F_SETFD can therefore set
-	# FD_CLOFORK (bit 1, added in macOS 26) rather than FD_CLOEXEC, closing the pipe in the
-	# forked child and breaking Subprocess spawns, and F_SETFL can silently fail to set
-	# O_NONBLOCK. Since the value comes from leftover stack contents, this varies by build and
-	# call path instead of failing consistently -- don't assume it's fixed just because a given
-	# build works. This change should stay until this is fixed upstream.
-	if [[ $platform != win* ]]; then
-		replace_line 'ctypes\.int \/\* \.\.\. \*\/,' '"...",' modules/subprocess/subprocess_shared_unix.js
-		replace_line 'libc\.fcntl\(fds\[0\], LIBC\.F_SETFD, LIBC\.FD_CLOEXEC\);' 'libc.fcntl(fds[0], LIBC.F_SETFD, ctypes.int(LIBC.FD_CLOEXEC));' modules/subprocess/subprocess_unix.worker.js
-		replace_line 'libc\.fcntl\(fds\[1\], LIBC\.F_SETFD, LIBC\.FD_CLOEXEC\);' 'libc.fcntl(fds[1], LIBC.F_SETFD, ctypes.int(LIBC.FD_CLOEXEC));' modules/subprocess/subprocess_unix.worker.js
-		replace_line 'libc\.fcntl\(fds\[1\], LIBC\.F_SETFL, LIBC\.O_NONBLOCK\);' 'libc.fcntl(fds[1], LIBC.F_SETFL, ctypes.int(LIBC.O_NONBLOCK));' modules/subprocess/subprocess_unix.worker.js
-		replace_line 'libc\.fcntl\(fds\[0\], LIBC\.F_SETFL, LIBC\.O_NONBLOCK\);' 'libc.fcntl(fds[0], LIBC.F_SETFL, ctypes.int(LIBC.O_NONBLOCK));' modules/subprocess/subprocess_unix.sys.mjs
-		replace_line 'libc\.fcntl\(fds\[0\], LIBC\.F_SETFD, LIBC\.FD_CLOEXEC\);' 'libc.fcntl(fds[0], LIBC.F_SETFD, ctypes.int(LIBC.FD_CLOEXEC));' modules/subprocess/subprocess_unix.sys.mjs
-		replace_line 'libc\.fcntl\(fds\[1\], LIBC\.F_SETFD, LIBC\.FD_CLOEXEC\);' 'libc.fcntl(fds[1], LIBC.F_SETFD, ctypes.int(LIBC.FD_CLOEXEC));' modules/subprocess/subprocess_unix.sys.mjs
-	fi
-	
 	# This file loads remote-settings.sys.mjs, but if it's empty Zotero crashes
 	replace_line 'async #init\(\) \{' 'async #init() { if (true) { return; }' modules/URLQueryStrippingListService.sys.mjs
 	
@@ -329,6 +309,13 @@ function modify_omni {
 	replace_line 'targetApplications: \[appEntry\],' \
 		'targetApplications: \[appEntry\],
 		uninstall: getProperty(update, "uninstall", "boolean"),' modules/addons/AddonUpdateChecker.sys.mjs
+	
+	# Back the extension blocklist with a provider registered by Zotero.Plugins instead of the
+	# RemoteSettings blocklist, which isn't available in Zotero. Every toolkit blocklist check
+	# (install, update check, app-upgrade reconciliation) then computes an addon's state from
+	# Zotero's blocklist rather than resetting it to STATE_NOT_BLOCKED.
+	replace_line 'this.ExtensionBlocklist = ExtensionBlocklistMLBF;' 'this.ExtensionBlocklist = ZoteroExtensionBlocklist || ExtensionBlocklistMLBF;' modules/Blocklist.sys.mjs
+	cat "$APP_ROOT_DIR/assets/zoteroExtensionBlocklist.js" >> modules/Blocklist.sys.mjs
 	
 	# Prevent automatic installation of default theme
 	# (chrome/toolkit/content/mozapps/extensions/default-theme, removed above)
@@ -418,9 +405,11 @@ function modify_omni {
 	# Hide the search bar and the whole sidebar, since we only ever show plugins and the main pane
 	# is already headed "Manage Your Plugins"
 	echo '.main-search, #sidebar { display: none; }' >> $file
-	# Center the content in the window now that it isn't offset by the sidebar
-	echo '#full { grid-template-columns: 1fr; }' >> $file
-	echo '#content { max-width: calc(var(--page-main-content-width) + var(--main-margin-start)); margin-inline: auto; }' >> $file
+	# Center the content in a fixed-width column, with the same margin on both sides, so that it
+	# doesn't shrink to fit the current view, and widen it from the default to fill the window
+	echo ':root { --page-main-content-width: 900px; }' >> $file
+	echo '#full { grid-template-columns: minmax(0, calc(var(--page-main-content-width) + 2 * var(--main-margin-start))); justify-content: center; }' >> $file
+	echo '#content { padding-inline-end: var(--main-margin-start); }' >> $file
 	echo '.main-heading { margin-top: 2em; }' >> $file
 	# Hide Details/Permissions tabs in addon details so we only show details
 	echo 'addon-details > button-group { display: none !important; }' >> $file
@@ -440,8 +429,14 @@ function modify_omni {
 	# Hide unsigned-addon warning
 	replace_line 'export function isUnsignedWarningMessageDisabled\(\) \{' \
 		'export function isUnsignedWarningMessageDisabled() {if (true) return true;' $file
-	# Use our own localized string for blocked plugin notification
-	replace_line 'details-notification-hard-blocked-\$\{typeSuffix\}' 'plugins-blocked-plugin' $file
+	# Use our own localized string for blocked plugin notification, including the reason from
+	# the blocklist
+	replace_line 'const \{ STATE_BLOCKED, STATE_SOFTBLOCKED \} = Ci.nsIBlocklistService;' \
+		'const { STATE_BLOCKED, STATE_SOFTBLOCKED } = Ci.nsIBlocklistService;
+  let { Zotero } = ChromeUtils.importESModule("chrome:\/\/zotero\/content\/zotero.mjs");
+  let blockReason = Zotero.Plugins.getBlockedPluginReason(addon.id, addon.version);' $file
+	replace_line 'messageId: `details-notification-hard-blocked-\$\{typeSuffix\}`,' \
+		'messageId: blockReason ? "plugins-blocked-plugin-reason" : "plugins-blocked-plugin", messageArgs: { reason: blockReason },' $file
 	# Hide Recommendations tab in sidebar and recommendations in main pane
 	replace_line 'function isDiscoverEnabled\(\) \{' 'function isDiscoverEnabled() {return false;' $file
 
@@ -460,6 +455,15 @@ function modify_omni {
 	replace_line 'let \{ BrowserAddonUI \} = windowRoot.window;' '' $file
 	replace_line 'await BrowserAddonUI.promptRemoveExtension' 'promptRemoveExtension' $file
 
+	# Show the back button in the updates views, since there's no sidebar to get back to the plugin list
+	replace_line 'viewType !== "detail" && viewType !== "shortcuts";' \
+		'viewType !== "detail" \&\& viewType !== "shortcuts" \&\& viewType !== "updates";' \
+		chrome/toolkit/content/mozapps/extensions/components/addon-page-header.mjs
+
+	# Hide the Firefox support link in the Troubleshooting Mode warning
+	remove_line 'supportPage: "diagnose-firefox-issues-using-troubleshoot-mode",' \
+		chrome/toolkit/content/mozapps/extensions/components/global-warnings.mjs
+
 	# Customize empty-list message
 	replace_line 'createEmptyListMessage\(\) {' 'createEmptyListMessage() {
         var p = document.createElement("p");
@@ -475,6 +479,8 @@ function modify_omni {
 	replace_line 'Add-on' 'Plugin' localization/en-US/toolkit/about/aboutAddons.ftl
 	replace_line 'add-ons' 'plugins' localization/en-US/toolkit/about/aboutAddons.ftl
 	replace_line 'Select add-on to install' 'Select plugin to install' localization/en-US/toolkit/about/aboutAddons.ftl
+	replace_line 'All plugins have been disabled by Troubleshoot Mode\.' \
+		'All plugins were disabled at startup by Troubleshooting Mode.' localization/en-US/toolkit/about/aboutAddons.ftl
 	
 	replace_line 'pref\("extensions.htmlaboutaddons.recommendations.enabled".+' 'pref("extensions.htmlaboutaddons.recommendations.enabled", false);' greprefs.js
 	

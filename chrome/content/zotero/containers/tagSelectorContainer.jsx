@@ -44,7 +44,9 @@ const defaults = {
 // first n tags will be measured using DOM method for more accurate measurment (at the cost of performance)
 const FORCE_DOM_TAGS_FOR_COUNT = 200;
 
-Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
+// The class closes over this window's React and DOM globals, so each window initializes
+// its tag selector from its own copy.
+window.TagSelectorContainer = class TagSelectorContainer extends React.PureComponent {
 	constructor(props) {
 		super(props);
 		this._notifierID = Zotero.Notifier.registerObserver(
@@ -245,11 +247,12 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 			return;
 		}
 		
-		// Ignore anything other than deletes in duplicates view
+		// Ignore anything other than deletes and restores in duplicates view
 		if (this.collectionTreeRows?.[0]?.isDuplicates()) {
 			switch (event) {
 				case 'delete':
 				case 'trash':
+				case 'restore':
 					break;
 				
 				default:
@@ -257,8 +260,8 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 			}
 		}
 		
-		// Ignore item events other than 'trash'
-		if (type == 'item' && event != 'trash') {
+		// Ignore item events other than 'trash' and 'restore'
+		if (type == 'item' && event != 'trash' && event != 'restore') {
 			return;
 		}
 		
@@ -447,7 +450,7 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 	}
 	
 	getContainerDimensions() {
-		var container = document.getElementById(this.props.container);
+		var container = this.props.container;
 		return {
 			width: container.clientWidth,
 			height: container.clientHeight
@@ -465,7 +468,7 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 		elem.className = 'tag-selector-item';
 		elem.style.position = 'absolute';
 		elem.style.opacity = 0;
-		var container = document.getElementById(this.props.container);
+		var container = this.props.container;
 		container.appendChild(elem);
 		var style = window.getComputedStyle(elem);
 		var props = {
@@ -512,7 +515,7 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 				this.divMeasure.style.position = 'absolute';
 				this.divMeasure.style.top = '-9999px';
 				this.divMeasure.whiteSpace = 'nowrap';
-				document.querySelector('#zotero-tag-selector').appendChild(this.divMeasure);
+				this.props.element.appendChild(this.divMeasure);
 			}
 
 			this.divMeasure.style.font = font;
@@ -524,7 +527,11 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 			// re-use canvas object for better performance
 			var canvas = this.canvas || (this.canvas = document.createElement("canvas"));
 			var context = canvas.getContext("2d");
-			context.font = font;
+			// Setting the font parses it, so only set it when it changes
+			if (this.canvasFont !== font) {
+				context.font = font;
+				this.canvasFont = font;
+			}
 			var metrics = context.measureText(text);
 			width = metrics.width;
 		}
@@ -628,6 +635,7 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 		// Zotero.debug(`Prepared ${tags.length} tags in ${new Date() - d} ms`);
 		return <TagSelector
 			tags={tags}
+			label={this.props.element.getAttribute('label') || ''}
 			searchBoxRef={this.searchBoxRef}
 			tagListRef={this.tagListRef}
 			searchString={this.state.searchString}
@@ -767,8 +775,31 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 		return this.selectedTags;
 	}
 
+	/**
+	 * Set the selected tags without filtering the items list
+	 *
+	 * @param {Set|Array} tags
+	 */
+	setTagSelection(tags) {
+		this.selectedTags = new Set(tags);
+	}
+
 	clearTagSelection() {
 		this.selectedTags = new Set();
+	}
+
+	/**
+	 * Apply the current values of the shared tag selector prefs, which another tag selector
+	 * may have changed
+	 */
+	async adoptPrefs() {
+		let showAutomatic = Zotero.Prefs.get('tagSelector.showAutomatic');
+		let displayAllTags = Zotero.Prefs.get('tagSelector.displayAllTags');
+		if (showAutomatic == this.state.showAutomatic && displayAllTags == this.displayAllTags) {
+			return;
+		}
+		this.displayAllTags = displayAllTags;
+		this.setState({ showAutomatic, ...(await this.getTagsAndScope()) });
 	}
 	
 	async openColorPickerWindow() {
@@ -968,11 +999,16 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 		return this.state.showAutomatic;
 	}
 	
+	get searchString() {
+		return this.state.searchString;
+	}
+	
 	static async init(domEl, opts) {
 		var ref;
 		await new Promise((resolve) => {
 			let root = ReactDOM.createRoot(domEl);
 			opts.root = root;
+			opts.element = domEl;
 			root.render(<TagSelectorContainer ref={(c) => {
 				ref = c;
 				resolve();
@@ -992,7 +1028,8 @@ Zotero.TagSelector = class TagSelectorContainer extends React.PureComponent {
 	}
 	
 	static propTypes = {
-		container: PropTypes.string.isRequired,
+		container: PropTypes.object.isRequired,
+		element: PropTypes.object.isRequired,
 		onSelection: PropTypes.func.isRequired,
 		root: PropTypes.object,
 	};

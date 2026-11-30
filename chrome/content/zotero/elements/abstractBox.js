@@ -120,12 +120,12 @@
 			Zotero.Notifier.unregisterObserver(this._notifierID);
 		}
 
-		notify(action, type, ids) {
+		notify(action, type, ids, extraData) {
 			if (action == 'modify' && this.item && ids.includes(this.item.id)) {
 				this._forceRenderAll();
 			}
 			if (action === 'select' && type === 'tab' && ids.length > 0) {
-				this._handleTabSelect(ids[0]);
+				this._handleTabSelect(ids[0], extraData);
 			}
 		}
 		
@@ -261,9 +261,7 @@
 				// dynamically create a browser element to avoid spawning a process for every tab (#4530)
 				this._feedAbstractBrowser = document.createXULElement("browser");
 				this._feedAbstractBrowser.setAttribute("type", "content");
-				// fx128: about:blank no longer displays content when loaded remotely
-				// TODO: See if we can make this remote again
-				this._feedAbstractBrowser.setAttribute("remote", "false");
+				this._feedAbstractBrowser.setAttribute("remote", "true");
 				this._feedAbstractBrowser.setAttribute("maychangeremoteness", "true");
 				this._feedAbstractBrowser.setAttribute("messagemanagergroup", "feedAbstract");
 				this.querySelector('.body').appendChild(this._feedAbstractBrowser);
@@ -304,8 +302,9 @@
 			this.save();
 		};
 
-		_handleTabSelect = (tabID) => {
-			if (!this.tabID || typeof Zotero_Tabs === 'undefined') {
+		_handleTabSelect = (tabID, extraData) => {
+			if (!this.tabID || typeof Zotero_Tabs === 'undefined'
+					|| !Zotero_Tabs.isOwnTabEvent(extraData, tabID)) {
 				return;
 			}
 			if (tabID !== this.tabID) {

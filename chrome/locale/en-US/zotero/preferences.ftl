@@ -24,7 +24,10 @@ preferences-reader-open-in-new-window =
     .label = Open files in new windows instead of tabs
 preferences-reader-auto-disable-tool =
     .label = Turn off note, text, and image annotation tools after each use
-preferences-reader-ebook-font = Ebook font:
+
+preferences-ebooks-reading-mode-title = Ebooks and Reading Mode
+preferences-ebooks-reading-mode-note = Additional appearance options can be set for each document within the reader.
+preferences-ebooks-reading-mode-font = Font:
 preferences-reader-ebook-hyphenate =
     .label = Enable automatic hyphenation
 
@@ -37,7 +40,6 @@ preferences-read-aloud-highlight-granularity-sentence =
 preferences-read-aloud-highlight-granularity-word =
     .label = word
 
-preferences-note-title = Notes
 preferences-note-open-in-new-window =
     .label = Open notes in new windows instead of tabs
 
@@ -53,6 +55,12 @@ preferences-item-pane-header = Item Pane Header:
 preferences-item-pane-header-style = Header Citation Style:
 preferences-item-pane-header-locale = Header Language:
 preferences-item-pane-header-missing-style = Missing style: <{ $shortName }>
+
+preferences-tabs-and-windows-title = Tabs and Windows
+preferences-new-library-tab-target = Open new library tabs to
+preferences-new-library-tab-target-last =
+    .label = last opened collection
+preferences-show-reader-tabs-as = Show reader tabs as
 
 preferences-locate-library-lookup-intro = Library Lookup can find a resource online using your library’s OpenURL resolver.
 preferences-locate-resolver = Resolver:

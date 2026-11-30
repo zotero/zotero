@@ -64,6 +64,8 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		dragAndDrop: PropTypes.bool,
 		filterLibraryIDs: PropTypes.array,
 		hideSources: PropTypes.array,
+		// DOM id of the tree
+		id: PropTypes.string,
 		multiSelect: PropTypes.bool,
 		onContextMenu: PropTypes.func,
 	};
@@ -74,7 +76,7 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 
 		this.type = 'collection';
 		this.name = "CollectionTree";
-		this.id = "collection-tree";
+		this.id = props.id || "collection-tree";
 		this._rows = [];
 		this._rowMap = {};
 		this._highlightedRows = new Set();
@@ -174,12 +176,17 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		var libraryID = treeRow?.ref?.libraryID;
 		if (!libraryID) return true;
 
+		// +/- apply to the libraries of all selected rows, plus the focused row's library
+		let libraryIDs = this.getSelectedLibraryIDs();
+		if (!libraryIDs.includes(libraryID)) {
+			libraryIDs.push(libraryID);
+		}
 		if (event.key == '+' && !(event.ctrlKey || event.altKey || event.metaKey)) {
-			this.expandLibrary(libraryID, true);
+			this.expandLibrary(libraryIDs, true);
 		}
 		else if (event.key == '-' && !(event.shiftKey || event.ctrlKey
 				|| event.altKey || event.metaKey)) {
-			this.collapseLibrary(libraryID);
+			this.collapseLibrary(libraryIDs);
 		}
 		else if ((event.key == 'Backspace' && Zotero.isMac) || event.key == 'Delete') {
 			var deleteItems = event.metaKey || (!Zotero.isMac && event.shiftKey);
@@ -298,7 +305,6 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		treeRow.ref.name = treeRow.editingName;
 		delete treeRow.editingName;
 		await treeRow.ref.saveTx({ undoAction: 'undo-action-rename-collection' });
-		window.Zotero_Tabs.rename("zotero-pane", treeRow.ref.name);
 	}
 	
 	startEditing = (treeRow) => {
@@ -454,7 +460,8 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 
 		// Drag-and-drop stuff
 		if (this.props.dragAndDrop) {
-			div.setAttribute('draggable', treeRow != this._editing);
+			div.setAttribute('draggable', treeRow != this._editing
+				&& (treeRow.isCollection() || treeRow.isSearch()));
 		}
 		if (!oldDiv) {
 			if (this.props.dragAndDrop) {
@@ -507,6 +514,8 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 				requireSelection: true,
 
 				onItemContextMenu: (...args) => this.props.onContextMenu && this.props.onContextMenu(...args),
+				// A context menu on an unselected row applies to that row without selecting it
+				skipContextMenuSelection: true,
 
 				onKeyDown: this.handleKeyDown,
 				onActivate: (...args) => (this.props.onActivate ? this.props.onActivate(...args) : this.handleActivate(...args)),
@@ -624,6 +633,8 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 				}
 			}
 		} catch (e) {
+			// Ignore errors from a tree torn down while it refreshes
+			if (this._uninitialized || !this.domEl.isConnected) return;
 			Zotero.logError(e);
 			window.ZoteroPane.displayErrorMessage();
 		}
@@ -639,31 +650,47 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		this.tree.invalidate();
 	}
 	
-	async selectByID(id, ensureRowVisible = true) {
-		var type = id[0];
-		id = parseInt(('' + id).substr(1));
+	/**
+	 * Expand the tree as necessary to show a row
+	 *
+	 * @param {String} id - A collection tree row id
+	 * @return {Promise<Integer|false>} - The row index, or false if the row isn't in the tree
+	 */
+	async _expandToID(id) {
+		var objectID = parseInt(('' + id).substr(1));
 		
-		switch (type) {
-		case 'L':
-			return this.selectLibrary(id);
-		
-		case 'C':
-			await this.expandToCollection(id);
-			break;
-		
-		case 'S':
-			var search = await Zotero.Searches.getAsync(id);
-			await this.expandLibrary(search.libraryID);
-			break;
-		
-		case 'D':
-		case 'U':
-		case 'T':
-			await this.expandLibrary(id);
-			break;
+		switch (id[0]) {
+			case 'C':
+				await this.expandToCollection(objectID);
+				break;
+			
+			case 'S': {
+				let search = await Zotero.Searches.getAsync(objectID);
+				if (search) {
+					await this.expandLibrary(search.libraryID);
+				}
+				break;
+			}
+			
+			case 'D':
+			case 'U':
+			case 'T':
+			case 'Y':
+			case 'R':
+			case 'P':
+				await this.expandLibrary(objectID);
+				break;
 		}
 		
-		var row = this.getRowIndexByID(type + id);
+		return this.getRowIndexByID(id);
+	}
+	
+	async selectByID(id, ensureRowVisible = true) {
+		if (id[0] == 'L') {
+			return this.selectLibrary(parseInt(('' + id).substr(1)));
+		}
+		
+		var row = await this._expandToID(id);
 		if (row === false) {
 			return false;
 		}
@@ -673,6 +700,77 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		await this.selectWait(row);
 		
 		return true;
+	}
+	
+	/**
+	 * Reapply a saved selection, expanding the tree as necessary
+	 *
+	 * @param {String[]} ids - Collection tree row ids
+	 * @param {Object} [options]
+	 * @param {String} [options.focusedID] - The row to focus, if it's among the selected rows
+	 * @param {Number} [options.scrollTop] - Scroll position to restore before making the
+	 *     focused row visible
+	 * @return {Promise<Boolean>} - True if at least one row was selected
+	 */
+	async restoreSelection(ids, { focusedID, scrollTop } = {}) {
+		var indexes = [];
+		for (let id of ids || []) {
+			let index = await this._expandToID(id);
+			if (index !== false && !indexes.includes(index)) {
+				indexes.push(index);
+			}
+		}
+		if (!indexes.length) {
+			return false;
+		}
+		indexes.sort((a, b) => a - b);
+		
+		var focusedIndex = focusedID ? this.getRowIndexByID(focusedID) : false;
+		if (focusedIndex === false || !indexes.includes(focusedIndex)) {
+			focusedIndex = indexes[0];
+		}
+		
+		var promise = this.waitForSelect();
+		var unsuppress = false;
+		if (!this.selection.selectEventsSuppressed) {
+			unsuppress = this.selection.selectEventsSuppressed = true;
+		}
+		try {
+			this.selection.select(indexes[0]);
+			for (let index of indexes.slice(1)) {
+				this.selection.toggleSelect(index);
+			}
+			this.selection.focused = focusedIndex;
+			this.selection.pivot = focusedIndex;
+		}
+		finally {
+			if (unsuppress) {
+				this.selection.selectEventsSuppressed = false;
+			}
+		}
+		
+		if (typeof scrollTop == 'number') {
+			let collectionTable = this.domEl.querySelector('.virtualized-table');
+			if (collectionTable) {
+				collectionTable.scrollTop = scrollTop;
+			}
+		}
+		this.ensureRowIsVisible(focusedIndex);
+		
+		if (unsuppress) {
+			await promise;
+		}
+		return true;
+	}
+	
+	/**
+	 * Get the current scroll position, for passing to restoreSelection()
+	 *
+	 * @return {Number}
+	 */
+	getScrollPosition() {
+		let collectionTable = this.domEl.querySelector('.virtualized-table');
+		return collectionTable ? collectionTable.scrollTop : 0;
 	}
 	
 	/**
@@ -1026,7 +1124,10 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		else if(action == 'add')
 		{
 			// skipSelect isn't necessary if more than one object
-			let selectRow = ids.length == 1 && (!extraData[ids[0]] || !extraData[ids[0]].skipSelect);
+			let selectRow = ids.length == 1
+				&& (!extraData[ids[0]] || !extraData[ids[0]].skipSelect)
+				// Only the active window selects a new row
+				&& Zotero.getActiveZoteroPane()?.collectionsView == this;
 			
 			for (let id of ids) {
 				switch (type) {
@@ -1192,22 +1293,29 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 	}
 
 	/**
-	 * @param {Integer} libraryID
+	 * @param {Integer|Integer[]} libraryIDs
 	 * @param {Boolean} [recursive=false] - Expand all collections and subcollections
 	 */
-	async expandLibrary(libraryID, recursive) {
-		var row = this._rowMap['L' + libraryID];
-		if (row === undefined) {
+	async expandLibrary(libraryIDs, recursive) {
+		if (!Array.isArray(libraryIDs)) {
+			libraryIDs = [libraryIDs];
+		}
+		libraryIDs = libraryIDs.filter(id => this._rowMap['L' + id] !== undefined);
+		if (!libraryIDs.length) {
 			return false;
 		}
-		if (!this.isContainerOpen(row)) {
-			await this.toggleOpenState(row);
-		}
 		
-		if (recursive) {
-			for (let i = row; i < this._rows.length && this.getRow(i).ref.libraryID == libraryID; i++) {
-				if (this.isContainer(i) && !this.isContainerOpen(i)) {
-					await this.toggleOpenState(i);
+		for (let libraryID of libraryIDs) {
+			let row = this._rowMap['L' + libraryID];
+			if (!this.isContainerOpen(row)) {
+				await this.toggleOpenState(row);
+			}
+			
+			if (recursive) {
+				for (let i = row; i < this._rows.length && this.getRow(i).ref.libraryID == libraryID; i++) {
+					if (this.isContainer(i) && !this.isContainerOpen(i)) {
+						await this.toggleOpenState(i);
+					}
 				}
 			}
 		}
@@ -1217,33 +1325,54 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		return true;
 	}
 	
-	collapseLibrary(libraryID) {
-		var row = this._rowMap['L' + libraryID];
-		if (row === undefined) {
+	/**
+	 * Collapse libraries and all their collections, and select the collapsed libraries
+	 *
+	 * @param {Integer|Integer[]} libraryIDs
+	 */
+	collapseLibrary(libraryIDs) {
+		if (!Array.isArray(libraryIDs)) {
+			libraryIDs = [libraryIDs];
+		}
+		libraryIDs = libraryIDs.filter(id => this._rowMap['L' + id] !== undefined);
+		if (!libraryIDs.length) {
 			return false;
 		}
 		
 		var closed = [];
-		var found = false;
-		for (let i = this._rows.length - 1; i >= row; i--) {
-			let treeRow = this.getRow(i);
-			if (treeRow.ref.libraryID !== libraryID) {
-				// Once we've moved beyond the original library, stop looking
-				if (found) {
-					break;
-				}
-				continue;
+		for (let libraryID of libraryIDs) {
+			let row = this._rowMap['L' + libraryID];
+			let lastRow = row;
+			while (lastRow + 1 < this._rows.length
+					&& this.getRow(lastRow + 1).ref.libraryID === libraryID) {
+				lastRow++;
 			}
-			found = true;
-			
-			if (this.isContainer(i) && this.isContainerOpen(i)) {
-				closed.push(treeRow.id);
-				this._closeContainer(i);
+			// Close bottom-up, so that nested containers are closed (and recorded in `closed`)
+			// before closing their parent removes them from the tree
+			for (let i = lastRow; i >= row; i--) {
+				let treeRow = this.getRow(i);
+				if (this.isContainer(i) && this.isContainerOpen(i)) {
+					closed.push(treeRow.id);
+					this._closeContainer(i);
+				}
 			}
 		}
 		
-		// Select the collapsed library
-		this.selection.select(row);
+		// Select the collapsed libraries, keeping focus on the focused row's library if collapsed
+		var rows = libraryIDs.map(id => this._rowMap['L' + id]);
+		var focusedLibraryID = this.getRow(this.selection.focused)?.ref?.libraryID;
+		var focusedRow = libraryIDs.includes(focusedLibraryID)
+			? this._rowMap['L' + focusedLibraryID]
+			: rows[rows.length - 1];
+		this.selection.selectEventsSuppressed = true;
+		this.selection.clearSelection();
+		for (let row of rows) {
+			this.selection.toggleSelect(row);
+		}
+		this.selection.focused = focusedRow;
+		this.selection.pivot = focusedRow;
+		this.tree.scrollToRow(focusedRow);
+		this.selection.selectEventsSuppressed = false;
 		
 		// We have to manually delete closed rows from the container state object, because otherwise
 		// _saveOpenStates() wouldn't see any of the rows under the library (since the library is now
@@ -1302,7 +1431,16 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		let treeViewID = types[type] + libraryID;
 		
 		Zotero.Prefs.setVirtualCollectionStateForLibrary(libraryID, type, show);
-		
+
+		for (let win of Zotero.getMainWindows()) {
+			for (let view of win.ZoteroPane.libraryViews) {
+				if (view.loaded && view.collectionsView && view.collectionsView !== this) {
+					view.collectionsView.updateVirtualCollection(treeViewID)
+						.catch(e => Zotero.logError(e));
+				}
+			}
+		}
+
 		var promise = this.waitForSelect();
 		var selectedRow = this.selection.focused;
 		var selectedRowID = this.getRow(selectedRow).id;
@@ -1321,18 +1459,39 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 			await this.selectWait(this.selection.focused);
 		}
 		this.selection.selectEventsSuppressed = false;
-		
+
 		return promise;
+	}
+
+	/**
+	 * Show or hide a virtual collection toggled in another tree, keeping this tree's selection
+	 *
+	 * @param {String} treeViewID
+	 * @return {Promise}
+	 */
+	async updateVirtualCollection(treeViewID) {
+		var selectedIDs = [...this.selection.selected].map(index => this.getRow(index)?.id);
+		var focusedID = this.getRow(this.selection.focused)?.id;
+		var scrollTop = this.getScrollPosition();
+
+		// refresh() suppresses select events, so the rows are reselected before the items view
+		// sees the selection
+		await this.refresh();
+		if (!await this.restoreSelection(selectedIDs, { focusedID, scrollTop })) {
+			this.selection.select(this.getRowIndexByID('L' + treeViewID.substr(1)));
+		}
+		this.tree.invalidate();
+		this.selection.selectEventsSuppressed = false;
 	}
 
 	/**
 	 * Deletes the selected collection and optionally items within it
 	 *
 	 * @param deleteItems[boolean] Whether items contained in the collection should be removed
+	 * @param {CollectionTreeRow[]} [treeRows] - Rows to delete instead of the selected rows
 	 * @returns {Promise<void>}
 	 */
-	async deleteSelection(deleteItems) {
-		let treeRows = this.getSelectedRows();
+	async deleteSelection(deleteItems, treeRows = this.getSelectedRows()) {
 		// Feeds must be erased outside a transaction since Feed.erase()
 		// starts its own transaction internally
 		let feeds = treeRows.filter(r => r.isFeed());
@@ -1560,8 +1719,8 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 			event.dataTransfer.effectAllowed = 'copyMove';
 		}
 		
-		let rows = this.getSelectedRows();
-		// Ignore drag if all selected rows aren't the same type
+		let rows = this._dragIndices.map(i => this.getRow(i));
+		// Ignore drag if all dragged rows aren't the same type
 		if (!rows.every(o => o.type == rows[0].type)) {
 			return;
 		}
@@ -1601,7 +1760,8 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 						// if the dragged over row is still the same after delay, expand it
 						if (!this.isContainerOpen(index) && this._dragoverRow == index) {
 							this._flashingRow = index;
-							this.tree.invalidateRow(index);
+							// Update in place, as in _setDropRow()
+							this.tree.getRowElement(index)?.classList.add('flashing');
 							// wait for the flashing to finish and then expand the container
 							await Zotero.Promise.delay(300); // 0.2s CSS animation length * 1.5 runs
 							this._flashingRow = null;
@@ -1688,7 +1848,7 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 				// And everything else is a move
 				this.setDropEffect(event, "move");
 			}
-			else if (event.dataTransfer.types.includes("application/x-moz-file")) {
+			else if (event.dataTransfer.types.includes("Files")) {
 				// As of Aug. 2013 nightlies:
 				//
 				// - Setting the dropEffect only works on Linux and OS X.
@@ -1717,15 +1877,9 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 			}
 			return false;
 		} finally {
-			let prevDropRow = this._dropRow;
-			if (event.dataTransfer.dropEffect != 'none') {
-				this._dropRow = index;
-			} else {
-				this._dropRow = null;
-			}
-			if (prevDropRow != this._dropRow || previousOrientation != Zotero.DragDrop.currentOrientation) {
-				typeof prevDropRow == 'number' && this.tree.invalidateRow(prevDropRow);
-				this.tree.invalidateRow(index);
+			let dropRow = event.dataTransfer.dropEffect != 'none' ? index : null;
+			if (dropRow != this._dropRow || previousOrientation != Zotero.DragDrop.currentOrientation) {
+				this._setDropRow(dropRow);
 			}
 		}
 	}
@@ -1740,10 +1894,8 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 	
 	onDragLeave = (e) => {
 		if (!e.currentTarget.classList.contains('row')) return;
-		let dropRow = this._dropRow;
-		this._dropRow = null;
 		this._dragoverRow = null;
-		this.tree.invalidateRow(dropRow);
+		this._clearDropIndicator();
 	}
 
 	// when something is dragged over the container rows, they may be expanded.
@@ -1761,10 +1913,16 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 	};
 
 	canDropCheck = (row, orient, dataTransfer) => {
-		const treeRow = this.getRow(row);
 		// TEMP
 		Zotero.debug("Row is " + row + "; orient is " + orient);
-		
+		return this.canDropOnTreeRow(this.getRow(row), orient, dataTransfer);
+	};
+	
+	/**
+	 * Whether the dragged objects can be dropped on a collection tree row, which doesn't need
+	 * to be visible in this tree
+	 */
+	canDropOnTreeRow = (treeRow, orient, dataTransfer) => {
 		var dragData = Zotero.DragDrop.getDataFromDataTransfer(dataTransfer);
 		if (!dragData) {
 			Zotero.debug("No drag data");
@@ -1932,7 +2090,10 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 	
 	async canDropCheckAsync(row, orient, dataTransfer) {
 		//Zotero.debug("Row is " + row + "; orient is " + orient);
-		
+		return this.canDropOnTreeRowAsync(this.getRow(row), orient, dataTransfer);
+	}
+	
+	async canDropOnTreeRowAsync(treeRow, orient, dataTransfer) {
 		var dragData = Zotero.DragDrop.getDataFromDataTransfer(dataTransfer);
 		if (!dragData) {
 			Zotero.debug("No drag data");
@@ -1942,8 +2103,6 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		var data = dragData.data;
 		
 		if (orient == 0) {
-			var treeRow = this.getRow(row); //the collection we are dragging over
-			
 			if (dataType == 'zotero/item' && treeRow.isBucket()) {
 				return true;
 			}
@@ -2307,6 +2466,15 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 				|| !(await this.canDropCheckAsync(row, orient, dataTransfer))) {
 			return false;
 		}
+		await this.dropOnTreeRow(event, treeRow, dropEffect);
+	}
+	
+	/**
+	 * Drop the dragged objects on a collection tree row, which doesn't need to be visible in
+	 * this tree
+	 */
+	async dropOnTreeRow(event, targetTreeRow, dropEffect) {
+		var dataTransfer = event.dataTransfer;
 		var dragData = Zotero.DragDrop.getDataFromDataTransfer(dataTransfer);
 		if (!dragData) {
 			Zotero.debug("No drag data");
@@ -2315,7 +2483,6 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 		var dataType = dragData.dataType;
 		var data = dragData.data;
 		var sourceTreeRow = Zotero.DragDrop.getDragSource(dataTransfer);
-		var targetTreeRow = treeRow;
 		
 		var copyOptions = {
 			tags: Zotero.Prefs.get('groups.copyTags'),
@@ -2384,6 +2551,10 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 						await droppedCollection.save({ undoAction: 'undo-action-move-collection' });
 					}
 				});
+				// Reveal the moved collections in their new location
+				for (let droppedCollection of droppedCollections) {
+					await this.expandToCollection(droppedCollection.id);
+				}
 			}
 		}
 		else if (dataType == 'zotero/item') {
@@ -2410,7 +2581,7 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 				let promises = [];
 				for (let item of items) {
 					// No transaction, because most time is spent traversing urls
-					promises.push(item.translate(targetLibraryID, targetCollectionID))
+					promises.push(item.translate(targetLibraryID, targetCollectionID, { window }));
 				}
 				return Zotero.Promise.all(promises);	
 			}
@@ -2879,7 +3050,7 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 	 * @param {Bool} focusTree - Focus the collection tree after the filtering is complete
 	 */
 	async setFilter(filterText, focusTree = false) {
-		let collectionTable = document.getElementById("collection-tree").firstElementChild;
+		let collectionTable = this.domEl.querySelector(`#${this.id}`).firstElementChild;
 		let isEmpty = this._isFilterEmpty();
 		let willBeEmpty = filterText.length == 0;
 		this._filter = Zotero.Utilities.Internal.normalizeForSearch(filterText);
@@ -2995,14 +3166,16 @@ var CollectionTree = class CollectionTree extends LibraryTree {
 	}
 
 	clearFilter() {
+		let libraryView = this.domEl.closest('library-view');
+		let collectionsSearchField = libraryView.getElement('zotero-collections-search');
 		// Clear the search field
 		if (collectionsSearchField.value.length) {
 			collectionsSearchField.value = '';
-			ZoteroPane.handleCollectionSearchInput();
+			libraryView.handleCollectionSearchInput();
 			return null;
 		}
 		// If the search field is empty, focus the collection tree
-		return document.getElementById('collection-tree');
+		return libraryView.getElement(this.id);
 	}
 
 	/**

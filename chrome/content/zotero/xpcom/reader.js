@@ -40,15 +40,38 @@ const ARRAYBUFFER_MAX_LENGTH = Services.appinfo.is64Bit
 	? Math.pow(2, 33)
 	: Math.pow(2, 32) - 1;
 
+const READER_STATE_FILE_NAME = '.zotero-reader-state';
 const READ_ALOUD_ENABLED_VOICES_PATH = PathUtils.join(Zotero.Profile.dir, 'readAloudEnabledVoices.json');
 const READ_ALOUD_VOICE_DEFAULTS_PATH = PathUtils.join(Zotero.Profile.dir, 'readAloudVoiceDefaults.json');
 
 // Whether the Read Aloud audio cache has been pruned of stale versions this session
 let readAloudCachePruned = false;
 
+/**
+ * Return the custom reader themes from the synced setting
+ *
+ * Plugins can write to the setting, and the reader fails to load if the value isn't an array.
+ *
+ * @return {Object[]}
+ */
+function getCustomThemes() {
+	let customThemes = Zotero.SyncedSettings.get(Zotero.Libraries.userLibraryID, 'readerCustomThemes');
+	return Array.isArray(customThemes) ? customThemes : [];
+}
+
+// Fluent messages for the undoable actions the reader reports
+const UNDO_ACTIONS = {
+	'add-annotations': 'undo-action-add-annotation',
+	'update-annotations': 'undo-action-edit-annotation',
+	'delete-annotations': 'undo-action-delete-annotation',
+	'convert-annotations': 'undo-action-convert-annotation',
+	'merge-annotations': 'undo-action-merge-annotations',
+};
+const UNDO_ACTION_FALLBACK = 'undo-action-edit-annotation';
+
 class ReaderInstance {
 	constructor(options) {
-		this.stateFileName = '.zotero-reader-state';
+		this.stateFileName = READER_STATE_FILE_NAME;
 		this.annotationItemIDs = [];
 		this._item = options.item;
 		this._instanceID = Zotero.Utilities.randomString();
@@ -67,6 +90,8 @@ class ReaderInstance {
 		this._pendingWriteStateTimeout = null;
 		this._pendingWriteStateFunction = null;
 		this._readAloudGuidancePanel = null;
+		this._primaryViewState = null;
+		this._lastSecondaryPageIndex = null;
 
 		this._type = this._item.attachmentReaderType;
 		if (!this._type) {
@@ -104,15 +129,63 @@ class ReaderInstance {
 		return this._type;
 	}
 
+	/**
+	 * The main window this reader belongs to, or the most recent one for a reader window
+	 *
+	 * @return {ChromeWindow|null}
+	 */
+	_getMainWindow() {
+		return this._window?.ZoteroPane ? this._window : Zotero.getMainWindow();
+	}
+	
+	/**
+	 * The window a library action should go to -- this reader's window if it has a library
+	 * view, or the most recent window that does
+	 *
+	 * @return {ChromeWindow|null}
+	 */
+	_getLibraryWindow() {
+		return this._window?.ZoteroPane?.libraryView ? this._window : Zotero.getMainWindow();
+	}
+	
 	async focus() {
 		await this._waitForReader();
-		this._iframeWindow.focus();
+		Zotero.Utilities.Internal.focusIframeWindow(this._iframeWindow);
 		this._internalReader?.focus();
 	}
 
 	getSecondViewState() {
 		let state = this._iframeWindow?.wrappedJSObject?.getSecondViewState?.();
 		return state ? JSON.parse(JSON.stringify(state)) : undefined;
+	}
+	
+	/**
+	 * This reader's own primary view state, which the attachment's saved state only matches
+	 * until another reader for the attachment saves its own
+	 *
+	 * @return {Object|undefined}
+	 */
+	getPrimaryViewState() {
+		return this._primaryViewState ? JSON.parse(JSON.stringify(this._primaryViewState)) : undefined;
+	}
+
+	/**
+	 * Get the page currently displayed in the active view, as shown in the reader's toolbar.
+	 *
+	 * @returns {String|null} - Page, or null if the reader has no pages.
+	 */
+	getCurrentPage() {
+		let state = this._internalReader?._state;
+		if (!state) return null;
+		let stats = state.primary ? state.primaryViewStats : state.secondaryViewStats;
+		if (!stats || stats.pageIndex === undefined) return null;
+		if (this._type === 'pdf') {
+			return stats.pageLabel || String(stats.pageIndex + 1);
+		}
+		if (this._type === 'epub' && stats.usePhysicalPageNumbers) {
+			return stats.pageLabel || null;
+		}
+		return null;
 	}
 
 	async migrateMendeleyColors(libraryID, annotations) {
@@ -181,6 +254,7 @@ class ReaderInstance {
 
 		this.annotationItemIDs = annotationItems.map(x => x.id);
 		state = state || (await this._getState());
+		this._primaryViewState = state;
 
 
 		await this._waitForReader();
@@ -251,7 +325,7 @@ class ReaderInstance {
 			ftl,
 			showAnnotations: true,
 			textSelectionAnnotationMode: Zotero.Prefs.get('reader.textSelectionAnnotationMode'),
-			customThemes: Zotero.SyncedSettings.get(Zotero.Libraries.userLibraryID, 'readerCustomThemes') ?? [],
+			customThemes: getCustomThemes(),
 			lightTheme: Zotero.Prefs.get('reader.lightTheme'),
 			darkTheme: Zotero.Prefs.get('reader.darkTheme'),
 			fontFamily: Zotero.Prefs.get('reader.ebookFontFamily'),
@@ -358,14 +432,23 @@ class ReaderInstance {
 			onChangeViewState: async (state, primary) => {
 				state = JSON.parse(JSON.stringify(state));
 				if (primary) {
+					this._primaryViewState = state;
 					await this._setState(state);
 				}
 				else if (this.tabID) {
-					let win = Zotero.getMainWindow();
-					if (win) {
-						win.Zotero_Tabs.setTabData(this.tabID, { secondViewState: state });
+					this._window.Zotero_Tabs.setTabData(this.tabID, { secondViewState: state });
+					// Scrolling or removing the secondary view can change the displayed page
+					let secondaryPageIndex = state ? this._getStateLastPageIndex(state) : null;
+					if (this._lastSecondaryPageIndex !== secondaryPageIndex) {
+						this._lastSecondaryPageIndex = secondaryPageIndex;
+						await this._handleDisplayedPageChange();
 					}
 				}
+			},
+			onChangeActiveView: async () => {
+				// Switching views can change the displayed page without changing either
+				// view's position
+				await this._handleDisplayedPageChange();
 			},
 			onOpenTagsPopup: (id, x, y) => {
 				let key = id;
@@ -386,7 +469,7 @@ class ReaderInstance {
 				}
 			},
 			onOpenLink: (url) => {
-				let win = Services.wm.getMostRecentWindow('navigator:browser');
+				let win = this._getMainWindow();
 				if (win) {
 					win.ZoteroPane.loadURI(url);
 				}
@@ -404,11 +487,16 @@ class ReaderInstance {
 			onChangeSidebarView: (view) => {
 				Zotero.Prefs.set('reader.lastSidebarTab', view);
 			},
+			// Passing this hands undo/redo over to us, so leave it out when the
+			// undo history is disabled and let the reader keep handling its own
+			onChangeUndoHistory: Zotero.UndoHistory.isEnabled()
+				? history => this._updateUndoHistory(history)
+				: undefined,
 			onSetPopupPosition: (id, position) => {
 				this._setPopupPosition(id, position);
 			},
 			onFocusContextPane: () => {
-				if (this instanceof ReaderWindow || !this._window.ZoteroContextPane.focus()) {
+				if (!this._window.ZoteroContextPane.focus()) {
 					this.focusFirst();
 				}
 			},
@@ -566,20 +654,17 @@ class ReaderInstance {
 			},
 			onToggleContextPane: () => {
 				Zotero.debug('toggle context pane');
-				let win = Zotero.getMainWindow();
-				win.ZoteroContextPane.togglePane();
+				this._window.ZoteroContextPane?.togglePane();
 			},
 			onToolbarShiftTab: () => {
 				// Shift-tab from the toolbar focuses the sync button (if reader instance is opened in a tab)
 				if (!this.tabID) return;
-				let win = Zotero.getMainWindow();
-				win.Zotero_Tabs.focusBack();
+				this._window.Zotero_Tabs.focusBack();
 			},
 			onIframeTab: () => {
 				// Tab after the last tabstop will focus the contextPane (if reader instance is opened in a tab)
 				if (!this.tabID) return;
-				let win = Zotero.getMainWindow();
-				win.Zotero_Tabs.focusForward();
+				this._window.Zotero_Tabs.focusForward();
 			},
 			onSetZoom: (iframe, zoom) => {
 				iframe.browsingContext.textZoom = 1;
@@ -647,8 +732,10 @@ class ReaderInstance {
 			},
 		}, this._iframeWindow, { cloneFunctions: true }));
 
+		this._registerUndoHistoryProvider();
+
 		this._resolveInitPromise();
-		// Set title once again, because `ReaderWindow` isn't loaded the first time
+		// Set the title again now that the internal reader can show it
 		this.updateTitle();
 
 		if (Zotero.isBetaBuild || Zotero.isDevBuild || Zotero.isSourceBuild) {
@@ -692,11 +779,62 @@ class ReaderInstance {
 		};
 	}
 
+	/**
+	 * Take part in the app-wide undo history, which owns the Undo/Redo commands
+	 * and interleaves the reader's annotation changes with changes made
+	 * elsewhere. The reader keeps its own annotation snapshots, so it does the
+	 * stepping itself and only reports what its history looks like.
+	 */
+	_registerUndoHistoryProvider() {
+		if (this._isTransient() || !Zotero.UndoHistory.isEnabled()) {
+			return;
+		}
+		Zotero.UndoHistory.registerProvider(this._instanceID, {
+			libraryID: this._item.libraryID,
+			window: this._iframeWindow,
+			undo: () => this._internalReader.undo(),
+			redo: () => this._internalReader.redo(),
+			reveal: () => this.reveal()
+		});
+	}
+
+	_updateUndoHistory(history) {
+		if (this._isTransient()) {
+			return;
+		}
+		try {
+			let { undoSteps, redoSteps } = JSON.parse(JSON.stringify(history));
+			Zotero.UndoHistory.setProviderSteps(this._instanceID, {
+				undoSteps: undoSteps.map(step => this._toUndoHistoryStep(step)),
+				redoSteps: redoSteps.map(step => this._toUndoHistoryStep(step))
+			});
+		}
+		catch (e) {
+			// Never let a problem here interfere with annotation editing
+			Zotero.logError(e);
+		}
+	}
+
+	_toUndoHistoryStep({ id, revision, action, count }) {
+		return {
+			id,
+			revision,
+			action: UNDO_ACTIONS[action] || UNDO_ACTION_FALLBACK,
+			actionArgs: { count }
+		};
+	}
+
+	/**
+	 * Bring this reader into view.
+	 */
+	reveal() {}
+
 	uninit() {
 		if (this._isUninitialized) {
 			return;
 		}
 		this._isUninitialized = true;
+		Zotero.UndoHistory.unregisterProvider(this._instanceID);
 		if (this._customEventHandler && this._iframeWindow) {
 			try {
 				this._iframeWindow.removeEventListener('customEvent', this._customEventHandler);
@@ -998,12 +1136,14 @@ class ReaderInstance {
 	}
 
 	export() {
-		let zp = Zotero.getActiveZoteroPane();
-		zp.exportPDF(this._item.id);
+		let win = this._getMainWindow();
+		if (win) {
+			win.ZoteroPane.exportPDF(this._item.id);
+		}
 	}
 
 	showInLibrary() {
-		let win = Zotero.getMainWindow();
+		let win = this._getLibraryWindow();
 		if (win) {
 			let item = Zotero.Items.get(this._item.id);
 			let id = item.parentID || item.id;
@@ -1012,25 +1152,28 @@ class ReaderInstance {
 		}
 	}
 
+	_getStateLastPageIndex(state) {
+		if (this._type === 'pdf') {
+			return state.pageIndex;
+		}
+		else if (this._type === 'epub') {
+			return state.cfi;
+		}
+		else if (this._type === 'snapshot') {
+			return state.scrollYPercent;
+		}
+		else {
+			throw new Error('Unknown reader type: ' + this._type);
+		}
+	}
+	
 	async _setState(state) {
 		if (this._isTransient()) {
 			return;
 		}
 		let item = Zotero.Items.get(this._item.id);
 		if (item) {
-			let lastPageIndex;
-			if (this._type === 'pdf') {
-				lastPageIndex = state.pageIndex;
-			}
-			else if (this._type === 'epub') {
-				lastPageIndex = state.cfi;
-			}
-			else if (this._type === 'snapshot') {
-				lastPageIndex = state.scrollYPercent;
-			}
-			else {
-				throw new Error('Unknown reader type: ' + this._type);
-			}
+			let lastPageIndex = this._getStateLastPageIndex(state);
 			let pageChanged = item.getAttachmentLastPageIndex() != lastPageIndex;
 			item.setAttachmentLastPageIndex(lastPageIndex);
 
@@ -1042,38 +1185,74 @@ class ReaderInstance {
 				}
 			}
 
-			let file = Zotero.Attachments.getStorageDirectory(item);
-			if (!(await OS.File.exists(file.path))) {
-				await Zotero.Attachments.createDirectoryForItem(item);
-			}
-			file.append(this.stateFileName);
+			// Save the page displayed at the time of this state, so that it is available
+			// while the reader is not loaded (e.g. for an unloaded tab)
+			state.pageLabel = this.getCurrentPage();
+			this._primaryViewState = state;
 			
-			// Write the new state to disk
-			let path = file.path;
-
-			// State updates can be frequent (every scroll) and we need to debounce actually writing them to disk.
-			// We flush the debounced write operation when Zotero shuts down or the window/tab is closed.
-			if (this._pendingWriteStateTimeout) {
-				clearTimeout(this._pendingWriteStateTimeout);
-			}
-			this._pendingWriteStateFunction = async () => {
-				if (this._pendingWriteStateTimeout) {
-					clearTimeout(this._pendingWriteStateTimeout);
-				}
-				this._pendingWriteStateFunction = null;
-				this._pendingWriteStateTimeout = null;
-				
-				Zotero.debug('Writing reader state to ' + path);
-				// Using atomic `writeJSON` instead of `putContentsAsync` to avoid using temp file that causes conflicts
-				// on simultaneous writes (on slow systems)
-				await IOUtils.writeJSON(path, state);
-			};
-			this._pendingWriteStateTimeout = setTimeout(this._pendingWriteStateFunction, 5000);
-
+			await this._writeStateDebounced(item, state);
+			
 			if (pageChanged) {
 				Zotero.Notifier.trigger('pageChange', 'file', item.id);
 			}
 		}
+	}
+	
+	async _handleDisplayedPageChange() {
+		await this._saveCurrentPageLabel();
+		Zotero.Notifier.trigger('pageChange', 'file', this._item.id);
+	}
+
+	// Refresh the page label saved with the state, which is used to suggest a locator while
+	// the reader is not loaded. The displayed page can belong to the secondary view of a
+	// split tab, which doesn't go through _setState().
+	async _saveCurrentPageLabel() {
+		if (this._isTransient()) {
+			return;
+		}
+		let state = this._primaryViewState;
+		if (!state) {
+			return;
+		}
+		let pageLabel = this.getCurrentPage();
+		if (state.pageLabel === pageLabel) {
+			return;
+		}
+		state.pageLabel = pageLabel;
+		let item = Zotero.Items.get(this._item.id);
+		if (item) {
+			await this._writeStateDebounced(item, state);
+		}
+	}
+	
+	async _writeStateDebounced(item, state) {
+		let file = Zotero.Attachments.getStorageDirectory(item);
+		if (!(await OS.File.exists(file.path))) {
+			await Zotero.Attachments.createDirectoryForItem(item);
+		}
+		file.append(this.stateFileName);
+		
+		// Write the new state to disk
+		let path = file.path;
+		
+		// State updates can be frequent (every scroll) and we need to debounce actually writing them to disk.
+		// We flush the debounced write operation when Zotero shuts down or the window/tab is closed.
+		if (this._pendingWriteStateTimeout) {
+			clearTimeout(this._pendingWriteStateTimeout);
+		}
+		this._pendingWriteStateFunction = async () => {
+			if (this._pendingWriteStateTimeout) {
+				clearTimeout(this._pendingWriteStateTimeout);
+			}
+			this._pendingWriteStateFunction = null;
+			this._pendingWriteStateTimeout = null;
+			
+			Zotero.debug('Writing reader state to ' + path);
+			// Using atomic `writeJSON` instead of `putContentsAsync` to avoid using temp file that causes conflicts
+			// on simultaneous writes (on slow systems)
+			await IOUtils.writeJSON(path, state);
+		};
+		this._pendingWriteStateTimeout = setTimeout(this._pendingWriteStateFunction, 5000);
 	}
 	
 	async _flushState() {
@@ -1355,7 +1534,7 @@ class ReaderInstance {
 					else {
 						let menuitem = parentNode.ownerDocument.createXULElement('menuitem');
 						menuitem.setAttribute('label', item.label);
-						menuitem.toggleAttribute('disabled', item.disabled);
+						menuitem.toggleAttribute('disabled', !!item.disabled);
 						if (item.color) {
 							menuitem.className = 'menuitem-iconic';
 							menuitem.setAttribute('image', this._getColorIcon(item.color, item.checked));
@@ -1541,10 +1720,7 @@ class ReaderInstance {
 
 	_updateSecondViewState() {
 		if (this.tabID) {
-			let win = Zotero.getMainWindow();
-			if (win) {
-				win.Zotero_Tabs.setTabData(this.tabID, { secondViewState: this.getSecondViewState() });
-			}
+			this._window.Zotero_Tabs.setTabData(this.tabID, { secondViewState: this.getSecondViewState() });
 		}
 	}
 
@@ -1748,7 +1924,9 @@ class ReaderInstance {
 	_getReadAloudRemoteInterface(targetWindow) {
 		if (!this._window) return null;
 		// Wrap return values in child window Promises to avoid permissions errors
-		let audioCache = this._window.caches.open('read-aloud');
+		// The cache is opened from whichever window the reader is in when it's used, since the
+		// reader can move to another window
+		let openAudioCache = () => this._window.caches.open('read-aloud');
 		return {
 			getVoices: () => {
 				return new targetWindow.Promise(async (resolve) => {
@@ -1759,7 +1937,7 @@ class ReaderInstance {
 					// Prune cache entries with outdated versions once per session,
 					// after the voices (and their current cache versions) are known
 					if (!readAloudCachePruned && result.voices) {
-						this._pruneReadAloudCache(audioCache, result.voices);
+						this._pruneReadAloudCache(openAudioCache(), result.voices);
 					}
 				});
 			},
@@ -1769,7 +1947,7 @@ class ReaderInstance {
 					let cacheURL = this._getReadAloudCacheURL(segment, voice);
 					let cache;
 					try {
-						cache = await audioCache;
+						cache = await openAudioCache();
 						let cached = await cache.match(cacheURL);
 						if (cached) {
 							// Word-level timestamps are cached in a response header
@@ -1957,7 +2135,7 @@ class ReaderTab extends ReaderInstance {
 		this._showContextPaneToggle = true;
 		this._readAloudPlaying = false;
 		this._pointerDownWindow = null;
-		this._window = Services.wm.getMostRecentWindow('navigator:browser');
+		this._window = options.window || Services.wm.getMostRecentWindow('navigator:browser');
 		let existingTabID = options.tabID;
 		let select = !options.background;
 		// If an unloaded tab for this item already exists, load the reader in it.
@@ -1989,27 +2167,11 @@ class ReaderTab extends ReaderInstance {
 			this._tabContainer = container;
 		}
 
-		this._iframe = this._window.document.createXULElement('browser');
-		this._iframe.setAttribute('class', 'reader');
-		this._iframe.setAttribute('flex', '1');
-		this._iframe.setAttribute('type', 'content');
-		this._iframe.setAttribute('transparent', 'true');
+		this._iframe = this._createBrowser();
 		this._iframe.setAttribute('src', 'resource://zotero/reader/reader.html');
-		this._tabContainer.appendChild(this._iframe);
 		this._iframe.docShell.windowDraggingAllowed = true;
-		// Derive the initial docShell activity here, because tabs opened in
-		// the background, unlike deselected tabs, don't go through a tab
-		// 'select' notification
-		this._updateDocShellActivity();
-		
-		this._popupset = this._window.document.createXULElement('popupset');
-		this._tabContainer.appendChild(this._popupset);
-		
 		this._window.addEventListener('DOMContentLoaded', this._handleLoad);
-		this._window.addEventListener('pointerdown', this._handlePointerDown);
-		this._window.addEventListener('pointerup', this._handlePointerUp);
-
-		this._iframe.setAttribute('tooltip', 'html-tooltip');
+		this._attachToWindow();
 
 		this._onToggleSidebarCallback = (open) => {
 			if (open) {
@@ -2032,24 +2194,116 @@ class ReaderTab extends ReaderInstance {
 			}
 		};
 
-		this._open({ location: options.location, secondViewState: options.secondViewState }).then(() => {
-			this._tabContainer.addEventListener('tab-bottom-placeholder-resize', (event) => {
-				this.setBottomPlaceholderHeight(event.detail.height);
-			});
-
-			this._tabContainer.addEventListener('tab-context-pane-toggle', (event) => {
-				this.setContextPaneOpen(event.detail.open);
-			});
-
-			this._tabContainer.addEventListener('tab-selection-change', (event) => {
-				if (event.detail.selected) {
-					this._updateLayout();
-				}
-			});
+		this._open({
+			state: options.primaryViewState,
+			location: options.location,
+			secondViewState: options.secondViewState
+		}).then(() => {
+			this._addTabContainerListeners();
 			if (select) {
 				this._updateLayout();
 			}
 		});
+	}
+
+	/**
+	 * Create the reader's <browser> in its tab container
+	 *
+	 * @return {XULElement}
+	 */
+	_createBrowser() {
+		let browser = this._window.document.createXULElement('browser');
+		browser.setAttribute('class', 'reader');
+		browser.setAttribute('flex', '1');
+		browser.setAttribute('type', 'content');
+		browser.setAttribute('transparent', 'true');
+		browser.setAttribute('tooltip', 'html-tooltip');
+		this._tabContainer.appendChild(browser);
+		return browser;
+	}
+
+	/**
+	 * Set up what the reader needs from the window its tab is in, when it's created and when
+	 * it's moved to another window. _detachFromWindow() undoes it.
+	 */
+	_attachToWindow() {
+		// Derive the docShell activity here, because tabs opened in the background, unlike
+		// deselected tabs, don't go through a tab 'select' notification
+		this._updateDocShellActivity();
+		this._popupset = this._window.document.createXULElement('popupset');
+		this._tabContainer.appendChild(this._popupset);
+		this._window.addEventListener('pointerdown', this._handlePointerDown);
+		this._window.addEventListener('pointerup', this._handlePointerUp);
+	}
+
+	_detachFromWindow() {
+		this._window.removeEventListener('DOMContentLoaded', this._handleLoad);
+		this._window.removeEventListener('pointerdown', this._handlePointerDown);
+		this._window.removeEventListener('pointerup', this._handlePointerUp);
+		this._pointerDownWindow = null;
+	}
+
+	_addTabContainerListeners() {
+		this._tabContainer.addEventListener('tab-bottom-placeholder-resize', (event) => {
+			this.setBottomPlaceholderHeight(event.detail.height);
+		});
+		this._tabContainer.addEventListener('tab-context-pane-toggle', (event) => {
+			this.setContextPaneOpen(event.detail.open);
+		});
+		this._tabContainer.addEventListener('tab-selection-change', (event) => {
+			if (event.detail.selected) {
+				this._updateLayout();
+			}
+		});
+	}
+
+	/**
+	 * Whether the reader has loaded far enough to move to another window with its document
+	 *
+	 * @return {Boolean}
+	 */
+	canMoveToWindow() {
+		return !!(this._internalReader && this._iframeWindow && !this._isTabClosed);
+	}
+
+	/**
+	 * Move the reader into a new tab in another main window, keeping its document -- the
+	 * page, selection, find bar, undo history, and Read Aloud playback -- by swapping it into
+	 * a <browser> there. The caller closes the old tab.
+	 *
+	 * @param {ChromeWindow} targetWindow
+	 * @param {Integer} [index]
+	 * @return {String} - The id of the new tab
+	 */
+	moveToWindow(targetWindow, index) {
+		let { tab } = this._window.Zotero_Tabs._getTab(this.tabID);
+		let { id, container } = targetWindow.Zotero_Tabs.add({
+			type: 'reader',
+			title: tab.title,
+			index,
+			data: JSON.parse(JSON.stringify(tab.data)),
+			onClose: this._handleTabClose,
+			select: false
+		});
+		this._hideReadAloudGuidance();
+		this._detachFromWindow();
+		// The old tab closing is no longer this reader's closing
+		tab.onClose = null;
+		let oldBrowser = this._iframe;
+		this._window = targetWindow;
+		this._tabContainer = container;
+		this.tabID = id;
+		this._iframe = this._createBrowser();
+		this._iframe.swapFrameLoaders(oldBrowser);
+		oldBrowser.removeEventListener('contextmenu', this._handleReaderTextboxContextMenuOpen);
+		this._iframe.addEventListener('contextmenu', this._handleReaderTextboxContextMenuOpen);
+		this._attachToWindow();
+		this._addTabContainerListeners();
+		if (this._readAloudStatus) {
+			targetWindow.Zotero_Tabs.setAudioStatus(id, this._readAloudStatus);
+		}
+		targetWindow.Zotero_Tabs.select(id);
+		return id;
 	}
 
 	_handleTabClose = () => {
@@ -2062,20 +2316,25 @@ class ReaderTab extends ReaderInstance {
 
 	uninit() {
 		if (this._window) {
-			this._window.removeEventListener('DOMContentLoaded', this._handleLoad);
-			this._window.removeEventListener('pointerdown', this._handlePointerDown);
-			this._window.removeEventListener('pointerup', this._handlePointerUp);
+			this._detachFromWindow();
 		}
-		this._pointerDownWindow = null;
 		super.uninit();
 	}
 	
 	close() {
-		this._window.removeEventListener('DOMContentLoaded', this._handleLoad);
-		this._window.removeEventListener('pointerdown', this._handlePointerDown);
-		this._window.removeEventListener('pointerup', this._handlePointerUp);
+		this._detachFromWindow();
 		if (this.tabID) {
 			this._window.Zotero_Tabs.close(this.tabID);
+		}
+	}
+
+	reveal() {
+		if (this._isTabClosed) {
+			return;
+		}
+		this._window.Zotero_Tabs.select(this.tabID);
+		if (Services.focus.activeWindow !== this._window) {
+			this._window.focus();
 		}
 	}
 
@@ -2162,6 +2421,7 @@ class ReaderTab extends ReaderInstance {
 	}
 
 	_setReadAloudStatus(status) {
+		this._readAloudStatus = status;
 		this._readAloudPlaying = status.active && !status.paused;
 		// Wake up the docShell even if this tab is in the background,
 		// so event-loop tasks run immediately. Without this, playing
@@ -2198,194 +2458,6 @@ class ReaderTab extends ReaderInstance {
 		this.toggleSidebar(sidebarState.open);
 		this.setSidebarWidth(sidebarState.width);
 	}
-}
-
-
-class ReaderWindow extends ReaderInstance {
-	constructor(options) {
-		super(options);
-		this._sidebarWidth = options.sidebarWidth;
-		this._sidebarOpen = options.sidebarOpen;
-		this._contextPaneOpen = false;
-		this._bottomPlaceholderHeight = 0;
-		this._onClose = options.onClose;
-
-		let win = Services.wm.getMostRecentWindow('navigator:browser');
-		if (!win) return;
-
-		this._window = win.open(
-			'chrome://zotero/content/reader.xhtml', '', 'chrome,resizable'
-		);
-
-		this._window.addEventListener('DOMContentLoaded', (event) => {
-			if (event.target === this._window.document) {
-				this._popupset = this._window.document.getElementById('zotero-reader-popupset');
-				this._window.onFileMenuOpen = this._onFileMenuOpen.bind(this);
-				this._window.onEditMenuOpen = this._onEditMenuOpen.bind(this);
-				this._window.onGoMenuOpen = this._onGoMenuOpen.bind(this);
-				this._window.onViewMenuOpen = this._onViewMenuOpen.bind(this);
-				this._window.onWindowMenuOpen = this._onWindowMenuOpen.bind(this);
-				this._window.reader = this;
-				this._iframe = this._window.document.getElementById('reader');
-				this._iframe.docShell.windowDraggingAllowed = true;
-			}
-
-			if (this._iframe.contentWindow && this._iframe.contentWindow.document === event.target) {
-				this._iframeWindow = this._window.document.getElementById('reader').contentWindow;
-				this._iframeWindow.addEventListener('error', event => Zotero.logError(event.error));
-				this._wrapConsole();
-					this._iframe.addEventListener('contextmenu', this._handleReaderTextboxContextMenuOpen);
-			}
-
-			this._switchReaderSubtype(this._type);
-		});
-
-		this._open({ state: options.state, location: options.location, secondViewState: options.secondViewState });
-	}
-
-	_switchReaderSubtype(subtype) {
-		// Do the same as in standalone.js
-		this._window.document.querySelectorAll(
-			'.menu-type-reader.pdf, .menu-type-reader.epub, .menu-type-reader.snapshot'
-		).forEach(el => el.hidden = true);
-		this._window.document.querySelectorAll('.menu-type-reader.' + subtype).forEach(el => el.hidden = false);
-	}
-
-	close() {
-		this.uninit();
-		this._window.close();
-		this._onClose();
-	}
-
-	_setTitleValue(title) {
-		// Tab titles render Citeproc.js markup. There's no good way
-		// to show rich text in a window title, but we can at least
-		// strip the markup.
-		this._window.document.title = Zotero.Utilities.Internal.renderItemTitle(title);
-	}
-
-	_onFileMenuOpen(event, popup) {
-		if (event.target !== popup) {
-			return;
-		}
-		let item = Zotero.Items.get(this._item.id);
-		let library = Zotero.Libraries.get(item.libraryID);
-		
-		let transferFromPDFMenuitem = this._window.document.getElementById('menu_transferFromPDF');
-		let importFromEPUBMenuitem = this._window.document.getElementById('menu_importFromEPUB');
-		
-		if (item
-			&& library.filesEditable
-			&& library.editable
-			&& !(item.deleted || item.parentItem && item.parentItem.deleted)) {
-			let annotations = item.getAnnotations();
-			let canTransferFromPDF = annotations.find(x => x.annotationIsExternal);
-			transferFromPDFMenuitem.toggleAttribute('disabled', !canTransferFromPDF);
-			importFromEPUBMenuitem.removeAttribute('disabled');
-		}
-		else {
-			transferFromPDFMenuitem.setAttribute('disabled', true);
-			importFromEPUBMenuitem.setAttribute('disabled', true);
-		}
-
-		this.onUpdateCustomMenus(event, 'file', popup);
-	}
-
-	_onEditMenuOpen(event, popup) {
-		if (event.target !== popup) {
-			return;
-		}
-		this._window.goUpdateGlobalEditMenuItems(true);
-
-		this.onUpdateCustomMenus(event, 'edit', popup);
-	}
-
-	_onViewMenuOpen(event, popup) {
-		if (event.target !== popup) {
-			return;
-		}
-		if (this._type === 'pdf' || this._type === 'epub') {
-			this._window.document.getElementById('view-menuitem-no-spreads').toggleAttribute('checked', this._internalReader.spreadMode === 0);
-			this._window.document.getElementById('view-menuitem-odd-spreads').toggleAttribute('checked', this._internalReader.spreadMode === 1);
-			this._window.document.getElementById('view-menuitem-even-spreads').toggleAttribute('checked', this._internalReader.spreadMode === 2);
-		}
-		if (this._type === 'pdf') {
-			this._window.document.getElementById('view-menuitem-vertical-scrolling').toggleAttribute('checked', this._internalReader.scrollMode === 0);
-			this._window.document.getElementById('view-menuitem-horizontal-scrolling').toggleAttribute('checked', this._internalReader.scrollMode === 1);
-			this._window.document.getElementById('view-menuitem-wrapped-scrolling').toggleAttribute('checked', this._internalReader.scrollMode === 2);
-			this._window.document.getElementById('view-menuitem-hand-tool').toggleAttribute('checked', this._internalReader.toolType === 'hand');
-			this._window.document.getElementById('view-menuitem-zoom-auto').toggleAttribute('checked', this._internalReader.zoomAutoEnabled);
-			this._window.document.getElementById('view-menuitem-zoom-page-width').toggleAttribute('checked', this._internalReader.zoomPageWidthEnabled);
-			this._window.document.getElementById('view-menuitem-zoom-page-height').toggleAttribute('checked', this._internalReader.zoomPageHeightEnabled);
-		}
-		else if (this._type === 'epub') {
-			this._window.document.getElementById('view-menuitem-scrolled').toggleAttribute('checked', this._internalReader.flowMode === 'scrolled');
-			this._window.document.getElementById('view-menuitem-paginated').toggleAttribute('checked', this._internalReader.flowMode === 'paginated');
-		}
-		this._window.document.getElementById('view-menuitem-split-vertically').toggleAttribute('checked', this._internalReader.splitType === 'vertical');
-		this._window.document.getElementById('view-menuitem-split-horizontally').toggleAttribute('checked', this._internalReader.splitType === 'horizontal');
-
-		this.onUpdateCustomMenus(event, 'view', popup);
-	}
-
-	_onGoMenuOpen(event, popup) {
-		if (event.target !== popup) {
-			return;
-		}
-		let keyBack = this._window.document.getElementById('key_back');
-		let keyForward = this._window.document.getElementById('key_forward');
-
-		if (Zotero.isMac) {
-			keyBack.setAttribute('key', '[');
-			keyBack.setAttribute('modifiers', 'meta');
-			keyForward.setAttribute('key', ']');
-			keyForward.setAttribute('modifiers', 'meta');
-		}
-		else {
-			keyBack.setAttribute('keycode', 'VK_LEFT');
-			keyBack.setAttribute('modifiers', 'alt');
-			keyForward.setAttribute('keycode', 'VK_RIGHT');
-			keyForward.setAttribute('modifiers', 'alt');
-		}
-
-		let menuItemBack = this._window.document.getElementById('go-menuitem-back');
-		let menuItemForward = this._window.document.getElementById('go-menuitem-forward');
-		menuItemBack.setAttribute('key', 'key_back');
-		menuItemForward.setAttribute('key', 'key_forward');
-
-		if (['pdf', 'epub'].includes(this._type)) {
-			this._window.document.getElementById('go-menuitem-first-page').toggleAttribute('disabled', !this._internalReader.canNavigateToFirstPage);
-			this._window.document.getElementById('go-menuitem-last-page').toggleAttribute('disabled', !this._internalReader.canNavigateToLastPage);
-		}
-		this._window.document.getElementById('go-menuitem-back').toggleAttribute('disabled', !this._internalReader.canNavigateBack);
-		this._window.document.getElementById('go-menuitem-forward').toggleAttribute('disabled', !this._internalReader.canNavigateForward);
-
-		this.onUpdateCustomMenus(event, 'go', popup);
-	}
-
-	_onWindowMenuOpen(event, popup) {
-		if (event.target !== popup) {
-			return;
-		}
-
-		this.onUpdateCustomMenus(event, 'window', popup);
-	}
-
-	onUpdateCustomMenus = function (event, type, popup) {
-		let tabType = "reader";
-		let tabSubType = this._type;
-		Zotero.MenuManager.updateMenuPopup(popup, `reader/menubar/${type}`, {
-			event,
-			tabType,
-			tabSubType,
-			tabID: undefined,
-			getContext: () => ({
-				items: this._item ? [this._item] : [],
-				tabType,
-				tabSubType,
-			})
-		});
-	};
 }
 
 
@@ -2781,9 +2853,12 @@ class Reader {
 	
 	async init() {
 		await Zotero.uiReadyPromise;
-		Zotero.Session.state.windows
-			.filter(x => x.type == 'reader' && Zotero.Items.exists(x.itemID))
-			.forEach(x => this.open(x.itemID, null, { title: x.title, openInWindow: true, secondViewState: x.secondViewState }));
+		// Saved reader windows are reopened as main windows holding a reader tab
+		for (let { itemID, title, secondViewState } of Zotero.Session.takeReaderWindowStates()) {
+			if (Zotero.Items.exists(itemID)) {
+				Zotero.openMainWindow({ readerTabState: { itemID, secondViewState, title } });
+			}
+		}
 	}
 	
 	_loadSidebarState() {
@@ -2868,7 +2943,7 @@ class Reader {
 		else if (type === 'setting') {
 			let id = ids[0];
 			if (id === `${Zotero.Libraries.userLibraryID}/readerCustomThemes`) {
-				let newCustomThemes = Zotero.SyncedSettings.get(Zotero.Libraries.userLibraryID, 'readerCustomThemes') ?? [];
+				let newCustomThemes = getCustomThemes();
 				this._readers.forEach((reader) => {
 					reader._internalReader.setCustomThemes(
 						Components.utils.cloneInto(newCustomThemes, reader._iframeWindow)
@@ -2886,28 +2961,51 @@ class Reader {
 	getByTabID(tabID) {
 		return this._readers.find(r => (r instanceof ReaderTab) && r.tabID === tabID);
 	}
-	
-	getWindowStates() {
-		return this._readers
-			.filter(r => r instanceof ReaderWindow)
-			.map(r => ({
-				type: 'reader',
-				itemID: r.itemID,
-				title: r._title,
-				secondViewState: r.getSecondViewState()
-			}));
-	}
 
+	/**
+	 * Get the page that was displayed when the reader for the given attachment last saved
+	 * its state by reading the state file.
+	 * @param {Number} itemID - Attachment item ID
+	 * @returns {Promise<String|null>} - Page, or null if none was saved or if it is
+	 *     out of date with the last page index stored for the item
+	 */
+	async getSavedPageLabel(itemID) {
+		try {
+			let item = Zotero.Items.get(itemID);
+			if (!item?.isFileAttachment()) return null;
+			let directory = Zotero.Attachments.getStorageDirectory(item);
+			let path = PathUtils.join(directory.path, READER_STATE_FILE_NAME);
+			if (!(await IOUtils.exists(path))) return null;
+			let state = await IOUtils.readJSON(path);
+			// The last page index is synced, so it can move past the position saved in the
+			// state file after reading on another device.
+			// If that happens, do not suggest the stale page label
+			let lastPageIndex = item.getAttachmentLastPageIndex();
+			if (lastPageIndex !== null) {
+				// PDFs store a page index, EPUBs store a CFI
+				let savedPosition = item.attachmentReaderType === 'epub' ? state.cfi : state.pageIndex;
+				if (savedPosition !== lastPageIndex) {
+					return null;
+				}
+			}
+			return state.pageLabel || null;
+		}
+		catch (e) {
+			Zotero.logError(e);
+			return null;
+		}
+	}
+	
 	async openURI(itemURI, location, options) {
 		let item = await Zotero.URI.getURIItem(itemURI);
 		if (!item) return;
 		await this.open(item.id, location, options);
 	}
 
-	async open(itemID, location, { title, tabIndex, tabID, openInBackground, openInWindow, allowDuplicate, secondViewState, preventJumpback } = {}) {
+	async open(itemID, location, { title, tabIndex, tabID, openInBackground, openInWindow, allowDuplicate, primaryViewState, secondViewState, preventJumpback, window: ownerWindow } = {}) {
 		let { libraryID } = Zotero.Items.getLibraryAndKeyFromID(itemID);
 		let library = Zotero.Libraries.get(libraryID);
-		let win = Zotero.getMainWindow();
+		let win = ownerWindow || Zotero.getMainWindow();
 
 		await library.waitForDataLoad('item');
 
@@ -2919,10 +3017,12 @@ class Reader {
 		this._loadSidebarState();
 		this.triggerAnnotationsImportCheck(itemID);
 		let reader;
+		// A tab is only a duplicate of another tab in the same window
+		let inWindow = r => !(r instanceof ReaderTab) || r._window === win;
 		// If duplicating is not allowed, and no reader instance is loaded for itemID,
 		// try to find an unloaded tab and select it. Zotero.Reader.open will then be called again
 		if (!allowDuplicate && !this._readers.find(
-			r => r.itemID === itemID && (openInWindow || !r._isTabClosed)
+			r => r.itemID === itemID && (openInWindow || (!r._isTabClosed && inWindow(r)))
 		)) {
 			if (win) {
 				let existingTabID = win.Zotero_Tabs.getTabIDByItemID(itemID);
@@ -2934,15 +3034,21 @@ class Reader {
 		}
 
 		if (openInWindow) {
-			reader = this._readers.find(r => r.itemID === itemID && (r instanceof ReaderWindow));
+			// A tab for the item in any window stands in for a window of its own
+			reader = this._readers.find(r => r.itemID === itemID && !r._isTabClosed);
 		}
 		else if (!allowDuplicate) {
-			reader = this._readers.find(r => r.itemID === itemID && !r._isTabClosed);
+			reader = this._readers.find(
+				r => r.itemID === itemID && !r._isTabClosed && inWindow(r)
+			);
 		}
 
 		if (reader) {
 			if (reader instanceof ReaderTab) {
 				reader._window.Zotero_Tabs.select(reader.tabID, true);
+				if (openInWindow) {
+					reader._window.focus();
+				}
 			}
 			
 			if (location) {
@@ -2950,29 +3056,19 @@ class Reader {
 			}
 		}
 		else if (openInWindow) {
-			reader = new ReaderWindow({
-				item,
-				location,
-				secondViewState,
-				sidebarWidth: this._sidebarWidth,
-				sidebarOpen: this._sidebarOpen,
-				bottomPlaceholderHeight: this._bottomPlaceholderHeight,
-				onClose: () => {
-					this._readers.splice(this._readers.indexOf(reader), 1);
-					Zotero.Session.debounceSave();
-				}
-			});
-			this._readers.push(reader);
-			Zotero.Session.debounceSave();
+			// The new window selects and focuses its reader tab as it opens
+			return this._openInNewWindow(item, { title, location, secondViewState });
 		}
 		else {
 			reader = new ReaderTab({
 				item,
 				location,
+				primaryViewState,
 				secondViewState,
 				title,
 				index: tabIndex,
 				tabID,
+				window: win,
 				background: openInBackground,
 				sidebarWidth: this._sidebarWidth,
 				sidebarOpen: this._sidebarOpen,
@@ -2999,6 +3095,30 @@ class Reader {
 			&& !win.Zotero_Tabs.focusOptions.keepTabFocused) {
 			// Do not change focus when tabs are traversed/selected using a keyboard
 			reader.focus();
+		}
+		return reader;
+	}
+
+	/**
+	 * Open a main window whose only tab is a reader tab for an item, and wait for its reader
+	 *
+	 * @param {Zotero.Item} item
+	 * @param {Object} options
+	 * @param {String} [options.title]
+	 * @param {Object} [options.location]
+	 * @param {Object} [options.secondViewState]
+	 * @return {Promise<ReaderTab|undefined>}
+	 */
+	async _openInNewWindow(item, { title, location, secondViewState }) {
+		let win = Zotero.openMainWindow({
+			readerTabState: { itemID: item.id, secondViewState, title }
+		});
+		await new Promise(resolve => win.addEventListener('load', resolve, { once: true }));
+		await win.ZoteroPane.loadedPromise;
+		await win.Zotero_Tabs.getLoadPromise(win.Zotero_Tabs.selectedID);
+		let reader = this.getByTabID(win.Zotero_Tabs.selectedID);
+		if (reader && location) {
+			reader.navigate(location);
 		}
 		return reader;
 	}

@@ -350,7 +350,9 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 			let rowChanged;
 			switch (type) {
 				case 'search':
-					rowChanged = collectionTreeRow.setSearch(data, Zotero.Prefs.get('search.quicksearch-mode'));
+					rowChanged = collectionTreeRow.setSearch(
+						data, Zotero.Prefs.getForWindow(window, 'search.quicksearch-mode')
+					);
 					break;
 				case 'citation-search':
 					rowChanged = collectionTreeRow.setSearch(data, 'fields');
@@ -558,12 +560,13 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 			
 			// Toggle all open containers closed and open to refresh child items
 			var t = new Date();
-			for (let i = this.rows.length - 1; i >= 0; i--) {
-				if (this.isContainerOpen(i)) {
-					this._refreshContainer(i, true);
+			this._batchRowChanges(() => {
+				for (let i = this.rows.length - 1; i >= 0; i--) {
+					if (this.isContainerOpen(i)) {
+						this._refreshContainer(i);
+					}
 				}
-			}
-			this.refreshRowMap();
+			});
 			Zotero.debug(`Refreshed open parents in ${new Date() - t} ms`);
 
 			if (this._showSectionHeaders) {
@@ -596,20 +599,21 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 			return;
 		}
 
-		for (let i = 0; i < this.rowCount; i++) {
-			if (!this.isContainer(i) || this.isContainerOpen(i)) {
-				continue;
+		this._batchRowChanges(() => {
+			for (let i = 0; i < this.rowCount; i++) {
+				if (!this.isContainer(i) || this.isContainerOpen(i)) {
+					continue;
+				}
+				let item = this.getRow(i).ref;
+				let attachments = item.isRegularItem() ? item.getAttachments() : [];
+				// expand item row if it is a parent of a match
+				// OR if it has a child that is a parent of a match
+				let shouldBeOpened = searchParentIDs.has(item.id) || attachments.some(id => searchParentIDs.has(id));
+				if (shouldBeOpened) {
+					this._toggleOpenState(i);
+				}
 			}
-			let item = this.getRow(i).ref;
-			let attachments = item.isRegularItem() ? item.getAttachments() : [];
-			// expand item row if it is a parent of a match
-			// OR if it has a child that is a parent of a match
-			let shouldBeOpened = searchParentIDs.has(item.id) || attachments.some(id => searchParentIDs.has(id));
-			if (shouldBeOpened) {
-				this._toggleOpenState(i, true);
-			}
-		}
-		this.refreshRowMap();
+		});
 	}
 
 	expandMatchParents() {
@@ -676,6 +680,8 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 			type == 'collection-item' ? ids[0].split('-')[1] : ids[0]
 		];
 
+		// New items are selected, and clear the quick search, only in the active window
+		let inActiveWindow = Zotero.getActiveZoteroPane()?.itemsView == this.itemTree;
 		let selectInActiveWindow = false;
 		let restoreSelection = true;
 		let restoreScroll = true;
@@ -809,7 +815,7 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 		else if ((collectionTreeRows.length > 1 || collectionTreeRows.some(row => row.isSearchMode()))
 				&& ['item', 'collection', 'search'].includes(type) && ['add', 'modify'].includes(action)) {
 			// If search mode, just re-run search
-			if (action == 'add' && this.hasQuickSearch()) {
+			if (action == 'add' && inActiveWindow && this.hasQuickSearch()) {
 				// For item adds, clear the quick search, unless all the new items have
 				// skipSelect or are child items
 				if (!items) items = Zotero.Items.get(ids);
@@ -821,7 +827,10 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 					}
 				}
 				if (clear) {
-					var search = document.getElementById('zotero-tb-search');
+					// The search box is in the owning library view in the main window and at
+					// the document level in dialogs
+					var search = this.itemTree.domEl.closest('library-view')?.getElement('zotero-tb-search')
+						|| document.getElementById('zotero-tb-search');
 					if (search) {
 						search.searchTextbox.value = '';
 					}
@@ -857,12 +866,12 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 					// If item moved from top level to under another item, remove the old row
 					if (parentIndex == -1 && parentItemID) {
 						// Close container to remove any sub-items
-						this._closeContainer(row, true);
+						this._closeContainer(row);
 						this._removeRow(row);
 					}
 					// If moved from under another item to top level, remove old row and add new one
 					else if (parentIndex != -1 && !parentItemID) {
-						this._closeContainer(row, true);
+						this._closeContainer(row);
 						this._removeRow(row, true);
 
 						let beforeRow = this.getRowCount();
@@ -935,12 +944,13 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 				// if the item belongs in one of the selected views
 				if ((collectionTreeRows.some(row => row.isLibrary(true) && row.ref.libraryID == item.libraryID)
 					|| collectionTreeRows.some(row => row.isCollection() && item.inCollection(row.ref.id)))
-					// if we haven't already added it to our hash map
-					&& !this._rowMap[item.id]
 					// Regular item or standalone note/attachment
 					&& item.isTopLevelItem()) {
-					let beforeRow = this.getRowCount();
-					this._addRow(this.createRow(item, 0, false), beforeRow);
+					// A refresh may have already added it
+					if (this._rowMap[item.id] === undefined) {
+						let beforeRow = this.getRowCount();
+						this._addRow(this.createRow(item, 0, false), beforeRow);
+					}
 					madeChanges = true;
 				}
 			}
@@ -1002,7 +1012,7 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 
 			var singleSelect = false;
 			// If adding a single top-level item and this is the active window, select it
-			if (action == 'add') {
+			if (action == 'add' && inActiveWindow) {
 				if (ids.length == 1) {
 					singleSelect = ids[0];
 				}
@@ -1348,6 +1358,7 @@ class CollectionViewItemTree extends ItemTree {
 	 * based on the view's canDropCheck() and modifier keys.
 	 */
 	onDragOver(event, row) {
+		var listDrop = false;
 		try {
 			event.preventDefault();
 			event.stopPropagation();
@@ -1371,8 +1382,11 @@ class CollectionViewItemTree extends ItemTree {
 			}
 
 			if (!this.canDropCheck(row, Zotero.DragDrop.currentOrientation, event.dataTransfer)) {
-				this.setDropEffect(event, "none");
-				return false;
+				if (!this._getListDropTarget(event.dataTransfer)) {
+					this.setDropEffect(event, "none");
+					return false;
+				}
+				listDrop = true;
 			}
 
 			if (event.dataTransfer.getData("zotero/item")) {
@@ -1409,7 +1423,7 @@ class CollectionViewItemTree extends ItemTree {
 					this.setDropEffect(event, "copy");
 				}
 			}
-			else if (event.dataTransfer.types.includes("application/x-moz-file")) {
+			else if (event.dataTransfer.types.includes("Files")) {
 				// As of Aug. 2013 nightlies:
 				//
 				// - Setting the dropEffect only works on Linux and OS X.
@@ -1439,19 +1453,35 @@ class CollectionViewItemTree extends ItemTree {
 			return false;
 		}
 		finally {
-			let prevDropRow = this._dropRow;
-			if (event.dataTransfer.dropEffect != 'none') {
-				this._dropRow = row;
-			}
-			else {
-				this._dropRow = null;
-			}
-			if (prevDropRow != this._dropRow || previousOrientation != Zotero.DragDrop.currentOrientation) {
-				typeof prevDropRow == 'number' && this.tree.invalidateRow(prevDropRow);
-				this.tree.invalidateRow(row);
+			// A drop into the list as a whole doesn't target a row
+			let dropRow = event.dataTransfer.dropEffect != 'none' && !listDrop ? row : null;
+			if (dropRow != this._dropRow || previousOrientation != Zotero.DragDrop.currentOrientation) {
+				this._setDropRow(dropRow);
 			}
 		}
 	};
+
+	/**
+	 * The library or collection that items dragged from another view are added to when dropped
+	 * on this list, if the collection tree would accept them there
+	 *
+	 * @return {{ collectionsView: CollectionTree, treeRow: CollectionTreeRow }|null}
+	 */
+	_getListDropTarget(dataTransfer) {
+		if (!dataTransfer.types.includes('zotero/item') || this.collectionTreeRows.length != 1) {
+			return null;
+		}
+		var sourceTreeRow = Zotero.DragDrop.getDragSource();
+		var treeRow = this.collectionTreeRows[0];
+		if (!sourceTreeRow || sourceTreeRow.id == treeRow.id) {
+			return null;
+		}
+		var collectionsView = this.domEl.closest('library-view')?.collectionsView;
+		if (!collectionsView || !collectionsView.canDropOnTreeRow(treeRow, 0, dataTransfer)) {
+			return null;
+		}
+		return { collectionsView, treeRow };
+	}
 
 	/**
 	 * Called by treeRow.onDragOver() before setting the dropEffect
@@ -1578,11 +1608,11 @@ class CollectionViewItemTree extends ItemTree {
 					return false;
 				}
 			}
-			// Into blank space, require a row that can receive items -- a collection or a
-			// library root. A saved search or My Publications can't, and checking all
-			// selected rows keeps this order-independent for a mixed collection + search
-			// selection.
-			else if (!this.collectionTreeRows.some(r => r.isCollection() || r.isLibrary(true))) {
+			// Into blank space, require the new item to belong in every selected row --
+			// a library root, a collection, or Unfiled Items
+			else if (!this.collectionTreeRows.every(
+				r => r.isLibrary(true) || r.isCollection() || r.isUnfiled()
+			)) {
 				return false;
 			}
 
@@ -1598,11 +1628,25 @@ class CollectionViewItemTree extends ItemTree {
 	onDrop = async (event, row) => {
 		const dataTransfer = event.dataTransfer;
 		var orient = Zotero.DragDrop.currentOrientation;
+		if (!this.canDropCheck(row, orient, dataTransfer)) {
+			let listDropTarget = this._getListDropTarget(dataTransfer);
+			this._clearDropIndicator();
+			let dropEffect = Zotero.DragDrop.currentDropEffect || dataTransfer.dropEffect;
+			Zotero.DragDrop.currentDropEffect = null;
+			if (listDropTarget && dropEffect && dropEffect != "none") {
+				let { collectionsView, treeRow } = listDropTarget;
+				if (await collectionsView.canDropOnTreeRowAsync(treeRow, 0, dataTransfer)) {
+					await collectionsView.dropOnTreeRow(event, treeRow, dropEffect);
+				}
+			}
+			Zotero.DragDrop.currentDragSource = null;
+			return false;
+		}
 		if (row == -1) {
 			row = 0;
 			orient = -1;
 		}
-		this._dropRow = null;
+		this._clearDropIndicator();
 		Zotero.DragDrop.currentDragSource = null;
 		// Use the effect set in onDragOver(), which the drop event's dropEffect may not reflect
 		// (see LibraryTreeView::setDropEffect())

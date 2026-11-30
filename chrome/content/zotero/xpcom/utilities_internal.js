@@ -165,6 +165,30 @@ Zotero.Utilities.Internal = {
 	},
 	
 	
+	/**
+	 * Focus an iframe's window
+	 *
+	 * Focusing an iframe window from chrome code raises its top-level window, so an iframe
+	 * in a main window that's behind another one (e.g., a window restored before it at
+	 * startup) only takes focus within its window.
+	 *
+	 * @param {Window} iframeWindow
+	 */
+	focusIframeWindow: function (iframeWindow) {
+		let topWindow = iframeWindow.browsingContext?.topChromeWindow;
+		let frontWindow = Services.wm.getMostRecentWindow('navigator:browser');
+		if (topWindow?.ZoteroPane && frontWindow && frontWindow !== topWindow) {
+			Services.focus.setFocus(
+				iframeWindow.browsingContext.embedderElement,
+				Services.focus.FLAG_NOSCROLL
+			);
+		}
+		else {
+			iframeWindow.focus();
+		}
+	},
+	
+	
 	/*
 	 * Adapted from http://developer.mozilla.org/en/docs/nsICryptoHash
 	 *
@@ -310,20 +334,26 @@ Zotero.Utilities.Internal = {
 	  * @return	{String}
 	  */
 	sha1: function (str) {
-		var data = new TextEncoder().encode(str);
-		var ch = Components.classes["@mozilla.org/security/hash;1"]
-			.createInstance(Components.interfaces.nsICryptoHash);
+		// Reuse the encoder and hasher, since this can be called for many values in a row
+		var internal = Zotero.Utilities.Internal;
+		if (!internal._sha1Hasher) {
+			internal._sha1Encoder = new TextEncoder();
+			internal._sha1Hasher = Components.classes["@mozilla.org/security/hash;1"]
+				.createInstance(Components.interfaces.nsICryptoHash);
+		}
+		var data = internal._sha1Encoder.encode(str);
+		var ch = internal._sha1Hasher;
 		ch.init(ch.SHA1);
 		ch.update(data, data.length);
 		var hash = ch.finish(false);
 		
-		// Return the two-digit hexadecimal code for a byte
-		function toHexString(charCode) {
-			return ("0" + charCode.toString(16)).slice(-2);
+		// Convert the binary hash data to a hex string
+		const HEX_DIGITS = '0123456789abcdef';
+		var s = '';
+		for (let i = 0; i < hash.length; i++) {
+			let c = hash.charCodeAt(i);
+			s += HEX_DIGITS[c >> 4] + HEX_DIGITS[c & 15];
 		}
-		
-		// Convert the binary hash data to a hex string.
-		var s = Array.from(hash, (c, i) => toHexString(hash.charCodeAt(i))).join("");
 		return s;
 	},
 	
@@ -1802,7 +1832,7 @@ Zotero.Utilities.Internal = {
 			}
 			menuitem.setAttribute("value", value);
 			menuitem.setAttribute("image", icon);
-			menuitem.toggleAttribute("disabled", disabled);
+			menuitem.toggleAttribute("disabled", !!disabled);
 			menuitem.addEventListener('command', command);
 			menuitem.classList.add('menuitem-iconic');
 			return menuitem;
@@ -1993,6 +2023,41 @@ Zotero.Utilities.Internal = {
 		}, true);
 	},
 	
+	/**
+	 * Get the tab data for the fixed target of the extensions.zotero.newLibraryTabTarget pref,
+	 * falling back to My Library if the target no longer exists
+	 *
+	 * @return {Object|false} - { title, icon, state }, or false if the pref is set to 'last'
+	 */
+	getNewLibraryTabTargetData: function () {
+		let target = Zotero.Prefs.get('newLibraryTabTarget');
+		if (target == 'last') {
+			return false;
+		}
+		if (/^C\d+$/.test(target)) {
+			let collection = Zotero.Collections.get(parseInt(target.substring(1)));
+			if (collection) {
+				return {
+					title: collection.name,
+					icon: 'collection',
+					state: { collections: [target] }
+				};
+			}
+		}
+		let library = null;
+		if (/^L\d+$/.test(target)) {
+			library = Zotero.Libraries.get(parseInt(target.substring(1)));
+		}
+		if (!library) {
+			library = Zotero.Libraries.get(Zotero.Libraries.userLibraryID);
+		}
+		return {
+			title: library.name,
+			icon: library.libraryType == 'group' ? 'library-group' : 'library',
+			state: { collections: ['L' + library.libraryID] }
+		};
+	},
+	
 	openPreferences: function (paneID, options = {}) {
 		if (typeof options == 'string') {
 			throw new Error("openPreferences() now takes an 'options' object -- update your code");
@@ -2039,13 +2104,12 @@ Zotero.Utilities.Internal = {
 	
 	
 	/**
-	 * Select an object in the library tab of the main window
+	 * The pane to act on for a library action, opening a main window if none is open (Mac)
 	 *
-	 * @param {Zotero.DataObject} - Data object (e.g., Zotero.Item) to select
+	 * @return {Promise<ZoteroPane>}
 	 */
-	showInLibrary: async function (dataObject) {
+	getActiveZoteroPaneOrOpen: async function () {
 		var pane = Zotero.getActiveZoteroPane();
-		// Open main window if it's not open (Mac)
 		if (!pane) {
 			let win = Zotero.openMainWindow();
 			await new Zotero.Promise((resolve) => {
@@ -2057,8 +2121,21 @@ Zotero.Utilities.Internal = {
 			});
 			pane = win.ZoteroPane;
 		}
+		// The pane opens its tabs after the window has loaded
+		await pane.loadedPromise;
+		return pane;
+	},
+	
+	
+	/**
+	 * Select an object in a library view of a main window
+	 *
+	 * @param {Zotero.DataObject} - Data object (e.g., Zotero.Item) to select
+	 */
+	showInLibrary: async function (dataObject) {
+		var pane = await this.getActiveZoteroPaneOrOpen();
 		if (dataObject instanceof Zotero.Item) {
-			pane.selectItem(dataObject.id);
+			await pane.selectItem(dataObject.id);
 		}
 		else {
 			throw new Error("Unimplemented");
@@ -3434,12 +3511,16 @@ Zotero.Utilities.Internal.onDragItems = function (event, itemIDs, dragImage = ev
 
 	// If at least one file is a non-web-link attachment and can be found,
 	// enable dragging to file system
-	let files = items
-		.filter(item => item.isAttachment())
-		.map(item => item.getFilePath())
-		.filter(path => path)
-		.map(path => Zotero.File.pathToFile(path))
-		.filter(file => file.exists());
+	let fileAttachments = [];
+	let files = [];
+	for (let item of items) {
+		let path = item.isAttachment() && item.getFilePath();
+		let file = path && Zotero.File.pathToFile(path);
+		if (file && file.exists()) {
+			fileAttachments.push(item);
+			files.push(file);
+		}
+	}
 
 	if (files.length) {
 		if (Zotero.isWin) {
@@ -3492,6 +3573,13 @@ Zotero.Utilities.Internal.onDragItems = function (event, itemIDs, dragImage = ev
 				() => Zotero.TempFileDragDataProvider.onDragEnd(),
 				{ once: true }
 			);
+		}
+
+		// Leave file attachments out of the Quick Copy text, since Word and Outlook on Windows
+		// take text over a file
+		items = items.filter(item => !fileAttachments.includes(item));
+		if (!items.length) {
+			return;
 		}
 	}
 

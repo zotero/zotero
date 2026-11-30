@@ -230,47 +230,27 @@ Zotero.DataDirectory = {
 			await Zotero.File.createDirectoryIfMissingAsync(dataDir);
 		}
 		catch (e) {
-			// TEMP: OS.Constants.Win.ERROR_ACCESS_DENIED no longer available, but we should
-			// switch to IOUtils anyway
-			const WIN_ERROR_ACCESS_DENIED = 5;
-			if (e instanceof OS.File.Error
-					&& (('unixErrno' in e && e.unixErrno == ChromeUtils.getLibcConstants().EACCES)
-						|| ('winLastError' in e && e.winLastError == WIN_ERROR_ACCESS_DENIED))) {
+			if (DOMException.isInstance(e) && e.name == 'NotAllowedError') {
 				Zotero.restarting = true;
 				let isDefaultDir = dataDir == Zotero.DataDirectory.defaultDir;
 				let ps = Services.prompt;
-				let buttonFlags = ps.BUTTON_POS_0 * ps.BUTTON_TITLE_IS_STRING
-					+ ps.BUTTON_POS_1 * ps.BUTTON_TITLE_IS_STRING;
-				if (!isDefaultDir) {
-					buttonFlags += ps.BUTTON_POS_2 * ps.BUTTON_TITLE_IS_STRING;
-				}
 				let title = Zotero.getString('general.accessDenied');
 				let msg = Zotero.getString('dataDir.dirCannotBeCreated', [Zotero.appName, dataDir])
 					+ "\n\n"
-					+ Zotero.getString('dataDir.checkDirWriteAccess', Zotero.appName);
-				
-				let index;
-				if (isDefaultDir) {
-					index = ps.confirmEx(null,
-						title,
-						msg,
-						buttonFlags,
-						Zotero.getString('dataDir.chooseNewDataDirectory'),
-						Zotero.getString('general.quit'),
-						null, null, {}
+					+ Zotero.ftl.formatValueSync(
+						'data-dir-check-parent-write-access', { path: PathUtils.parent(dataDir) }
 					);
-					if (index == 0) {
-						let changed = await Zotero.DataDirectory.choose(true);
-						if (!changed) {
-							Zotero.Utilities.Internal.quit();
-						}
-					}
-					else if (index == 1) {
-						Zotero.Utilities.Internal.quit();
-					}
+				
+				// The default location needs to be writable, so don't offer an alternative
+				if (isDefaultDir) {
+					ps.alert(null, title, msg);
+					Zotero.Utilities.Internal.quit();
 				}
 				else {
-					index = ps.confirmEx(null,
+					let buttonFlags = ps.BUTTON_POS_0 * ps.BUTTON_TITLE_IS_STRING
+						+ ps.BUTTON_POS_1 * ps.BUTTON_TITLE_IS_STRING
+						+ ps.BUTTON_POS_2 * ps.BUTTON_TITLE_IS_STRING;
+					let index = ps.confirmEx(null,
 						title,
 						msg,
 						buttonFlags,
@@ -280,8 +260,7 @@ Zotero.DataDirectory = {
 						null, {}
 					);
 					if (index == 0) {
-						Zotero.DataDirectory.set(Zotero.DataDirectory.defaultDir);
-						Zotero.Utilities.Internal.quit(true);
+						Zotero.Utilities.Internal.quit(await Zotero.DataDirectory.setToDefault());
 					}
 					else if (index == 1) {
 						Zotero.Utilities.Internal.quit();
@@ -322,6 +301,54 @@ Zotero.DataDirectory = {
 	
 	
 	/**
+	 * Switch to the default data directory if it can be written to, or show an error if not
+	 *
+	 * @return {Promise<Boolean>} - True if the data directory was set to the default location
+	 */
+	setToDefault: async function () {
+		var dir = this.defaultDir;
+		if (!await this._checkWriteAccess(dir)) {
+			return false;
+		}
+		this.set(dir);
+		return true;
+	},
+	
+	
+	/**
+	 * Check that a directory can be created and written to, and show an error if not
+	 *
+	 * @param {String} dir
+	 * @return {Promise<Boolean>}
+	 */
+	_checkWriteAccess: async function (dir) {
+		var existed = false;
+		try {
+			existed = await IOUtils.exists(dir);
+			await Zotero.File.createDirectoryIfMissingAsync(dir);
+			let testFile = PathUtils.join(dir, '.zotero-write-test');
+			await IOUtils.writeUTF8(testFile, '');
+			await IOUtils.remove(testFile);
+		}
+		catch (e) {
+			Zotero.logError(e);
+			Services.prompt.alert(
+				null,
+				Zotero.getString('general.accessDenied'),
+				Zotero.ftl.formatValueSync('data-dir-not-writable', { path: dir })
+					+ "\n\n"
+					+ Zotero.ftl.formatValueSync(
+						'data-dir-check-parent-write-access',
+						{ path: existed ? dir : PathUtils.parent(dir) }
+					)
+			);
+			return false;
+		}
+		return true;
+	},
+	
+	
+	/**
 	 * @return {String|false} - New path or false if not changed
 	 */
 	choose: async function (forceQuitNow, useHomeDir, moreInfoCallback) {
@@ -330,6 +357,9 @@ Zotero.DataDirectory = {
 		var newPath;
 		
 		if (useHomeDir) {
+			if (!await this._checkWriteAccess(this.defaultDir)) {
+				return false;
+			}
 			let changed = this.set(this.defaultDir);
 			if (!changed) {
 				return false;
@@ -373,6 +403,19 @@ Zotero.DataDirectory = {
 						let dialogTitle = Zotero.getString('general.error');
 						let dialogText = Zotero.getString('dataDir.cannotBeLinkedAttachmentBaseDirectory');
 						ps.alert(null, dialogTitle, dialogText);
+						continue;
+					}
+					
+					if (this.isInInstallationDirectory(file.path)) {
+						ps.alert(
+							null,
+							Zotero.getString('general.error'),
+							Zotero.ftl.formatValueSync('data-dir-in-installation-dir-selected')
+						);
+						continue;
+					}
+					
+					if (!await this._checkWriteAccess(file.path)) {
 						continue;
 					}
 					
@@ -495,11 +538,33 @@ Zotero.DataDirectory = {
 	
 	
 	checkForUnsafeLocation: async function (path) {
-		if (!this._warnOnUnsafeLocation || !Zotero.Prefs.get('warnOnUnsafeDataDir')) {
+		if (!this._warnOnUnsafeLocation) {
 			return;
 		}
 		
-		if (Zotero.File.isCloudStorageFolder(path)) {
+		if (this.isInInstallationDirectory(path)) {
+			this._warnOnUnsafeLocation = false;
+			Zotero.skipLoading = true;
+			let title = Zotero.getString('general.error');
+			let msg = Zotero.ftl.formatValueSync('data-dir-in-installation-dir-existing') + "\n\n"
+				+ path;
+			// A location set with -datadir can only be changed on the command line
+			if (Zotero.forceDataDir) {
+				Services.prompt.alert(null, title, msg);
+				Zotero.Utilities.Internal.quit();
+				return;
+			}
+			let index = Zotero.Prompt.confirm({
+				title,
+				text: msg,
+				button0: Zotero.getString('dataDir.chooseNewDataDirectory'),
+				button1: Zotero.getString('general.quit')
+			});
+			if (index != 0 || !await this.choose(true)) {
+				Zotero.Utilities.Internal.quit();
+			}
+		}
+		else if (Zotero.Prefs.get('warnOnUnsafeDataDir') && Zotero.File.isCloudStorageFolder(path)) {
 			this._warnOnUnsafeLocation = false;
 			let check = {value: false};
 			let ps = Services.prompt;
@@ -528,6 +593,22 @@ Zotero.DataDirectory = {
 				Zotero.Prefs.set('warnOnUnsafeDataDir', false);
 			}
 		}
+	},
+	
+	
+	isInInstallationDirectory: function (path) {
+		let installDir = Services.dirsvc.get('GreD', Ci.nsIFile);
+		// GreD is Contents/Resources inside the app bundle on macOS
+		if (Zotero.isMac) {
+			while (installDir && !installDir.leafName.endsWith('.app')) {
+				installDir = installDir.parent;
+			}
+			if (!installDir) {
+				return false;
+			}
+		}
+		let dir = Zotero.File.pathToFile(path);
+		return installDir.equals(dir) || installDir.contains(dir);
 	},
 	
 	
