@@ -51,6 +51,8 @@ general-cancel = Cancel
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Show in Library
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = Restart { -app-name }
 general-restartInTroubleshootingMode = Restart in Troubleshooting Mode
 general-save = Save
@@ -66,6 +68,7 @@ general-copy = Copy
 general-paste = Paste
 general-find = Find
 general-delete = Delete
+general-hide = Hide
 general-insert = Insert
 general-and = and
 general-et-al = et al.
@@ -167,6 +170,12 @@ menu-view-note-tab-font-size =
 menu-show-tabs-menu =
     .label = Show Tabs Menu
 
+menu-new-library-tab =
+    .label = New Library Tab
+
+menu-new-window =
+    .label = New Window
+
 menu-edit-copy-annotation =
     .label = { $count ->
         [one] Copy Annotation
@@ -242,6 +251,13 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label = { $count ->
+        [one] Open in New Tab
+       *[other] Open in New Tabs
+    }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = Rename
 edit-saved-search = Edit Saved Search
@@ -276,6 +292,8 @@ collections-menu-delete-search =
         [one] Delete Search…
        *[other] Delete Searches…
     }
+collections-menu-hide =
+    .label = { general-hide }
 
 collections-delete-title =
     { $count ->
@@ -353,12 +371,16 @@ item-menu-change-parent-item =
      .label = Change Parent Item…
 item-menu-relate-items =
     .label = Relate Items
+item-menu-unrelate-items =
+    .label = Unrelate Items
 
 view-online = View Online
 item-menu-option-view-online =
     .label = {view-online}
 item-button-view-online =
     .tooltiptext = {view-online}
+locate-view-on-service =
+    .label = View on { $service }
 
 file-renaming-file-renamed-to = File renamed to { $filename }
 
@@ -451,6 +473,12 @@ import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } could not connect to { $targetApp }. Please check your internet connection and try again.
 
 tab-title-multiple-collections = Multiple
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 
 items-table-cell-notes =
     .aria-label = { $count ->
@@ -766,6 +794,10 @@ context-notes-search =
     .placeholder = Search Notes
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 
 new-collection = New Collection…
 menu-new-collection =
@@ -785,7 +817,7 @@ show-publications-menuitem =
 attachment-info-title = Title
 attachment-info-filename = Filename
 attachment-info-accessed = Accessed
-attachment-info-pages = Pages
+attachment-info-page-count = Page Count
 attachment-info-modified = Modified
 attachment-info-index = Indexed
 attachment-info-convert-note =
@@ -1151,6 +1183,16 @@ mac-word-plugin-install-dont-ask-again-button =
 mac-word-plugin-install-folder-dialog-title = Install the plugin in the Word startup folder
 mac-word-plugin-install-folder-dialog-button = Install
 mac-word-plugin-install-wrong-folder-selected = The suggested folder must be selected. Please try again without choosing a different folder.
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 
 file-renaming-banner-message = { -app-name } now automatically keeps attachment filenames in sync as you make changes to items.
 file-renaming-banner-documentation-link = { general-learn-more }
@@ -1185,8 +1227,17 @@ banner-close-button =
 
 plugins-blocked-plugin =
     .message = This plugin has been disabled by { -app-name }.
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 
 data-dir-unsupported-storage = This can happen if the { -app-name } data directory is in a cloud storage folder (OneDrive, Dropbox, etc.) or on a network share.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 
 login-manager-reset = { -app-name } was unable to read your saved login information, so it has been reset. Please log in again in the { preferences-pane-account } pane of the { -app-name } settings.
 
@@ -1333,9 +1384,35 @@ undo-action-convert-to-standalone = { $count ->
 }
 undo-action-add-related = Add Related
 undo-action-remove-related = Remove Related
+undo-action-relate-items = Relate Items
+undo-action-unrelate-items = Unrelate Items
 undo-action-merge-items = { $count ->
     [one] Merge Item
    *[other] Merge { $count } Items
+}
+undo-action-add-annotation = { $count ->
+    [1] Add Annotation
+    [one] Add { $count } Annotation
+   *[other] Add { $count } Annotations
+}
+undo-action-edit-annotation = { $count ->
+    [1] Edit Annotation
+    [one] Edit { $count } Annotation
+   *[other] Edit { $count } Annotations
+}
+undo-action-delete-annotation = { $count ->
+    [1] Delete Annotation
+    [one] Delete { $count } Annotation
+   *[other] Delete { $count } Annotations
+}
+undo-action-convert-annotation = { $count ->
+    [1] Convert Annotation
+    [one] Convert { $count } Annotation
+   *[other] Convert { $count } Annotations
+}
+undo-action-merge-annotations = { $count ->
+    [one] Merge { $count } Annotation
+   *[other] Merge { $count } Annotations
 }
 menu-edit-undo-action = Undo { $action }
 menu-edit-redo-action = Redo { $action }

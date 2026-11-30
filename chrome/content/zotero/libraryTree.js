@@ -36,6 +36,7 @@ var LibraryTree = class LibraryTree extends React.Component {
 
 		this.domEl = props.domEl;
 		this._ownerDocument = props.domEl.ownerDocument;
+		this._dragIndices = [];
 		
 		this.onSelect = this.createEventBinding('select');
 	}
@@ -66,10 +67,53 @@ var LibraryTree = class LibraryTree extends React.Component {
 		elem.style.top = "-10000px";
 		elem.className = "drag-image-container";
 		this.domEl.appendChild(elem);
+		// Normal mousemove events are suppressed during native drag-and-drop, so a mousemove
+		// with a drop row still set means the drag ended without a dragleave/drop/dragend
+		// reaching the tree (e.g., a drag that left the window). Clear the leftover drop
+		// indicator when mouse movement resumes.
+		this.domEl.addEventListener('mousemove', this._clearDropIndicator, { passive: true });
+		this.domEl.addEventListener('dragleave', this._handleTreeDragLeave, { passive: true });
 	}
 
 	componentWillUnmount() {
 		this.domEl.removeChild(this._dragImageContainer);
+		this.domEl.removeEventListener('mousemove', this._clearDropIndicator);
+		this.domEl.removeEventListener('dragleave', this._handleTreeDragLeave);
+	}
+
+	// A drag leaving the tree doesn't always send a dragleave to the drop row -- e.g., a fast
+	// exit from the window can target the table body instead -- so also clear the drop
+	// indicator when the drag leaves the tree as a whole
+	_handleTreeDragLeave = (event) => {
+		if (!event.relatedTarget || !this.domEl.contains(event.relatedTarget)) {
+			this._clearDropIndicator();
+		}
+	};
+
+	_clearDropIndicator = () => {
+		if (this._dropRow === null || this._dropRow === undefined) return;
+		this._setDropRow(null);
+	};
+
+	/**
+	 * Update the drop indicator on the existing row elements without re-rendering the rows.
+	 * Re-rendering replaces the cells under the pointer during a drag, which can keep the
+	 * row from receiving a dragleave when the drag leaves quickly, leaving the indicator stuck.
+	 */
+	_setDropRow(row) {
+		let prevDropRow = this._dropRow;
+		this._dropRow = row;
+		for (let index of new Set([prevDropRow, row])) {
+			if (typeof index != 'number') continue;
+			let div = this.tree?.getRowElement(index);
+			if (div) {
+				this._renderDropIndicator(div, index);
+			}
+		}
+	}
+
+	_renderDropIndicator(div, index) {
+		div.classList.toggle('drop', this._dropRow == index);
 	}
 
 	componentDidCatch(error, info) {
@@ -78,6 +122,9 @@ var LibraryTree = class LibraryTree extends React.Component {
 		// so we set an unintialized flag that we check in select functions
 		// like #notify
 		if (this._uninitialized) return;
+		// Ignore errors from a tree removed from the document, e.g., when a library tab closes
+		// while the tree mounts
+		if (!this.domEl.isConnected) return;
 		Zotero.debug("ItemTree: React threw an error");
 		Zotero.logError(error);
 		Zotero.debug(info);
@@ -299,12 +346,19 @@ var LibraryTree = class LibraryTree extends React.Component {
 	 * Start a drag using HTML 5 Drag and Drop
 	 */
 	onDragStart(event, index) {
-		// Propagate selection before we set the drag image if dragging not one of the selected rows
-		if (!this.selection.isSelected(index)) {
-			this.selection.select(index);
+		// Drag the selected rows, or just this row if it isn't selected
+		let dragElems;
+		if (this.selection.isSelected(index)) {
+			this._dragIndices = [...this.selection.selected].sort((a, b) => a - b);
+			dragElems = this.domEl.querySelectorAll('.selected');
 		}
-		// Set drag image
-		const dragElems = this.domEl.querySelectorAll('.selected');
+		else {
+			this._dragIndices = [index];
+			dragElems = [event.currentTarget];
+		}
+		// Set drag image, clearing any rows left from a drag that ended without a dragend (e.g.,
+		// because its source row was removed)
+		this._dragImageContainer.innerHTML = "";
 		for (let elem of dragElems) {
 			elem = elem.cloneNode(true);
 			elem.style.position = "initial";
@@ -314,6 +368,7 @@ var LibraryTree = class LibraryTree extends React.Component {
 
 	onDragEnd(_event, _index) {
 		this._dragImageContainer.innerHTML = "";
+		this._dragIndices = [];
 	}
 };
 

@@ -112,6 +112,7 @@
 				<div id="citation-preview-wrapper" class="vbox">
 					<div id="citation-preview-content"></div>
 					<div id="citation-preview-error" data-l10n-id="integration-citationDialog-preview-error" hidden="true"></div>
+					<div id="citation-preview-loading" data-l10n-id="integration-citationDialog-preview-loading" hidden="true"></div>
 				</div>
 				<div class="divider subtle"></div>
 			</div>
@@ -196,6 +197,9 @@
 						<label for="includeComments" data-l10n-id="integration-citationDialog-details-includeComments"></label>
 					</div>
 				</div>
+			</xul:panel>
+			<xul:panel id="page-suggestion" noautohide="true" noautofocus="true" consumeoutsideclicks="false" role="listbox">
+				<div id="page-suggestion-option" role="option" aria-selected="false"></div>
 			</xul:panel>
 			<xul:guidance-panel about="citationDialog" for="first-bubble"/>
 		</div>

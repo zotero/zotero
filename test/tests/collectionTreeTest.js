@@ -145,6 +145,41 @@ describe("Zotero.CollectionTree", function () {
 			cv.onSelect.removeListener(selectListener);
 		})
 
+		it("should expand/collapse all selected libraries with +/-", async function () {
+			let group = await createGroup();
+			let groupCollection = await createDataObject('collection', { libraryID: group.libraryID });
+			await createDataObject('collection', { libraryID: group.libraryID, parentID: groupCollection.id });
+			let userCollection = await createDataObject('collection');
+			await createDataObject('collection', { parentID: userCollection.id });
+			cv.collapseLibrary(userLibraryID);
+			cv.collapseLibrary(group.libraryID);
+			let userRow = cv.getRowIndexByID('L' + userLibraryID);
+			let groupRow = cv.getRowIndexByID(group.treeViewID);
+			assert.isFalse(cv.isContainerOpen(userRow));
+			assert.isFalse(cv.isContainerOpen(groupRow));
+			
+			// Select both libraries, with focus on the group
+			cv.selection.select(userRow);
+			cv.selection.toggleSelect(groupRow);
+			let keyEvent = key => ({ key, preventDefault: () => {}, stopPropagation: () => {} });
+			let selectedIDs = () => cv.getSelectedRows().map(row => row.id);
+			
+			cv.tree._onKeyDown(keyEvent('+'));
+			await waitForCallback(() => cv.getRowIndexByID(userCollection.treeViewID) !== false
+				&& cv.getRowIndexByID(groupCollection.treeViewID) !== false
+				&& cv.isContainerOpen(cv.getRowIndexByID(userCollection.treeViewID))
+				&& cv.isContainerOpen(cv.getRowIndexByID(groupCollection.treeViewID)));
+			assert.sameMembers(selectedIDs(), ['L' + userLibraryID, group.treeViewID]);
+			
+			cv.tree._onKeyDown(keyEvent('-'));
+			userRow = cv.getRowIndexByID('L' + userLibraryID);
+			groupRow = cv.getRowIndexByID(group.treeViewID);
+			assert.isFalse(cv.isContainerOpen(userRow));
+			assert.isFalse(cv.isContainerOpen(groupRow));
+			assert.sameMembers(selectedIDs(), ['L' + userLibraryID, group.treeViewID]);
+			assert.equal(cv.selection.focused, groupRow);
+		})
+
 		it("should preserve selection when focus is on a collapsed/expanded row", async function () {
 			let group = await createGroup();
 			let collection = await createDataObject('collection', { libraryID: group.libraryID });
@@ -395,6 +430,22 @@ describe("Zotero.CollectionTree", function () {
 			// New collection should be selected
 			var selected = cv.getSelectedCollections(true)[0];
 			assert.equal(selected, id);
+		});
+		
+		it("should select a new collection only in the active window", async function () {
+			var win2 = await loadZoteroPane();
+			try {
+				sinon.stub(Zotero, 'getActiveZoteroPane').returns(win2.ZoteroPane);
+				var collection = await createDataObject('collection', {}, { skipSelect: false });
+
+				assert.equal(cv.getSelectedLibraryIDs()[0], userLibraryID);
+				assert.lengthOf(cv.getSelectedCollections(), 0);
+				assert.equal(win2.ZoteroPane.collectionsView.getSelectedCollections(true)[0], collection.id);
+			}
+			finally {
+				Zotero.getActiveZoteroPane.restore?.();
+				win2.close();
+			}
 		});
 		
 		it("shouldn't select a new collection if skipNotifier is passed", async function () {
@@ -1656,6 +1707,25 @@ describe("Zotero.CollectionTree", function () {
 				assert.equal(cv.getRow(newColIndex4).level, cv.getRow(newColIndex1).level);
 			})
 			                                                                                         
+			it("should expand the target collection to reveal an unselected moved collection", async function () {
+				var collectionA = await createDataObject('collection', { name: "A" });
+				await createDataObject('collection', { name: "B", parentKey: collectionA.key });
+				var collectionC = await createDataObject('collection', { name: "C" });
+				var collectionD = await createDataObject('collection', { name: "D" });
+				var indexA = cv.getRowIndexByID('C' + collectionA.id);
+				if (cv.isContainerOpen(indexA)) {
+					await cv.toggleOpenState(indexA);
+				}
+				await select(win, collectionD);
+				
+				await onDrop('collection', 'C' + collectionA.id, [collectionC.id], Promise.resolve());
+				
+				assert.equal(collectionC.parentID, collectionA.id);
+				assert.isTrue(cv.isContainerOpen(cv.getRowIndexByID('C' + collectionA.id)));
+				assert.notStrictEqual(cv.getRowIndexByID('C' + collectionC.id), false);
+				assert.equal(zp.getCollectionTreeRows()[0].ref, collectionD);
+			});
+			
 			it("should move a subcollection and its subcollection down under another collection", async function () {
 				var collectionA = await createDataObject('collection', { name: "A" });
 				var collectionB = await createDataObject('collection', { name: "B", parentKey: collectionA.key });
@@ -2024,7 +2094,8 @@ describe("Zotero.CollectionTree", function () {
 			// Display the collection search bar
 			win.document.getElementById("zotero-tb-collections-search").click();
 			// Do not hide the search panel on blur
-			win.document.getElementById("zotero-collections-search").removeEventListener('blur', zp.hideCollectionSearch);
+			win.document.getElementById("zotero-collections-search")
+				.removeEventListener('blur', zp.libraryView.handleCollectionSearchBlur);
 
 			feed1 = await createFeed({ name: "feed_1 " });
 			feed2 = await createFeed({ name: "feed_2" });

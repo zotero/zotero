@@ -41,10 +41,25 @@
 
 .tab-bar-inner-container {
 	display: flex;
+	min-height: var(--tab-min-height);
 
 	.tabs-wrapper {
 		position: relative;
 		flex-grow: 1;
+	}
+
+	.tab-drop-indicator {
+		position: absolute;
+		width: 2px;
+		transform: translateX(-50%);
+		border-radius: 1px;
+		background: var(--accent-blue);
+		pointer-events: none;
+		z-index: 2;
+
+		&[hidden] {
+			display: none;
+		}
 	}
 
 	.scroll-start-arrow, .scroll-end-arrow {
@@ -126,15 +141,17 @@
 	}
 
 	&.scrollable {
-		.tabs-wrapper > .tabs > :first-child {
-			display: none;
-		}
-
 		.scroll-start-arrow, .scroll-end-arrow {
 			display: flex;
 		}
+	}
 
-		.pinned-tabs {
+	&.scrollable:not(.scroll-pinned-tabs) {
+		.tabs-wrapper > .tabs > .tab.pinned {
+			display: none;
+		}
+
+		.pinned-tabs:has(.tab) {
 			display: block;
 		}
 	}
@@ -193,8 +210,8 @@
 		background-color: var(--fill-quinary);
 	}
 
-	&:first-child {
-		padding: 6px; // no 22px padding for X button because pinned tab cannot be closed
+	&:not(.closable) {
+		padding: 6px; // no 22px padding for X button, which isn't shown
 
 		.tab-close {
 			display: none;

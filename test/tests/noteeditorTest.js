@@ -59,7 +59,7 @@ describe("Note Editor", function () {
 
 	describe("Edit menu", function () {
 		afterEach(function () {
-			win.Zotero_Tabs.closeAll();
+			closeItemTabs(win);
 		});
 
 		it("should dispatch history commands to a focused note editor", async function () {
@@ -91,6 +91,26 @@ describe("Note Editor", function () {
 			assert.equal(editorWindow.getDataSync(false).html, noteBeforeCrash);
 		});
 
+		it("should open a note in a new main window whose only tab is the note", async function () {
+			let editorInstance = await openEditor({ openInWindow: true });
+			let noteWin = editorInstance._window;
+			try {
+				assert.notEqual(noteWin, win);
+				assert.include(Zotero.getMainWindows(), noteWin);
+				assert.equal(noteWin.Zotero_Tabs.numTabs, 1);
+				assert.equal(noteWin.Zotero_Tabs.selectedID, editorInstance.tabID);
+				
+				// Opening it in a new window again goes to that tab
+				let windowCount = Zotero.getMainWindows().length;
+				let reopened = await Zotero.Notes.open(editorInstance.itemID, null, { openInWindow: true });
+				assert.equal(reopened, editorInstance);
+				assert.lengthOf(Zotero.getMainWindows(), windowCount);
+			}
+			finally {
+				noteWin.close();
+			}
+		});
+		
 		it("should dispatch history commands in a separate note window", async function () {
 			let editorInstance = await openEditor({ openInWindow: true });
 			let iframeWindow = editorInstance._iframeWindow;
@@ -173,6 +193,46 @@ describe("Note Editor", function () {
 				controllers.getControllerId(controllers.getControllerAt(0)),
 				controllers.getControllerId(editorInstance._undoRedoController)
 			);
+		});
+	});
+
+	describe("More menu", function () {
+		afterEach(function () {
+			closeItemTabs(win);
+		});
+
+		it("should open a note from the item pane in a new tab without tab actions", async function () {
+			let item = await createDataObject('item', { itemType: 'note', note: '<p>Test note</p>' });
+			await zp.selectItem(item.id);
+			let noteEditor = await waitForNoteEditor(item);
+			let paneDoc = noteEditor._editorInstance._iframeWindow.document;
+			let button = await waitForCallback(
+				() => paneDoc.querySelector('.more-dropdown button'), 50, 20
+			);
+			button.click();
+			let options = await waitForCallback(
+				() => paneDoc.querySelectorAll('.more-dropdown .option').length
+					&& [...paneDoc.querySelectorAll('.more-dropdown .option')],
+				50, 20
+			);
+			assert.deepEqual(
+				options.map(x => x.textContent),
+				[
+					Zotero.ftl.formatValueSync('general-open-in-new-tab'),
+					Zotero.ftl.formatValueSync('general-open-in-new-window')
+				]
+			);
+			
+			options[0].click();
+			let editorInstance = await waitForCallback(
+				() => Zotero.Notes.getByTabID(win.Zotero_Tabs.selectedID), 50, 40
+			);
+			assert.equal(editorInstance.itemID, item.id);
+			await editorInstance._initPromise;
+			let tabDoc = editorInstance._iframeWindow.document;
+			await waitForCallback(() => tabDoc.querySelector('.toolbar .end'), 50, 20);
+			// Show in Library and the open options are on the tab itself, leaving no options
+			assert.isNull(tabDoc.querySelector('.more-dropdown'));
 		});
 	});
 

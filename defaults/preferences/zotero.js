@@ -188,6 +188,7 @@ pref("extensions.zotero.sync.reminder.setUp.enabled", true);
 pref("extensions.zotero.sync.reminder.setUp.lastDisplayed", 0);
 pref("extensions.zotero.sync.reminder.autoSync.enabled", true);
 pref("extensions.zotero.sync.reminder.autoSync.lastDisplayed", 0);
+pref("extensions.zotero.sync.keyStoreMigrateAlertLastShown", 0);
 
 // Proxy
 pref("extensions.zotero.proxies.autoRecognize", true);
@@ -237,6 +238,8 @@ pref("extensions.zotero.scaffold.eslint.enabled", true);
 
 // Tabs
 pref("extensions.zotero.tabs.title.reader", "titleCreatorYear");
+// 'last' for the last opened collections, or a collection tree row id (e.g., 'L1' or 'C123')
+pref("extensions.zotero.newLibraryTabTarget", "last");
 
 // Reader
 pref("extensions.zotero.reader.textSelectionAnnotationMode", "highlight");

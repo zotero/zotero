@@ -156,6 +156,126 @@ describe("Zotero.DataDirectory", function () {
 	};
 	
 	
+	describe("#init()", function () {
+		it("should show an error and quit if the default directory can't be created", async function () {
+			if (Zotero.isWin) {
+				this.skip();
+			}
+			
+			var parentDir = await getTempDirectory();
+			var dataDir = OS.Path.join(parentDir, 'Zotero');
+			var forceDataDir = Zotero.forceDataDir;
+			var defaultDirStub = sinon.stub(Zotero.DataDirectory, 'defaultDir').get(() => dataDir);
+			var promptService = Services.prompt;
+			var alertStub = sinon.stub();
+			var confirmStub = sinon.stub();
+			Services.prompt = { alert: alertStub, confirmEx: confirmStub };
+			var quitStub = sinon.stub(Zotero.Utilities.Internal, 'quit');
+			await IOUtils.setPermissions(parentDir, 0o555);
+			try {
+				Zotero.forceDataDir = dataDir;
+				await Zotero.DataDirectory.init();
+				
+				assert.isTrue(alertStub.calledOnce);
+				assert.include(alertStub.firstCall.args[2], dataDir);
+				assert.include(alertStub.firstCall.args[2], `write access to ${parentDir} `);
+				assert.isFalse(confirmStub.called);
+				assert.isTrue(quitStub.calledOnce);
+				assert.isFalse(await IOUtils.exists(dataDir));
+			}
+			finally {
+				Zotero.forceDataDir = forceDataDir;
+				Zotero.restarting = false;
+				Services.prompt = promptService;
+				defaultDirStub.restore();
+				quitStub.restore();
+				await IOUtils.setPermissions(parentDir, 0o755);
+			}
+		});
+	});
+	
+	describe("#setToDefault()", function () {
+		var parentDir, defaultDir, defaultDirStub;
+		
+		beforeEach(async function () {
+			parentDir = await getTempDirectory();
+			defaultDir = PathUtils.join(parentDir, 'Zotero');
+			defaultDirStub = sinon.stub(Zotero.DataDirectory, 'defaultDir').get(() => defaultDir);
+		});
+		
+		afterEach(async function () {
+			defaultDirStub.restore();
+			await IOUtils.setPermissions(parentDir, 0o755);
+		});
+		
+		it("should set the data directory to the default location", async function () {
+			assert.isTrue(await Zotero.DataDirectory.setToDefault());
+			assert.isTrue(stubs.setDataDir.calledOnceWith(defaultDir));
+			assert.deepEqual(await IOUtils.getChildren(defaultDir), []);
+		});
+		
+		it("should show an error and leave the data directory unchanged if the default location isn't writable", async function () {
+			if (Zotero.isWin) {
+				this.skip();
+			}
+			
+			var promptService = Services.prompt;
+			var alertStub = sinon.stub();
+			Services.prompt = { alert: alertStub };
+			await IOUtils.setPermissions(parentDir, 0o555);
+			try {
+				assert.isFalse(await Zotero.DataDirectory.setToDefault());
+				assert.isTrue(alertStub.calledOnce);
+				assert.include(alertStub.firstCall.args[2], defaultDir);
+				assert.isFalse(stubs.setDataDir.called);
+			}
+			finally {
+				Services.prompt = promptService;
+			}
+		});
+	});
+	
+	describe("#choose()", function () {
+		it("should show an error and leave the data directory unchanged if the default location isn't writable", async function () {
+			if (Zotero.isWin) {
+				this.skip();
+			}
+			
+			var parentDir = await getTempDirectory();
+			var defaultDir = PathUtils.join(parentDir, 'Zotero');
+			var defaultDirStub = sinon.stub(Zotero.DataDirectory, 'defaultDir').get(() => defaultDir);
+			var promptService = Services.prompt;
+			var alertStub = sinon.stub();
+			var confirmStub = sinon.stub();
+			Services.prompt = { alert: alertStub, confirmEx: confirmStub };
+			await IOUtils.setPermissions(parentDir, 0o555);
+			try {
+				assert.isFalse(await Zotero.DataDirectory.choose(false, true));
+				assert.isTrue(alertStub.calledOnce);
+				assert.include(alertStub.firstCall.args[2], defaultDir);
+				assert.isFalse(confirmStub.called);
+				assert.isFalse(stubs.setDataDir.called);
+			}
+			finally {
+				Services.prompt = promptService;
+				defaultDirStub.restore();
+				await IOUtils.setPermissions(parentDir, 0o755);
+			}
+		});
+	});
+	
+	describe("#isInInstallationDirectory()", function () {
+		it("should detect a directory inside the installation directory", function () {
+			var installDir = Services.dirsvc.get('GreD', Ci.nsIFile).path;
+			assert.isTrue(Zotero.DataDirectory.isInInstallationDirectory(
+				PathUtils.join(installDir, 'ZoteroData')
+			));
+			assert.isFalse(Zotero.DataDirectory.isInInstallationDirectory(
+				Zotero.DataDirectory.defaultDir
+			));
+		});
+	});
+	
 	describe("#checkForMigration()", function () {
 		let fileMoveStub;
 		

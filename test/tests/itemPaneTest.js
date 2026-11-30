@@ -68,7 +68,7 @@ describe("Item pane", function () {
 	
 	after(function () {
 		Zotero_Tabs.select("zotero-pane");
-		Zotero_Tabs.closeAll();
+		closeItemTabs(win);
 		win.close();
 	});
 
@@ -126,6 +126,36 @@ describe("Item pane", function () {
 			assert.equal(doc.querySelector('item-pane-header .title editable-text').value, item.getField('title'));
 		});
 		
+		it("should show title after expanding the context pane in a reader tab opened while the context pane was collapsed", async function () {
+			Zotero.Prefs.set('itemPaneHeader', 'title');
+			let item1 = await createDataObject('item', itemData);
+			let attachment1 = await importPDFAttachment(item1);
+			let item2 = await createDataObject('item', { title: 'Second Item' });
+			let attachment2 = await importPDFAttachment(item2);
+			
+			ZoteroContextPane.collapsed = false;
+			await ZoteroPane.viewItems([attachment1]);
+			let tabID1 = Zotero_Tabs.selectedID;
+			await Zotero.Reader.getByTabID(tabID1)._waitForReader();
+			ZoteroContextPane.togglePane();
+			
+			Zotero_Tabs.select('zotero-pane');
+			await ZoteroPane.viewItems([attachment2]);
+			let tabID2 = Zotero_Tabs.selectedID;
+			await Zotero.Reader.getByTabID(tabID2)._waitForReader();
+			
+			try {
+				ZoteroContextPane.togglePane();
+				let header = ZoteroContextPane.context._getItemContext(tabID2)
+					.querySelector('item-pane-header');
+				assert.isFalse(header.querySelector('.title').hidden);
+				assert.equal(header.querySelector('.title editable-text').value, item2.getField('title'));
+			}
+			finally {
+				Zotero_Tabs.close([tabID1, tabID2]);
+			}
+		});
+		
 		it("should show title/creator/year when set to Title/Creator/Year mode", async function () {
 			Zotero.Prefs.set('itemPaneHeader', 'titleCreatorYear');
 			let item = await createDataObject('item', itemData);
@@ -143,6 +173,7 @@ describe("Item pane", function () {
 		});
 
 		it("should show bib entry when set to Bibliography Entry mode", async function () {
+			requireBundledFiles();
 			Zotero.Prefs.set('itemPaneHeader', 'bibEntry');
 			Zotero.Prefs.set('itemPaneHeader.bibEntry.style', 'http://www.zotero.org/styles/apa');
 			await createDataObject('item', itemData);
@@ -156,6 +187,7 @@ describe("Item pane", function () {
 		});
 
 		it("should update bib entry on item change when set to Bibliography Entry mode", async function () {
+			requireBundledFiles();
 			Zotero.Prefs.set('itemPaneHeader', 'bibEntry');
 			Zotero.Prefs.set('itemPaneHeader.bibEntry.style', 'http://www.zotero.org/styles/apa');
 			let item = await createDataObject('item', itemData);
@@ -184,6 +216,7 @@ describe("Item pane", function () {
 		});
 
 		it("should update bib entry on style change when set to Bibliography Entry mode", async function () {
+			requireBundledFiles();
 			Zotero.Prefs.set('itemPaneHeader', 'bibEntry');
 			Zotero.Prefs.set('itemPaneHeader.bibEntry.style', 'http://www.zotero.org/styles/apa');
 			await createDataObject('item', itemData);
@@ -197,6 +230,7 @@ describe("Item pane", function () {
 		});
 
 		it("should update bib entry on locale change when set to Bibliography Entry mode", async function () {
+			requireBundledFiles();
 			Zotero.Prefs.set('itemPaneHeader', 'bibEntry');
 			Zotero.Prefs.set('itemPaneHeader.bibEntry.style', 'http://www.zotero.org/styles/apa');
 			await createDataObject('item', itemData);
@@ -878,7 +912,7 @@ describe("Item pane", function () {
 			}
 
 			Zotero_Tabs.select("zotero-pane");
-			Zotero_Tabs.closeAll();
+			closeItemTabs(win);
 		});
 
 		after(function () {
@@ -1705,7 +1739,7 @@ describe("Item pane", function () {
 			}
 
 			Zotero_Tabs.select("zotero-pane");
-			Zotero_Tabs.closeAll();
+			closeItemTabs(win);
 		});
 
 		it("should refresh on file rename", async function () {
@@ -2197,7 +2231,7 @@ describe("Item pane", function () {
 		it("should switch to the correct pane when switching tabs", async function () {
 			// https://github.com/zotero/zotero/issues/4531#issuecomment-2470874876
 			let attachment = await importFileAttachment('test.pdf');
-			Zotero_Tabs.closeAll();
+			closeItemTabs(win);
 			Zotero_Tabs.add({
 				type: 'reader-unloaded',
 				title: "Reader",
@@ -2224,7 +2258,7 @@ describe("Item pane", function () {
 
 		afterEach(function () {
 			Zotero_Tabs.select("zotero-pane");
-			Zotero_Tabs.closeAll();
+			closeItemTabs(win);
 		});
 
 		it("should scroll to pinned pane after selection moves from note to item", async function () {
