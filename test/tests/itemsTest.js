@@ -1010,4 +1010,34 @@ describe("Zotero.Items", function () {
 			assert.equal(item.getField('ISBN'), "978-0-306-40615-7");
 		});
 	});
+
+	describe("#restoreFromTrash()", function () {
+		it("should return only the objects it took out of the trash", async function () {
+			// A trashed parent restores its trashed children, unless some of them are passed too
+			let parent1 = await createDataObject('item');
+			await createDataObject('item', { itemType: 'note', parentID: parent1.id });
+			let trashedNote = await createDataObject('item', { itemType: 'note', parentID: parent1.id, deleted: true });
+			let parent2 = await createDataObject('item');
+			let passedNote = await createDataObject('item', { itemType: 'note', parentID: parent2.id, deleted: true });
+			let otherNote = await createDataObject('item', { itemType: 'note', parentID: parent2.id, deleted: true });
+			// A collection that isn't trashed still restores its trashed subcollections
+			let col = await createDataObject('collection');
+			let subcol = await createDataObject('collection', { parentID: col.id, deleted: true });
+			let search = await createDataObject('search', { deleted: true });
+			await Zotero.DB.executeTransaction(async () => {
+				for (let item of [parent1, parent2]) {
+					item.deleted = true;
+					await item.save();
+				}
+			});
+			
+			let restored = await Zotero.DB.executeTransaction(
+				() => Zotero.Items.restoreFromTrash([parent1, parent2, passedNote, col, search])
+			);
+			assert.sameMembers(restored, [parent1, trashedNote, parent2, passedNote, subcol, search]);
+			assert.isFalse(trashedNote.deleted);
+			assert.isTrue(otherNote.deleted);
+			assert.isFalse(subcol.deleted);
+		});
+	});
 });
