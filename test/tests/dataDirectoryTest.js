@@ -264,6 +264,18 @@ describe("Zotero.DataDirectory", function () {
 		});
 	});
 	
+	describe("#isInInstallationDirectory()", function () {
+		it("should detect a directory inside the installation directory", function () {
+			var installDir = Services.dirsvc.get('GreD', Ci.nsIFile).path;
+			assert.isTrue(Zotero.DataDirectory.isInInstallationDirectory(
+				PathUtils.join(installDir, 'ZoteroData')
+			));
+			assert.isFalse(Zotero.DataDirectory.isInInstallationDirectory(
+				Zotero.DataDirectory.defaultDir
+			));
+		});
+	});
+	
 	describe("#checkForMigration()", function () {
 		let fileMoveStub;
 		

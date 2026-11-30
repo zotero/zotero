@@ -396,6 +396,9 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 		
 		// Make sure data directory isn't in Dropbox, etc.
 		await Zotero.DataDirectory.checkForUnsafeLocation(dataDir);
+		if (this.skipLoading) {
+			return;
+		}
 		
 		Services.obs.addObserver({
 			observe: function () {

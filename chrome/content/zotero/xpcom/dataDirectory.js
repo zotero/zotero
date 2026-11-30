@@ -406,6 +406,15 @@ Zotero.DataDirectory = {
 						continue;
 					}
 					
+					if (this.isInInstallationDirectory(file.path)) {
+						ps.alert(
+							null,
+							Zotero.getString('general.error'),
+							Zotero.ftl.formatValueSync('data-dir-in-installation-dir-selected')
+						);
+						continue;
+					}
+					
 					if (!await this._checkWriteAccess(file.path)) {
 						continue;
 					}
@@ -529,11 +538,33 @@ Zotero.DataDirectory = {
 	
 	
 	checkForUnsafeLocation: async function (path) {
-		if (!this._warnOnUnsafeLocation || !Zotero.Prefs.get('warnOnUnsafeDataDir')) {
+		if (!this._warnOnUnsafeLocation) {
 			return;
 		}
 		
-		if (Zotero.File.isCloudStorageFolder(path)) {
+		if (this.isInInstallationDirectory(path)) {
+			this._warnOnUnsafeLocation = false;
+			Zotero.skipLoading = true;
+			let title = Zotero.getString('general.error');
+			let msg = Zotero.ftl.formatValueSync('data-dir-in-installation-dir-existing') + "\n\n"
+				+ path;
+			// A location set with -datadir can only be changed on the command line
+			if (Zotero.forceDataDir) {
+				Services.prompt.alert(null, title, msg);
+				Zotero.Utilities.Internal.quit();
+				return;
+			}
+			let index = Zotero.Prompt.confirm({
+				title,
+				text: msg,
+				button0: Zotero.getString('dataDir.chooseNewDataDirectory'),
+				button1: Zotero.getString('general.quit')
+			});
+			if (index != 0 || !await this.choose(true)) {
+				Zotero.Utilities.Internal.quit();
+			}
+		}
+		else if (Zotero.Prefs.get('warnOnUnsafeDataDir') && Zotero.File.isCloudStorageFolder(path)) {
 			this._warnOnUnsafeLocation = false;
 			let check = {value: false};
 			let ps = Services.prompt;
@@ -562,6 +593,22 @@ Zotero.DataDirectory = {
 				Zotero.Prefs.set('warnOnUnsafeDataDir', false);
 			}
 		}
+	},
+	
+	
+	isInInstallationDirectory: function (path) {
+		let installDir = Services.dirsvc.get('GreD', Ci.nsIFile);
+		// GreD is Contents/Resources inside the app bundle on macOS
+		if (Zotero.isMac) {
+			while (installDir && !installDir.leafName.endsWith('.app')) {
+				installDir = installDir.parent;
+			}
+			if (!installDir) {
+				return false;
+			}
+		}
+		let dir = Zotero.File.pathToFile(path);
+		return installDir.equals(dir) || installDir.contains(dir);
 	},
 	
 	
