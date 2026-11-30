@@ -55,6 +55,9 @@ Zotero.Attachments = new function () {
 	 * @param {String} [options.title]
 	 * @param {Integer[]} [options.collections] - Collection keys or ids to add new item to
 	 * @param {String} [options.fileBaseName]
+	 * @param {Boolean} [options.autoRename] - Automatically rename the file if enabled by prefs,
+	 *     the parent has no other non-HTML file attachments, and the type is allowed (ignored if
+	 *     fileBaseName is given)
 	 * @param {String} [options.contentType]
 	 * @param {String} [options.charset]
 	 * @param {Object} [options.saveOptions] - Options to pass to Zotero.Item::save()
@@ -75,19 +78,23 @@ Zotero.Attachments = new function () {
 		var charset = options.charset;
 		var saveOptions = options.saveOptions;
 		
+		if (leafName.endsWith(".lnk")) {
+			throw new Error("Cannot add Windows shortcut");
+		}
+		if (parentItemID && collections) {
+			throw new Error("parentItemID and collections cannot both be provided");
+		}
+		
+		if (!fileBaseName && options.autoRename && parentItemID) {
+			fileBaseName = await this.getAutoRenamedFileBaseName(parentItemID, path, false);
+		}
+		
 		if (fileBaseName) {
 			let ext = Zotero.File.getExtension(path);
 			var newName = fileBaseName + (ext != '' ? '.' + ext : '');
 		}
 		else {
 			var newName = Zotero.File.getValidFileName(leafName);
-		}
-		
-		if (leafName.endsWith(".lnk")) {
-			throw new Error("Cannot add Windows shortcut");
-		}
-		if (parentItemID && collections) {
-			throw new Error("parentItemID and collections cannot both be provided");
 		}
 		
 		var attachmentItem, newFile, destDir;
@@ -179,6 +186,9 @@ Zotero.Attachments = new function () {
 	 * @param {Integer[]|String[]} [options.parentItemID] - Parent item to add item to
 	 * @param {String} [options.title]
 	 * @param {Integer[]} [options.collections] - Collection keys or ids to add new item to
+	 * @param {Boolean} [options.autoRename] - Automatically rename the linked file on disk if
+	 *     enabled by prefs, the parent has no other non-HTML file attachments, and the type is
+	 *     allowed
 	 * @param {String} [options.contentType] - Content type
 	 * @param {String} [options.charset] - Character set
 	 * @param {Object} [options.saveOptions] - Options to pass to Zotero.Item::save()
@@ -191,13 +201,36 @@ Zotero.Attachments = new function () {
 		var parentItemID = options.parentItemID;
 		var title = options.title;
 		var collections = options.collections;
-		var contentType = options.contentType || ((await Zotero.MIME.getMIMETypeFromFile(file)));
 		var charset = options.charset;
 		var saveOptions = options.saveOptions;
 		
 		if (parentItemID && collections) {
 			throw new Error("parentItemID and collections cannot both be provided");
 		}
+		
+		let fileBaseName = options.autoRename && parentItemID
+			? await this.getAutoRenamedFileBaseName(parentItemID, file.path, true)
+			: false;
+		if (fileBaseName) {
+			// Rename linked file, with unique suffix if necessary
+			try {
+				let ext = Zotero.File.getExtension(file.path);
+				let newName = await Zotero.File.rename(
+					file.path,
+					fileBaseName + (ext ? '.' + ext : ''),
+					{
+						unique: true
+					}
+				);
+				// Update path in case the name was changed to be unique
+				file = Zotero.File.pathToFile(PathUtils.join(PathUtils.parent(file.path), newName));
+			}
+			catch (e) {
+				Zotero.logError(e);
+			}
+		}
+		
+		var contentType = options.contentType || ((await Zotero.MIME.getMIMETypeFromFile(file)));
 		
 		var item = await _addToDB({
 			file,
@@ -2794,7 +2827,29 @@ Zotero.Attachments = new function () {
 			return false;
 		}
 		return this.getFileBaseNameFromItem(parentItem, { attachmentTitle: PathUtils.filename(file) });
-	}
+	};
+	
+	/**
+	 * Return the base name to auto-rename a new child attachment file to, or false if auto-renaming
+	 * doesn't apply (disabled by prefs, parent already has non-HTML attachments, or file type isn't
+	 * allowed).
+	 *
+	 * @param {Zotero.Item|Integer} parentItem - Parent item or item ID
+	 * @param {String} file - Path to the file being attached
+	 * @param {Boolean} isLink - Whether the attachment is a linked file
+	 * @return {Promise<String|false>}
+	 */
+	this.getAutoRenamedFileBaseName = async function (parentItem, file, isLink) {
+		if (typeof parentItem != 'object') {
+			parentItem = await Zotero.Items.getAsync(parentItem);
+		}
+		if (!parentItem
+				|| !this.shouldAutoRenameFile(isLink, parentItem.libraryID)
+				|| parentItem.numNonHTMLFileAttachments()) {
+			return false;
+		}
+		return this.getRenamedFileBaseNameIfAllowedType(parentItem, file);
+	};
 	
 	
 	/**

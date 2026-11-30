@@ -114,6 +114,22 @@ describe("Zotero.Attachments", function () {
 			assert.equal(attachment.getField('title'), Zotero.getString('file-type-pdf'));
 			await parent.eraseTx();
 		});
+		
+		it("should rename the file from its parent only with autoRename", async function () {
+			let file = PathUtils.join(getTestDataDirectory().path, 'test.pdf');
+			let parent1 = await createDataObject('item', { title: 'Parent Title' });
+			let parent2 = await createDataObject('item', { title: 'Parent Title' });
+			let kept = await Zotero.Attachments.importFromFile({ file, parentItemID: parent1.id });
+			let renamed = await Zotero.Attachments.importFromFile({
+				file,
+				parentItemID: parent2.id,
+				autoRename: true,
+			});
+			assert.equal(kept.attachmentFilename, 'test.pdf');
+			assert.equal(renamed.attachmentFilename, 'Parent Title.pdf');
+			await parent1.eraseTx();
+			await parent2.eraseTx();
+		});
 	})
 	
 	describe("#linkFromFile()", function () {
