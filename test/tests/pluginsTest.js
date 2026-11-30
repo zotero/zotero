@@ -27,6 +27,83 @@ describe("Zotero.Plugins", function () {
 		});
 	});
 
+	describe("Window hooks", function () {
+		var addon, win;
+
+		afterEach(async function () {
+			win?.close();
+			win = null;
+			if (addon) {
+				await addon.uninstall();
+				addon = null;
+			}
+			delete Zotero._pluginWindowHookEvents;
+			delete Zotero._pluginWindowHookGate;
+		});
+
+		it("should call the main window hooks for a window's lifetime and the library view hooks for each library view", async function () {
+			var events = Zotero._pluginWindowHookEvents = [];
+			addon = await installTestPlugin({
+				bootstrap: "function install() {}\n"
+					+ "function startup() {}\n"
+					+ "function onMainWindowLoad({ window }) { Zotero._pluginWindowHookEvents.push(['mainLoad', window]); }\n"
+					+ "function onMainWindowUnload({ window }) { Zotero._pluginWindowHookEvents.push(['mainUnload', window]); }\n"
+					+ "function onLibraryViewLoad({ window, libraryView }) { Zotero._pluginWindowHookEvents.push(['viewLoad', window, libraryView]); }\n"
+					+ "function onLibraryViewUnload({ window, libraryView }) { Zotero._pluginWindowHookEvents.push(['viewUnload', window, libraryView]); }\n"
+					+ "function shutdown() {}\n"
+					+ "function uninstall() {}\n"
+			});
+			var item = await createDataObject('item');
+			var attachment = await importPDFAttachment(item);
+			
+			win = await loadZoteroPane();
+			var winEvents = () => events.filter(([, w]) => w === win).map(([name]) => name);
+			var firstView = win.ZoteroPane.libraryView;
+			await waitForCallback(() => winEvents().length == 2, 10, 10);
+			assert.deepEqual(winEvents(), ['mainLoad', 'viewLoad']);
+			assert.equal(events.find(([name, w]) => name == 'viewLoad' && w === win)[2], firstView);
+			
+			// Closing the only library tab leaves the window open with its reader tab
+			await Zotero.Reader.open(attachment.id, null, { window: win });
+			win.Zotero_Tabs.close(firstView.tabID);
+			await waitForCallback(() => winEvents().length == 3, 10, 10);
+			assert.deepEqual(winEvents(), ['mainLoad', 'viewLoad', 'viewUnload']);
+			
+			var tabID = win.Zotero_Tabs.addLibraryTab();
+			await waitForCallback(() => winEvents().length == 4, 10, 10);
+			assert.equal(events.at(-1)[0], 'viewLoad');
+			assert.equal(events.at(-1)[2].tabID, tabID);
+			
+			win.close();
+			await waitForCallback(() => winEvents().length == 6, 10, 10);
+			assert.deepEqual(winEvents().slice(4), ['viewUnload', 'mainUnload']);
+			win = null;
+		});
+		
+		it("should call onLibraryViewLoad after an async onMainWindowLoad finishes", async function () {
+			var events = Zotero._pluginWindowHookEvents = [];
+			var gate = Zotero._pluginWindowHookGate = Zotero.Promise.defer();
+			addon = await installTestPlugin({
+				bootstrap: "function install() {}\n"
+					+ "function startup() {}\n"
+					+ "async function onMainWindowLoad({ window }) { await Zotero._pluginWindowHookGate.promise; Zotero._pluginWindowHookEvents.push(['mainLoad', window]); }\n"
+					+ "function onLibraryViewLoad({ window }) { Zotero._pluginWindowHookEvents.push(['viewLoad', window]); }\n"
+					+ "function shutdown() {}\n"
+					+ "function uninstall() {}\n"
+			});
+			
+			win = await loadZoteroPane();
+			var winEvents = () => events.filter(([, w]) => w === win).map(([name]) => name);
+			assert.isTrue(win.ZoteroPane.libraryView.loaded);
+			await Zotero.Promise.delay(50);
+			assert.isEmpty(winEvents());
+			
+			gate.resolve();
+			await waitForCallback(() => winEvents().length == 2, 10, 10);
+			assert.deepEqual(winEvents(), ['mainLoad', 'viewLoad']);
+		});
+	});
+
 	describe("Blocking", function () {
 		var addon;
 

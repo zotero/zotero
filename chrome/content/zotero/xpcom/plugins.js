@@ -40,8 +40,11 @@ Zotero.Plugins = new function () {
 	var scopes = new Map();
 	var observers = new Set();
 	var addonVersions = new Map();
-	// Windows that have a live library view, for which onMainWindowLoad has been called
-	var mainWindows = new Set();
+	// Main windows for which onMainWindowLoad has been called, mapped to the promise for the
+	// hook calls
+	var mainWindows = new Map();
+	// Library views for which onLibraryViewLoad has been called
+	var libraryViews = new Set();
 
 	// All plugins' FTL content is consolidated into one L10nFileSource, so the
 	// solver never has to choose between competing per-plugin sources.
@@ -76,7 +79,11 @@ Zotero.Plugins = new function () {
 		ADDON_DOWNGRADE: 8,
 		MAIN_WINDOW_LOAD: 9,
 		MAIN_WINDOW_UNLOAD: 10,
+		LIBRARY_VIEW_LOAD: 11,
+		LIBRARY_VIEW_UNLOAD: 12,
 	};
+	// Bootstrap methods that most plugins don't need to define
+	var OPTIONAL_METHODS = new Set(['onLibraryViewLoad', 'onLibraryViewUnload']);
 	
 	
 	this.init = async function () {
@@ -121,27 +128,27 @@ Zotero.Plugins = new function () {
 	
 	
 	/**
-	 * Called when a window's first library view has finished loading
-	 *
-	 * A window can go through the load/unload cycle more than once, since its library views
-	 * can all be closed and new ones opened.
+	 * Called when a main window has finished loading
 	 *
 	 * @param {ChromeWindow} window
 	 */
-	this.notifyMainWindowLoad = async function (window) {
+	this.notifyMainWindowLoad = function (window) {
 		if (mainWindows.has(window)) {
-			return;
+			return mainWindows.get(window);
 		}
-		mainWindows.add(window);
-		let { addons } = await AddonManager.getActiveAddons(["extension"]);
-		for (let addon of addons) {
-			await _callMethod(addon, 'onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window });
-		}
+		let promise = (async () => {
+			let { addons } = await AddonManager.getActiveAddons(["extension"]);
+			for (let addon of addons) {
+				await _callMethod(addon, 'onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window });
+			}
+		})();
+		mainWindows.set(window, promise);
+		return promise;
 	};
 	
 	
 	/**
-	 * Called when a window's last library view has been destroyed or the window is closing
+	 * Called when a main window is closing
 	 *
 	 * @param {ChromeWindow} window
 	 */
@@ -152,6 +159,53 @@ Zotero.Plugins = new function () {
 		let { addons } = await AddonManager.getActiveAddons(["extension"]);
 		for (let addon of addons) {
 			await _callMethod(addon, 'onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, { window });
+		}
+	};
+	
+	
+	/**
+	 * Called when a library view has finished loading
+	 *
+	 * A window can have any number of library views, including none, and they can be opened
+	 * and closed at any time while the window is open.
+	 *
+	 * @param {LibraryView} libraryView
+	 */
+	this.notifyLibraryViewLoad = async function (libraryView) {
+		if (libraryViews.has(libraryView)) {
+			return;
+		}
+		libraryViews.add(libraryView);
+		let window = libraryView.ownerDocument.defaultView;
+		// Plugins see the window before any of its library views
+		await mainWindows.get(window);
+		if (!libraryViews.has(libraryView)) {
+			return;
+		}
+		let { addons } = await AddonManager.getActiveAddons(["extension"]);
+		for (let addon of addons) {
+			await _callMethod(
+				addon, 'onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, { window, libraryView }
+			);
+		}
+	};
+	
+	
+	/**
+	 * Called when a library view's tab is closed or its window is closing
+	 *
+	 * @param {LibraryView} libraryView
+	 */
+	this.notifyLibraryViewUnload = async function (libraryView) {
+		if (!libraryViews.delete(libraryView)) {
+			return;
+		}
+		let window = libraryView.ownerDocument.defaultView;
+		let { addons } = await AddonManager.getActiveAddons(["extension"]);
+		for (let addon of addons) {
+			await _callMethod(
+				addon, 'onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, { window, libraryView }
+			);
 		}
 	};
 	
@@ -278,7 +332,13 @@ Zotero.Plugins = new function () {
 			catch (e) {}
 			
 			if (!func) {
-				Zotero.warn(`Plugin ${id} is missing bootstrap method '${method}'`);
+				let msg = `Plugin ${id} is missing bootstrap method '${method}'`;
+				if (OPTIONAL_METHODS.has(method)) {
+					Zotero.debug(msg);
+				}
+				else {
+					Zotero.warn(msg);
+				}
 				return;
 			}
 			
