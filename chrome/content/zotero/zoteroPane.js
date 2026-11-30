@@ -5199,56 +5199,25 @@ var ZoteroPane = new function () {
 		var addedItems = [];
 		var notifierQueue = new Zotero.Notifier.Queue();
 		var collections;
-		var fileBaseName;
 
 		try {
-			if (parentItemID) {
-				// If only one item is being added, automatic renaming is enabled, and the parent item
-				// doesn't have any other non-HTML file attachments, rename the file.
-				// This should be kept in sync with itemTreeView::drop().
-				if (files.length == 1 && Zotero.Attachments.shouldAutoRenameFile(link, libraryID)) {
-					let parentItem = Zotero.Items.get(parentItemID);
-					if (!parentItem.numNonHTMLFileAttachments()) {
-						fileBaseName = await Zotero.Attachments.getRenamedFileBaseNameIfAllowedType(
-							parentItem, files[0]
-						);
-					}
-				}
-			}
 			// If not adding to an item, add to all selected collections
-			else {
+			if (!parentItemID) {
 				collections = this.getSelectedCollections(true);
 			}
 
 			// If we have more than one file, we only want to call setAutoAttachmentTitle()
 			// at the end, once the attachments know whether they have siblings
 			let delaySetAutoAttachmentTitle = files.length > 1;
+			let autoRename = files.length == 1;
 
 			for (let file of files) {
 				let item;
 
 				if (link) {
-					// Rename linked file, with unique suffix if necessary
-					try {
-						if (fileBaseName) {
-							let ext = Zotero.File.getExtension(file);
-							let newName = await Zotero.File.rename(
-								file,
-								fileBaseName + (ext ? '.' + ext : ''),
-								{
-									unique: true
-								}
-							);
-							// Update path in case the name was changed to be unique
-							file = PathUtils.join(PathUtils.parent(file), newName);
-						}
-					}
-					catch (e) {
-						Zotero.logError(e);
-					}
-
 					item = await Zotero.Attachments.linkFromFile({
 						file,
+						autoRename,
 						title: delaySetAutoAttachmentTitle ? '' : undefined,
 						parentItemID,
 						collections: collections && collections.length ? collections : undefined,
@@ -5266,7 +5235,7 @@ var ZoteroPane = new function () {
 					item = await Zotero.Attachments.importFromFile({
 						file,
 						libraryID,
-						fileBaseName,
+						autoRename,
 						title: delaySetAutoAttachmentTitle ? '' : undefined,
 						parentItemID,
 						collections: collections && collections.length ? collections : undefined,
