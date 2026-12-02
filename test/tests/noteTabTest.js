@@ -64,11 +64,18 @@ describe("Note Tab", function () {
 
 			let editorInstance = await Zotero.Notes.open(item.id);
 			let tabID = editorInstance.tabID;
+			await Zotero_Tabs.getLoadPromise(tabID);
+			Zotero_Tabs.select("zotero-pane");
 			Zotero_Tabs.unload(tabID);
+			assert.equal(Zotero_Tabs.getTabInfo(tabID).type, "note-unloaded");
+			// The unloaded tab's editor is unregistered asynchronously
+			await waitForCallback(() => !Zotero.Notes._editorInstances.includes(editorInstance), 100, 10);
 
 			let editor2 = await ZoteroPane.openNote(item.id);
 
-			assert.equal(editorInstance, editor2, "Unloaded note tab should be reloaded");
+			assert.notEqual(editor2, editorInstance, "Unloaded note tab should return a new editor");
+			assert.equal(editor2.tabID, tabID, "Unloaded note tab should be reloaded in place");
+			assert.equal(editor2.itemID, item.id);
 		});
 
 		it("should select opened note tab", async function () {
