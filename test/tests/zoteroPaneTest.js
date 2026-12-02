@@ -502,6 +502,80 @@ describe("ZoteroPane", function () {
 				stub.restore();
 			}
 		});
+
+		describe("file: URLs", function () {
+			var launchFileStub;
+			var launchURLStub;
+
+			beforeEach(function () {
+				launchFileStub = sinon.stub(Zotero, 'launchFile');
+				launchURLStub = sinon.stub(Zotero, 'launchURL');
+			});
+
+			afterEach(function () {
+				launchFileStub.restore();
+				launchURLStub.restore();
+			});
+
+			it("should open a local file", async function () {
+				let path = PathUtils.join(await getTempDirectory(), 'test.txt');
+				await Zotero.File.putContentsAsync(path, 'Test');
+				zp.loadLinkURI(
+					Zotero.File.pathToFileURI(path),
+					{ libraryID: Zotero.Libraries.userLibraryID }
+				);
+				assert.isTrue(launchFileStub.calledOnceWith(path));
+				assert.isFalse(launchURLStub.called);
+			});
+			
+			it("should ask before opening a local file from a group library", async function () {
+				let group = await getGroup();
+				let path = PathUtils.join(await getTempDirectory(), 'test.txt');
+				await Zotero.File.putContentsAsync(path, 'Test');
+				
+				let promise = waitForDialog(null, 'cancel');
+				zp.loadLinkURI(Zotero.File.pathToFileURI(path), { libraryID: group.libraryID });
+				await promise;
+				assert.isFalse(launchFileStub.called);
+				
+				promise = waitForDialog();
+				zp.loadLinkURI(Zotero.File.pathToFileURI(path), { libraryID: group.libraryID });
+				await promise;
+				assert.isTrue(launchFileStub.calledOnceWith(path));
+				assert.isFalse(launchURLStub.called);
+			});
+
+			it("shouldn't open an executable file", async function () {
+				let path = await getTempDirectory();
+				if (Zotero.isWin) {
+					path = PathUtils.join(path, 'test.bat');
+					await Zotero.File.putContentsAsync(path, 'echo Test');
+				}
+				else {
+					path = PathUtils.join(path, 'test.sh');
+					await Zotero.File.putContentsAsync(path, 'echo Test');
+					await IOUtils.setPermissions(path, 0o755);
+				}
+
+				let promise = waitForDialog(function (dialogWin) {
+					assert.include(
+						dialogWin.document.getElementById('infoBody').textContent,
+						PathUtils.filename(path)
+					);
+				});
+				zp.loadLinkURI(Zotero.File.pathToFileURI(path));
+				await promise;
+				assert.isFalse(launchFileStub.called);
+				assert.isFalse(launchURLStub.called);
+			});
+
+			it("shouldn't open a file on another host", function () {
+				zp.loadLinkURI('file://example.com/share/test.txt');
+				zp.loadLinkURI('file:////example.com/share/test.txt');
+				assert.isFalse(launchFileStub.called);
+				assert.isFalse(launchURLStub.called);
+			});
+		});
 	});
 
 

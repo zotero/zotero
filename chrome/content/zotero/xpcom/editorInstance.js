@@ -747,7 +747,7 @@ class EditorInstance {
 					let { url } = message;
 					let zp = this._getMainWindow()?.ZoteroPane;
 					if (zp) {
-						zp.loadLinkURI(url);
+						zp.loadLinkURI(url, { libraryID: this._item.libraryID });
 					}
 					return;
 				}
