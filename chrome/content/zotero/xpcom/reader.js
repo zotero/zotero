@@ -471,7 +471,7 @@ class ReaderInstance {
 			onOpenLink: (url) => {
 				let win = this._getMainWindow();
 				if (win) {
-					win.ZoteroPane.loadURI(url);
+					win.ZoteroPane.loadLinkURI(url);
 				}
 			},
 			onToggleSidebar: (open) => {

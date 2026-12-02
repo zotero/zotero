@@ -488,8 +488,23 @@ describe("ZoteroPane", function () {
 			stub.restore();
 		});
 	})
-	
-	
+
+
+	describe("#loadLinkURI()", function () {
+		it("shouldn't open chrome: or resource: URLs in the viewer", function () {
+			var stub = sinon.stub(Zotero, 'openInViewer');
+			try {
+				zp.loadLinkURI('chrome://zotero/content/debugViewer.html');
+				zp.loadLinkURI('resource://zotero/reader/reader.html');
+				assert.isFalse(stub.called);
+			}
+			finally {
+				stub.restore();
+			}
+		});
+	});
+
+
 	describe("#addNoteFromAnnotationsFromSelected()", function () {
 		it("should create a single note within a selected regular item for all child attachments", async function () {
 			var item = await createDataObject('item');
