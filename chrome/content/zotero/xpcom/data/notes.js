@@ -33,6 +33,7 @@ Zotero.Notes = new function () {
 	this.__defineGetter__("noteSuffix", function () { return '</div>'; });
 	
 	this._editorInstances = [];
+	this._openingByTabID = new Map();
 	this._downloadInProgressPromise = null;
 
 	/**
@@ -43,7 +44,20 @@ Zotero.Notes = new function () {
 	 * @returns {Promise<Zotero.EditorInstance | null>} Instance of Zotero.EditorInstance for the note.
 	 * If the note tab is opened in background (unloaded), returns null.
 	 */
-	this.open = async function (itemID, location, { title, tabIndex, tabID, openInBackground, openInWindow, allowDuplicate, preventJumpback, parentItemKey, window: ownerWindow } = {}) {
+	this.open = function (itemID, location, options = {}) {
+		let promise = _open(itemID, location, options);
+		if (options.tabID) {
+			this._openingByTabID.set(options.tabID, promise);
+			promise.finally(() => {
+				if (this._openingByTabID.get(options.tabID) === promise) {
+					this._openingByTabID.delete(options.tabID);
+				}
+			}).catch(() => {});
+		}
+		return promise;
+	};
+
+	let _open = async (itemID, location, { title, tabIndex, tabID, openInBackground, openInWindow, allowDuplicate, preventJumpback, parentItemKey, window: ownerWindow } = {}) => {
 		let { libraryID } = Zotero.Items.getLibraryAndKeyFromID(itemID);
 		let library = Zotero.Libraries.get(libraryID);
 		let win = ownerWindow || Zotero.getMainWindow();
@@ -86,20 +100,13 @@ Zotero.Notes = new function () {
 			let existingTabID = win.Zotero_Tabs.getTabIDByItemID(itemID);
 			if (existingTabID) {
 				win.Zotero_Tabs.select(existingTabID, false, { location });
-				// Wait for the note editor to load
-				let timeout = 3000;
-				for (let i = 0; i < timeout; i += 100) {
-					editorInstance = this._editorInstances.find(
-						r => r.itemID === itemID && r.viewMode === 'tab' && r._window === win
-					);
-					if (editorInstance) {
-						return editorInstance;
-					}
-					await new Promise(resolve => setTimeout(resolve, 100));
+				let opening = this._openingByTabID.get(existingTabID);
+				if (opening) {
+					return opening;
 				}
-				if (!editorInstance) {
-					throw new Error('Timed out waiting for note editor to load');
-				}
+				return this._editorInstances.find(
+					r => r.itemID === itemID && r.viewMode === 'tab' && r._window === win
+				);
 			}
 		}
 
