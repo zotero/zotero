@@ -691,26 +691,6 @@ describe("Zotero_Tabs", function() {
 			}
 		});
 		
-		it("should notify plugins when a window's library views load and go away", async function () {
-			let loadSpy = sinon.spy(Zotero.Plugins, 'notifyMainWindowLoad');
-			let unloadSpy = sinon.spy(Zotero.Plugins, 'notifyMainWindowUnload');
-			let win2;
-			try {
-				win2 = await loadZoteroPane();
-				await waitForCallback(() => loadSpy.calledWith(win2), 50, 10);
-				assert.isFalse(unloadSpy.calledWith(win2));
-				
-				await Zotero.Reader.open(attachment.id, null, { window: win2 });
-				win2.Zotero_Tabs.close(win2.ZoteroPane.libraryView.tabID);
-				assert.isTrue(unloadSpy.calledWith(win2));
-			}
-			finally {
-				loadSpy.restore();
-				unloadSpy.restore();
-				win2?.close();
-			}
-		});
-		
 		it("should round-trip library tabs through getState() and restoreState()", async function () {
 			await zp.itemsView.selectItem(item1.id);
 			await addLibraryTab({ collections: ['C' + collection2.id] });

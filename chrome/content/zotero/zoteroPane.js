@@ -127,6 +127,7 @@ var ZoteroPane = new function () {
 		if (index != -1) {
 			_libraryViews.splice(index, 1);
 		}
+		Zotero.Plugins.notifyLibraryViewUnload(view);
 		if (_activeLibraryView === view) {
 			// Fall back to the most recently selected remaining view
 			_activeLibraryView = _libraryViews.reduce((a, b) => {
@@ -139,7 +140,6 @@ var ZoteroPane = new function () {
 			// Nothing left for the library commands to act on
 			this._updateEnabledActionsForCollectionTreeRows([]);
 			this.updateQuickCopyCommands([]);
-			Zotero.Plugins.notifyMainWindowUnload(window);
 		}
 	};
 	/**
@@ -923,6 +923,8 @@ var ZoteroPane = new function () {
 			}, 10000);
 		}
 		
+		Zotero.Plugins.notifyMainWindowLoad(window);
+		
 		// Open the window's tabs
 		try {
 			if (_sessionPaneState) {
@@ -1076,6 +1078,7 @@ var ZoteroPane = new function () {
 		this.serializePersist();
 
 		for (let view of this.libraryViews) {
+			Zotero.Plugins.notifyLibraryViewUnload(view);
 			view.uninit();
 		}
 		if (_syncRemindersObserverID) {

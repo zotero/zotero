@@ -376,7 +376,7 @@
 				return;
 			}
 			this.loaded = true;
-			Zotero.Plugins.notifyMainWindowLoad(window);
+			Zotero.Plugins.notifyLibraryViewLoad(this);
 			await this.restoreLibraryTabState(state);
 			ZoteroPane.updateLayoutConstraints();
 		}

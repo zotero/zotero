@@ -40,8 +40,12 @@ Zotero.Plugins = new function () {
 	var scopes = new Map();
 	var observers = new Set();
 	var addonVersions = new Map();
-	// Windows that have a live library view, for which onMainWindowLoad has been called
+	// Plugins with a loaded scope, by ID, for calling window hooks without waiting
+	var loadedAddons = new Map();
+	// Main windows for which onMainWindowLoad has been called
 	var mainWindows = new Set();
+	// Library views for which onLibraryViewLoad has been called
+	var libraryViews = new Set();
 
 	// All plugins' FTL content is consolidated into one L10nFileSource, so the
 	// solver never has to choose between competing per-plugin sources.
@@ -76,7 +80,11 @@ Zotero.Plugins = new function () {
 		ADDON_DOWNGRADE: 8,
 		MAIN_WINDOW_LOAD: 9,
 		MAIN_WINDOW_UNLOAD: 10,
+		LIBRARY_VIEW_LOAD: 11,
+		LIBRARY_VIEW_UNLOAD: 12,
 	};
+	// Bootstrap methods that most plugins don't need to define
+	var OPTIONAL_METHODS = new Set(['onLibraryViewLoad', 'onLibraryViewUnload']);
 	
 	
 	this.init = async function () {
@@ -121,39 +129,83 @@ Zotero.Plugins = new function () {
 	
 	
 	/**
-	 * Called when a window's first library view has finished loading
-	 *
-	 * A window can go through the load/unload cycle more than once, since its library views
-	 * can all be closed and new ones opened.
+	 * Called when a main window has finished loading
 	 *
 	 * @param {ChromeWindow} window
 	 */
-	this.notifyMainWindowLoad = async function (window) {
+	this.notifyMainWindowLoad = function (window) {
 		if (mainWindows.has(window)) {
-			return;
+			return Promise.resolve();
 		}
 		mainWindows.add(window);
-		let { addons } = await AddonManager.getActiveAddons(["extension"]);
-		for (let addon of addons) {
-			await _callMethod(addon, 'onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window });
-		}
+		return _callWindowHook('onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window });
 	};
 	
 	
 	/**
-	 * Called when a window's last library view has been destroyed or the window is closing
+	 * Called when a main window is closing
 	 *
 	 * @param {ChromeWindow} window
 	 */
-	this.notifyMainWindowUnload = async function (window) {
+	this.notifyMainWindowUnload = function (window) {
 		if (!mainWindows.delete(window)) {
-			return;
+			return Promise.resolve();
 		}
-		let { addons } = await AddonManager.getActiveAddons(["extension"]);
-		for (let addon of addons) {
-			await _callMethod(addon, 'onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, { window });
-		}
+		return _callWindowHook('onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, { window });
 	};
+	
+	
+	/**
+	 * Called when a library view has finished loading
+	 *
+	 * A window can have any number of library views, including none, and they can be opened
+	 * and closed at any time while the window is open.
+	 *
+	 * @param {LibraryView} libraryView
+	 */
+	this.notifyLibraryViewLoad = function (libraryView) {
+		if (libraryViews.has(libraryView)) {
+			return Promise.resolve();
+		}
+		libraryViews.add(libraryView);
+		let window = libraryView.ownerDocument.defaultView;
+		return _callWindowHook(
+			'onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, { window, libraryView }
+		);
+	};
+	
+	
+	/**
+	 * Called when a library view's tab is closed or its window is closing
+	 *
+	 * @param {LibraryView} libraryView
+	 */
+	this.notifyLibraryViewUnload = function (libraryView) {
+		if (!libraryViews.delete(libraryView)) {
+			return Promise.resolve();
+		}
+		let window = libraryView.ownerDocument.defaultView;
+		return _callWindowHook(
+			'onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, { window, libraryView }
+		);
+	};
+	
+	
+	/**
+	 * Call a window or library view hook on all active plugins
+	 *
+	 * Each plugin's hook is called right away, so hooks run in the order of the events. A hook
+	 * that returns a promise isn't waited for before other hooks are called.
+	 *
+	 * @param {String} method
+	 * @param {Number} reason
+	 * @param {Object} params
+	 * @return {Promise} - Resolved when all the hooks have finished
+	 */
+	function _callWindowHook(method, reason, params) {
+		let addons = [...loadedAddons.values()].filter(addon => addon.isActive);
+		return Promise.all(addons.map(addon => _callMethod(addon, method, reason, params)));
+	}
 	
 	
 	/**
@@ -230,6 +282,7 @@ Zotero.Plugins = new function () {
 		});
 		
 		scopes.set(addon.id, scope);
+		loadedAddons.set(addon.id, addon);
 		
 		try {
 			let uri = addon.getResourceURI().spec + 'bootstrap.js';
@@ -278,7 +331,13 @@ Zotero.Plugins = new function () {
 			catch (e) {}
 			
 			if (!func) {
-				Zotero.warn(`Plugin ${id} is missing bootstrap method '${method}'`);
+				let msg = `Plugin ${id} is missing bootstrap method '${method}'`;
+				if (OPTIONAL_METHODS.has(method)) {
+					Zotero.debug(msg);
+				}
+				else {
+					Zotero.warn(msg);
+				}
 				return;
 			}
 			
@@ -341,6 +400,7 @@ Zotero.Plugins = new function () {
 	
 	function _unloadScope(id) {
 		scopes.delete(id);
+		loadedAddons.delete(id);
 	}
 	
 	
