@@ -870,6 +870,7 @@ export function ZoteroProtocolHandler() {
 				await Zotero.FileHandlers.open(item, {
 					location,
 					openInWindow,
+					fromLink: true,
 				});
 			}
 			catch (e) {
