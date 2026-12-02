@@ -38,3 +38,12 @@ MOZ_REQUIRE_SIGNING=
 
 # Build updater without MAR signature verification
 ac_add_options --enable-unverified-updates
+
+# Apply the PGO profile fetched by app/win/build with LTO, as Mozilla's
+# release builds do (build/mozconfig.common)
+if [ -n "$Z_PGO_PROFILE_DIR" ]; then
+	export MOZ_LTO=cross
+	ac_add_options --enable-profile-use=cross
+	ac_add_options --with-pgo-profile-path="$Z_PGO_PROFILE_DIR/merged.profdata"
+	ac_add_options --with-pgo-jarlog="$Z_PGO_PROFILE_DIR/en-US.log"
+fi

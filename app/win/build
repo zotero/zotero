@@ -40,9 +40,58 @@ if [[ $arch == "arm64" || $arch == "win32" ]]; then
 	export RUST_TARGET=$rust_target-pc-windows-msvc
 fi
 
+version=$(tr -d '[:space:]' < "$gecko_path/browser/config/version.txt")
+
+# Optimize with the PGO profile from Mozilla's release build of this revision,
+# as Mozilla's release builds do (applied in mozconfig). Z_NO_PGO=1 skips it,
+# for a tree that isn't at a Mozilla release revision.
+pgo_root="$gecko_path/obj-pgo-profiles"
+if [ -z "${Z_NO_PGO:-}" ]; then
+	pgo_dir="$pgo_root/$arch/$version"
+	if [ ! -f "$pgo_dir/merged.profdata" ]; then
+		# Remove profiles for earlier releases
+		rm -rf "$pgo_root/$arch"
+		python3 "$SCRIPT_DIR/fetch_pgo_profile" "$(git -C "$gecko_path" rev-parse HEAD)" \
+			"${version%%.*}" $arch "$pgo_dir"
+	fi
+	export Z_PGO_PROFILE_DIR=$(cygpath -m "$pgo_dir")
+	build_id="pgo-$version-$arch"
+else
+	build_id="no-pgo-$arch"
+fi
+
 cd "$gecko_path"
+
+# Objects compiled with another release's profile (or without one) would keep
+# that optimization, so start from a clean objdir when the profile changes
+if [ "$(cat "$pgo_root/last-build-$arch" 2>/dev/null)" != "$build_id" ]; then
+	./mach clobber objdir
+fi
+
 ./mach build
+
+# Make sure the build actually used the profile and LTO
+if [ -n "${Z_PGO_PROFILE_DIR:-}" ]; then
+	./mach environment --format=json --verbose -o "$pgo_root/environment-$arch.json"
+	python3 - "$pgo_root/environment-$arch.json" "$Z_PGO_PROFILE_DIR/merged.profdata" <<'EOF'
+import json, os, sys
+substs = json.load(open(sys.argv[1]))["substs"]
+norm = lambda path: os.path.normcase(os.path.normpath(path or ""))
+problems = [key for key in ("MOZ_PROFILE_USE", "MOZ_PGO_RUST", "MOZ_LTO", "MOZ_LTO_RUST_CROSS")
+	if not substs.get(key)]
+if norm(substs.get("PGO_PROFILE_PATH")) != norm(sys.argv[2]):
+	problems.append("PGO_PROFILE_PATH is {!r}".format(substs.get("PGO_PROFILE_PATH")))
+if problems:
+	sys.exit("Build isn't using the PGO profile with LTO: " + ", ".join(problems))
+print("Built with PGO profile " + substs["PGO_PROFILE_PATH"])
+EOF
+else
+	echo "WARNING: Building without PGO (Z_NO_PGO is set)" >&2
+fi
+
 ./mach package
+mkdir -p "$pgo_root"
+echo "$build_id" > "$pgo_root/last-build-$arch"
 
 # Copy the packaged ZIP back to app/win/ for launcher/xul.dll extraction
 case $arch in
@@ -50,7 +99,7 @@ case $arch in
 	arm64) zip_suffix=win64-aarch64 ;;
 	win32) zip_suffix=win32 ;;
 esac
-zip_file=$(ls "$gecko_path"/obj-*/dist/firefox-*.en-US.${zip_suffix}.zip 2>/dev/null | head -1) || true
+zip_file=$(ls -t "$gecko_path"/obj-*/dist/firefox-$version.en-US.${zip_suffix}.zip 2>/dev/null | head -1) || true
 if [ -z "$zip_file" ] || [ ! -f "$zip_file" ]; then
 	echo "Could not find packaged zip for $arch in $gecko_path/obj-*/dist/" >&2
 	exit 1
