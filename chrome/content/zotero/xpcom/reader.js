@@ -2214,6 +2214,10 @@ class ReaderTab extends ReaderInstance {
 		});
 	}
 
+	get window() {
+		return this._window;
+	}
+
 	/**
 	 * Create the reader's <browser> in its tab container
 	 *
