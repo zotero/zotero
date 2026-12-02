@@ -2814,11 +2814,11 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 	/**
 	 * @return {Promise}
 	 */
-	function getChars(itemID) {
+	var getChars = this.getChars = function (itemID) {
 		var sql = "SELECT indexedChars, totalChars AS total "
 			+ "FROM fulltextItems WHERE itemID=?";
 		return Zotero.DB.rowQueryAsync(sql, itemID);
-	}
+	};
 	
 	
 	/**
