@@ -374,5 +374,16 @@ describe("Note Editor", function () {
 			await Zotero.Promise.delay(200);
 			assert.isUndefined(editorInstance._iframeWindow.wrappedJSObject.zcInjected);
 		});
+		
+		it("should block inline scripts", async function () {
+			let editorInstance = await openNote('<p>Test</p>');
+			let doc = editorInstance._iframeWindow.document;
+			let img = doc.createElement('img');
+			img.setAttribute('onerror', 'window.zcInjected = true');
+			img.src = 'data:,';
+			doc.body.append(img);
+			await Zotero.Promise.delay(200);
+			assert.isUndefined(editorInstance._iframeWindow.wrappedJSObject.zcInjected);
+		});
 	});
 });
