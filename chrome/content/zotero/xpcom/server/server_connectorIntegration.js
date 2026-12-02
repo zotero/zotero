@@ -36,7 +36,6 @@ Zotero.Server.Endpoints['/connector/document/execCommand'] = function() {};
 Zotero.Server.Endpoints['/connector/document/execCommand'].prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	init: function(data, sendResponse) {
 		if (Zotero.HTTPIntegrationClient.inProgress) {
 			// This will focus the last integration window if present
@@ -54,7 +53,6 @@ Zotero.Server.Endpoints['/connector/document/respond'] = function() {};
 Zotero.Server.Endpoints['/connector/document/respond'].prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	
 	init: function (data, sendResponse) {
 		// Earlier version of the gdocs plugin used to double-encode the JSON data
@@ -90,7 +88,6 @@ Zotero.Server.Endpoints['/connector/sendToBack'] = function() {};
 Zotero.Server.Endpoints['/connector/sendToBack'].prototype = {
 	supportedMethods: ["POST", "GET"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	init: function (requestData) {
 		Zotero.Utilities.Internal.sendToBack();
 		return 200;

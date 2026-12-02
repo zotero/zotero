@@ -204,7 +204,6 @@ Zotero.Server.Endpoints["/connector/getTranslators"] = Zotero.Server.Connector.G
 Zotero.Server.Connector.GetTranslators.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	
 	/**
 	 * Gets available translator list and other important data
@@ -256,7 +255,6 @@ Zotero.Server.Endpoints["/connector/detect"] = Zotero.Server.Connector.Detect;
 Zotero.Server.Connector.Detect.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	
 	/**
 	 * Loads HTML into a hidden browser and initiates translator detection
@@ -302,7 +300,6 @@ Zotero.Server.Endpoints["/connector/saveItems"] = Zotero.Server.Connector.SaveIt
 Zotero.Server.Connector.SaveItems.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	
 	/**
 	 * Either loads HTML into a hidden browser and initiates translation, or saves items directly
@@ -363,7 +360,6 @@ Zotero.Server.Endpoints["/connector/getRecognizedItem"] = Zotero.Server.Connecto
 Zotero.Server.Connector.GetRecognizedItem.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["*"],
-	permitBookmarklet: true,
 
 	init: async function (requestData) {
 		const sessionID = requestData.data.sessionID;
@@ -411,7 +407,6 @@ Zotero.Server.Endpoints["/connector/saveStandaloneAttachment"] = Zotero.Server.C
 Zotero.Server.Connector.SaveStandaloneAttachment.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["*"],
-	permitBookmarklet: true,
 
 	init: async function (requestData) {
 		// Retrieve payload
@@ -481,7 +476,6 @@ Zotero.Server.Endpoints["/connector/saveAttachment"] = Zotero.Server.Connector.S
 Zotero.Server.Connector.SaveAttachment.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["*"],
-	permitBookmarklet: true,
 
 	init: async function (requestData) {
 		// Retrieve payload
@@ -543,7 +537,6 @@ Zotero.Server.Endpoints["/connector/saveSingleFile"] = Zotero.Server.Connector.S
 Zotero.Server.Connector.SaveSingleFile.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json", "multipart/form-data"],
-	permitBookmarklet: true,
 
 	/**
 	 * Save SingleFile snapshot to pending attachments
@@ -609,7 +602,6 @@ Zotero.Server.Endpoints["/connector/saveSnapshot"] = Zotero.Server.Connector.Sav
 Zotero.Server.Connector.SaveSnapshot.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	
 	/**
 	 * Save snapshot
@@ -670,7 +662,6 @@ Zotero.Server.Endpoints["/connector/hasAttachmentResolvers"] = Zotero.Server.Con
 Zotero.Server.Connector.HasAttachmentResolvers.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	init: async function (requestData) {
 		let data = requestData.data;
 		let session = Zotero.Server.Connector.SessionManager.get(data.sessionID);
@@ -700,7 +691,6 @@ Zotero.Server.Endpoints["/connector/saveAttachmentFromResolver"] = Zotero.Server
 Zotero.Server.Connector.SaveAttachmentFromResolver.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	init: async function (requestData) {
 		let data = requestData.data;
 		let session = Zotero.Server.Connector.SessionManager.get(data.sessionID);
@@ -740,7 +730,6 @@ Zotero.Server.Endpoints["/connector/updateSession"] = Zotero.Server.Connector.Up
 Zotero.Server.Connector.UpdateSession.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	
 	init: async function (requestData) {
 		var data = requestData.data
@@ -783,7 +772,6 @@ Zotero.Server.Connector.DelaySync = function () {};
 Zotero.Server.Endpoints["/connector/delaySync"] = Zotero.Server.Connector.DelaySync;
 Zotero.Server.Connector.DelaySync.prototype = {
 	supportedMethods: ["POST"],
-	permitBookmarklet: true,
 	
 	init: function (requestData) {
 		Zotero.Sync.Runner.delaySync(10000);
@@ -803,7 +791,6 @@ Zotero.Server.Endpoints["/connector/import"] = Zotero.Server.Connector.Import;
 Zotero.Server.Connector.Import.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: '*',
-	permitBookmarklet: false,
 	
 	init: async function (requestData) {
 		let dataString = requestData.data;
@@ -864,7 +851,6 @@ Zotero.Server.Endpoints["/connector/installStyle"] = Zotero.Server.Connector.Ins
 Zotero.Server.Connector.InstallStyle.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: '*',
-	permitBookmarklet: false,
 	
 	init: async function (requestData) {
 		let dataString = requestData.data;
@@ -895,7 +881,6 @@ Zotero.Server.Endpoints["/connector/getTranslatorCode"] = Zotero.Server.Connecto
 Zotero.Server.Connector.GetTranslatorCode.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	
 	/**
 	 * Returns a 200 response to say the server is alive
@@ -927,7 +912,6 @@ Zotero.Server.Endpoints["/connector/getSelectedCollection"] = Zotero.Server.Conn
 Zotero.Server.Connector.GetSelectedCollection.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	
 	/**
 	 * Returns a 200 response to say the server is alive
@@ -1033,7 +1017,6 @@ Zotero.Server.Endpoints["/connector/getClientHostnames"] = Zotero.Server.Connect
 Zotero.Server.Connector.GetClientHostnames.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: false,
 	
 	/**
 	 * Returns a 200 response to say the server is alive
@@ -1062,7 +1045,6 @@ Zotero.Server.Endpoints["/connector/proxies"] = Zotero.Server.Connector.Proxies;
 Zotero.Server.Connector.Proxies.prototype = {
 	supportedMethods: ["POST"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: false,
 	
 	/**
 	 * Returns a 200 response to say the server is alive
@@ -1087,7 +1069,6 @@ Zotero.Server.Endpoints["/connector/ping"] = Zotero.Server.Connector.Ping;
 Zotero.Server.Connector.Ping.prototype = {
 	supportedMethods: ["GET", "POST"],
 	supportedDataTypes: ["application/json", "text/plain"],
-	permitBookmarklet: true,
 	
 	/**
 	 * Sends 200 and HTML status on GET requests
