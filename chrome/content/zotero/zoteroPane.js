@@ -5069,6 +5069,17 @@ var ZoteroPane = new function () {
 	
 	
 	/**
+	 * Load a URL from a link in a note or document, which can't open internal pages
+	 */
+	this.loadLinkURI = function (uri, event) {
+		if (/^\s*(chrome|resource):/i.test(uri)) {
+			Zotero.warn(`Not opening internal URL '${uri}' from link`);
+			return;
+		}
+		this.loadURI(uri, event);
+	};
+	
+	/**
 	 * @return {Promise<Integer|null|false>} - The id of the new note in non-popup mode, null in
 	 *     popup mode (where a note isn't created immediately), or false if library isn't editable
 	 */

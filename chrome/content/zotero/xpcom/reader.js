@@ -400,7 +400,7 @@ class ReaderInstance {
 			onOpenLink: (url) => {
 				let win = Services.wm.getMostRecentWindow('navigator:browser');
 				if (win) {
-					win.ZoteroPane.loadURI(url);
+					win.ZoteroPane.loadLinkURI(url);
 				}
 			},
 			onToggleSidebar: (open) => {
