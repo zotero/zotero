@@ -40,9 +40,10 @@ Zotero.Plugins = new function () {
 	var scopes = new Map();
 	var observers = new Set();
 	var addonVersions = new Map();
-	// Main windows for which onMainWindowLoad has been called, mapped to the promise for the
-	// hook calls
-	var mainWindows = new Map();
+	// Plugins with a loaded scope, by ID, for calling window hooks without waiting
+	var loadedAddons = new Map();
+	// Main windows for which onMainWindowLoad has been called
+	var mainWindows = new Set();
 	// Library views for which onLibraryViewLoad has been called
 	var libraryViews = new Set();
 
@@ -134,16 +135,10 @@ Zotero.Plugins = new function () {
 	 */
 	this.notifyMainWindowLoad = function (window) {
 		if (mainWindows.has(window)) {
-			return mainWindows.get(window);
+			return Promise.resolve();
 		}
-		let promise = (async () => {
-			let { addons } = await AddonManager.getActiveAddons(["extension"]);
-			for (let addon of addons) {
-				await _callMethod(addon, 'onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window });
-			}
-		})();
-		mainWindows.set(window, promise);
-		return promise;
+		mainWindows.add(window);
+		return _callWindowHook('onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window });
 	};
 	
 	
@@ -152,14 +147,11 @@ Zotero.Plugins = new function () {
 	 *
 	 * @param {ChromeWindow} window
 	 */
-	this.notifyMainWindowUnload = async function (window) {
+	this.notifyMainWindowUnload = function (window) {
 		if (!mainWindows.delete(window)) {
-			return;
+			return Promise.resolve();
 		}
-		let { addons } = await AddonManager.getActiveAddons(["extension"]);
-		for (let addon of addons) {
-			await _callMethod(addon, 'onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, { window });
-		}
+		return _callWindowHook('onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, { window });
 	};
 	
 	
@@ -171,23 +163,15 @@ Zotero.Plugins = new function () {
 	 *
 	 * @param {LibraryView} libraryView
 	 */
-	this.notifyLibraryViewLoad = async function (libraryView) {
+	this.notifyLibraryViewLoad = function (libraryView) {
 		if (libraryViews.has(libraryView)) {
-			return;
+			return Promise.resolve();
 		}
 		libraryViews.add(libraryView);
 		let window = libraryView.ownerDocument.defaultView;
-		// Plugins see the window before any of its library views
-		await mainWindows.get(window);
-		if (!libraryViews.has(libraryView)) {
-			return;
-		}
-		let { addons } = await AddonManager.getActiveAddons(["extension"]);
-		for (let addon of addons) {
-			await _callMethod(
-				addon, 'onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, { window, libraryView }
-			);
-		}
+		return _callWindowHook(
+			'onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, { window, libraryView }
+		);
 	};
 	
 	
@@ -196,18 +180,32 @@ Zotero.Plugins = new function () {
 	 *
 	 * @param {LibraryView} libraryView
 	 */
-	this.notifyLibraryViewUnload = async function (libraryView) {
+	this.notifyLibraryViewUnload = function (libraryView) {
 		if (!libraryViews.delete(libraryView)) {
-			return;
+			return Promise.resolve();
 		}
 		let window = libraryView.ownerDocument.defaultView;
-		let { addons } = await AddonManager.getActiveAddons(["extension"]);
-		for (let addon of addons) {
-			await _callMethod(
-				addon, 'onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, { window, libraryView }
-			);
-		}
+		return _callWindowHook(
+			'onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, { window, libraryView }
+		);
 	};
+	
+	
+	/**
+	 * Call a window or library view hook on all active plugins
+	 *
+	 * Each plugin's hook is called right away, so hooks run in the order of the events. A hook
+	 * that returns a promise isn't waited for before other hooks are called.
+	 *
+	 * @param {String} method
+	 * @param {Number} reason
+	 * @param {Object} params
+	 * @return {Promise} - Resolved when all the hooks have finished
+	 */
+	function _callWindowHook(method, reason, params) {
+		let addons = [...loadedAddons.values()].filter(addon => addon.isActive);
+		return Promise.all(addons.map(addon => _callMethod(addon, method, reason, params)));
+	}
 	
 	
 	/**
@@ -284,6 +282,7 @@ Zotero.Plugins = new function () {
 		});
 		
 		scopes.set(addon.id, scope);
+		loadedAddons.set(addon.id, addon);
 		
 		try {
 			let uri = addon.getResourceURI().spec + 'bootstrap.js';
@@ -401,6 +400,7 @@ Zotero.Plugins = new function () {
 	
 	function _unloadScope(id) {
 		scopes.delete(id);
+		loadedAddons.delete(id);
 	}
 	
 	
