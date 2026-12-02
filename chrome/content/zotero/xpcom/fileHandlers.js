@@ -27,7 +27,7 @@
 
 Zotero.FileHandlers = {
 	async open(item, params) {
-		let { location, openInWindow = false } = params || {};
+		let { location, openInWindow = false, window: ownerWindow, fromLink = false } = params || {};
 		
 		let path = await item.getFilePathAsync();
 		if (!path) {
@@ -43,6 +43,9 @@ Zotero.FileHandlers = {
 		// just open it with the system handler
 		if (!readerType) {
 			Zotero.debug('No associated reader type -- launching default application');
+			if (!this.canLaunch(path, { libraryID: item.libraryID, fromLink, window: ownerWindow })) {
+				return false;
+			}
 			Zotero.launchFile(path);
 			return true;
 		}
@@ -187,10 +190,54 @@ Zotero.FileHandlers = {
 		}
 		
 		Zotero.debug('Launching file normally');
+		if (!this.canLaunch(path, { libraryID: item.libraryID, fromLink, window: ownerWindow })) {
+			return false;
+		}
 		Zotero.launchFile(path);
 		return true;
 	},
 
+	/**
+	 * Check whether a file can be launched, asking first if necessary
+	 *
+	 * - Executables: refused
+	 * - Other files: confirmed when opened from a link outside My Library
+	 *
+	 * @param {String} path
+	 * @param {Object} options
+	 * @param {Number} [options.libraryID] - Library the file is opened from
+	 * @param {Boolean} [options.fromLink]
+	 * @param {Window} [options.window]
+	 * @return {Boolean}
+	 */
+	canLaunch(path, { libraryID, fromLink, window: win }) {
+		win = win || Zotero.getMainWindow();
+		let filename = PathUtils.filename(path);
+		let title = Zotero.ftl.formatValueSync('attachment-open-from-link-title');
+		if (Zotero.File.pathToFile(path).isExecutable()) {
+			Zotero.warn(`Not opening executable file '${path}'`);
+			Services.prompt.alert(
+				win,
+				title,
+				Zotero.ftl.formatValueSync('attachment-open-executable', { filename })
+			);
+			return false;
+		}
+		if (!fromLink || libraryID == Zotero.Libraries.userLibraryID) {
+			return true;
+		}
+		let index = Zotero.Prompt.confirm({
+			window: win,
+			title,
+			text: Zotero.ftl.formatValueSync('attachment-open-from-link-confirm', { filename }),
+			button0: Zotero.ftl.formatValueSync('attachment-open-from-link-button'),
+			button1: Zotero.Prompt.BUTTON_TITLE_CANCEL,
+			defaultButton: 1,
+			buttonDelay: true
+		});
+		return index == 0;
+	},
+	
 	_handlersMac: {
 		pdf: [
 			{
