@@ -14,9 +14,9 @@
 import io
 import json
 import os
+import subprocess
 import sys
 import tarfile
-import urllib.request
 
 TASKCLUSTER = "https://firefox-ci-tc.services.mozilla.com/api"
 PLATFORMS = {
@@ -26,9 +26,11 @@ PLATFORMS = {
 }
 PROFILE_ARTIFACT = "public/build/profdata.tar.xz"
 
+# Use curl, which causes Windows to install a missing root certificate, since
+# Python on Windows only trusts root certificates that are already installed
 def get(url):
-	with urllib.request.urlopen(url, timeout=120) as response:
-		return response.read()
+	return subprocess.run(["curl", "-fsSL", "--retry", "3", "--max-time", "600", url],
+		check=True, stdout=subprocess.PIPE).stdout
 
 def main():
 	if len(sys.argv) != 5 or sys.argv[3] not in PLATFORMS:
