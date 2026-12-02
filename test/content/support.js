@@ -1408,6 +1408,7 @@ async function getImageBlob() {
  * @param {String} [options.version]
  * @param {String} [options.strictMaxVersion]
  * @param {String} [options.bootstrap] - Contents of bootstrap.js
+ * @param {String[]} [options.permissions] - Manifest permissions, e.g. ["default"] for an unprivileged plugin
  * @param {Object<String, String>} [options.files] - Additional files, keyed by relative path
  * @return {Promise<AddonWrapper>}
  */
@@ -1428,6 +1429,9 @@ async function installTestPlugin(options = {}) {
 		}
 	};
 	/* eslint-enable camelcase */
+	if (options.permissions) {
+		manifest.permissions = options.permissions;
+	}
 	var dir = await getTempDirectory();
 	await IOUtils.writeUTF8(PathUtils.join(dir, 'manifest.json'), JSON.stringify(manifest));
 	await IOUtils.writeUTF8(

@@ -132,6 +132,56 @@ describe("Zotero.Plugins", function () {
 			}
 			gate.resolve();
 		});
+		
+		it("should pass window and tab IDs instead of DOM objects to unprivileged plugins", async function () {
+			var hook = name => `function ${name}(params) { events.push(['${name}', params]); }\n`;
+			addon = await installTestPlugin({
+				permissions: ["default"],
+				bootstrap: "var events = [];\n"
+					+ "function install() {}\n"
+					+ "function startup() {}\n"
+					+ hook('onMainWindowLoad')
+					+ hook('onMainWindowUnload')
+					+ hook('onLibraryViewLoad')
+					+ hook('onLibraryViewUnload')
+					+ "function shutdown() {}\n"
+					+ "function uninstall() {}\n"
+			});
+			var { PluginSandbox } = ChromeUtils.importESModule("chrome://zotero/content/xpcom/plugins/sandbox.mjs");
+			var scope = PluginSandbox.getScope(addon.id);
+			assert.isFalse(PluginSandbox.isPrivileged(addon.id));
+			
+			win = await loadZoteroPane();
+			var windowID = win.browsingContext.id;
+			var winEvents = () => JSON.parse(Cu.evalInSandbox("JSON.stringify(events)", scope))
+				.filter(([, params]) => params.windowID === windowID);
+			await waitForCallback(() => winEvents().length == 2, 10, 10);
+			var firstTabID = win.ZoteroPane.libraryView.tabID;
+			var tabID = win.Zotero_Tabs.addLibraryTab();
+			await waitForCallback(() => winEvents().length == 3, 10, 10);
+			win.Zotero_Tabs.close(tabID);
+			await waitForCallback(() => winEvents().length == 4, 10, 10);
+			win.close();
+			win = null;
+			await waitForCallback(() => winEvents().length == 6, 10, 10);
+			
+			var events = winEvents();
+			assert.deepEqual(
+				events.map(([name, { windowID, tabID }]) => [name, windowID, tabID]),
+				[
+					['onMainWindowLoad', windowID, undefined],
+					['onLibraryViewLoad', windowID, firstTabID],
+					['onLibraryViewLoad', windowID, tabID],
+					['onLibraryViewUnload', windowID, tabID],
+					['onLibraryViewUnload', windowID, firstTabID],
+					['onMainWindowUnload', windowID, undefined],
+				]
+			);
+			for (let [name, params] of events) {
+				assert.notProperty(params, 'window', name);
+				assert.notProperty(params, 'libraryView', name);
+			}
+		});
 	});
 
 	describe("Blocking", function () {

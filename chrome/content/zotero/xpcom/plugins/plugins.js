@@ -35,6 +35,7 @@ Zotero.Plugins = new function () {
 		PluginProtocol: "chrome://zotero/content/xpcom/plugins/protocol.mjs",
 		PluginPrefs: "chrome://zotero/content/xpcom/plugins/prefs.mjs",
 		PluginInfo: "chrome://zotero/content/xpcom/plugins/info.mjs",
+		WindowUtils: "chrome://zotero/content/xpcom/plugins/window.mjs",
 	});
 	const { XPCOMUtils } = ChromeUtils.importESModule("resource://gre/modules/XPCOMUtils.sys.mjs");
 	XPCOMUtils.defineLazyServiceGetters(lazy, {
@@ -46,10 +47,11 @@ Zotero.Plugins = new function () {
 
 	var observers = new Set();
 	var addonVersions = new Map();
-	// Main windows for which onMainWindowLoad has been called
-	var mainWindows = new Set();
-	// Library views for which onLibraryViewLoad has been called
-	var libraryViews = new Set();
+	// Main windows for which onMainWindowLoad has been called, mapped to their window IDs
+	var mainWindows = new Map();
+	// Library views for which onLibraryViewLoad has been called, mapped to their window and
+	// tab IDs, which can't be looked up once the view is detached
+	var libraryViews = new Map();
 
 	// All plugins' FTL content is consolidated into one L10nFileSource, so the
 	// solver never has to choose between competing per-plugin sources.
@@ -141,8 +143,11 @@ Zotero.Plugins = new function () {
 		if (mainWindows.has(window)) {
 			return Promise.resolve();
 		}
-		mainWindows.add(window);
-		return _callWindowHook('onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window });
+		let windowID = lazy.WindowUtils.getWindowID(window);
+		mainWindows.set(window, windowID);
+		return _callWindowHook(
+			'onMainWindowLoad', REASONS.MAIN_WINDOW_LOAD, { window }, { windowID }
+		);
 	};
 	
 	
@@ -152,10 +157,13 @@ Zotero.Plugins = new function () {
 	 * @param {ChromeWindow} window
 	 */
 	this.notifyMainWindowUnload = function (window) {
+		let windowID = mainWindows.get(window);
 		if (!mainWindows.delete(window)) {
 			return Promise.resolve();
 		}
-		return _callWindowHook('onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, { window });
+		return _callWindowHook(
+			'onMainWindowUnload', REASONS.MAIN_WINDOW_UNLOAD, { window }, { windowID }
+		);
 	};
 	
 	
@@ -171,10 +179,11 @@ Zotero.Plugins = new function () {
 		if (libraryViews.has(libraryView)) {
 			return Promise.resolve();
 		}
-		libraryViews.add(libraryView);
 		let window = libraryView.ownerDocument.defaultView;
+		let ids = { windowID: lazy.WindowUtils.getWindowID(window), tabID: libraryView.tabID };
+		libraryViews.set(libraryView, ids);
 		return _callWindowHook(
-			'onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, { window, libraryView }
+			'onLibraryViewLoad', REASONS.LIBRARY_VIEW_LOAD, { window, libraryView }, ids
 		);
 	};
 	
@@ -185,12 +194,13 @@ Zotero.Plugins = new function () {
 	 * @param {LibraryView} libraryView
 	 */
 	this.notifyLibraryViewUnload = function (libraryView) {
+		let ids = libraryViews.get(libraryView);
 		if (!libraryViews.delete(libraryView)) {
 			return Promise.resolve();
 		}
 		let window = libraryView.ownerDocument.defaultView;
 		return _callWindowHook(
-			'onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, { window, libraryView }
+			'onLibraryViewUnload', REASONS.LIBRARY_VIEW_UNLOAD, { window, libraryView }, ids
 		);
 	};
 	
@@ -199,18 +209,18 @@ Zotero.Plugins = new function () {
 	 * Call a window or library view hook on all active plugins
 	 *
 	 * Each plugin's hook is called right away, so hooks run in the order of the events. A hook
-	 * that returns a promise isn't waited for before other hooks are called. Only privileged
-	 * plugins get the params, since they hold DOM objects.
+	 * that returns a promise isn't waited for before other hooks are called.
 	 *
 	 * @param {String} method
 	 * @param {Number} reason
-	 * @param {Object} params
+	 * @param {Object} params - For privileged plugins, holding DOM objects
+	 * @param {Object} unprivilegedParams - For unprivileged plugins, holding IDs for the plugin API
 	 * @return {Promise} - Resolved when all the hooks have finished
 	 */
-	function _callWindowHook(method, reason, params) {
+	function _callWindowHook(method, reason, params, unprivilegedParams) {
 		let addons = lazy.PluginSandbox.getLoadedAddons().filter(addon => addon.isActive);
 		return Promise.all(addons.map((addon) => {
-			let extraParams = lazy.VarCheck.isPrivilegedPermission(addon) ? params : {};
+			let extraParams = lazy.VarCheck.isPrivilegedPermission(addon) ? params : unprivilegedParams;
 			return _callMethod(addon, method, reason, extraParams);
 		}));
 	}
