@@ -132,6 +132,7 @@
 					let row = this.querySelector(`annotation-row[annotation-id="${annotation.id}"]`);
 					if (!row) {
 						row = document.createXULElement('annotation-row');
+						row.editable = true;
 						row.annotation = annotation;
 						row.highlightTerms = this.highlightTerms;
 						section.querySelector('.body').append(row);
@@ -173,7 +174,9 @@
 		// Handle arrowUp/Down navigation between focused annotation rows
 		_handleKeyDown = (event) => {
 			if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-			
+			// The arrows move the caret in a comment being typed
+			if (event.target.closest('editable-text, [contenteditable]')) return;
+
 			let currentRow = event.target.closest('annotation-row');
 			if (!currentRow) return;
 

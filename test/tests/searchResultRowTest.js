@@ -151,6 +151,7 @@ describe("search-result-row", function () {
 		});
 
 		afterEach(function () {
+			row._menu?.hidePopup();
 			row._popup.hidePopup();
 		});
 
@@ -194,14 +195,67 @@ describe("search-result-row", function () {
 			win.getSelection().removeAllRanges();
 			span.dispatchEvent(new win.MouseEvent('mouseup', { bubbles: true }));
 			await waitForCallback(() => row._popup.state == 'open');
-			row._popup.querySelector('.comment').value = ' Noted again ';
-			await row._saveComment();
+			let comment = row._popup.querySelector('.comment');
+			comment.startEditing();
+			comment.querySelector('.content').textContent = ' Noted again ';
+			await comment.save();
 			assert.equal(annotation.annotationComment, 'Noted again');
 			// Unchanged text isn't saved again
 			let save = sinon.spy(annotation, 'saveTx');
-			await row._saveComment();
+			comment.startEditing();
+			await comment.save();
 			assert.isFalse(save.called);
 			save.restore();
+		});
+
+		// Last: it deletes the annotation
+		it("should change the annotation's color and type, and delete it, from its menu", async function () {
+			let span = show();
+			win.getSelection().removeAllRanges();
+			span.dispatchEvent(new win.MouseEvent('mouseup', { bubbles: true }));
+			await waitForCallback(() => row._popup.state == 'open');
+			let head = row._popup.querySelector('.annotation-editor .head');
+			let more = head.querySelector('.annotation-more');
+			assert.isFalse(more.hidden);
+			let openMenu = async () => {
+				more.click();
+				await waitForCallback(() => row._menu?.state == 'open');
+				return row._menu;
+			};
+			let choose = async (menu, selector) => {
+				let changed = new Promise(resolve => menu.addEventListener('annotationchange', resolve, { once: true }));
+				menu.querySelector(selector).click();
+				await changed;
+				await waitForCallback(() => menu.state == 'closed');
+			};
+
+			// The reader's colors, the annotation's checked, over the popup
+			let menu = await openMenu();
+			assert.equal(row._popup.state, 'open');
+			assert.deepEqual([...menu.querySelectorAll('.row[data-color]')].map(row => row.dataset.color),
+				Zotero.Annotations.COLORS.map(([, color]) => color));
+			assert.equal(menu.querySelector('.row.checked').dataset.color, annotation.annotationColor);
+			assert.equal(menu.querySelector('.convert').textContent, 'Convert to Underline');
+
+			await choose(menu, '.row[data-color="#ff6666"]');
+			assert.equal(annotation.annotationColor, '#ff6666');
+			assert.equal(head.style.getPropertyValue('--annotation-color'), '#ff6666');
+			assert.equal(row._popup.state, 'open');
+
+			menu = await openMenu();
+			assert.equal(menu.querySelector('.row.checked').dataset.color, '#ff6666');
+			await choose(menu, '.convert');
+			assert.equal(annotation.annotationType, 'underline');
+			assert.include(head.querySelector('.icon').src, 'annotate-underline');
+
+			// Deleted once confirmed, and the popup goes with it
+			menu = await openMenu();
+			assert.equal(menu.querySelector('.convert').textContent, 'Convert to Highlight');
+			let confirmed = waitForDialog();
+			await choose(menu, '.delete');
+			await confirmed;
+			assert.isFalse(Zotero.Items.get(annotation.id));
+			await waitForCallback(() => row._popup.state == 'closed');
 		});
 	});
 

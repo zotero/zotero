@@ -138,6 +138,7 @@
 
 		addRow(annotation) {
 			let row = document.createXULElement('annotation-row');
+			row.editable = true;
 			row.annotation = annotation;
 			row.highlightTerms = this.highlightTerms;
 

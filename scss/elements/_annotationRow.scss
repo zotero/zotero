@@ -74,6 +74,43 @@ annotation-row, search-result-row {
 		border-top: 1px solid var(--fill-quinary);
 		padding: 3px 8px;
 		word-break: break-word;
+
+		// The offer to add some
+		&.empty {
+			color: var(--fill-tertiary);
+		}
+	}
+}
+
+annotation-row {
+	// The comment, clamped as the quote is until it's edited
+	annotation-comment {
+		.content {
+			padding: 3px 8px;
+
+			&:not(:focus) {
+				display: -webkit-box;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 9;
+				overflow: hidden;
+			}
+		}
+
+		.formats {
+			padding-bottom: 3px;
+		}
+	}
+
+	.tags.editable {
+		cursor: pointer;
+	}
+}
+
+// In an attachment's list of annotations, an empty comment and the offer of
+// tags show only in the row in use, as for the reader's selected annotation
+attachment-annotations-box annotation-row:not(:focus-within) {
+	annotation-comment.empty, .tags.empty {
+		display: none;
 	}
 }
 

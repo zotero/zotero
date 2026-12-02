@@ -70,8 +70,9 @@
 						<html:div class="head">
 							<image class="icon"/>
 							<html:div class="title"/>
+							<html:button class="annotation-more"/>
 						</html:div>
-						<editable-text class="comment" multiline="true"/>
+						<annotation-comment class="comment"/>
 					</html:div>
 				</html:div>
 			</panel>
@@ -156,15 +157,14 @@
 			this._tools = this._popup.querySelector('.selection-tools');
 			this._editor = this._popup.querySelector('.annotation-editor');
 			this._comment = this._popup.querySelector('.comment');
-			this._comment.placeholder = Zotero.getString('pdfReader.addComment');
-			this._comment.addEventListener('change', () => {
-				this._saveComment().catch(e => Zotero.logError(e));
-			});
+			this._more = this._editor.querySelector('.annotation-more');
+			this._more.title = Zotero.getString('reader-open-menu');
+			this._more.addEventListener('click', () => this._openAnnotationMenu());
 			// A press on the popup's buttons must leave the selection alone,
 			// which a mousedown would otherwise collapse; the text fields are
 			// let through so that they can take focus
 			this._popup.addEventListener('mousedown', (event) => {
-				if (!event.target.closest('editable-text')) {
+				if (!event.target.closest('editable-text, [contenteditable]')) {
 					event.preventDefault();
 				}
 			}, true);
@@ -219,21 +219,31 @@
 		// Keep what the fields hold when the popup closes, a tag still being
 		// typed included
 		async _finishEdits(item, tagsBox) {
+			// Deleted from its menu, it has nothing left to save
+			if (!Zotero.Items.get(item.id)) {
+				return;
+			}
 			await tagsBox.blurOpenField();
-			await this._saveComment(item);
+			await this._comment.save();
 		}
 
-		// Save the comment field to the annotation it edits, when changed
-		async _saveComment(item = this._annotation) {
-			if (!item || this._comment.readOnly) {
-				return;
+		// The reader's menu for the annotation the popup shows, kept beside
+		// the popup so that its own showing and hiding aren't taken for the
+		// popup's
+		_openAnnotationMenu() {
+			if (!this._menu) {
+				this._menu = document.createXULElement('panel', { is: 'annotation-menu-panel' });
+				this.append(this._menu);
+				this._menu.addEventListener('annotationchange', ({ detail }) => {
+					if (detail.action == 'delete') {
+						this._popup.hidePopup();
+					}
+					else if (detail.item == this._annotation) {
+						this._showAnnotationHead(detail.item);
+					}
+				});
 			}
-			let comment = this._comment.value.trim();
-			if (comment == (item.annotationComment || '')) {
-				return;
-			}
-			item.annotationComment = comment;
-			await item.saveTx({ skipSelect: true });
+			this._menu.openFor(this._annotation, this._more);
 		}
 
 		// Where the popup goes for the caret it points at: centered on it
@@ -265,14 +275,10 @@
 		_showAnnotationEditor(item) {
 			this._annotation = item;
 			let editable = item.isEditable();
-			let head = this._editor.querySelector('.head');
-			head.style.setProperty('--annotation-color', item.annotationColor);
-			head.querySelector('.icon').src
-				= `chrome://zotero/skin/16/universal/annotate-${item.annotationType}.svg`;
-			head.querySelector('.title').textContent
-				= Zotero.getString('pdfReader.page') + ' ' + (item.annotationPageLabel || '-');
-			this._comment.readOnly = !editable;
-			this._comment.value = item.annotationComment || '';
+			this._showAnnotationHead(item);
+			this._more.hidden = !editable;
+			this._comment.editable = true;
+			this._comment.item = item;
 			// The tags editor lives only while the popup shows an annotation,
 			// as each one watches the notifier
 			let box = document.createXULElement('tags-box');
@@ -285,6 +291,16 @@
 			box.open = true;
 			box.collapsible = false;
 			box.querySelector('.head')?.removeAttribute('tabindex');
+		}
+
+		// The annotation's type, in its color, and its page
+		_showAnnotationHead(item) {
+			let head = this._editor.querySelector('.head');
+			head.style.setProperty('--annotation-color', item.annotationColor);
+			head.querySelector('.icon').src
+				= `chrome://zotero/skin/16/universal/annotate-${item.annotationType}.svg`;
+			head.querySelector('.title').textContent
+				= Zotero.getString('pdfReader.page') + ' ' + (item.annotationPageLabel || '-');
 		}
 
 		_updateToolToggle() {

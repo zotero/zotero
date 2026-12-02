@@ -1,0 +1,58 @@
+// An annotation's comment, edited where it's read, with its format buttons
+// under it while it is
+annotation-comment {
+	display: block;
+
+	&[hidden], .formats[hidden] {
+		display: none;
+	}
+
+	.content {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+
+		&[contenteditable] {
+			cursor: text;
+			outline: none;
+			// A line to click in and to type on, while there's no text
+			min-height: 1lh;
+		}
+
+		// The offer to add one, gone once the caret is there to take it
+		&[contenteditable]:empty:not(:focus)::before {
+			content: attr(placeholder);
+			color: var(--fill-tertiary);
+		}
+	}
+
+	.search-match {
+		@include search-match-highlight;
+	}
+
+	.formats {
+		display: flex;
+		gap: 2px;
+		padding-inline: 4px;
+
+		button {
+			appearance: none;
+			min-width: 22px;
+			height: 20px;
+			margin: 0;
+			padding: 0 4px;
+			border: 0;
+			border-radius: 3px;
+			background: none;
+			color: var(--fill-secondary);
+			font: inherit;
+
+			&:hover {
+				background: var(--fill-quinary);
+			}
+
+			&:active {
+				background: var(--fill-quarternary);
+			}
+		}
+	}
+}
