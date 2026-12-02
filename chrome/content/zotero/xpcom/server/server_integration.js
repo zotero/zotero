@@ -27,7 +27,6 @@ Zotero.Server.Endpoints['/integration/macWordCommand'] = function () {};
 Zotero.Server.Endpoints['/integration/macWordCommand'].prototype = {
 	supportedMethods: ["GET"],
 	supportedDataTypes: ["application/json"],
-	permitBookmarklet: true,
 	init: function (data) {
 		// Some dark magic to fix incorrectly encoded unicode characters here
 		// from https://stackoverflow.com/questions/5396560/how-do-i-convert-special-utf-8-chars-to-their-iso-8859-1-equivalent-using-javasc

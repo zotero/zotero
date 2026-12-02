@@ -276,12 +276,6 @@ Zotero.Server.RequestHandler.prototype._generateResponse = function (status, con
 	var response = "HTTP/1.0 "+status+" "+Zotero.Server.responseCodes[status]+"\r\n";
 	response += "X-Zotero-Version: "+Zotero.version+"\r\n";
 	response += "X-Zotero-Connector-API-Version: "+CONNECTOR_API_VERSION+"\r\n";
-		
-	if (this.origin === ZOTERO_CONFIG.BOOKMARKLET_ORIGIN) {
-		response += "Access-Control-Allow-Origin: " + this.origin + "\r\n";
-		response += "Access-Control-Allow-Methods: POST, GET, OPTIONS\r\n";
-		response += "Access-Control-Allow-Headers: Content-Type,X-Zotero-Connector-API-Version,X-Zotero-Version\r\n";
-	}
 	
 	if (contentTypeOrHeaders) {
 		if (typeof contentTypeOrHeaders == 'string') {
@@ -327,10 +321,6 @@ Zotero.Server.RequestHandler.prototype.handleRequest = async function () {
 	if (!host || !/^(?:127\.0\.0\.1|\[::1\]|localhost)(?::[0-9]+)?$/i.test(host)) {
 		this._requestFinished(this._generateResponse(400, "text/plain", "Invalid Host header\n"));
 		return;
-	}
-	
-	if (this.headers.origin) {
-		this.origin = this.headers.origin;
 	}
 	
 	this.pathname = request.path;
