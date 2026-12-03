@@ -957,6 +957,17 @@ class EditorInstance {
 			blob = this._dataURLtoBlob(src);
 		}
 		else if (download) {
+			let scheme;
+			try {
+				scheme = new URL(src).protocol;
+			}
+			catch (e) {
+				return;
+			}
+			if (scheme != 'http:' && scheme != 'https:') {
+				return;
+			}
+			
 			let res;
 
 			try {

@@ -385,5 +385,25 @@ describe("Note Editor", function () {
 			await Zotero.Promise.delay(200);
 			assert.isUndefined(editorInstance._iframeWindow.wrappedJSObject.zcInjected);
 		});
+		
+		it("shouldn't import an image from a local file", async function () {
+			let file = getTestDataDirectory();
+			file.append('test.png');
+			let importImage = sinon.spy(Zotero.EditorInstance.prototype, '_importImage');
+			let request = sinon.spy(Zotero.HTTP, 'request');
+			try {
+				let editorInstance = await openNote(
+					`<div data-schema-version="9"><p>Test</p><img src="${Zotero.File.pathToFileURI(file.path)}"></div>`
+				);
+				await waitForCallback(() => importImage.called, 50, 100);
+				await importImage.firstCall.returnValue;
+				assert.isFalse(request.called);
+				assert.lengthOf(editorInstance._item.getAttachments(), 0);
+			}
+			finally {
+				importImage.restore();
+				request.restore();
+			}
+		});
 	});
 });
