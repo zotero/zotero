@@ -43,6 +43,15 @@ describe("Zotero.Styles", function () {
 		})
 	});
 	
+	describe("Zotero.Styles.isRepositoryURL", function () {
+		it("should only match styles on zotero.org", function () {
+			assert.isTrue(Zotero.Styles.isRepositoryURL('http://www.zotero.org/styles/apa'));
+			assert.isTrue(Zotero.Styles.isRepositoryURL('https://zotero.org/styles/apa'));
+			assert.isFalse(Zotero.Styles.isRepositoryURL('https://zotero.org.example.com/styles/apa'));
+			assert.isFalse(Zotero.Styles.isRepositoryURL('https://www.zotero.org/groups/apa'));
+		});
+	});
+
 	describe("subtitle capitalization", function () {
 		var item;
 		
