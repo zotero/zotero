@@ -624,7 +624,10 @@ Zotero.Integration = new function () {
 								let installed = false;
 								try {
 									let { styleTitle, styleID } = await Zotero.Styles.install(
-										{url: data.style.styleID}, data.style.styleID, true
+										{ url: data.style.styleID },
+										data.style.styleID,
+										true,
+										{ replace: false }
 									);
 									data.style.styleID = styleID;
 									installed = true;

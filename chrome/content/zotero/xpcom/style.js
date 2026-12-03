@@ -319,8 +319,12 @@ Zotero.Styles = new function () {
 	 * @param {String} origin The origin of the style, either a filename or URL, to be
 	 *     displayed in dialogs referencing the style
 	 * @param {Boolean} [silent=false] Skip prompts
+	 * @param {Object} [options]
+	 * @param {Boolean} [options.replace=true] Replace an installed style with the same ID,
+	 *     file name, or title. If false, an installed style with the same ID is used as is,
+	 *     and a different style with the same file name or title causes an error.
 	 */
-	this.install = async function (style, origin, silent=false) {
+	this.install = async function (style, origin, silent = false, { replace = true } = {}) {
 		var warnDeprecated;
 		if (style instanceof Components.interfaces.nsIFile) {
 			warnDeprecated = true;
@@ -340,7 +344,9 @@ Zotero.Styles = new function () {
 			else if (style.url) {
 				style.string = await Zotero.File.getContentsFromURLAsync(style.url);
 			}
-			var { styleTitle, styleID } = await _install(style.string, origin, false, silent);
+			var { styleTitle, styleID } = await _install(
+				style.string, origin, false, silent, replace
+			);
 		}
 		catch (error) {
 			// Unless user cancelled, show an alert with the error
@@ -372,9 +378,11 @@ Zotero.Styles = new function () {
 	 *     displayed in dialogs referencing the style
 	 * @param {Boolean} [hidden] Whether style is to be hidden.
 	 * @param {Boolean} [silent=false] Skip prompts
+	 * @param {Boolean} [replace=true] Replace an installed style with the same ID, file name,
+	 *     or title
 	 * @return {Promise}
 	 */
-	var _install = async function (style, origin, hidden, silent=false) {
+	var _install = async function (style, origin, hidden, silent = false, replace = true) {
 		if (!_initialized) await Zotero.Styles.init();
 		
 		var existingFile, destFile, source;
@@ -451,6 +459,19 @@ Zotero.Styles = new function () {
 					break;
 				}
 			}
+		}
+		
+		if (!replace && (existingFile || existingTitle)) {
+			if (_styles[styleID]) {
+				Zotero.debug(`Style ${styleID} is already installed -- not replacing`);
+				return {
+					styleTitle: existingTitle,
+					styleID
+				};
+			}
+			throw new Zotero.Exception.Alert("styles.installError", origin,
+				"styles.install.title",
+				`A different style with the file name or title of ${styleID} is already installed`);
 		}
 		
 		// display a dialog to tell the user we're about to install the style

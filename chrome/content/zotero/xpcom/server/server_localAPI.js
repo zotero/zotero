@@ -1788,7 +1788,9 @@ async function citeprocToHTML(itemOrItems, searchParams, asCitationList) {
 				styleURL.protocol = 'https:';
 			}
 			styleURL = styleURL.toString();
-			let { styleID } = await Zotero.Styles.install({ url: styleURL }, styleURL, true);
+			let { styleID } = await Zotero.Styles.install(
+				{ url: styleURL }, styleURL, true, { replace: false }
+			);
 			style = Zotero.Styles.get(styleID);
 		}
 		catch (e) {
