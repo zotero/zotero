@@ -712,6 +712,8 @@ Zotero.Styles = new function () {
  * @property {Zotero.CSL} csl The Zotero.CSL object used to format using this style
  * @property {Boolean} hidden True if this style is hidden in style selection dialogs, false if it
  *	is not
+ * @property {Zotero.Style} [parentStyle] The parent of a dependent style, if the parent isn't
+ *	installed
  */
 Zotero.Style = function (style, path) {
 	if (typeof style != "string") {
@@ -779,6 +781,15 @@ Zotero.Style = function (style, path) {
 }
 
 /**
+ * Get the parent of a dependent style
+ *
+ * @return {Zotero.Style|false} parentStyle if set, or else the installed style with the parent's ID
+ */
+Zotero.Style.prototype._getParent = function () {
+	return this.parentStyle || Zotero.Styles.get(this.source);
+};
+
+/**
  * The style's own default-locale, falling back to the parent's for dependent
  * styles that don't specify their own. citeproc-js parses the parent's XML and
  * will honor the parent's default-locale over any user-selected locale unless
@@ -788,7 +799,7 @@ Object.defineProperty(Zotero.Style.prototype, 'effectiveLocale', {
 	get: function () {
 		if (this.locale) return this.locale;
 		if (this.source) {
-			let parent = Zotero.Styles.get(this.source);
+			let parent = this._getParent();
 			if (parent) return parent.locale;
 		}
 		return null;
@@ -819,10 +830,9 @@ Zotero.Style.prototype.getCiteProc = function (locale, format, options = {}) {
 	format = format || 'text';
 	automaticJournalAbbreviations = !!automaticJournalAbbreviations;
 
-	// We can cache the Engine instance if this is an installed style. The output
-	// format is excluded from the cache key because setOutputFormat() can switch
-	// it cheaply.
-	let cacheKey = cache && this.path
+	// The output format is excluded from the cache key because setOutputFormat()
+	// can switch it cheaply
+	let cacheKey = cache
 		? JSON.stringify({ locale, automaticJournalAbbreviations })
 		: null;
 	if (cacheKey && this._cachedEngines.has(cacheKey)) {
@@ -843,7 +853,7 @@ Zotero.Style.prototype.getCiteProc = function (locale, format, options = {}) {
 	// determine version of parent style
 	var overrideLocale = false; // to force dependent style locale
 	if(this.source) {
-		var parentStyle = Zotero.Styles.get(this.source);
+		var parentStyle = this._getParent();
 		if(!parentStyle) {
 			throw new Error(
 				'Style references ' + this.source + ', but this style is not installed',
@@ -971,7 +981,7 @@ Zotero.Style.prototype.__defineGetter__("class",
 function () {
 	if(this.source) {
 		// use class from source style
-		var parentStyle = Zotero.Styles.get(this.source);
+		var parentStyle = this._getParent();
 		if(!parentStyle) {
 			throw new Error('Style references missing parent ' + this.source);
 		}
@@ -989,7 +999,7 @@ Zotero.Style.prototype.__defineGetter__("hasBibliography",
 function () {
 	if(this.source) {
 		// use hasBibliography from source style
-		var parentStyle = Zotero.Styles.get(this.source);
+		var parentStyle = this._getParent();
 		if(!parentStyle) {
 			throw new Error('Style references missing parent ' + this.source);
 		}
@@ -1005,7 +1015,7 @@ Zotero.Style.prototype.__defineGetter__("usesAbbreviation",
  */
 function () {
 	if(this.source) {
-		var parentStyle = Zotero.Styles.get(this.source);
+		var parentStyle = this._getParent();
 		if(!parentStyle) return false;
 		return parentStyle.usesAbbreviation;
 	}
@@ -1020,7 +1030,7 @@ Zotero.Style.prototype.__defineGetter__("independentFile",
 function () {
 	if(this.source) {
 		// parent/child
-		var formatCSL = Zotero.Styles.get(this.source);
+		var formatCSL = this._getParent();
 		if(!formatCSL) {
 			throw new Error('Style references missing parent ' + this.source);
 		}
@@ -1038,6 +1048,7 @@ function () {
 Zotero.Style.prototype.getXML = function () {
 	var indepFile = this.independentFile;
 	if(indepFile) return Zotero.File.getContents(indepFile);
+	if (this.source) return this._getParent().getXML();
 	return this.string;
 };
 

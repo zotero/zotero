@@ -130,6 +130,14 @@ const UPLOAD_KEY_TTL_SECONDS = 60 * 60;
 const AUTHORIZE_RATE_LIMIT_MAX = 5;
 const AUTHORIZE_RATE_LIMIT_WINDOW_MS = 60 * 1000;
 
+/**
+ * Styles downloaded for citation and bibliography requests, least recently used first. Downloads
+ * go through the HTTP cache, and a cached style is reused only while its file is unchanged.
+ * @type {Map<string, Zotero.Style>}
+ */
+let _remoteStyleCache = new Map();
+const REMOTE_STYLE_CACHE_SIZE = 10;
+
 let _localAPIKeysCache = null;
 
 function _localAPIKeysPath() {
@@ -1756,6 +1764,59 @@ async function toResponseJSON(dataObjectOrObjects, searchParams) {
 }
 
 /**
+ * Download a style, along with its parent if it's a dependent style whose parent isn't installed,
+ * without installing it
+ *
+ * @param {String} url
+ * @param {Boolean} [isParent=false] Whether this is the parent of a dependent style
+ * @returns {Promise<Zotero.Style>}
+ */
+async function getRemoteStyle(url, isParent = false) {
+	url = new URL(url);
+	if (isParent && !['http:', 'https:'].includes(url.protocol)) {
+		throw new Error(`Parent style URL ${url} must be HTTP or HTTPS`);
+	}
+	if (url.protocol === 'http:' && url.host === 'www.zotero.org') {
+		url.protocol = 'https:';
+	}
+	url = url.toString();
+	
+	let string = await Zotero.File.getContentsFromURLAsync(url);
+	let cached = _remoteStyleCache.get(url);
+	_remoteStyleCache.delete(url);
+	let style = cached && cached.string === string ? cached : new Zotero.Style(string);
+	
+	let parentStyle = null;
+	if (style.source && !Zotero.Styles.get(style.source)) {
+		if (isParent) {
+			throw new Error(`Parent style ${url} is a dependent style`);
+		}
+		parentStyle = await getRemoteStyle(style.source, true);
+		if (parentStyle.source) {
+			throw new Error(`Parent style ${style.source} is a dependent style`);
+		}
+		if (parentStyle.styleID !== style.source) {
+			throw new Error(
+				`Parent style at ${style.source} has a different ID (${parentStyle.styleID})`
+			);
+		}
+	}
+	// A dependent style's cached engines are built from its parent
+	if (style === cached && (style.parentStyle || null) !== parentStyle) {
+		style = new Zotero.Style(string);
+	}
+	if (parentStyle) {
+		style.parentStyle = parentStyle;
+	}
+	
+	_remoteStyleCache.set(url, style);
+	if (_remoteStyleCache.size > REMOTE_STYLE_CACHE_SIZE) {
+		_remoteStyleCache.delete(_remoteStyleCache.keys().next().value);
+	}
+	return style;
+}
+
+/**
  * Use citeproc to output HTML for an item or items.
  *
  * @param {Zotero.Item | Zotero.Item[]} itemOrItems
@@ -1783,22 +1844,11 @@ async function citeprocToHTML(itemOrItems, searchParams, asCitationList) {
 		// The client wants a style we don't have locally, so download it
 		// If they didn't pass an absolute URL, resolve relative to the style repo base
 		try {
-			let styleURL = new URL(styleIDOrURL, 'https://www.zotero.org/styles/');
-			if (styleURL.protocol === 'http:' && styleURL.host === 'www.zotero.org') {
-				styleURL.protocol = 'https:';
-			}
-			styleURL = styleURL.toString();
-			let { styleID } = await Zotero.Styles.install(
-				{ url: styleURL }, styleURL, true, { replace: false }
-			);
-			style = Zotero.Styles.get(styleID);
+			style = await getRemoteStyle(new URL(styleIDOrURL, 'https://www.zotero.org/styles/'));
 		}
 		catch (e) {
 			throw new HTTPError(400, `Invalid style: ${styleIDOrURL} (${e.message})`);
 		}
-	}
-	if (!style) {
-		throw new Error(`Unable to install style: ${styleIDOrURL}`);
 	}
 	
 	let cslEngine = style.getCiteProc(locale, 'html', { cache: true });

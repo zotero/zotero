@@ -464,25 +464,108 @@ describe("Local API Server", function () {
 				});
 				
 				describe("&style", function () {
-					for (let [styleID, type] of [['cell', 'name'], ['https://www.zotero.org/styles/cell', 'URL']]) {
-						it(`should install the given citation style by ${type} if not yet installed`, async function () {
-							if (Zotero.Styles.get(styleID)) {
-								await Zotero.Styles.get(styleID).remove();
-							}
-	
-							let styleString = await Zotero.File.getContentsAsync(
-								Zotero.File.pathToFile(OS.Path.join(getTestDataDirectory().path, 'cell.csl')));
-							
-							let stub = sinon.stub(Zotero.Styles, 'install');
-							stub.callsFake(() => stub.wrappedMethod({ string: styleString }, 'cell.csl', true));
-	
-							let { response } = await apiGet(`/users/0/items/${collectionItem1.key}?include=citation&style=${encodeURIComponent(styleID)}`);
-							assert.isTrue(stub.called);
-							assert.equal(response.citation, '(Person)');
-							
-							stub.restore();
+					let cellID = 'http://www.zotero.org/styles/cell';
+					let cellPath = OS.Path.join(getTestDataDirectory().path, 'cell.csl');
+					let cellString;
+					let stub;
+					
+					before(async function () {
+						cellString = await Zotero.File.getContentsAsync(cellPath);
+					});
+					
+					beforeEach(async function () {
+						if (Zotero.Styles.get(cellID)) {
+							await Zotero.Styles.get(cellID).remove();
+						}
+						stub = sinon.stub(Zotero.File, 'getContentsFromURLAsync').resolves(cellString);
+					});
+					
+					afterEach(function () {
+						stub.restore();
+					});
+					
+					async function getCitation(style) {
+						let { response } = await apiGet(`/users/0/items/${collectionItem1.key}?include=citation&style=${encodeURIComponent(style)}`);
+						return response.citation;
+					}
+					
+					for (let [style, type] of [
+						['cell', 'name'],
+						['https://www.zotero.org/styles/cell', 'repository URL'],
+						['https://example.com/styles/cell', 'URL from another site']
+					]) {
+						it(`should use the given citation style by ${type} without installing it`, async function () {
+							assert.equal(await getCitation(style), '(Person)');
+							assert.isFalse(Zotero.Styles.get(cellID));
 						});
 					}
+					
+					it("should use a citation style from a local file", async function () {
+						stub.restore();
+						assert.equal(await getCitation(Zotero.File.pathToFileURI(cellPath)), '(Person)');
+						assert.isFalse(Zotero.Styles.get(cellID));
+					});
+					
+					describe("downloaded from a server", function () {
+						let httpd;
+						let baseURL;
+						
+						beforeEach(async function () {
+							stub.restore();
+							({ httpd, baseURL } = await startHTTPServer());
+						});
+						
+						afterEach(async function () {
+							await new Promise(resolve => httpd.stop(resolve));
+						});
+						
+						function serveStyle(path, getStyle, cacheControl) {
+							let requests = 0;
+							httpd.registerPathHandler(path, {
+								handle(request, response) {
+									requests++;
+									response.setStatusLine(null, 200, 'OK');
+									response.setHeader('Content-Type', 'text/xml', false);
+									response.setHeader('Cache-Control', cacheControl, false);
+									response.write(getStyle());
+								}
+							});
+							return () => requests;
+						}
+						
+						it("should follow Cache-Control headers", async function () {
+							let getRequests = serveStyle('/cached.csl', () => cellString, 'max-age=3600');
+							await getCitation(baseURL + 'cached.csl');
+							assert.equal(await getCitation(baseURL + 'cached.csl'), '(Person)');
+							assert.equal(getRequests(), 1);
+						});
+						
+						it("should use the new version of a changed style", async function () {
+							let string = cellString;
+							serveStyle('/changed.csl', () => string, 'no-cache');
+							assert.equal(await getCitation(baseURL + 'changed.csl'), '(Person)');
+							string = cellString.replace(
+								'<layout prefix="(" suffix=")"', '<layout prefix="[" suffix="]"'
+							);
+							assert.equal(await getCitation(baseURL + 'changed.csl'), '[Person]');
+						});
+					});
+					
+					it("should download the parent of a dependent citation style", async function () {
+						let style = 'https://example.com/styles/dependent';
+						stub.withArgs(style).resolves(`<?xml version="1.0" encoding="utf-8"?>
+							<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0">
+								<info>
+									<title>Dependent</title>
+									<id>${style}</id>
+									<link href="${cellID}" rel="independent-parent"/>
+									<updated>2024-01-01T00:00:00+00:00</updated>
+								</info>
+							</style>`);
+						assert.equal(await getCitation(style), '(Person)');
+						assert.isFalse(Zotero.Styles.get(cellID));
+						assert.isFalse(Zotero.Styles.get(style));
+					});
 				});
 			});
 		});
