@@ -487,7 +487,26 @@ describe("Zotero.Integration", function () {
 						// Prefs to select a new style
 						assert.isTrue(displayDialogStub.calledTwice);
 						assert.isNotOk(Zotero.Styles.get(style.styleID));
-					});	
+					});
+
+					it('should prompt if the style is from a host that starts with zotero.org', async function () {
+						let styleID = "https://zotero.org.example.com/styles/waterbirds";
+						await initDoc(docID, { style: { styleID, locale: 'en-US' } });
+						let styleInstallStub = sinon.stub(Zotero.Styles, "install").rejects();
+						displayAlertStub.resolves(0);
+						try {
+							await execCommand('addEditCitation', docID);
+						}
+						finally {
+							styleInstallStub.restore();
+						}
+						assert.isTrue(displayAlertStub.calledOnce);
+						assert.equal(
+							displayAlertStub.firstCall.args[0],
+							Zotero.getString('integration.error.styleMissing', styleID)
+						);
+						assert.isFalse(styleInstallStub.called);
+					});
 				});
 					
 				it('should download the style without prompting if it is from zotero.org', async function () {

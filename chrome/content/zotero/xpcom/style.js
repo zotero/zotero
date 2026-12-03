@@ -295,6 +295,24 @@ Zotero.Styles = new function () {
 	};
 	
 	/**
+	 * Whether a URL points to a style in the Zotero Style Repository
+	 *
+	 * @param {String} url
+	 * @return {Boolean}
+	 */
+	this.isRepositoryURL = function (url) {
+		try {
+			url = new URL(url);
+		}
+		catch {
+			return false;
+		}
+		return ['http:', 'https:'].includes(url.protocol)
+			&& ['zotero.org', 'www.zotero.org'].includes(url.host)
+			&& url.pathname.startsWith('/styles/');
+	};
+	
+	/**
 	 * Installs a style file, getting the contents of an nsIFile and showing appropriate
 	 * error messages
 	 * @param {Object} style - An object with one of the following properties
