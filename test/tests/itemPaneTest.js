@@ -2605,8 +2605,14 @@ describe("Item pane", function () {
 			let content = comment.querySelector('.content');
 			assert.isFalse(comment.hidden);
 			assert.equal(content.textContent, 'First thoughts');
-			assert.equal(content.getAttribute('contenteditable'), 'true');
+			// Editable only while it's edited, so that the window's undo
+			// stays the app-wide history's
+			assert.isTrue(content.classList.contains('editable'));
+			assert.isFalse(content.hasAttribute('contenteditable'));
+			Services.focus.clearFocus(win);
+			assert.ok(win.document.commandDispatcher.getControllerForCommand('cmd_undo').wrappedJSObject);
 			comment.startEditing();
+			assert.equal(content.getAttribute('contenteditable'), 'true');
 			assert.isTrue(comment.editing);
 			assert.isFalse(comment.querySelector('.formats').hidden);
 			// Its format buttons are left out of the tab order
@@ -2661,6 +2667,7 @@ describe("Item pane", function () {
 			await comment.save();
 			assert.equal(highlight.annotationComment, 'First <i>thoughts</i>');
 			assert.isFalse(comment.editing);
+			assert.isFalse(content.hasAttribute('contenteditable'));
 			assert.isTrue(comment.querySelector('.formats').hidden);
 			assert.equal(content.textContent, 'First thoughts');
 			assert.equal(content.querySelector('i').textContent, 'thoughts');

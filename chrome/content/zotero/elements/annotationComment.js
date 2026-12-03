@@ -98,7 +98,13 @@
 			this._content = this.querySelector('.content');
 			this._formats = this.querySelector('.formats');
 			this._content.setAttribute('placeholder', Zotero.getString('pdfReader.addComment'));
-			this._content.addEventListener('mousedown', () => this._clearMarks());
+			this._content.addEventListener('mousedown', (event) => {
+				this._clearMarks();
+				// Editable before the press puts the caret
+				if (event.button == 0) {
+					this._makeEditable();
+				}
+			});
 			this._content.addEventListener('focus', this._handleFocus);
 			this._content.addEventListener('blur', this._handleBlur);
 			this._content.addEventListener('keydown', this._handleKeyDown);
@@ -145,11 +151,22 @@
 			}
 			this._markRanges(Zotero.Lexical.findHighlightRanges(
 				this._highlightTerms, this._content.textContent));
+			// Editable only while it's edited: an editable element in the
+			// window answers the window's undo and redo, in place of the
+			// app-wide history, even without the focus
+			this._content.removeAttribute('contenteditable');
+			this._content.classList.toggle('editable', canEdit);
 			if (canEdit) {
-				this._content.setAttribute('contenteditable', 'true');
+				this._content.setAttribute('tabindex', 0);
 			}
 			else {
-				this._content.removeAttribute('contenteditable');
+				this._content.removeAttribute('tabindex');
+			}
+		}
+
+		_makeEditable() {
+			if (this._canEdit) {
+				this._content.setAttribute('contenteditable', 'true');
 			}
 		}
 
@@ -343,6 +360,7 @@
 			if (!this._canEdit || this.editing) {
 				return;
 			}
+			this._makeEditable();
 			this._content.focus();
 			// An inactive window fires no focus event
 			this._handleFocus();
@@ -372,6 +390,7 @@
 		}
 
 		_handleFocus = () => {
+			this._makeEditable();
 			this._clearMarks();
 			this._undo = [];
 			this._redo = [];

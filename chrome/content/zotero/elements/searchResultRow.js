@@ -164,7 +164,7 @@
 			// which a mousedown would otherwise collapse; the text fields are
 			// let through so that they can take focus
 			this._popup.addEventListener('mousedown', (event) => {
-				if (!event.target.closest('editable-text, [contenteditable]')) {
+				if (!event.target.closest('editable-text, annotation-comment .content')) {
 					event.preventDefault();
 				}
 			}, true);

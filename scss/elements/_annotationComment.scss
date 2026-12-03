@@ -11,7 +11,7 @@ annotation-comment {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 
-		&[contenteditable] {
+		&.editable {
 			cursor: text;
 			outline: none;
 			// A line to click in and to type on, while there's no text
@@ -19,7 +19,7 @@ annotation-comment {
 		}
 
 		// The offer to add one, gone once the caret is there to take it
-		&[contenteditable]:empty:not(:focus)::before {
+		&.editable:empty:not(:focus)::before {
 			content: attr(placeholder);
 			color: var(--fill-tertiary);
 		}
