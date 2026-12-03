@@ -40,6 +40,7 @@ const ZoteroCreateParentDialog = { // eslint-disable-line no-unused-vars
 		);
 
 		this.inputEl.addEventListener('input', this.handleInput.bind(this));
+		this.inputEl.addEventListener('keydown', this.handleKeyDown.bind(this));
 		document.addEventListener('dialogaccept', this.handleAcceptClick.bind(this));
 		document.addEventListener('dialogextra2', this.handleManualEntry.bind(this));
 
@@ -64,6 +65,14 @@ const ZoteroCreateParentDialog = { // eslint-disable-line no-unused-vars
 	handleInput(event) {
 		const input = event.target.value.trim();
 		this.acceptBtnEl.disabled = input === '';
+	},
+
+	handleKeyDown(ev) {
+		if (ev.key !== 'Enter' || this.inputEl.value.trim() !== '') {
+			return;
+		}
+		ev.preventDefault();
+		this.handleManualEntry();
 	},
 
 	handleStatusChange(isLookingUp)	{
