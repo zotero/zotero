@@ -77,7 +77,7 @@ Zotero.MIMETypeHandler = new function () {
 				let win = Services.wm.getMostRecentWindow("zotero:basicViewer");
 				var data = await Zotero.Utilities.Internal.blobToText(blob);
 				try {
-					await Zotero.Styles.install(data, origin, true);
+					await Zotero.Styles.install(data, origin, Zotero.Styles.isRepositoryURL(origin));
 					// Close styles page in basic viewer after installing a style
 					win?.close();
 					return true;
