@@ -2499,6 +2499,18 @@ Zotero.Schema = new function () {
 			// Retry all queued objects immediately on upgrade
 			await Zotero.Sync.Data.Local.resetSyncQueueTries();
 			
+			// Remove markers from item data that older versions could have synced since the
+			// last run
+			try {
+				let { removeMarkupMarkers } = ChromeUtils.importESModule(
+					'chrome://zotero/content/xpcom/sync/markupMarkers.mjs'
+				);
+				await removeMarkupMarkers();
+			}
+			catch (e) {
+				Zotero.logError(e);
+			}
+			
 			// Update version
 			await _updateLastClientVersion();
 			

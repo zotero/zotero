@@ -570,6 +570,120 @@ describe("Zotero.Schema", function () {
 		});
 	})
 	
+	describe("removeMarkupMarkers()", function () {
+		var group;
+		var { removeMarkupMarkers } = ChromeUtils.importESModule(
+			'chrome://zotero/content/xpcom/sync/markupMarkers.mjs'
+		);
+		
+		before(async function () {
+			group = await getGroup();
+		});
+		
+		function removeMarkers() {
+			return Zotero.DB.executeTransaction(() => removeMarkupMarkers());
+		}
+		
+		it("should remove markers after '<' and restore blocked note links in local data", async function () {
+			var title = 'A\u200BB <\u200Bscript>';
+			var userItem = await createDataObject('item', { title });
+			userItem.setCreators([{ firstName: '<\u200Bb>F', lastName: 'L<\u200Bimg>', creatorType: 'author' }]);
+			await userItem.saveTx();
+			var groupItem = await createDataObject('item', { libraryID: group.libraryID, title });
+			var attachment = await importPDFAttachment(groupItem);
+			var annotation = await createAnnotation('highlight', attachment);
+			annotation.annotationPageLabel = '<\u200Bb>1';
+			await annotation.saveTx();
+			var citation = encodeURIComponent(JSON.stringify({
+				citationItems: [{ uris: ['http://zotero.org/groups/1/items/ABCD2345'] }],
+				properties: {}
+			}));
+			var citationItems = encodeURIComponent(JSON.stringify([{
+				uris: ['http://zotero.org/groups/1/items/ABCD2345'],
+				itemData: { type: 'book', title: '<script>' }
+			}]));
+			var noteHTML = `<div data-schema-version="9" data-citation-items="${citationItems}"><p>`
+				+ `<span class="citation" data-citation="${citation}">(Citation)</span> `
+				+ '<a href="file:///tmp/a b.exe">A</a> <a href="#blocked:foo">B</a></p></div>';
+			var note = await createDataObject('item', {
+				libraryID: group.libraryID,
+				itemType: 'note',
+				note: noteHTML.replace('%3Cscript', '%3C%E2%80%8Bscript')
+					.replace('"file:///tmp/a b.exe"', '"#blocked:file:///tmp/a%20b.exe "')
+			});
+			
+			var ids = [userItem.id, groupItem.id, annotation.id, note.id];
+			await Zotero.DB.queryAsync(
+				`UPDATE items SET synced=1, version=5 WHERE itemID IN (${ids.join(', ')})`
+			);
+			var syncState = () => Zotero.DB.queryAsync(
+				"SELECT itemID, synced, version, clientDateModified FROM items "
+					+ `WHERE itemID IN (${ids.join(', ')}) ORDER BY itemID`
+			).then(rows => rows.map(row => [row.itemID, row.synced, row.version, row.clientDateModified]));
+			var syncStateBefore = await syncState();
+			var getNote = () => Zotero.DB.valueQueryAsync(
+				"SELECT note FROM itemNotes WHERE itemID=?", note.id
+			);
+			var noteBefore = await getNote();
+			assert.include(noteBefore, '%3C%E2%80%8Bscript');
+			
+			await removeMarkers();
+			
+			var getTitle = item => Zotero.DB.valueQueryAsync(
+				"SELECT value FROM itemData JOIN itemDataValues USING (valueID) "
+					+ "WHERE itemID=? AND fieldID=?",
+				[item.id, Zotero.ItemFields.getID('title')]
+			);
+			assert.equal(await getTitle(userItem), 'A\u200BB <script>');
+			assert.equal(await getTitle(groupItem), 'A\u200BB <script>');
+			var creator = await Zotero.DB.rowQueryAsync(
+				"SELECT firstName, lastName FROM creators JOIN itemCreators USING (creatorID) "
+					+ "WHERE itemID=?",
+				userItem.id
+			);
+			assert.equal(creator.firstName, '<b>F');
+			assert.equal(creator.lastName, 'L<img>');
+			assert.equal(
+				await Zotero.DB.valueQueryAsync(
+					"SELECT pageLabel FROM itemAnnotations WHERE itemID=?", annotation.id
+				),
+				'<b>1'
+			);
+			assert.equal(
+				await getNote(),
+				noteBefore.replace('%3C%E2%80%8Bscript', '%3Cscript')
+					.replace('"#blocked:file:///tmp/a%20b.exe "', '"file:///tmp/a b.exe"')
+			);
+			assert.deepEqual(await syncState(), syncStateBefore);
+		});
+		
+		it("should merge a cached item without conflicts after a local edit", async function () {
+			var libraryID = group.libraryID;
+			var item = await createDataObject('item', {
+				libraryID,
+				title: 'A <\u200Bscript>',
+				version: 5,
+				synced: true
+			});
+			var data = item.toJSON();
+			await Zotero.Sync.Data.Local.saveCacheObjects('item', libraryID, [data]);
+			
+			item.setField('title', 'Local');
+			await item.saveTx();
+			
+			await removeMarkers();
+			
+			data = Object.assign({}, data, { title: 'A <script>', place: 'New York', version: 10 });
+			var results = await Zotero.Sync.Data.Local.processObjectsFromJSON(
+				'item', libraryID, [{ key: item.key, version: 10, data }], { stopOnError: true }
+			);
+			assert.isTrue(results[0].processed);
+			assert.isUndefined(results[0].conflicts);
+			assert.equal(item.getField('title'), 'Local');
+			assert.equal(item.getField('place'), 'New York');
+		});
+	});
+	
 	describe("Database Upgrades", function () {
 		after(async function () {
 			await resetDB({
