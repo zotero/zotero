@@ -42,13 +42,48 @@ describe("Zotero.Styles", function () {
 			await Zotero.Styles.install({file: stylePath}, styleID, true);
 		})
 	});
-	
+
 	describe("Zotero.Styles.isRepositoryURL", function () {
 		it("should only match styles on zotero.org", function () {
 			assert.isTrue(Zotero.Styles.isRepositoryURL('http://www.zotero.org/styles/apa'));
 			assert.isTrue(Zotero.Styles.isRepositoryURL('https://zotero.org/styles/apa'));
 			assert.isFalse(Zotero.Styles.isRepositoryURL('https://zotero.org.example.com/styles/apa'));
 			assert.isFalse(Zotero.Styles.isRepositoryURL('https://www.zotero.org/groups/apa'));
+		});
+	});
+
+	describe("replacing installed styles", function () {
+		beforeEach(async function () {
+			await Zotero.Styles.install(style, styleID, true);
+		});
+
+		afterEach(async function () {
+			for (let id of [styleID, 'https://example.com/styles/other']) {
+				let installed = Zotero.Styles.get(id);
+				if (installed) {
+					await installed.remove();
+				}
+			}
+		});
+
+		it("shouldn't replace a style with the same ID if `replace` is false", async function () {
+			let newStyle = style.replace('<title>Cell</title>', '<title>Not Cell</title>');
+			let { styleID: installedID } = await Zotero.Styles.install(
+				newStyle, 'https://example.com/styles/cell', true, { replace: false }
+			);
+			assert.equal(installedID, styleID);
+			assert.equal(Zotero.Styles.get(styleID).title, 'Cell');
+		});
+
+		it("shouldn't replace a style with the same title if `replace` is false", async function () {
+			let newStyle = style.replace(/http:\/\/www\.zotero\.org\/styles\/cell/g,
+				'https://example.com/styles/other');
+			let e = await getPromiseError(Zotero.Styles.install(
+				newStyle, 'https://example.com/styles/other', true, { replace: false }
+			));
+			assert.ok(e);
+			assert.isOk(Zotero.Styles.get(styleID));
+			assert.isFalse(Zotero.Styles.get('https://example.com/styles/other'));
 		});
 	});
 
