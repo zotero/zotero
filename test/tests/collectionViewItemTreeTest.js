@@ -291,6 +291,39 @@ describe("CollectionViewItemTree", function () {
 			assert.isNumber(itemsView.getRowIndexByID(highlight.id));
 			assert.isNumber(itemsView.getRowIndexByID(underline.id));
 		});
+		
+		it("should search only on Enter if search-as-you-type is disabled", async function () {
+			let textbox = win.document.getElementById('zotero-tb-search').searchTextbox;
+			let pressEnter = () => textbox.inputField.dispatchEvent(new win.KeyboardEvent('keypress', {
+				keyCode: win.KeyEvent.DOM_VK_RETURN,
+				bubbles: true
+			}));
+			let typeText = async (text) => {
+				textbox.inputField.value = text;
+				textbox.inputField.dispatchEvent(new win.InputEvent('input', { bubbles: true }));
+				// Longer than the default pause before a search-as-you-type search
+				await Zotero.Promise.delay(600);
+			};
+			let searchText = () => itemsView.collectionTreeRows[0].searchText;
+			Zotero.Prefs.set('search.quicksearch-searchAsYouType', false);
+			
+			try {
+				let previousSearchText = searchText();
+				await typeText("zenterOnly");
+				assert.equal(searchText(), previousSearchText);
+				pressEnter();
+				await waitForCallback(() => searchText() == "zenterOnly");
+				
+				// Emptying the field also waits for Enter
+				await typeText("");
+				assert.equal(searchText(), "zenterOnly");
+				pressEnter();
+				await waitForCallback(() => searchText() == "");
+			}
+			finally {
+				Zotero.Prefs.clear('search.quicksearch-searchAsYouType');
+			}
+		});
 	});
 	
 	describe("#selectItem()", function () {
