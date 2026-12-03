@@ -85,6 +85,30 @@ describe("Zotero.Styles", function () {
 			assert.isOk(Zotero.Styles.get(styleID));
 			assert.isFalse(Zotero.Styles.get('https://example.com/styles/other'));
 		});
+
+		it("shouldn't let a dependent style's parent replace an installed style", async function () {
+			let dependentStyle = `<?xml version="1.0" encoding="utf-8"?>
+				<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0">
+					<info>
+						<title>Dependent</title>
+						<id>https://example.com/styles/other</id>
+						<link href="https://example.com/styles/parent" rel="independent-parent"/>
+						<updated>2024-01-01T00:00:00+00:00</updated>
+					</info>
+				</style>`;
+			let stub = sinon.stub(Zotero.HTTP, 'request').resolves({ responseText: style });
+			try {
+				let e = await getPromiseError(Zotero.Styles.install(
+					dependentStyle, 'https://example.com/styles/other', true
+				));
+				assert.ok(e);
+			}
+			finally {
+				stub.restore();
+			}
+			assert.isTrue(Zotero.Styles.getVisible().some(s => s.styleID == styleID));
+			assert.isFalse(Zotero.Styles.get('https://example.com/styles/other'));
+		});
 	});
 
 	describe("subtitle capitalization", function () {

@@ -528,7 +528,15 @@ Zotero.Styles = new function () {
 			if(source.substr(0, 7) === "http://" || source.substr(0, 8) === "https://") {
 				try {
 					let xmlhttp = await Zotero.HTTP.request("GET", source);
-					await _install(xmlhttp.responseText, origin, true);
+					let parentDoc = parser.parseFromString(xmlhttp.responseText, "application/xml");
+					let parentID = Zotero.Utilities.xpathText(parentDoc,
+						'/csl:style/csl:info[1]/csl:id[1]', Zotero.Styles.ns);
+					if (parentID !== source) {
+						throw new Zotero.Exception.Alert("styles.installError", origin,
+							"styles.install.title",
+							`Parent style at ${source} has a different ID (${parentID})`);
+					}
+					await _install(xmlhttp.responseText, origin, true, silent, false);
 				}
 				catch (e) {
 					if (typeof e === "object" && e instanceof Zotero.Exception.Alert) {
