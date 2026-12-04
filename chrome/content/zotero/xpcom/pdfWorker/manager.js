@@ -79,6 +79,8 @@ class PDFWorker {
 	}
 
 	async _query(action, data, transfer, options = {}) {
+		// The worker is dropped after an error, so there may be none yet
+		this._init();
 		return new Promise((resolve, reject) => {
 			this._lastPromiseID++;
 			this._waitingPromises[this._lastPromiseID] = {
@@ -179,7 +181,21 @@ class PDFWorker {
 		});
 		this._worker.addEventListener('error', (event) => {
 			Zotero.logError(`Document worker error (${event.filename}:${event.lineno}): ${event.message}`);
+			// An error outside an action's own handling leaves its request
+			// unanswered, so every pending request fails and the next one
+			// starts a fresh worker
+			this._reset(new Error(`Document worker error: ${event.message}`));
 		});
+	}
+
+	_reset(error) {
+		let pending = Object.values(this._waitingPromises);
+		this._waitingPromises = {};
+		this._worker.terminate();
+		this._worker = null;
+		for (let { reject } of pending) {
+			reject(error);
+		}
 	}
 	
 	canImport(item) {
@@ -690,6 +706,118 @@ class PDFWorker {
 
 			Zotero.debug(`Extracted structured document text for item ${attachment.libraryKey} in ${new Date() - t} ms`);
 
+			return result;
+		}, !!isPriority);
+	}
+
+	/**
+	 * Cut a structured document text pack into chunks for embedding. The
+	 * buffer is transferred to the worker, so the caller's copy is detached.
+	 *
+	 * @param {ArrayBuffer} buf - The pack, as getStructuredDocumentText() returns it
+	 * @param {Object} [options]
+	 * @param {Boolean} [options.isPriority]
+	 * @param {Object[]} [options.positions] - Reader positions to locate in
+	 *     the structure
+	 * @param {Boolean} [options.segments] - Give each chunk its `segments`,
+	 *     the structure of its text
+	 * @returns {Promise<Object>} - { chunks, positionRanges, sourceHash,
+	 *     chunkerVersion }, each chunk with `positions`, the reader
+	 *     positions its anchor resolves to; `positionRanges` per given
+	 *     position, the content ranges of the text it covers or null
+	 */
+	async getStructuredDocumentTextChunks(buf, { isPriority = false, positions = [], segments = false } = {}) {
+		return this._enqueue(async () => {
+			try {
+				var result = await this._query('sdt.getChunks', { buf, positions, segments }, [buf]);
+			}
+			catch (e) {
+				this._throwWorkerError('sdt.getChunks', e);
+			}
+			return result;
+		}, !!isPriority);
+	}
+
+	/**
+	 * Annotate text selected within an anchored chunk of an attachment: the
+	 * annotations the selection makes, in the reader's form, ready to save.
+	 * Located through the structured text pack, made from the file. The
+	 * pack buffer is transferred to the worker, so the caller's copy is
+	 * detached.
+	 *
+	 * @param {Integer} itemID - The attachment
+	 * @param {ArrayBuffer} buf - Its pack, as getStructuredDocumentText() returns it
+	 * @param {Object} options
+	 * @param {Array[]} options.ranges - The text selected, as content ranges
+	 *     [start, end] of points made from a chunk's `segments`, one per
+	 *     segment, in text order
+	 * @param {String} [options.type='highlight'] - 'highlight' or 'underline'
+	 * @param {String} [options.color] - The annotation color
+	 * @param {String} [options.password] - The PDF's, when it's encrypted
+	 * @param {Boolean} [options.isPriority]
+	 * @returns {Promise<Object|null>} - { text, annotations }: the selected
+	 *     text and its annotations in the reader's form, each with type,
+	 *     color, text, comment, tags, position, sortIndex and pageLabel;
+	 *     null when the selection doesn't resolve or a PDF's file is missing
+	 */
+	async createAnnotations(itemID, buf, { isPriority = false, ...options } = {}) {
+		return this._enqueue(async () => {
+			let attachment = await Zotero.Items.getAsync(itemID);
+			if (!(attachment.isPDFAttachment()
+					|| attachment.isEPUBAttachment()
+					|| attachment.isSnapshotAttachment())) {
+				throw new Error('Item must be a PDF, EPUB, or snapshot attachment');
+			}
+			// Only a PDF's annotations take anything from the file itself
+			let fileBuf = null;
+			if (attachment.isPDFAttachment()) {
+				let path = await attachment.getFilePathAsync();
+				if (!path) {
+					return null;
+				}
+				let fileSize = (await IOUtils.stat(path)).size;
+				if (fileSize > Math.pow(2, 31) - 1) {
+					throw new Error(`The file "${path}" is too large`);
+				}
+				fileBuf = new Uint8Array(await IOUtils.read(path)).buffer;
+			}
+
+			let t = new Date();
+			try {
+				var result = await this._query('createAnnotations', { packBuf: buf, fileBuf, ...options },
+					[buf, fileBuf].filter(Boolean));
+			}
+			catch (e) {
+				this._throwWorkerError('createAnnotations', e, { ranges: options.ranges });
+			}
+			Zotero.debug(`Annotated a chunk selection of item ${attachment.libraryKey} in ${new Date() - t} ms`);
+			return result;
+		}, !!isPriority);
+	}
+
+	/**
+	 * Read chunk anchors back from a structured document text pack. The
+	 * buffer is transferred to the worker, so the caller's copy is detached.
+	 *
+	 * @param {ArrayBuffer} buf - The pack, as getStructuredDocumentText() returns it
+	 * @param {Object[]} anchors - A chunk's `anchor` per entry
+	 * @param {Object} [options]
+	 * @param {Boolean} [options.isPriority]
+	 * @param {Object[]} [options.positions] - Reader positions to locate in
+	 *     the structure
+	 * @returns {Promise<Object>} - { chunks, positionRanges }: per anchor,
+	 *     { text, sections, pageLabel, segments, positions } or null
+	 *     where it doesn't resolve; per given position, the content ranges
+	 *     of the text it covers or null
+	 */
+	async readStructuredDocumentTextAnchors(buf, anchors, { isPriority = false, positions = [] } = {}) {
+		return this._enqueue(async () => {
+			try {
+				var result = await this._query('sdt.readAnchors', { buf, anchors, positions }, [buf]);
+			}
+			catch (e) {
+				this._throwWorkerError('sdt.readAnchors', e);
+			}
 			return result;
 		}, !!isPriority);
 	}

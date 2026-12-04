@@ -98,6 +98,59 @@
 	margin-inline-start: 6px;
 }
 
+#semantic-search {
+	// One gap between rows; the controls' own block margins would make
+	// the gap depend on which control a row holds
+	row-gap: 6px;
+	
+	> hbox > :is(menulist, button, .html-input),
+	> vbox > hbox > :is(menulist, button) {
+		margin-block: 0;
+	}
+	
+	#best-match-margin {
+		width: 5em;
+	}
+	
+	.semantic-search-hint {
+		opacity: 0.7;
+		font-size: 0.9em;
+	}
+	
+	#semantic-search-status {
+		row-gap: 6px;
+	}
+	
+	#semantic-search-progress {
+		display: grid;
+		align-items: center;
+		column-gap: 12px;
+		row-gap: 4px;
+		grid-template-columns: max-content 1fr max-content;
+
+		// The grid would otherwise win over the hidden attribute
+		&[hidden] {
+			display: none;
+		}
+		
+		.semantic-search-progress-row {
+			display: contents;
+			
+			&[hidden] {
+				display: none;
+			}
+		}
+		
+		progress {
+			width: 100%;
+		}
+	}
+
+	#semantic-search-rate {
+		color: var(--fill-secondary);
+	}
+}
+
 #db-maintenance-options {
 	display: flex;
 	gap: 6px;
@@ -108,5 +161,30 @@
 	
 	button {
 		margin-inline-start: 6px;
+	}
+}
+
+#zotero-embeddings-endpoint-container {
+	.endpoint-note {
+		opacity: 0.7;
+		font-size: 0.9em;
+	}
+
+	.endpoint-facts {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		column-gap: 8px;
+		margin: 4px 0 4px 12px;
+	}
+
+	.endpoint-command {
+		flex: 1;
+		font-family: monospace;
+		font-size: 0.9em;
+		resize: none;
+	}
+
+	.endpoint-error {
+		color: var(--accent-red);
 	}
 }

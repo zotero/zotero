@@ -32,12 +32,18 @@
 				<image class="icon"/>
 				<html:div class="title"/>
 				<html:div class="action"/>
+				<html:button class="annotation-more" hidden="true"/>
 			</html:div>
 			<html:div class="body"/>
+			<annotation-comment hidden="true"/>
 			<html:div class="tags"/>
 		`);
 
 		_annotation = null;
+
+		// Whether the annotation, where it can be edited, is edited from its
+		// row: its comment, its tags and the reader's menu
+		editable = false;
 
 		static get observedAttributes() {
 			return ['annotation-id', 'action'];
@@ -64,6 +70,24 @@
 			this.setAttribute('annotation-id', annotation.id);
 		}
 
+		/**
+		 * Words to mark in the annotation's text, comment and tags, as
+		 * Zotero.Lexical.findHighlightRanges() takes them, or null for none
+		 */
+		get highlightTerms() {
+			return this._highlightTerms ?? null;
+		}
+
+		set highlightTerms(terms) {
+			this._highlightTerms = terms?.length ? terms : null;
+			if (this.initialized) {
+				for (let element of this.querySelectorAll('.quote, .tags:not(.empty)')) {
+					this._mark(element, element.textContent);
+				}
+				this._comment.highlightTerms = this._highlightTerms;
+			}
+		}
+
 		get action() {
 			return this._action;
 		}
@@ -84,7 +108,38 @@
 			this._title = this.querySelector('.title');
 			this._body = this.querySelector('.body');
 			this._tags = this.querySelector('.tags');
+			this._more = this.querySelector('.annotation-more');
+			this._more.title = Zotero.getString('reader-open-menu');
+			this._more.addEventListener('click', (event) => {
+				// The row's own clicks aren't meant
+				event.stopPropagation();
+				if (!this._menu) {
+					this._menu = document.createXULElement('panel', { is: 'annotation-menu-panel' });
+					this.append(this._menu);
+				}
+				this._menu.openFor(this._annotation, this._more);
+			});
+			this._comment = this.querySelector('annotation-comment');
+			// The tags open their editor on a click, or Enter or Space
+			let openTags = (event) => {
+				if (!this._canEdit || (event.type == 'keydown' && !['Enter', ' '].includes(event.key))) {
+					return;
+				}
+				event.stopPropagation();
+				event.preventDefault();
+				this._openTagsPopup();
+			};
+			this._tags.addEventListener('click', openTags);
+			this._tags.addEventListener('keydown', openTags);
 			this.render();
+		}
+
+		// The annotation's tags in the reader's popup for them, under the
+		// tags. It's kept out of the row, which may be redrawn under it.
+		_openTagsPopup() {
+			let popup = document.createXULElement('panel', { is: 'annotation-tags-panel' });
+			(document.querySelector('popupset') ?? document.documentElement).append(popup);
+			popup.openFor(this._annotation, this._tags, 'after_start', 0, 0, false, false);
 		}
 
 		render() {
@@ -106,6 +161,8 @@
 				icon.setAttribute('action', this.action);
 				this.querySelector('.action').append(icon);
 			}
+			let canEdit = this._canEdit = this.editable && this._annotation.isEditable();
+			this._more.hidden = !canEdit;
 			this._body.replaceChildren();
 			
 			if (['image', 'ink'].includes(this._annotation.annotationType)) {
@@ -134,21 +191,33 @@
 				let text = document.createElement('div');
 				text.classList.add('quote');
 				let plainQuote = parserUtils.convertToPlainText(this._annotation.annotationText, Ci.nsIDocumentEncoder.OutputRaw, 0);
-				text.textContent = plainQuote;
+				this._mark(text, plainQuote);
 				this._body.append(text);
 			}
-			
-			if (this._annotation.annotationComment) {
-				let comment = document.createElement('div');
-				comment.classList.add('comment');
-				let plainComment = parserUtils.convertToPlainText(this._annotation.annotationComment, Ci.nsIDocumentEncoder.OutputRaw, 0);
-				comment.textContent = plainComment;
-				this._body.append(comment);
-			}
-			
+
+			this._comment.editable = canEdit;
+			this._comment.highlightTerms = this._highlightTerms;
+			this._comment.item = this._annotation;
+
+			// The tags, or the offer to add some where they can be edited
 			let tags = this._annotation.getTags();
-			this._tags.hidden = !tags.length;
-			this._tags.textContent = tags.map(tag => tag.tag).sort(Zotero.localeCompare).join(Zotero.getString('punctuation.comma') + ' ');
+			this._tags.hidden = !tags.length && !canEdit;
+			this._tags.classList.toggle('empty', !tags.length);
+			this._tags.classList.toggle('editable', canEdit);
+			if (canEdit) {
+				this._tags.setAttribute('tabindex', 0);
+				this._tags.setAttribute('role', 'button');
+			}
+			else {
+				this._tags.removeAttribute('tabindex');
+				this._tags.removeAttribute('role');
+			}
+			if (tags.length) {
+				this._mark(this._tags, tags.map(tag => tag.tag).sort(Zotero.localeCompare).join(Zotero.getString('punctuation.comma') + ' '));
+			}
+			else {
+				this._tags.textContent = canEdit ? Zotero.getString('pdfReader.addTags') : '';
+			}
 			
 			this.style.setProperty('--annotation-color', this._annotation.annotationColor);
 			// A11y - make focusable + add screen reader's labels
@@ -160,6 +229,22 @@
 			let a11yDescription = `${ariaComment} ${ariaTags}`;
 			this.setAttribute("aria-label", a11yLabel);
 			this.setAttribute("aria-description", a11yDescription);
+		}
+
+		// Set an element's text, with the highlight terms wrapped in marks
+		_mark(element, text) {
+			let nodes = [];
+			let last = 0;
+			for (let [start, end] of Zotero.Lexical.findHighlightRanges(this._highlightTerms, text)) {
+				nodes.push(text.slice(last, start));
+				let mark = document.createElement('span');
+				mark.className = 'search-match';
+				mark.textContent = text.slice(start, end);
+				nodes.push(mark);
+				last = end;
+			}
+			nodes.push(text.slice(last));
+			element.replaceChildren(...nodes);
 		}
 	}
 

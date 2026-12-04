@@ -939,4 +939,5 @@ describe("Zotero.FullText", function () {
 			);
 		});
 	});
+
 })

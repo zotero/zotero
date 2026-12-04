@@ -241,6 +241,9 @@
 		
 		_quickSearchIsQuery = false;
 		
+		// Counts quick searches, so one can tell a newer one has started
+		_searchRun = 0;
+		
 		_uninited = false;
 		
 		// Appended to the template's element ids in every view but the window's primary one,
@@ -713,9 +716,12 @@
 				else {
 					this.tagSelector.setMode('view');
 				}
+				let bestMatch = this.itemsView?.bestMatch;
 				this.tagSelector.onItemViewChanged({
 					libraryID: collectionTreeRows[0].ref && collectionTreeRows[0].ref.libraryID,
-					collectionTreeRows
+					collectionTreeRows,
+					// A best-match search shows only the items it kept
+					itemIDs: bestMatch?.active ? bestMatch.itemIDs : null
 				});
 			}
 		}
@@ -752,7 +758,10 @@
 				// collection or saved search (which share its visibility group)
 				let mixesLibraryAndCollection = collectionTreeRows.some(row => row.isLibrary(true))
 					&& collectionTreeRows.some(row => row.isCollection() || row.isSearch());
-				if (!combinable || mixesVisibilityGroups || mixesLibraryAndCollection) {
+				// A saved search ranked by its own best-match query keeps only what's
+				// near its best match, so it's shown alone
+				let hasRankedSearch = !!this.getSavedBestMatchQuery();
+				if (!combinable || mixesVisibilityGroups || mixesLibraryAndCollection || hasRankedSearch) {
 					Zotero.debug("LibraryView.onCollectionSelected: Selected rows can't be shown "
 						+ "together -- keeping only the focused row");
 					// Drop all but the focused row. Don't await selectByID() here: it awaits
@@ -871,11 +880,21 @@
 					return false;
 				}
 				
-				var selectedItems = this.itemsView.getSelectedObjects();
-				
+				var selectedObjects = this.itemsView.getSelectedObjects();
+
+				// A selection of search-match rows names passages rather than
+				// items, and the pane shows those instead
+				var searchMatches = this.itemsView.getSelectedSearchMatches();
+
+				// The pane shows data objects; rows standing in for something else
+				// (a search-match row, a library header) have none to show, so a
+				// selection of only those reads as an empty one
+				var selectedItems = selectedObjects.filter(o => o instanceof Zotero.DataObject);
+
 				// Display buttons at top of item pane depending on context. This needs to run even if the
 				// selection hasn't changed, because the selected items might have been modified.
 				this.itemPane.data = selectedItems;
+				this.itemPane.searchMatches = searchMatches;
 				this.itemPane.collectionTreeRows = collectionTreeRows;
 				this.itemPane.itemsView = this.itemsView;
 				this.itemPane.editable = this.collectionsView.editable;
@@ -890,7 +909,10 @@
 				// Check if selection has actually changed. The onselect event that calls this
 				// can be called in various situations where the selection didn't actually change,
 				// such as whenever selectEventsSuppressed is set to false.
-				var ids = selectedItems.map(item => item.treeViewID);
+				// Keyed on what's selected rather than what the pane shows, so
+				// moving between two passages of the same attachment still
+				// counts as a change
+				var ids = selectedObjects.map(o => o.treeViewID);
 				ids.sort();
 				if (ids.length && Zotero.Utilities.arrayEquals(this._lastSelectedItems, ids)) {
 					return false;
@@ -960,6 +982,17 @@
 			return this.itemsView.setFilter('advanced-search', search);
 		}
 		
+		/**
+		 * The best-match query of a selected saved search, which ranks the items list
+		 * in place of a typed one
+		 *
+		 * @return {Object|null} - { query, engine }
+		 */
+		getSavedBestMatchQuery() {
+			let query = Zotero.CollectionTreeRow.findBestMatchQuery(this.getCollectionTreeRows());
+			return query && query.source == 'saved' ? query : null;
+		}
+
 		/**
 		 * The Advanced Search the items list is filtered by, if any
 		 *
@@ -1345,7 +1378,8 @@
 			
 			// Reproduce the quick search mode as editable conditions, one per word joined
 			// with "all": Title/Creator/Year and All Fields & Tags each map to a single
-			// condition, Everything to an "any" group of Any Field plus full-text.
+			// condition, Everything to an "any" group of Any Field plus full-text, and
+			// Best Match to the ranking field with the text as typed.
 			// Title/Creator/Year matches only top-level items, so set the result level to item.
 			if (tree) {
 				// The words are joined to the conditions with "all", so an "any"
@@ -1354,8 +1388,16 @@
 					? { joinMode: 'all', children: [tree] }
 					: tree);
 			}
-			if (mode === 'titleCreatorYear') {
+			if (mode === 'titleCreatorYear' || mode === 'bestMatch') {
 				search.addCondition('resultLevel', 'item');
+			}
+			// Best Match ranks by the free text rather than filtering by its
+			// words. The pane shows the ranking field for top-level item results.
+			if (mode === 'bestMatch') {
+				if (text) {
+					search.addCondition('bestMatch', 'hybrid', text);
+				}
+				parts = [];
 			}
 			for (let part of parts) {
 				if (mode === 'everything') {
@@ -1542,18 +1584,25 @@
 			if (!runAdvanced && Zotero.SearchQuery.hasOpenQuote(searchVal)) {
 				return;
 			}
+			let mode = Zotero.Prefs.getForWindow(window, 'search.quicksearch-mode');
+			// In Best Match mode a character or two isn't searched for until
+			// Enter is pressed, and clears a search made with more
+			const MIN_BEST_MATCH_QUERY = 3;
+			if (!runAdvanced && mode === 'bestMatch'
+					&& searchVal.trim().length < MIN_BEST_MATCH_QUERY) {
+				searchVal = '';
+			}
 			var spinner = this.getElement('zotero-tb-search-spinner');
 			spinner.setAttribute("status", "animate");
 			spinner.style.visibility = 'visible';
+			let run = ++this._searchRun;
 			// A query with conditions in it ("by:smith crispr") filters by those
 			// and matches whatever text is left over the way the current mode
 			// does; anything else is text to search for, as typed
 			// Each selected row scopes the query to its own library, so the query
 			// carries none of its own -- with one, a multi-library selection would
 			// match only in that library
-			let query = Zotero.SearchQuery.getSearch(searchVal, {
-				mode: Zotero.Prefs.getForWindow(window, 'search.quicksearch-mode')
-			});
+			let query = Zotero.SearchQuery.getSearch(searchVal, { mode });
 			if (query) {
 				this._quickSearchIsQuery = true;
 				await this.itemsView.setFilter('search', '');
@@ -1570,6 +1619,10 @@
 				// text, so completing a condition name doesn't search for it
 				await this.itemsView.setFilter('search',
 					Zotero.SearchQuery.parse(searchVal).text);
+			}
+			// A newer search is still running, and stops the spinner itself
+			if (run !== this._searchRun) {
+				return;
 			}
 			spinner.style.removeProperty("visibility");
 			spinner.removeAttribute("status");
