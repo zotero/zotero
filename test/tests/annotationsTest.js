@@ -557,6 +557,76 @@ describe("Create a note from annotations from multiple items and attachments", f
 		assert.ok(doc.querySelector('span.highlight'));
 	});
 
+	it("should escape item titles", async function () {
+		let title1 = '<img src="x" class="injected">Title 1';
+		let title2 = 'Title 2 & "more"';
+		let item1 = await createDataObject('item', { title: title1 });
+		let item2 = await createDataObject('item', { title: title2 });
+		let attachment1 = await importPDFAttachment(item1);
+		let attachment2 = await importPDFAttachment(item2);
+		let annotation1 = await createAnnotation('highlight', attachment1);
+		let annotation2 = await createAnnotation('highlight', attachment2);
+		let note = await Zotero.EditorInstance.createNoteFromAnnotations([annotation1, annotation2]);
+		let doc = new DOMParser().parseFromString(note.note, 'text/html');
+		assert.isNull(doc.querySelector('.injected'));
+		let headings = Array.from(doc.querySelectorAll('h2')).map(h => h.textContent);
+		assert.sameMembers(headings, [title1, title2]);
+	});
+
+	it("should escape annotation fields when serializing annotations", async function () {
+		let attachment = await importPDFAttachment();
+		let injected = '"><img src="x" class="injected">';
+		let { html } = Zotero.EditorInstanceUtilities.serializeAnnotations([
+			{
+				attachmentItemID: attachment.id,
+				id: 'AAAAAAAA',
+				type: 'image',
+				position: { pageIndex: 0, rects: [[0, 0, 10, 10]] },
+				imageAttachmentKey: 'KEY' + injected
+			},
+			{
+				attachmentItemID: attachment.id,
+				id: 'BBBBBBBB',
+				type: 'image',
+				position: { pageIndex: 0, rects: [[0, 0, 10, 10]] },
+				image: 'data:image/png;base64,AAAA' + injected
+			},
+			{
+				attachmentItemID: attachment.id,
+				id: 'CCCCCCCC',
+				type: 'highlight' + injected,
+				position: { pageIndex: 0, rects: [[0, 0, 10, 10]] },
+				text: 'Text'
+			}
+		]);
+		let doc = new DOMParser().parseFromString(html, 'text/html');
+		assert.isNull(doc.querySelector('.injected'));
+		assert.equal(doc.querySelector('img[data-attachment-key]').getAttribute('data-attachment-key'), 'KEY' + injected);
+	});
+
+	it("should escape the annotation color in note templates", async function () {
+		let attachment = await importPDFAttachment();
+		let injected = '"><img src="x" class="injected">';
+		let template = Zotero.Prefs.get('annotations.noteTemplates.highlight');
+		Zotero.Prefs.set('annotations.noteTemplates.highlight', '<p><span data-color="{{color}}">{{highlight}}</span></p>');
+		try {
+			let { html } = Zotero.EditorInstanceUtilities.serializeAnnotations([{
+				attachmentItemID: attachment.id,
+				id: 'AAAAAAAA',
+				type: 'highlight',
+				color: '#ffd400' + injected,
+				position: { pageIndex: 0, rects: [[0, 0, 10, 10]] },
+				text: 'Text'
+			}]);
+			let doc = new DOMParser().parseFromString(html, 'text/html');
+			assert.isNull(doc.querySelector('.injected'));
+			assert.equal(doc.querySelector('[data-color]').getAttribute('data-color'), '#ffd400' + injected);
+		}
+		finally {
+			Zotero.Prefs.set('annotations.noteTemplates.highlight', template);
+		}
+	});
+
 	it("should show placeholder for image annotation with comment but without cache image", async function () {
 		let attachment = await importPDFAttachment();
 		let annotation = await createAnnotation('image', attachment);
