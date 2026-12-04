@@ -975,7 +975,14 @@ ZoteroProtocolHandler.prototype = {
 			if (!ext) {
 				return this._getCancelledChannel();
 			}
-			
+
+			// noContent handlers (which trigger actions) can't be loaded as resources
+			if (ext.noContent
+					&& loadInfo?.externalContentPolicyType != Ci.nsIContentPolicy.TYPE_DOCUMENT) {
+				Zotero.warn(`Not performing action for '${uri.spec}' from subresource load`);
+				return this._getCancelledChannel();
+			}
+
 			var extChannel = ext.newChannel(uri, loadInfo);
 			// Extension returned null, so cancel request
 			if (!extChannel) {
