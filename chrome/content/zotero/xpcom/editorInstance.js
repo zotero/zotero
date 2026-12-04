@@ -1850,7 +1850,7 @@ class EditorInstanceUtilities {
 				comment: commentHTML,
 				citation: citationHTML,
 				image: imageHTML,
-				tags: (attrs) => (annotation.tags && annotation.tags.map(tag => tag.name) || []).join(attrs.join || ' ')
+				tags: (attrs) => (annotation.tags && annotation.tags.map(tag => Zotero.Utilities.htmlSpecialChars(tag.name)) || []).join(attrs.join || ' ')
 			};
 
 			let templateHTML = lazy.generateHTMLFromTemplate(template, vars);
@@ -2006,7 +2006,7 @@ class EditorInstanceUtilities {
 
 	formatCitation(citation) {
 		return '(' + citation.citationItems.map((x) => {
-			return `<span class="citation-item">${this._formatCitationItemPreview(x)}</span>`;
+			return `<span class="citation-item">${Zotero.Utilities.htmlSpecialChars(this._formatCitationItemPreview(x))}</span>`;
 		}).join('; ') + ')';
 	}
 }
