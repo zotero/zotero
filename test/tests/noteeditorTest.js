@@ -288,5 +288,31 @@ describe("Note Editor", function () {
 			);
 			await assertNotInjected(editorInstance);
 		});
+
+		it("should insert HTML without running its event handlers", async function () {
+			let editorInstance = await openNote('<p>Test</p>');
+			editorInstance._postMessage({ action: 'insertHTML', pos: null, html: '<p>' + PAYLOAD + '</p>' });
+			let doc = editorInstance._iframeWindow.document;
+			await waitForCallback(() => doc.querySelector('.ProseMirror').textContent.includes('INJ'), 50, 20);
+			await Zotero.Promise.delay(200);
+			assert.isUndefined(editorInstance._iframeWindow.wrappedJSObject.zcInjected);
+		});
+		
+		function sendMessage(editorInstance, message) {
+			return editorInstance._messageHandler({
+				source: editorInstance._iframeWindow,
+				data: { instanceID: editorInstance.instanceID, message }
+			});
+		}
+		
+		it("should insert a dropped note without running its event handlers", async function () {
+			let other = await createDataObject('item', { itemType: 'note', note: '<p>' + PAYLOAD + '</p>' });
+			let editorInstance = await openNote('<p>Test</p>');
+			await sendMessage(editorInstance, { action: 'insertObject', type: 'zotero/item', data: String(other.id) });
+			let doc = editorInstance._iframeWindow.document;
+			await waitForCallback(() => doc.querySelector('.ProseMirror').textContent.includes('INJ'), 50, 20);
+			await Zotero.Promise.delay(200);
+			assert.isUndefined(editorInstance._iframeWindow.wrappedJSObject.zcInjected);
+		});
 	});
 });
