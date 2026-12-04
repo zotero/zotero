@@ -451,6 +451,19 @@ describe("Zotero_Tabs", function() {
 			assert.equal(tabs._getTab(tabs.selectedID).tab.title, collection1.name);
 		});
 		
+		it("should offer the collection menu in an empty Advanced Search opened in a new tab", async function () {
+			zp.openAdvancedSearchInNewTab('');
+			let view = await waitForLibraryView(tabs.selectedID);
+			let deck = view.getElement('zotero-advanced-search-pane-deck');
+			assert.equal(deck.state, 'open');
+			let condition = deck.pane.querySelector('zoterosearchcondition');
+			await condition.onConditionSelected('collection');
+			assert.isTrue(condition.querySelector('#valuefield').hidden);
+			let valueMenu = condition.querySelector('#valuemenu');
+			assert.isFalse(valueMenu.hidden);
+			assert.equal(valueMenu.getAttribute('label'), collection1.name);
+		});
+		
 		it("should open the newLibraryTabTarget pref's target in a new tab", async function () {
 			try {
 				// A collection tree row id opens that row

@@ -1128,6 +1128,11 @@
 			await this.onCollectionSelected();
 			await this.itemsView.waitForLoad();
 			
+			// The collection tree is created with the tab's library or collection already
+			// selected, so restoring the selection may not change it or refresh the Advanced
+			// Search. Refresh it to give the search set above a library.
+			this.getElement('zotero-advanced-search-pane-deck').pane.refresh();
+			
 			// Reapply the quick search, tag filter, and Advanced Search together, so that the
 			// items list refreshes once
 			let searchText = state.quickSearch || '';
