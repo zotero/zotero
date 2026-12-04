@@ -2623,7 +2623,7 @@ CSL.XmlDOM.prototype.insertPublisherAndPlace = function(myxml) {
 };
 
 CSL.XmlDOM.prototype.isChildOfSubstitute = function(node) {
-    if (node.parentNode) {
+    if (node.parentNode && node.parentNode.nodeType === 1) {
         if (node.parentNode.tagName.toLowerCase() === "substitute") {
             return true;
         } else {
@@ -2643,7 +2643,8 @@ CSL.XmlDOM.prototype.addMissingNameNodes = function(myxml) {
             
             var doc = names.ownerDocument;
             var name = doc.createElement("name");
-            names.appendChild(name);
+            // before a <label>
+            names.insertBefore(name, names.firstChild);
         }
     }
 };
@@ -22352,14 +22353,14 @@ CSL.Output.Formats.prototype.html = {
         }
     },
     "@URL/true": function (state, str) {
-        return "<a href=\"" + str + "\">" + str + "</a>";
+        return "<a href=\"" + str.replace(/"/g, "&#34;") + "\">" + str + "</a>";
     },
     "@DOI/true": function (state, str) {
         var doiurl = str;
         if (!str.match(/^https?:\/\//)) {
             doiurl = "https://doi.org/" + CSL.Util.encodeDoiForUrl(str);
         }
-        return "<a href=\"" + doiurl + "\">" + str + "</a>";
+        return "<a href=\"" + doiurl.replace(/"/g, "&#34;") + "\">" + str + "</a>";
     }
 };
 
