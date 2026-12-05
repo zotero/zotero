@@ -465,16 +465,16 @@ class FileItemTreeRow extends ZoteroItemTreeRow {
 		return this.ref.numAnnotations() == 0;
 	}
 
-	getChildItems({ searchMode, searchItemIDs } = {}) {
+	getChildItems({ searchMode, searchItemIDs, keptItemIDs } = {}) {
 		let annotations = this.ref.getAnnotations();
 		// With "Hide Non-Matching Annotations" enabled, if any of the attachment's
-		// annotations match a search, show only those and hide the rest. If none match,
+		// annotations match a search (or matched the search before being edited), show only those and hide the rest. If none match,
 		// show them all, since otherwise the attachment couldn't be expanded to browse its
 		// annotations at all.
 		if (searchMode && Zotero.Prefs.get("hideContextAnnotationRows")) {
-			let matches = annotations.filter(annotation => searchItemIDs.has(annotation.id));
-			if (matches.length) {
-				annotations = matches;
+			if (annotations.some(annotation => searchItemIDs.has(annotation.id))) {
+				annotations = annotations.filter(annotation => searchItemIDs.has(annotation.id)
+					|| keptItemIDs?.has(annotation.id));
 			}
 		}
 		return annotations;
