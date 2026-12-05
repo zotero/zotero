@@ -96,6 +96,18 @@
 			this.updateHighlighting();
 		}
 
+		get searchOnEnter() {
+			return this.hasAttribute("searchonenter");
+		}
+		
+		set searchOnEnter(val) {
+			this.toggleAttribute("searchonenter", !!val);
+		}
+		
+		get timeout() {
+			return this.searchOnEnter ? 0 : super.timeout;
+		}
+		
 		set value(val) {
 			super.value = val;
 			// Setting the value doesn't fire input
