@@ -1,6 +1,10 @@
 #citation-dialog, #progress-bar {
 	min-width: 800px;
 
+	&[show-nbsp] input {
+		font-family: 'visible-nbsp', system-ui, -apple-system, sans-serif;
+	}
+
 	&[dialog-layout="library"] {
 		min-width: 1000px;
 	}

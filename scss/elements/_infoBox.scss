@@ -1,3 +1,9 @@
+@font-face {
+    font-family: 'visible-nbsp';
+    src: url('chrome://zotero/skin/visible-nbsp.woff') format('woff');
+    unicode-range: U+00A0;
+}
+
 info-box {
 	
 	display: flex;
@@ -93,6 +99,10 @@ info-box {
 
 	.pointer:hover, .pointer:hover > label {
 		cursor: pointer !important;
+	}
+
+	&[show-nbsp] editable-text {
+		font-family: 'visible-nbsp', system-ui, -apple-system, sans-serif;
 	}
 
 	/* creator type menu */
