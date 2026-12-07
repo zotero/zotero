@@ -77,6 +77,28 @@ function setupInstanceProxy(scope) {
 	});
 }
 
+// The Zotero.HTTP.request options a plugin may pass.
+const HTTP_REQUEST_OPTIONS = new Set([
+	"body",
+	"headers",
+	"username",
+	"password",
+	"anon",
+	"compressBody",
+	"responseType",
+	"responseCharset",
+	"successCodes",
+	"followRedirects",
+	"noCache",
+	"timeout",
+	"errorDelayIntervals",
+	"errorDelayMax",
+	"noRetryOnThrottle",
+	"requestObserver",
+	"cancellerReceiver",
+	"debug",
+]);
+
 /**
  * Set up Zotero.HTTP on the plugin scope.
  * Uses a XHR factory created inside the sandbox so instances carry the
@@ -99,6 +121,13 @@ function setupHTTP(scope) {
 				if (!args[2] || typeof args[2] !== "object") {
 					args[2] = {};
 				}
+				let options = Object.create(null);
+				for (let [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(args[2]))) {
+					if (descriptor.enumerable && HTTP_REQUEST_OPTIONS.has(key)) {
+						Object.defineProperty(options, key, descriptor);
+					}
+				}
+				args[2] = options;
 				ScopeVariables.injectTrustedOptions(args, 2, {
 					createXMLHttpRequest: createXHR,
 					noMock: true,
