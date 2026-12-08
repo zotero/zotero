@@ -314,6 +314,7 @@ Zotero.Search.prototype.addCondition = function (condition, operator, value, req
 	// Shortcut to add a condition on every table -- does not return an id
 	if (condition.match(/^quicksearch/)) {
 		var parts = Zotero.SearchConditions.parseSearchString(value);
+		let keys = [];
 
 		for (let part of parts) {
 			if (condition == 'quicksearch-titleCreatorYearNote') {
@@ -328,6 +329,7 @@ Zotero.Search.prototype.addCondition = function (condition, operator, value, req
 			// Allow searching for exact object key
 			if (operator == 'contains' && Zotero.Utilities.isValidObjectKey(part.text)) {
 				this.addCondition('key', 'is', part.text, false);
+				keys.push(part.text);
 			}
 
 			if (condition.startsWith('quicksearch-titleCreatorYear')) {
@@ -368,6 +370,10 @@ Zotero.Search.prototype.addCondition = function (condition, operator, value, req
 		
 		if (condition == 'quicksearch-titleCreatorYear') {
 			this.addCondition('noChildren', 'true');
+			// Still match a child item by its exact key
+			for (let key of keys) {
+				this.addCondition('includeChildKey', 'is', key);
+			}
 		}
 		else if (condition == 'quicksearch-titleCreatorYearNote') {
 			this.addCondition('itemType', 'is', 'note');
@@ -1027,6 +1033,8 @@ Zotero.Search.prototype._buildQuery = async function () {
 	var sql = 'SELECT itemID FROM items';
 	
 	var sqlParams = [];
+	
+	let includeChildKeys = [];
 
 	var conditions = [];
 
@@ -1118,6 +1126,10 @@ Zotero.Search.prototype._buildQuery = async function () {
 				
 				case 'noChildren':
 					var noChildren = condition.operator == 'true';
+					continue;
+				
+				case 'includeChildKey':
+					includeChildKeys.push(condition.value);
 					continue;
 				
 				case 'includeParentsAndChildren':
@@ -1279,12 +1291,17 @@ Zotero.Search.prototype._buildQuery = async function () {
 	}
 	
 	if (noChildren){
-		sql += " AND (itemID NOT IN (SELECT itemID FROM itemNotes "
+		sql += " AND ((itemID NOT IN (SELECT itemID FROM itemNotes "
 			+ "WHERE parentItemID IS NOT NULL) AND itemID NOT IN "
 			+ "(SELECT itemID FROM itemAttachments "
 			+ "WHERE parentItemID IS NOT NULL) AND itemID NOT IN "
 			+ "(SELECT itemID FROM itemAnnotations "
 			+ "WHERE parentItemID IS NOT NULL))";
+		if (includeChildKeys.length) {
+			sql += " OR key IN (" + includeChildKeys.map(() => '?').join(', ') + ")";
+			sqlParams.push(...includeChildKeys);
+		}
+		sql += ")";
 	}
 	
 	if (unfiled) {

@@ -101,6 +101,14 @@ Zotero.SearchConditions = new function () {
 				}
 			},
 			
+			// Include the child item with this key despite noChildren
+			{
+				name: 'includeChildKey',
+				operators: {
+					is: true
+				}
+			},
+			
 			{
 				name: 'unfiled',
 				operators: {

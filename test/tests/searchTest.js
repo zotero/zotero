@@ -1964,6 +1964,24 @@ describe("Zotero.Search", function () {
 			});
 
 			describe("Quick search", function () {
+				describe("Title, Creator, Year", function () {
+					it("should match child attachment and annotation by key", async function () {
+						var item = await createDataObject('item');
+						var attachment = await importPDFAttachment(item);
+						var annotation = await createAnnotation('highlight', attachment);
+						
+						var matches = async (text) => {
+							var s = new Zotero.Search();
+							s.libraryID = userLibraryID;
+							s.addCondition('quicksearch-titleCreatorYear', 'contains', text);
+							return s.search();
+						};
+						assert.sameMembers(await matches(attachment.key), [attachment.id]);
+						assert.sameMembers(await matches(annotation.key), [annotation.id]);
+						assert.notInclude(await matches(attachment.getField('title')), attachment.id);
+					});
+				});
+				
 				describe("All Fields & Tags", function () {
 					it("should match annotation for tag search", async function () {
 						var attachment = await importPDFAttachment();

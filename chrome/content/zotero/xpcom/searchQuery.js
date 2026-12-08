@@ -106,7 +106,7 @@ Zotero.SearchQuery = new function () {
 	const EXCLUDED = new Set([
 		'joinMode', 'groupStart', 'groupEnd', 'resultLevel', 'bestMatch',
 		'includeParentsAndChildren', 'includeParents', 'includeChildren',
-		'recursive', 'noChildren', 'includeDeleted', 'deleted', 'tempTable',
+		'recursive', 'noChildren', 'includeChildKey', 'includeDeleted', 'deleted', 'tempTable',
 		'libraryID', 'key', 'itemID', 'savedSearchID', 'collectionID', 'tagID',
 		'itemTypeID', 'fileTypeID',
 		'collection', 'savedSearch', 'annotationAuthor',
