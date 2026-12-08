@@ -1419,8 +1419,42 @@ undo-action-merge-annotations = { $count ->
     [one] Merge { $count } Annotation
    *[other] Merge { $count } Annotations
 }
+# $app is an AI app's name, e.g. "Claude"
+undo-action-mcp-changes = Changes by { $app }
 menu-edit-undo-action = Undo { $action }
 menu-edit-redo-action = Redo { $action }
 
 local-api-authorize-title = Local API Authorization
 local-api-authorize-text = “{ $appName }”, an application running on your computer, wants to modify your { -app-name } library.
+
+mcp-consent-title = AI App Permission
+# $app is the AI app's name, e.g. "Claude Code". $action completes "wants to …", e.g. "edit items in My Library".
+mcp-consent-text = “{ $app }”, an AI app connected to { -app-name }, wants to { $action }.
+mcp-consent-allow-hour = Allow for 1 Hour
+mcp-permission-edit-library = edit items, collections, tags and notes in “{ $library }”
+mcp-permission-delete = move items and collections in “{ $library }” to the trash
+mcp-permission-install-styles = install citation styles from the { -app-name } Style Repository
+mcp-permission-read-files = read files from your computer
+mcp-permission-read-file = read “{ $path }” from your computer
+mcp-permission-write-files = save files on your computer
+mcp-permission-write-file = save “{ $path }” on your computer
+mcp-permission-replace-file = replace “{ $path }” on your computer
+mcp-permission-rename-file = rename “{ $path }” on your computer
+
+mcp-permissions-window =
+    .title = Permissions for “{ $app }”
+mcp-permissions-heading = Permissions for “{ $app }”
+mcp-permissions-description = The app can always read your library. It can edit items, collections, tags and notes, or move them to the trash, without asking where that’s checked. Moving to the trash and reading or saving files on your computer are only allowed for an hour at a time.
+mcp-permissions-library = Library
+mcp-permissions-edit = Edit Items
+mcp-permissions-delete = Move to Trash
+# $time is when the 1-hour permission ends
+mcp-permissions-allowed-until = until { $time }
+mcp-permissions-install-styles =
+    .label = Always allow installing citation styles
+mcp-permissions-read-files =
+    .label = Allow reading files from your computer for 1 hour
+mcp-permissions-write-files =
+    .label = Allow saving files on your computer for 1 hour
+mcp-permissions-close =
+    .label = Close

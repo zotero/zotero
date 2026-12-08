@@ -68,6 +68,13 @@ const browserifyConfigs = [
 		}
 	},
 	{
+		src: 'node_modules/markdown-it/dist/index.cjs.js',
+		dest: 'resource/markdown-it.js',
+		config: {
+			standalone: 'markdown-it'
+		}
+	},
+	{
 		src: 'node_modules/url/url.js',
 		dest: 'resource/url.js',
 		config: {
@@ -89,6 +96,7 @@ const ignoreMask = [
 	'resource/schema/global/README.md',
 	'resource/schema/global/schema.json.gz',
 	'resource/schema/global/scripts/*',
+	'chrome/content/zotero/xpcom/mcp/README.md',
 	'chrome/content/zotero/xpcom/translate/example/**/*',
 	'chrome/content/zotero/xpcom/translate/README.md',
 	'chrome/content/zotero/xpcom/utilities/node_modules/**/*',
