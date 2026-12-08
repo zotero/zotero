@@ -352,7 +352,7 @@ Zotero.DataDirectory = {
 	 * @return {String|false} - New path or false if not changed
 	 */
 	choose: async function (forceQuitNow, useHomeDir, moreInfoCallback) {
-		var win = Services.wm.getMostRecentWindow('navigator:browser');
+		var win = await this._getLoadedMainWindow();
 		var ps = Services.prompt;
 		var newPath;
 		
@@ -537,6 +537,20 @@ Zotero.DataDirectory = {
 	},
 	
 	
+	/**
+	 * During startup, the main window can't be a dialog's parent until it has loaded
+	 *
+	 * @return {Promise<Window|null>}
+	 */
+	_getLoadedMainWindow: async function () {
+		var win = Services.wm.getMostRecentWindow('navigator:browser');
+		if (win && win.document.readyState != 'complete') {
+			await new Promise(resolve => win.addEventListener('load', resolve, { once: true }));
+		}
+		return win;
+	},
+	
+	
 	checkForUnsafeLocation: async function (path) {
 		if (!this._warnOnUnsafeLocation) {
 			return;
@@ -545,16 +559,18 @@ Zotero.DataDirectory = {
 		if (this.isInInstallationDirectory(path)) {
 			this._warnOnUnsafeLocation = false;
 			Zotero.skipLoading = true;
+			let win = await this._getLoadedMainWindow();
 			let title = Zotero.getString('general.error');
 			let msg = Zotero.ftl.formatValueSync('data-dir-in-installation-dir-existing') + "\n\n"
 				+ path;
 			// A location set with -datadir can only be changed on the command line
 			if (Zotero.forceDataDir) {
-				Services.prompt.alert(null, title, msg);
+				Services.prompt.alert(win, title, msg);
 				Zotero.Utilities.Internal.quit();
 				return;
 			}
 			let index = Zotero.Prompt.confirm({
+				window: win,
 				title,
 				text: msg,
 				button0: Zotero.getString('dataDir.chooseNewDataDirectory'),
@@ -566,10 +582,11 @@ Zotero.DataDirectory = {
 		}
 		else if (Zotero.Prefs.get('warnOnUnsafeDataDir') && Zotero.File.isCloudStorageFolder(path)) {
 			this._warnOnUnsafeLocation = false;
+			let win = await this._getLoadedMainWindow();
 			let check = {value: false};
 			let ps = Services.prompt;
 			let index = Services.prompt.confirmEx(
-				null,
+				win,
 				Zotero.getString('general.warning'),
 				Zotero.getString('dataDir.unsafeLocation.existing.cloud', Zotero.appName) + "\n\n"
 					+ path + "\n\n"
