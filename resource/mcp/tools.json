@@ -1,0 +1,2027 @@
+{
+	"instructions": "Zotero is the user's reference manager: papers, books and other sources, with PDFs/files, annotations, notes, collections and tags. Tools run against the local Zotero app (started if not running) and target My Library unless given a libraryID from zotero_status. Mutating calls ask for permission in Zotero unless already granted, and each call is one Edit → Undo step (undoing additions moves them to the trash).",
+	"tools": [
+		{
+			"name": "zotero_status",
+			"title": "Zotero status",
+			"description": "Check that Zotero is reachable and get its version, profile, libraries (with libraryIDs) and granted permissions. Call when other tools fail.",
+			"inputSchema": {
+				"type": "object",
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"zoteroVersion": { "type": "string" },
+					"profile": {
+						"type": "object",
+						"description": "Profile of the Zotero that answered. Several Zoteros can run at once, each with its own profile.",
+						"properties": {
+							"name": { "type": "string" },
+							"path": { "type": "string" }
+						},
+						"required": ["path"]
+					},
+					"client": { "type": "string" },
+					"libraries": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"libraryID": { "type": "integer" },
+								"type": { "type": "string" },
+								"name": { "type": "string" },
+								"editable": { "type": "boolean" }
+							},
+							"required": ["libraryID", "type", "name", "editable"]
+						}
+					},
+					"permissions": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"permission": { "type": "string" },
+								"libraryID": { "type": ["integer", "null"] },
+								"until": { "type": ["string", "null"], "description": "Expiry timestamp, or null" }
+							},
+							"required": ["permission", "libraryID", "until"]
+						}
+					}
+				},
+				"required": ["zoteroVersion", "profile", "client", "libraries", "permissions"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_get_item_types",
+			"title": "Get Zotero item types",
+			"description": "Get valid fields and creator types for item types, by the names zotero_add_items, zotero_update_items and zotero_change_item_types take.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemTypes": { "type": "array", "items": { "enum": ["artwork", "audioRecording", "bill", "blogPost", "book", "bookSection", "case", "computerProgram", "conferencePaper", "dataset", "dictionaryEntry", "document", "email", "encyclopediaArticle", "film", "forumPost", "hearing", "instantMessage", "interview", "journalArticle", "letter", "magazineArticle", "manuscript", "map", "newspaperArticle", "patent", "podcast", "preprint", "presentation", "radioBroadcast", "report", "standard", "statute", "thesis", "tvBroadcast", "videoRecording", "webpage"] }, "minItems": 1 }
+				},
+				"required": ["itemTypes"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"itemTypes": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"itemType": { "type": "string" },
+								"fields": { "type": "array", "items": { "type": "string" } },
+								"baseFields": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Type-specific field → base field (e.g. bookTitle → publicationTitle); accepted by zotero_update_items" },
+								"creatorTypes": { "type": "array", "items": { "type": "string" }, "description": "Primary type first" }
+							},
+							"required": ["itemType", "fields", "creatorTypes"]
+						}
+					}
+				},
+				"required": ["itemTypes"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_search",
+			"title": "Search Zotero",
+			"description": "Find items by Advanced Search conditions. For free text, use titleCreatorYear, anyField or fulltextContent with contains. Child matches return their parent item unless a condition is itemType is note, attachment or annotation.",
+			"inputSchema": {
+				"type": "object",
+				"$defs": {
+					"condition": {
+						"type": "object",
+						"properties": {
+							"condition": { "enum": ["abstractNote", "accessDate", "annotationColor", "annotationComment", "annotationText", "annotationType", "anyField", "applicationNumber", "archive", "archiveLocation", "artworkSize", "assignee", "attachmentStorageType", "author", "authority", "bookAuthor", "callNumber", "citationKey", "code", "codeNumber", "collection", "committee", "conferenceName", "country", "creator", "date", "dateAdded", "dateModified", "DOI", "edition", "editor", "eventPlace", "extra", "fileType", "filingDate", "fulltextContent", "history", "ISBN", "ISSN", "issue", "itemType", "journalAbbreviation", "language", "lastRead", "libraryCatalog", "medium", "meetingName", "note", "numAnnotations", "numAttachments", "number", "numberOfVolumes", "numNotes", "numPages", "numTags", "originalDate", "originalPlace", "originalPublisher", "pages", "partNumber", "partTitle", "place", "PMCID", "PMID", "priorityNumbers", "programmingLanguage", "publicationTitle", "publisher", "references", "reporter", "rights", "runningTime", "savedSearch", "scale", "section", "series", "seriesNumber", "seriesText", "seriesTitle", "session", "shortTitle", "status", "system", "tag", "title", "titleCreatorYear", "type", "url", "versionNumber", "volume"], "description": "Base field (publicationTitle also matches bookTitle etc.), creator type, tag, note, annotation, count, etc." },
+							"operator": { "enum": ["is", "isNot", "contains", "doesNotContain", "beginsWith", "isLessThan", "isGreaterThan", "isBefore", "isAfter", "isInTheLast", "isEmpty", "isNotEmpty"], "description": "Valid operators vary by condition; errors list them" },
+							"value": { "type": "string", "description": "Omit for isEmpty/isNotEmpty. itemType: from zotero_get_item_types or note/attachment/annotation. Dates: 2020, 2020-05-01, or '7 days' (isInTheLast). collection/savedSearch: key. annotationType: highlight, underline, note, text, image, ink. fileType: pdf, ebook, document, image, audio, video, presentation, webpage. attachmentStorageType: storedFile, linkedFile, webLink. annotationColor: hex." },
+							"mode": { "enum": ["phrase", "phraseBinary", "regexp", "regexpCS"], "description": "For fulltextContent: regexp, regexpCS (case-sensitive), or phraseBinary (also non-text files)" },
+							"level": { "enum": ["attachment", "note", "annotation"], "description": "Match only on children of this kind" }
+						},
+						"required": ["condition", "operator"],
+						"additionalProperties": false
+					},
+					"group": {
+						"type": "object",
+						"properties": {
+							"joinMode": { "enum": ["all", "any"] },
+							"level": { "enum": ["attachment", "note", "annotation"], "description": "Match all conditions on the same child" },
+							"conditions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/group" }] }, "minItems": 1 }
+						},
+						"required": ["joinMode", "conditions"],
+						"additionalProperties": false
+					}
+				},
+				"properties": {
+					"conditions": {
+						"type": "array",
+						"description": "All must match; omit for all items in scope. Nest a group for \"or\", e.g. [{\"condition\": \"creator\", \"operator\": \"contains\", \"value\": \"Smith\"}, {\"joinMode\": \"any\", \"conditions\": [{\"condition\": \"tag\", \"operator\": \"is\", \"value\": \"to read\"}, {\"condition\": \"numNotes\", \"operator\": \"isLessThan\", \"value\": \"1\"}]}]",
+						"items": {
+							"anyOf": [
+								{ "$ref": "#/$defs/condition" },
+								{ "$ref": "#/$defs/group" }
+							]
+						}
+					},
+					"libraryID": { "type": "integer" },
+					"collectionKey": { "type": "string", "minLength": 1, "description": "Limit to this collection. Not with savedSearchKey." },
+					"includeSubcollectionItems": { "type": "boolean", "default": false, "description": "Include subcollections at any depth" },
+					"savedSearchKey": { "type": "string", "minLength": 1, "description": "Limit to this saved search. Not with collectionKey." },
+					"inTrash": { "type": "boolean", "default": false, "description": "Search only the trash. Not with collectionKey or savedSearchKey." },
+					"sortField": { "enum": ["dateModified", "dateAdded", "date", "title", "creator"], "default": "dateModified" },
+					"sortDirection": { "enum": ["asc", "desc"], "description": "Default: desc for dates, asc otherwise" },
+					"limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 25 },
+					"offset": { "type": "integer", "minimum": 0, "default": 0 }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"total": { "type": "integer" },
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"itemType": { "type": "string" },
+								"parentItem": { "type": "string" },
+								"title": { "type": "string" },
+								"creatorSummary": { "type": "string" },
+								"date": { "type": "string" },
+								"bestAttachment": {
+									"type": "object",
+									"description": "Default file opened on double-click",
+									"properties": { "key": { "type": "string" }, "contentType": { "type": "string" } },
+									"required": ["key"]
+								},
+								"attachmentCount": { "type": "integer" },
+								"noteCount": { "type": "integer" },
+								"annotationCount": { "type": "integer" },
+								"link": { "type": "string" }
+							},
+							"required": ["key", "itemType", "title", "link"]
+						}
+					},
+					"nextOffset": { "type": "integer" }
+				},
+				"required": ["libraryID", "total", "items"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_get_items",
+			"title": "Get Zotero items",
+			"description": "Get full item data in Zotero web API JSON, with attachments and notes. Trashed items have deleted: true.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKeys": {
+						"type": "array",
+						"items": { "type": "string" },
+						"minItems": 1,
+						"maxItems": 50,
+						"description": "Also notes, attachments and annotations"
+					},
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["itemKeys"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"description": "Web API item JSON plus these fields",
+							"additionalProperties": true,
+							"properties": {
+								"key": { "type": "string" },
+								"itemType": { "type": "string" },
+								"link": { "type": "string" },
+								"attachments": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"key": { "type": "string" },
+											"title": { "type": "string" },
+											"contentType": { "type": "string" },
+											"linkMode": { "type": "string" },
+											"path": { "type": "string", "description": "Local file path, if on this computer" },
+											"annotationCount": { "type": "integer" },
+											"link": { "type": "string" }
+										},
+										"required": ["key", "title", "linkMode", "link"]
+									}
+								},
+								"notes": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"key": { "type": "string" },
+											"title": { "type": "string" }
+										},
+										"required": ["key", "title"]
+									}
+								}
+							},
+							"required": ["key", "itemType", "link"]
+						}
+					},
+					"missing": { "type": "array", "items": { "type": "string" } }
+				},
+				"required": ["libraryID", "items"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_list_duplicates",
+			"title": "List duplicate Zotero items",
+			"description": "List duplicate item sets (same DOI/ISBN, or similar title, creators and close years), oldest first in each set. Verify a set is one work (not e.g. preprint vs published) before zotero_merge_items.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20, "description": "Sets per page" },
+					"offset": { "type": "integer", "minimum": 0, "default": 0 },
+					"libraryID": { "type": "integer" }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"total": { "type": "integer" },
+					"sets": {
+						"type": "array",
+						"items": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"key": { "type": "string" },
+									"itemType": { "type": "string" },
+									"title": { "type": "string" },
+									"creatorSummary": { "type": "string" },
+									"date": { "type": "string" },
+									"DOI": { "type": "string" },
+									"ISBN": { "type": "string" },
+									"dateAdded": { "type": "string" },
+									"bestAttachment": {
+										"type": "object",
+										"description": "Default file opened on double-click",
+										"properties": { "key": { "type": "string" }, "contentType": { "type": "string" } },
+										"required": ["key"]
+									},
+									"attachmentCount": { "type": "integer" },
+									"noteCount": { "type": "integer" },
+									"annotationCount": { "type": "integer" },
+									"link": { "type": "string" }
+								},
+								"required": ["key", "itemType", "title", "dateAdded", "link"]
+							}
+						}
+					},
+					"nextOffset": { "type": "integer" }
+				},
+				"required": ["libraryID", "total", "sets"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_add_items",
+			"title": "Add items to Zotero",
+			"description": "Add items and look for their PDFs/EPUBs (for BibTeX/RIS/etc., use zotero_import). Prefer identifiers (DOIs, ISBNs, arXiv/PubMed IDs, or URLs containing one) over item JSON; other web pages must be saved with the Zotero Connector. By default, runs Find Full Text locally so institutional access works.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"identifiers": {
+						"type": "array",
+						"items": { "type": "string" },
+						"minItems": 1,
+						"maxItems": 10,
+						"description": "e.g. [\"10.1038/nature12373\", \"978-0-262-03384-8\", \"arXiv:1706.03762\", \"PMID: 23903748\"]"
+					},
+					"items": {
+						"type": "array",
+						"minItems": 1,
+						"maxItems": 50,
+						"description": "Zotero web API item JSON (see zotero_get_item_types for valid fields/creatorTypes). Existing-item properties (key, collections, parentItem, etc.) are ignored; use collectionKey. For notes/files, use zotero_add_note / zotero_add_attachment.",
+						"items": {
+							"type": "object",
+							"properties": {
+								"itemType": { "enum": ["artwork", "audioRecording", "bill", "blogPost", "book", "bookSection", "case", "computerProgram", "conferencePaper", "dataset", "dictionaryEntry", "document", "email", "encyclopediaArticle", "film", "forumPost", "hearing", "instantMessage", "interview", "journalArticle", "letter", "magazineArticle", "manuscript", "map", "newspaperArticle", "patent", "podcast", "preprint", "presentation", "radioBroadcast", "report", "standard", "statute", "thesis", "tvBroadcast", "videoRecording", "webpage"] }
+							},
+							"required": ["itemType"]
+						}
+					},
+					"collectionKey": { "type": "string", "minLength": 1, "description": "Collection to add items to" },
+					"findFiles": { "type": "boolean", "default": true, "description": "Look for PDFs and EPUBs" },
+					"libraryID": { "type": "integer" }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"results": {
+						"type": "array",
+						"description": "In input order (one identifier can yield several)",
+						"items": {
+							"type": "object",
+							"properties": {
+								"input": { "type": "string", "description": "Identifier or items[i]" },
+								"status": { "enum": ["added", "failed", "pending"] },
+								"error": { "type": "string" },
+								"key": { "type": "string" },
+								"itemType": { "type": "string" },
+								"title": { "type": "string" },
+								"creatorSummary": { "type": "string" },
+								"date": { "type": "string" },
+								"attachments": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"key": { "type": "string" },
+											"title": { "type": "string" },
+											"contentType": { "type": "string" },
+											"linkMode": { "type": "string" },
+											"path": { "type": "string", "description": "Local file path, if on this computer" },
+											"annotationCount": { "type": "integer" },
+											"link": { "type": "string" }
+										},
+										"required": ["key", "title", "linkMode", "link"]
+									}
+								},
+								"fileSearch": { "enum": ["pending", "notFound"] },
+								"link": { "type": "string" }
+							},
+							"required": ["input", "status"]
+						}
+					},
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "results"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": false,
+				"openWorldHint": true
+			}
+		},
+		{
+			"name": "zotero_update_items",
+			"title": "Update Zotero items",
+			"description": "Update items' fields, creators, tags and collections (atomic: one invalid change fails the call). To change itemType, use zotero_change_item_types.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"changes": {
+						"type": "array",
+						"description": "One object per item: key, fields to set at top level (zotero_get_item_types; \"\" clears a field), plus any properties below.",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"creators": {
+									"type": "array",
+									"description": "Replaces all creators, in order",
+									"items": {
+										"type": "object",
+										"properties": {
+											"creatorType": { "type": "string", "description": "See zotero_get_item_types" },
+											"firstName": { "type": "string" },
+											"lastName": { "type": "string", "minLength": 1 },
+											"name": { "type": "string", "minLength": 1, "description": "Single-field name (e.g. organization), instead of firstName/lastName" }
+										},
+										"required": ["creatorType"],
+										"oneOf": [
+											{ "required": ["lastName"], "not": { "required": ["name"] } },
+											{ "required": ["name"], "not": { "anyOf": [{ "required": ["firstName"] }, { "required": ["lastName"] }] } }
+										],
+										"additionalProperties": false
+									}
+								},
+								"addTags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+								"removeTags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+								"addToCollections": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Collection keys to add to" },
+								"removeFromCollections": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Collection keys to remove from (keeps item in library)" }
+							},
+							"required": ["key"],
+							"additionalProperties": { "type": "string" }
+						},
+						"minItems": 1,
+						"maxItems": 50
+					},
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["changes"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"link": { "type": "string" }
+							},
+							"required": ["key", "link"]
+						}
+					}
+				},
+				"required": ["libraryID", "items"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_change_item_types",
+			"title": "Change Zotero item types",
+			"description": "Change regular items' types (atomic). Shared fields stay; fields with a counterpart move by baseFields (zotero_get_item_types); dropped fields are returned with their values. Use zotero_update_items to fill new fields.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"changes": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"itemType": { "enum": ["artwork", "audioRecording", "bill", "blogPost", "book", "bookSection", "case", "computerProgram", "conferencePaper", "dataset", "dictionaryEntry", "document", "email", "encyclopediaArticle", "film", "forumPost", "hearing", "instantMessage", "interview", "journalArticle", "letter", "magazineArticle", "manuscript", "map", "newspaperArticle", "patent", "podcast", "preprint", "presentation", "radioBroadcast", "report", "standard", "statute", "thesis", "tvBroadcast", "videoRecording", "webpage"] }
+							},
+							"required": ["key", "itemType"],
+							"additionalProperties": false
+						},
+						"minItems": 1,
+						"maxItems": 50
+					},
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["changes"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"itemType": { "type": "string" },
+								"link": { "type": "string" },
+								"oldItemType": { "type": "string" },
+								"movedFields": { "type": "object", "description": "Old field → new field", "additionalProperties": { "type": "string" } },
+								"removedFields": { "type": "object", "description": "Old field → dropped value", "additionalProperties": { "type": "string" } },
+								"changedCreatorTypes": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"name": { "type": "string" },
+											"from": { "type": "string" },
+											"to": { "type": "string" }
+										},
+										"required": ["name", "from", "to"]
+									}
+								}
+							},
+							"required": ["key", "itemType", "link", "oldItemType"]
+						}
+					}
+				},
+				"required": ["libraryID", "items"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_merge_items",
+			"title": "Merge duplicate Zotero items",
+			"description": "Merge duplicate regular items of the same type. Master keeps its fields and absorbs the others' notes, files, annotations, tags, collections and relations (combining duplicate PDFs); others go to trash. Set fields from another copy with zotero_update_items first.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKeys": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 20 },
+					"masterKey": { "type": "string", "description": "Item to keep (one of itemKeys; default: oldest)" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["itemKeys"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string", "description": "Master item key" },
+					"trashed": { "type": "array", "items": { "type": "string" } },
+					"link": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "trashed", "link"]
+			},
+			"_meta": {
+				"org.zotero/permission": "delete"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_list_collections",
+			"title": "List Zotero collections",
+			"description": "List collections (or a collection's subcollections at any depth) with item counts. Use zotero_search for a collection's items.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"collectionKey": { "type": "string", "minLength": 1, "description": "Parent collection key" },
+					"includeSubcollectionItems": { "type": "boolean", "default": false, "description": "Include subcollection items in counts" },
+					"inTrash": { "type": "boolean", "default": false, "description": "Only trashed collections. Not with collectionKey." }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"collections": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"name": { "type": "string" },
+								"parentCollection": { "type": "string" },
+								"itemCount": { "type": "integer" },
+								"link": { "type": "string" }
+							},
+							"required": ["key", "name", "itemCount", "link"]
+						}
+					}
+				},
+				"required": ["libraryID", "collections"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_add_collection",
+			"title": "Create a Zotero collection",
+			"description": "Create a collection (top-level or nested). Use zotero_update_items to add items.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"name": { "type": "string", "minLength": 1 },
+					"parentCollection": { "type": "string", "description": "Parent collection key (default: top level)" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["name"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string" },
+					"name": { "type": "string" },
+					"parentCollection": { "type": "string" },
+					"link": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "name", "link"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": false,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_update_collection",
+			"title": "Update a Zotero collection",
+			"description": "Rename a collection or move it to another parent (or top level). Use zotero_trash to delete.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"collectionKey": { "type": "string", "minLength": 1 },
+					"name": { "type": "string", "minLength": 1, "description": "New name" },
+					"parentCollection": { "type": ["string", "null"], "description": "New parent key, or null for top level" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["collectionKey"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string" },
+					"name": { "type": "string" },
+					"parentCollection": { "type": "string" },
+					"link": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "name", "link"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_list_tags",
+			"title": "List Zotero tags",
+			"description": "List tags with item counts, colored tags (number keys) first.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"query": { "type": "string", "description": "Substring filter" },
+					"limit": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 },
+					"offset": { "type": "integer", "minimum": 0, "default": 0 }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"total": { "type": "integer" },
+					"tags": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"tag": { "type": "string" },
+								"itemCount": { "type": "integer" },
+								"color": { "type": "string", "description": "Color name or #rrggbb" }
+							},
+							"required": ["tag", "itemCount"]
+						}
+					},
+					"nextOffset": { "type": "integer" }
+				},
+				"required": ["libraryID", "total", "tags"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_rename_tags",
+			"title": "Rename or merge Zotero tags",
+			"description": "Rename tags library-wide, keeping colors. Renaming multiple tags to one name (including an existing tag) merges them. Use zotero_update_items for specific items.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "maxItems": 100, "description": "Exact tag names (case-sensitive)" },
+					"newName": { "type": "string", "minLength": 1 },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["tags", "newName"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"itemCount": { "type": "integer", "description": "Items changed" }
+				},
+				"required": ["libraryID", "itemCount"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_delete_tags",
+			"title": "Delete Zotero tags",
+			"description": "Delete tags (and their colors) library-wide. Use zotero_update_items for specific items.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "maxItems": 100, "description": "Exact tag names (case-sensitive)" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["tags"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"itemCount": { "type": "integer", "description": "Items changed" }
+				},
+				"required": ["libraryID", "itemCount"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_set_tag_color",
+			"title": "Set a Zotero tag's color",
+			"description": "Set or remove a tag's color or number-key position (at most 9 colored tags per library).",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"tag": { "type": "string", "minLength": 1, "description": "Exact tag name (case-sensitive)" },
+					"color": { "enum": ["red", "orange", "gray", "green", "teal", "blue", "purple", "violet", "maroon", null], "description": "Color name, null to remove, or omit to keep current color" },
+					"position": { "type": "integer", "minimum": 1, "maximum": 9, "description": "Number key 1–9 (default: current or next free)" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["tag"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"tag": { "type": "string" },
+					"color": { "type": "string", "description": "Color name or #rrggbb; absent if removed" },
+					"position": { "type": "integer" }
+				},
+				"required": ["libraryID", "tag"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_list_saved_searches",
+			"title": "List Zotero saved searches",
+			"description": "List saved searches with their conditions. Run one with zotero_search (savedSearchKey) or show it with zotero_select.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"inTrash": { "type": "boolean", "default": false, "description": "Only trashed saved searches" }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"$defs": {
+					"condition": {
+						"type": "object",
+						"properties": {
+							"condition": { "type": "string" },
+							"operator": { "type": "string" },
+							"value": { "type": "string" },
+							"mode": { "type": "string" },
+							"level": { "enum": ["attachment", "note", "annotation"] }
+						},
+						"required": ["condition", "operator"]
+					},
+					"group": {
+						"type": "object",
+						"properties": {
+							"joinMode": { "enum": ["all", "any"] },
+							"level": { "enum": ["attachment", "note", "annotation"] },
+							"conditions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/group" }] } }
+						},
+						"required": ["joinMode", "conditions"]
+					}
+				},
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"savedSearches": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"name": { "type": "string" },
+								"conditions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/group" }] } },
+								"link": { "type": "string" }
+							},
+							"required": ["key", "name", "conditions", "link"]
+						}
+					}
+				},
+				"required": ["libraryID", "savedSearches"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_add_saved_search",
+			"title": "Create a Zotero saved search",
+			"description": "Save conditions, as zotero_search takes them, as a saved search.",
+			"inputSchema": {
+				"type": "object",
+				"$defs": {
+					"condition": {
+						"type": "object",
+						"properties": {
+							"condition": { "enum": ["abstractNote", "accessDate", "annotationColor", "annotationComment", "annotationText", "annotationType", "anyField", "applicationNumber", "archive", "archiveLocation", "artworkSize", "assignee", "attachmentStorageType", "author", "authority", "bookAuthor", "callNumber", "citationKey", "code", "codeNumber", "collection", "committee", "conferenceName", "country", "creator", "date", "dateAdded", "dateModified", "DOI", "edition", "editor", "eventPlace", "extra", "fileType", "filingDate", "fulltextContent", "history", "ISBN", "ISSN", "issue", "itemType", "journalAbbreviation", "language", "lastRead", "libraryCatalog", "medium", "meetingName", "note", "numAnnotations", "numAttachments", "number", "numberOfVolumes", "numNotes", "numPages", "numTags", "originalDate", "originalPlace", "originalPublisher", "pages", "partNumber", "partTitle", "place", "PMCID", "PMID", "priorityNumbers", "programmingLanguage", "publicationTitle", "publisher", "references", "reporter", "rights", "runningTime", "savedSearch", "scale", "section", "series", "seriesNumber", "seriesText", "seriesTitle", "session", "shortTitle", "status", "system", "tag", "title", "titleCreatorYear", "type", "url", "versionNumber", "volume"] },
+							"operator": { "enum": ["is", "isNot", "contains", "doesNotContain", "beginsWith", "isLessThan", "isGreaterThan", "isBefore", "isAfter", "isInTheLast", "isEmpty", "isNotEmpty"] },
+							"value": { "type": "string" },
+							"mode": { "enum": ["phrase", "phraseBinary", "regexp", "regexpCS"] },
+							"level": { "enum": ["attachment", "note", "annotation"] }
+						},
+						"required": ["condition", "operator"],
+						"additionalProperties": false
+					},
+					"group": {
+						"type": "object",
+						"properties": {
+							"joinMode": { "enum": ["all", "any"] },
+							"level": { "enum": ["attachment", "note", "annotation"] },
+							"conditions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/group" }] }, "minItems": 1 }
+						},
+						"required": ["joinMode", "conditions"],
+						"additionalProperties": false
+					}
+				},
+				"properties": {
+					"name": { "type": "string", "minLength": 1 },
+					"conditions": {
+						"type": "array",
+						"minItems": 1,
+						"items": {
+							"anyOf": [
+								{ "$ref": "#/$defs/condition" },
+								{ "$ref": "#/$defs/group" }
+							]
+						}
+					},
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["name", "conditions"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"$defs": {
+					"condition": {
+						"type": "object",
+						"properties": {
+							"condition": { "type": "string" },
+							"operator": { "type": "string" },
+							"value": { "type": "string" },
+							"mode": { "type": "string" },
+							"level": { "enum": ["attachment", "note", "annotation"] }
+						},
+						"required": ["condition", "operator"]
+					},
+					"group": {
+						"type": "object",
+						"properties": {
+							"joinMode": { "enum": ["all", "any"] },
+							"level": { "enum": ["attachment", "note", "annotation"] },
+							"conditions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/group" }] } }
+						},
+						"required": ["joinMode", "conditions"]
+					}
+				},
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string" },
+					"name": { "type": "string" },
+					"conditions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/group" }] } },
+					"itemCount": { "type": "integer" },
+					"link": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "name", "conditions", "itemCount", "link"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": false,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_update_saved_search",
+			"title": "Update a Zotero saved search",
+			"description": "Rename a saved search or replace its conditions. Use zotero_trash to delete.",
+			"inputSchema": {
+				"type": "object",
+				"$defs": {
+					"condition": {
+						"type": "object",
+						"properties": {
+							"condition": { "enum": ["abstractNote", "accessDate", "annotationColor", "annotationComment", "annotationText", "annotationType", "anyField", "applicationNumber", "archive", "archiveLocation", "artworkSize", "assignee", "attachmentStorageType", "author", "authority", "bookAuthor", "callNumber", "citationKey", "code", "codeNumber", "collection", "committee", "conferenceName", "country", "creator", "date", "dateAdded", "dateModified", "DOI", "edition", "editor", "eventPlace", "extra", "fileType", "filingDate", "fulltextContent", "history", "ISBN", "ISSN", "issue", "itemType", "journalAbbreviation", "language", "lastRead", "libraryCatalog", "medium", "meetingName", "note", "numAnnotations", "numAttachments", "number", "numberOfVolumes", "numNotes", "numPages", "numTags", "originalDate", "originalPlace", "originalPublisher", "pages", "partNumber", "partTitle", "place", "PMCID", "PMID", "priorityNumbers", "programmingLanguage", "publicationTitle", "publisher", "references", "reporter", "rights", "runningTime", "savedSearch", "scale", "section", "series", "seriesNumber", "seriesText", "seriesTitle", "session", "shortTitle", "status", "system", "tag", "title", "titleCreatorYear", "type", "url", "versionNumber", "volume"] },
+							"operator": { "enum": ["is", "isNot", "contains", "doesNotContain", "beginsWith", "isLessThan", "isGreaterThan", "isBefore", "isAfter", "isInTheLast", "isEmpty", "isNotEmpty"] },
+							"value": { "type": "string" },
+							"mode": { "enum": ["phrase", "phraseBinary", "regexp", "regexpCS"] },
+							"level": { "enum": ["attachment", "note", "annotation"] }
+						},
+						"required": ["condition", "operator"],
+						"additionalProperties": false
+					},
+					"group": {
+						"type": "object",
+						"properties": {
+							"joinMode": { "enum": ["all", "any"] },
+							"level": { "enum": ["attachment", "note", "annotation"] },
+							"conditions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/group" }] }, "minItems": 1 }
+						},
+						"required": ["joinMode", "conditions"],
+						"additionalProperties": false
+					}
+				},
+				"properties": {
+					"savedSearchKey": { "type": "string", "minLength": 1 },
+					"name": { "type": "string", "minLength": 1, "description": "New name" },
+					"conditions": {
+						"type": "array",
+						"minItems": 1,
+						"description": "Replaces existing conditions (same format as zotero_search)",
+						"items": {
+							"anyOf": [
+								{ "$ref": "#/$defs/condition" },
+								{ "$ref": "#/$defs/group" }
+							]
+						}
+					},
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["savedSearchKey"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"$defs": {
+					"condition": {
+						"type": "object",
+						"properties": {
+							"condition": { "type": "string" },
+							"operator": { "type": "string" },
+							"value": { "type": "string" },
+							"mode": { "type": "string" },
+							"level": { "enum": ["attachment", "note", "annotation"] }
+						},
+						"required": ["condition", "operator"]
+					},
+					"group": {
+						"type": "object",
+						"properties": {
+							"joinMode": { "enum": ["all", "any"] },
+							"level": { "enum": ["attachment", "note", "annotation"] },
+							"conditions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/group" }] } }
+						},
+						"required": ["joinMode", "conditions"]
+					}
+				},
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string" },
+					"name": { "type": "string" },
+					"conditions": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/group" }] } },
+					"itemCount": { "type": "integer" },
+					"link": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "name", "conditions", "itemCount", "link"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_get_notes",
+			"title": "Get Zotero notes and annotations",
+			"description": "Get notes and reader annotations for items, attachments, notes or annotations. Rendered image/ink annotations include imagePath; render others with zotero_render_annotation_images. Note images appear as [image] in Markdown and in order in images.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKeys": {
+						"type": "array",
+						"items": { "type": "string" },
+						"minItems": 1,
+						"maxItems": 50,
+						"description": "Item, attachment, note or annotation keys"
+					},
+					"format": { "enum": ["markdown", "html"], "default": "markdown", "description": "For notes" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["itemKeys"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"notes": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"parentItem": { "type": "string" },
+								"title": { "type": "string" },
+								"tags": { "type": "array", "items": { "type": "object", "properties": { "tag": { "type": "string" }, "type": { "type": "integer", "description": "1 if auto-added" } }, "required": ["tag"] } },
+								"dateModified": { "type": "string" },
+								"content": { "type": "string" },
+								"link": { "type": "string" },
+								"images": { "type": "array", "items": { "type": "object", "properties": { "key": { "type": "string" }, "path": { "type": "string" } }, "required": ["key"] } }
+							},
+							"required": ["key", "title", "dateModified", "content", "link"]
+						}
+					},
+					"annotations": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"parentItem": { "type": "string" },
+								"annotationType": { "enum": ["highlight", "underline", "note", "text", "image", "ink"] },
+								"annotationText": { "type": "string" },
+								"annotationComment": { "type": "string" },
+								"annotationColor": { "type": "string" },
+								"page": { "type": "integer", "description": "1-based PDF page" },
+								"tags": { "type": "array", "items": { "type": "object", "properties": { "tag": { "type": "string" }, "type": { "type": "integer", "description": "1 if auto-added" } }, "required": ["tag"] } },
+								"link": { "type": "string" },
+								"imagePath": { "type": "string", "description": "Rendered PNG path (read now; replaced on edit)" }
+							},
+							"required": ["key", "parentItem", "annotationType", "link"]
+						}
+					},
+					"nextItemKeys": { "type": "array", "items": { "type": "string" }, "description": "Remaining keys that didn't fit" },
+					"missing": { "type": "array", "items": { "type": "string" } },
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "notes", "annotations"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_render_annotation_images",
+			"title": "Render Zotero annotation images",
+			"description": "Render PDF image/ink annotations to PNGs (for annotations without imagePath in zotero_get_notes).",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 50, "description": "Annotation keys" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["itemKeys"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"images": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"path": { "type": "string", "description": "PNG path (read now; replaced on edit)" },
+								"status": { "enum": ["rendered", "timedOut", "failed"] }
+							},
+							"required": ["key", "status"]
+						}
+					},
+					"missing": { "type": "array", "items": { "type": "string" } },
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "images"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_add_note",
+			"title": "Add a Zotero note",
+			"description": "Add a Markdown note under a regular item, or standalone (optionally in a collection). Supports CommonMark, tables, ~~strikethrough~~ and TeX math ($…$ inline, $$ blocks; currency/plain $x$ stays text). Raw HTML is escaped; images become links.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"markdown": { "type": "string", "minLength": 1, "description": "First line becomes title; start with a heading" },
+					"parentItem": { "type": "string", "description": "Regular item key for a child note" },
+					"collectionKey": { "type": "string", "minLength": 1, "description": "Collection key (standalone note only)" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["markdown"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string" },
+					"parentItem": { "type": "string" },
+					"title": { "type": "string" },
+					"dateModified": { "type": "string", "description": "For zotero_edit_note" },
+					"link": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "title", "dateModified", "link"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": false,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_edit_note",
+			"title": "Edit a Zotero note",
+			"description": "Append Markdown to a note or replace it (same Markdown as zotero_add_note). For replace, requires dateModified from zotero_get_notes to prevent overwriting concurrent edits (optional for append, checked if given). Replacing refuses notes with highlights, citations or images; append instead.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKey": { "type": "string", "description": "Note key" },
+					"markdown": { "type": "string", "minLength": 1 },
+					"mode": { "enum": ["append", "replace"], "default": "append", "description": "replace overwrites the whole note (first line becomes title)" },
+					"dateModified": { "type": "string", "description": "From zotero_get_notes (required for replace)" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["itemKey", "markdown"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string" },
+					"parentItem": { "type": "string" },
+					"title": { "type": "string" },
+					"dateModified": { "type": "string" },
+					"link": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "title", "dateModified", "link"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_search_fulltext",
+			"title": "Search Zotero full text",
+			"description": "Search indexed full text of PDFs, EPUBs, snapshots and text files, returning matching passages with page/offset and open links. Word/phrase match (case/accent-insensitive, prefix-matching, not semantic); every term must appear. Ordered by item dateModified; PDFs default to first 100 indexed pages. Use zotero_read_text for more context, or zotero_search (fulltextContent) to combine with metadata.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"query": { "type": "string", "minLength": 1, "description": "Words and \"quoted phrases\", e.g. 'carbon \"soil organic matter\"'" },
+					"itemKeys": {
+						"type": "array",
+						"items": { "type": "string" },
+						"minItems": 1,
+						"maxItems": 100,
+						"description": "Limit to these item/attachment keys. Not with collectionKey."
+					},
+					"collectionKey": { "type": "string", "minLength": 1, "description": "Limit to this collection" },
+					"includeSubcollectionItems": { "type": "boolean", "default": false, "description": "Include subcollections at any depth" },
+					"libraryID": { "type": "integer" },
+					"limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10, "description": "Files per call" },
+					"offset": { "type": "integer", "minimum": 0, "default": 0 },
+					"passagesPerFile": { "type": "integer", "minimum": 1, "maximum": 20, "default": 3 }
+				},
+				"required": ["query"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"total": { "type": "integer" },
+					"files": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"parentItem": { "type": "string" },
+								"title": { "type": "string", "description": "Parent item's title" },
+								"contentType": { "type": "string" },
+								"matchCount": { "type": "integer" },
+								"passages": {
+									"type": "array",
+									"description": "Most matching terms first",
+									"items": {
+										"type": "object",
+										"properties": {
+											"page": { "type": "integer", "description": "1-based PDF page" },
+											"offset": { "type": "integer", "description": "Char offset (non-PDF)" },
+											"text": { "type": "string" },
+											"link": { "type": "string" }
+										},
+										"required": ["text", "link"]
+									}
+								}
+							},
+							"required": ["key", "title"]
+						}
+					},
+					"nextOffset": { "type": "integer" },
+					"missing": { "type": "array", "items": { "type": "string" } },
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "total", "files"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_read_text",
+			"title": "Read text from a Zotero file",
+			"description": "Read text from a PDF, EPUB, snapshot or text file. PDFs paginate by page (outline included on page 1); other files by character offset. Returns up to ~maxChars with nextPage/nextOffset.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKey": { "type": "string", "description": "Attachment key, or item key for its best file" },
+					"libraryID": { "type": "integer" },
+					"startPage": { "type": "integer", "minimum": 1, "description": "1-based PDF start page (default: 1)" },
+					"endPage": { "type": "integer", "minimum": 1, "description": "Last PDF page" },
+					"offset": { "type": "integer", "minimum": 0, "description": "Start char offset (non-PDF)" },
+					"maxChars": { "type": "integer", "minimum": 1000, "maximum": 100000, "default": 20000 }
+				},
+				"required": ["itemKey"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"$defs": {
+					"outlineEntry": {
+						"type": "object",
+						"properties": {
+							"title": { "type": "string" },
+							"page": { "type": "integer" },
+							"children": { "type": "array", "items": { "$ref": "#/$defs/outlineEntry" } }
+						},
+						"required": ["title"]
+					}
+				},
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string" },
+					"parentItem": { "type": "string" },
+					"title": { "type": "string", "description": "Parent item's title" },
+					"contentType": { "type": "string" },
+					"link": { "type": "string" },
+					"totalPages": { "type": "integer" },
+					"pages": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"page": { "type": "integer" },
+								"text": { "type": "string" }
+							},
+							"required": ["page", "text"]
+						}
+					},
+					"nextPage": { "type": "integer" },
+					"outline": { "type": "array", "items": { "$ref": "#/$defs/outlineEntry" }, "description": "On startPage 1" },
+					"totalChars": { "type": "integer" },
+					"offset": { "type": "integer" },
+					"text": { "type": "string" },
+					"nextOffset": { "type": "integer" },
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "title", "link"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_find_fulltext_attachments",
+			"title": "Find full text attachments for Zotero items",
+			"description": "Run Zotero's Find Full Text on items without a PDF/EPUB (by DOI, URL or PMCID, using open-access and institutional access). Useful after zotero_import. Items already having a PDF/EPUB or lacking identifiers are skipped.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 50 },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["itemKeys"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"results": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"title": { "type": "string" },
+								"status": { "enum": ["found", "notFound", "pending", "skipped"] },
+								"reason": { "type": "string" },
+								"attachment": {
+									"type": "object",
+									"properties": {
+										"key": { "type": "string" },
+										"title": { "type": "string" },
+										"contentType": { "type": "string" },
+										"linkMode": { "type": "string" },
+										"path": { "type": "string", "description": "Local file path, if on this computer" },
+										"annotationCount": { "type": "integer" },
+										"link": { "type": "string" }
+									},
+									"required": ["key", "title", "linkMode", "link"]
+								}
+							},
+							"required": ["key", "title", "status"]
+						}
+					},
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "results"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": false,
+				"openWorldHint": true
+			}
+		},
+		{
+			"name": "zotero_add_attachment",
+			"title": "Attach a file in Zotero",
+			"description": "Attach a local file or download a PDF/EPUB to an item. Without parentItem, adds a local file standalone and tries to identify it.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"parentItem": { "type": "string", "description": "Regular item key (omit for standalone local file)" },
+					"url": { "type": "string", "description": "http(s) PDF/EPUB or linking page (requires parentItem; not with path; uses institutional access)" },
+					"path": { "type": "string", "description": "Absolute local file path" },
+					"linkFile": { "type": "boolean", "default": false, "description": "Link to path instead of copying (auto-renames on disk if enabled in Zotero)" },
+					"collectionKey": { "type": "string", "minLength": 1, "description": "Collection for standalone file (only without parentItem)" },
+					"title": { "type": "string", "description": "Custom title (default: Zotero's name)" },
+					"libraryID": { "type": "integer" }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"parentItem": { "type": "string" },
+					"status": { "enum": ["attached", "pending"] },
+					"identification": { "enum": ["pending", "notFound"], "description": "Standalone only; absent once parent is created" },
+					"parent": {
+						"type": "object",
+						"properties": {
+							"key": { "type": "string" },
+							"itemType": { "type": "string" },
+							"title": { "type": "string" },
+							"creatorSummary": { "type": "string" },
+							"date": { "type": "string" },
+							"bestAttachment": {
+								"type": "object",
+								"description": "Default file opened on double-click",
+								"properties": { "key": { "type": "string" }, "contentType": { "type": "string" } },
+								"required": ["key"]
+							},
+							"attachmentCount": { "type": "integer" },
+							"noteCount": { "type": "integer" },
+							"annotationCount": { "type": "integer" },
+							"link": { "type": "string" }
+						},
+						"required": ["key", "itemType", "title", "link"]
+					},
+					"attachment": {
+						"type": "object",
+						"properties": {
+							"key": { "type": "string" },
+							"title": { "type": "string" },
+							"contentType": { "type": "string" },
+							"linkMode": { "type": "string" },
+							"path": { "type": "string", "description": "Local file path, if on this computer" },
+							"annotationCount": { "type": "integer" },
+							"link": { "type": "string" }
+						},
+						"required": ["key", "title", "linkMode", "link"]
+					},
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "status"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": false,
+				"openWorldHint": true
+			}
+		},
+		{
+			"name": "zotero_trash",
+			"title": "Move to the Zotero trash",
+			"description": "Move items (with children), collections (with subcollections) or saved searches to the trash. Items in trashed collections stay in the library. Reversible via zotero_restore_from_trash.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 100, "description": "Items, notes or attachments" },
+					"collectionKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 100 },
+					"savedSearchKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 100 },
+					"libraryID": { "type": "integer" }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"itemKeys": { "type": "array", "items": { "type": "string" } },
+					"collectionKeys": { "type": "array", "items": { "type": "string" }, "description": "Includes trashed subcollections" },
+					"savedSearchKeys": { "type": "array", "items": { "type": "string" } }
+				},
+				"required": ["libraryID"]
+			},
+			"_meta": {
+				"org.zotero/permission": "delete"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_restore_from_trash",
+			"title": "Restore from the Zotero trash",
+			"description": "Restore trashed items, collections or saved searches along with their children/subcollections.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 100, "description": "Items, notes or attachments" },
+					"collectionKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 100 },
+					"savedSearchKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 100 },
+					"libraryID": { "type": "integer" }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"itemKeys": { "type": "array", "items": { "type": "string" }, "description": "Includes restored children" },
+					"collectionKeys": { "type": "array", "items": { "type": "string" }, "description": "Includes restored subcollections" },
+					"savedSearchKeys": { "type": "array", "items": { "type": "string" } }
+				},
+				"required": ["libraryID"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_get_context",
+			"title": "Get what the user is looking at in Zotero",
+			"description": "Get the active window's selection, open reader/note, and all windows/tabs. Tab IDs are only unique per window (e.g. zotero-pane); pass windowID too when ambiguous.",
+			"inputSchema": {
+				"type": "object",
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"window": { "type": "boolean", "description": "Whether any window is open" },
+					"windowID": { "type": "string" },
+					"tabID": { "type": "string" },
+					"tabType": { "type": "string", "description": "library, reader, note, etc., with -loading/-unloaded if not ready" },
+					"libraryTabID": { "type": "string", "description": "Active or last-used library tab" },
+					"libraries": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": { "libraryID": { "type": "integer" }, "name": { "type": "string" } },
+							"required": ["libraryID", "name"]
+						}
+					},
+					"collections": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": { "libraryID": { "type": "integer" }, "key": { "type": "string" }, "name": { "type": "string" } },
+							"required": ["libraryID", "key", "name"]
+						}
+					},
+					"savedSearches": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": { "libraryID": { "type": "integer" }, "key": { "type": "string" }, "name": { "type": "string" } },
+							"required": ["libraryID", "key", "name"]
+						}
+					},
+					"selectedItemCount": { "type": "integer" },
+					"selectedItems": {
+						"type": "array",
+						"description": "Up to 50; only when library tab is active",
+						"items": {
+							"type": "object",
+							"properties": {
+								"libraryID": { "type": "integer" },
+								"key": { "type": "string" },
+								"itemType": { "type": "string" },
+								"parentItem": { "type": "string" },
+								"title": { "type": "string" },
+								"creatorSummary": { "type": "string" },
+								"date": { "type": "string" },
+								"bestAttachment": {
+									"type": "object",
+									"description": "Default file opened on double-click",
+									"properties": { "key": { "type": "string" }, "contentType": { "type": "string" } },
+									"required": ["key"]
+								},
+								"attachmentCount": { "type": "integer" },
+								"noteCount": { "type": "integer" },
+								"annotationCount": { "type": "integer" },
+								"link": { "type": "string" }
+							},
+							"required": ["libraryID", "key", "itemType", "title", "link"]
+						}
+					},
+					"reader": {
+						"type": "object",
+						"properties": {
+							"libraryID": { "type": "integer" },
+							"key": { "type": "string" },
+							"parentItem": { "type": "string" },
+							"title": { "type": "string", "description": "Parent item's title" },
+							"contentType": { "type": "string" },
+							"path": { "type": "string", "description": "Local file path, if on this computer" },
+							"type": { "enum": ["pdf", "epub", "snapshot"] },
+							"page": { "type": "integer", "description": "1-based PDF page" },
+							"link": { "type": "string" },
+							"selection": {
+								"type": "object",
+								"properties": {
+									"text": { "type": "string" },
+									"page": { "type": "integer" }
+								},
+								"required": ["text"]
+							},
+							"selectedAnnotations": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"key": { "type": "string" },
+										"parentItem": { "type": "string" },
+										"annotationType": { "enum": ["highlight", "underline", "note", "text", "image", "ink"] },
+										"annotationText": { "type": "string" },
+										"annotationComment": { "type": "string" },
+										"annotationColor": { "type": "string" },
+										"page": { "type": "integer" },
+										"tags": { "type": "array", "items": { "type": "object", "properties": { "tag": { "type": "string" }, "type": { "type": "integer", "description": "1 if auto-added" } }, "required": ["tag"] } },
+										"link": { "type": "string" },
+										"imagePath": { "type": "string" }
+									},
+									"required": ["key", "parentItem", "annotationType", "link"]
+								}
+							}
+						},
+						"required": ["libraryID", "key", "title", "type", "link"]
+					},
+					"note": {
+						"type": "object",
+						"properties": {
+							"libraryID": { "type": "integer" },
+							"key": { "type": "string" },
+							"parentItem": { "type": "string" },
+							"title": { "type": "string" },
+							"link": { "type": "string" }
+						},
+						"required": ["libraryID", "key", "title", "link"]
+					},
+					"windows": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"windowID": { "type": "string" },
+								"current": { "type": "boolean" },
+								"tabs": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"tabID": { "type": "string" },
+											"type": { "type": "string" },
+											"title": { "type": "string" },
+											"selected": { "type": "boolean" },
+											"libraryID": { "type": "integer" },
+											"key": { "type": "string" },
+											"page": { "type": "integer" },
+											"collectionKey": { "type": "string" },
+											"savedSearchKey": { "type": "string" }
+										},
+										"required": ["tabID", "type"]
+									}
+								}
+							},
+							"required": ["windowID", "tabs"]
+						}
+					}
+				},
+				"required": ["window", "windows"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_select",
+			"title": "Show items in Zotero",
+			"description": "Show a library, collection or saved search in a library tab, selecting specific or all items (replaces any active search/tag filter; opens a window if needed). UI only.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"collectionKey": { "type": "string", "minLength": 1, "description": "Default: whole library. Not with savedSearchKey." },
+					"savedSearchKey": { "type": "string", "minLength": 1 },
+					"itemKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 500, "description": "Items to select (must be in view; omit with allItems: false to clear selection)" },
+					"allItems": { "type": "boolean", "default": false, "description": "Select all shown items. Not with itemKeys." },
+					"windowID": { "type": "string", "description": "From zotero_get_context (default: last used)" },
+					"tabID": { "type": "string", "description": "Library tab ID (default: last used)" },
+					"newTab": { "type": "boolean", "default": false, "description": "Open a new library tab" },
+					"newWindow": { "type": "boolean", "default": false, "description": "Open a new window" },
+					"focus": { "type": "boolean", "default": false, "description": "Bring Zotero to front" },
+					"libraryID": { "type": "integer" }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"windowID": { "type": "string" },
+					"tabID": { "type": "string" },
+					"libraryID": { "type": "integer" },
+					"selectedItemCount": { "type": "integer" },
+					"notShown": { "type": "array", "items": { "type": "string" }, "description": "Keys not in the collection/saved search" },
+					"missing": { "type": "array", "items": { "type": "string" } }
+				},
+				"required": ["windowID", "tabID", "libraryID"]
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": false,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_open",
+			"title": "Open a file or note in Zotero",
+			"description": "Open a PDF, EPUB, snapshot or note in Zotero, optionally scrolling to a page or annotation. Reuses an existing tab unless newTab is true. UI only.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKey": { "type": "string", "description": "Attachment, note, or regular item (opens best file)" },
+					"page": { "type": "integer", "minimum": 1, "description": "1-based PDF page. Not with annotationKey." },
+					"annotationKey": { "type": "string", "description": "Annotation to scroll to and select" },
+					"windowID": { "type": "string", "description": "From zotero_get_context (default: last used)" },
+					"newTab": { "type": "boolean", "default": false, "description": "Open a new tab even if already open" },
+					"newWindow": { "type": "boolean", "default": false, "description": "Open in a new window, or show in the existing one" },
+					"focus": { "type": "boolean", "default": false, "description": "Bring Zotero to front" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["itemKey"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string" },
+					"title": { "type": "string", "description": "Parent item's title" },
+					"windowID": { "type": "string" },
+					"tabID": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "title", "windowID", "tabID"]
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": false,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_close",
+			"title": "Close Zotero tabs or windows",
+			"description": "Close tabs or windows by ID from zotero_get_context (reopenable via Reopen Closed Tab). Pinned tabs and the last tab (non-macOS) can't be closed.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"tabIDs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "description": "Tabs to close" },
+					"windowID": { "type": "string", "description": "Window of tabIDs (required if ambiguous)" },
+					"windowIDs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "description": "Windows to close" }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"closedTabs": { "type": "array", "items": { "type": "string" } },
+					"closedWindows": { "type": "array", "items": { "type": "string" } }
+				}
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_generate_citations",
+			"title": "Generate Zotero citations",
+			"description": "Format items in a CSL style as one citation, a bibliography, or (format: document) all citations + bibliography together with cross-document numbering, disambiguation and ibid./short forms. Standalone numeric citations always start at [1]. Use zotero_export for BibTeX/RIS. Uninstalled styles are installed from the Zotero Style Repository with permission.",
+			"inputSchema": {
+				"type": "object",
+				"$defs": {
+					"citedItem": {
+						"type": "object",
+						"properties": {
+							"key": { "type": "string" },
+							"locator": { "type": "string", "description": "e.g. \"23\" or \"23-25\" (not for bibliography)" },
+							"label": {
+								"enum": ["act", "appendix", "article-locator", "book", "canon", "chapter", "column", "elocation", "equation", "figure", "folio", "issue", "line", "note", "opus", "page", "paragraph", "part", "rule", "scene", "section", "sub-verbo", "table", "timestamp", "title-locator", "verse", "volume"],
+								"default": "page"
+							}
+						},
+						"required": ["key"],
+						"additionalProperties": false
+					}
+				},
+				"properties": {
+					"items": {
+						"type": "array",
+						"description": "For citation or bibliography, in order",
+						"items": { "$ref": "#/$defs/citedItem" },
+						"minItems": 1,
+						"maxItems": 100
+					},
+					"citations": {
+						"type": "array",
+						"description": "For document: ordered list of citation clusters",
+						"items": {
+							"type": "array",
+							"items": { "$ref": "#/$defs/citedItem" },
+							"minItems": 1
+						},
+						"minItems": 1,
+						"maxItems": 500
+					},
+					"format": { "enum": ["citation", "bibliography", "document"] },
+					"style": { "type": "string", "default": "apa", "description": "Short name (e.g. \"apa\") or style ID" },
+					"locale": { "type": "string", "description": "e.g. \"en-GB\" (default: Zotero's locale)" },
+					"html": { "type": "boolean", "default": false, "description": "Return HTML instead of plain text" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["format"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"format": { "type": "string" },
+					"style": { "type": "string" },
+					"styleTitle": { "type": "string" },
+					"locale": { "type": "string" },
+					"output": { "type": "string", "description": "For citation/bibliography" },
+					"citations": { "type": "array", "items": { "type": "string" }, "description": "For document, in order" },
+					"bibliography": { "type": "string", "description": "For document; absent if style has none" },
+					"noteStyle": { "type": "boolean", "description": "For document: footnote style" }
+				},
+				"required": ["libraryID", "format", "style", "styleTitle", "locale"]
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": true,
+				"openWorldHint": true
+			}
+		},
+		{
+			"name": "zotero_import",
+			"title": "Import into Zotero",
+			"description": "Import a local file or text (BibTeX, BibLaTeX, RIS, Zotero RDF, CSL JSON, MODS, EndNote XML, etc.). Referenced files are imported for path; file imports create a new collection unless collectionKey is given. Doesn't deduplicate.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"path": { "type": "string", "description": "Absolute file path. Not with text." },
+					"text": { "type": "string" },
+					"collectionKey": { "type": "string", "minLength": 1, "description": "Collection to add items to" },
+					"newCollection": { "type": "boolean", "description": "Create a new collection (default: true for path, false for text)" },
+					"linkFiles": { "type": "boolean", "default": false, "description": "Link referenced files instead of copying" },
+					"libraryID": { "type": "integer" }
+				},
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"status": { "enum": ["imported", "pending"] },
+					"collectionKey": { "type": "string" },
+					"itemCount": { "type": "integer" },
+					"items": {
+						"type": "array",
+						"description": "Up to 50 new items",
+						"items": {
+							"type": "object",
+							"properties": {
+								"key": { "type": "string" },
+								"itemType": { "type": "string" },
+								"title": { "type": "string" },
+								"creatorSummary": { "type": "string" },
+								"date": { "type": "string" },
+								"bestAttachment": {
+									"type": "object",
+									"description": "Default file opened on double-click",
+									"properties": { "key": { "type": "string" }, "contentType": { "type": "string" } },
+									"required": ["key"]
+								},
+								"attachmentCount": { "type": "integer" },
+								"noteCount": { "type": "integer" },
+								"annotationCount": { "type": "integer" },
+								"link": { "type": "string" }
+							},
+							"required": ["key", "itemType", "title", "link"]
+						}
+					},
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "status"]
+			},
+			"_meta": {
+				"org.zotero/permission": "editLibrary"
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": false,
+				"idempotentHint": false,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_export",
+			"title": "Export from Zotero",
+			"description": "Export items, a collection or a library as text or to a file (BibTeX, BibLaTeX, RIS, Zotero RDF, CSL JSON, CSV, MODS, EndNote XML, Markdown/HTML for notes; unknown format lists all). Large exports require path.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"format": { "type": "string", "description": "Format name, e.g. \"BibTeX\" or \"CSL JSON\"" },
+					"itemKeys": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Not with collectionKey; omit both for whole library" },
+					"collectionKey": { "type": "string", "minLength": 1 },
+					"includeSubcollectionItems": { "type": "boolean", "default": false, "description": "Include subcollections at any depth (and export them in formats that keep collections)" },
+					"path": { "type": "string", "description": "Absolute path with the format's extension (asks permission; omit to return text)" },
+					"includeFiles": { "type": "boolean", "default": false, "description": "Copy files and annotations; path becomes a new folder" },
+					"overwrite": { "type": "boolean", "default": false, "description": "Replace existing file at path (never folders or includeFiles)" },
+					"libraryID": { "type": "integer" }
+				},
+				"required": ["format"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"format": { "type": "string" },
+					"output": { "type": "string" },
+					"path": { "type": "string" },
+					"folder": { "type": "string", "description": "Output folder (with includeFiles)" },
+					"status": { "enum": ["written", "pending"] },
+					"citationKeys": { "type": "object", "additionalProperties": { "type": "string" }, "description": "BibTeX/BibLaTeX (≤500 items): item key → citation key" },
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "format"]
+			},
+			"annotations": {
+				"readOnlyHint": false,
+				"destructiveHint": true,
+				"idempotentHint": false,
+				"openWorldHint": false
+			}
+		}
+	]
+}
