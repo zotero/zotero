@@ -726,6 +726,51 @@ async function executeTransactionWithForcedRollback(fn, options) {
 }
 
 /**
+ * An AddonManager addon with only what PluginSandbox reads off one, so a test loads a plugin without an XPI
+ * @param {Object} [options]
+ * @param {String} options.id
+ * @param {String} [options.name]
+ * @param {String} [options.version]
+ * @param {String[]} [options.permissions]
+ * @param {String[]} [options.origins] - host_permissions
+ * @param {String[]} [options.prefPermissions] - pref_permissions prefixes
+ * @param {String[]} [options.interopPermissions] - interop_permissions
+ * @param {String} [options.contentSecurityPolicy] - content_security_policy
+ * @param {String} [options.helpURL] - help_url
+ * @param {String} [options.resourceURI] - The plugin's root
+ * @return {Object}
+ */
+function createMockPlugin({
+	id,
+	name = "Test Plugin",
+	version = "1.0.0",
+	permissions = ["default"],
+	origins = [],
+	prefPermissions = [],
+	interopPermissions = [],
+	contentSecurityPolicy = null,
+	helpURL = null,
+	resourceURI = "file:///nonexistent/",
+} = {}) {
+	return {
+		id,
+		name,
+		version,
+		installPermissions: {
+			permissions,
+			origins,
+			pref_permissions: prefPermissions,
+			interop_permissions: interopPermissions,
+			content_security_policy: contentSecurityPolicy,
+			help_url: helpURL,
+		},
+		getResourceURI() {
+			return Services.io.newURI(resourceURI);
+		}
+	};
+}
+
+/**
  * Returns the nsIFile corresponding to the test data directory
  * (i.e., test/tests/data)
  */
@@ -1363,6 +1408,7 @@ async function getImageBlob() {
  * @param {String} [options.version]
  * @param {String} [options.strictMaxVersion]
  * @param {String} [options.bootstrap] - Contents of bootstrap.js
+ * @param {String[]} [options.permissions] - Manifest permissions, e.g. ["default"] for an unprivileged plugin
  * @param {Object<String, String>} [options.files] - Additional files, keyed by relative path
  * @return {Promise<AddonWrapper>}
  */
@@ -1383,6 +1429,9 @@ async function installTestPlugin(options = {}) {
 		}
 	};
 	/* eslint-enable camelcase */
+	if (options.permissions) {
+		manifest.permissions = options.permissions;
+	}
 	var dir = await getTempDirectory();
 	await IOUtils.writeUTF8(PathUtils.join(dir, 'manifest.json'), JSON.stringify(manifest));
 	await IOUtils.writeUTF8(
