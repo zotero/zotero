@@ -645,12 +645,16 @@ Zotero.Sync.APIClient.prototype = {
 			}
 
 			let devMode = xmlhttp.getResponseHeader('Zotero-TTS-Dev') === '1';
+			// Whether to switch back to Premium automatically once Premium time
+			// is available again after the user switched away for lack of it
+			let resumePremium = xmlhttp.getResponseHeader('Zotero-TTS-Resume-Premium') === '1';
 
 			return {
 				voices: xmlhttp.response ?? {},
 				standardCreditsRemaining,
 				premiumCreditsRemaining,
 				devMode,
+				resumePremium,
 			};
 		}
 		catch (e) {
@@ -754,11 +758,17 @@ Zotero.Sync.APIClient.prototype = {
 			return {
 				standardCreditsRemaining: xmlhttp.response.standardCreditsRemaining ?? null,
 				premiumCreditsRemaining: xmlhttp.response.premiumCreditsRemaining ?? null,
+				resumePremium: !!xmlhttp.response.resumePremium,
 			};
 		}
 		catch (e) {
 			Zotero.debug('Failed to fetch credits');
-			Zotero.logError(e);
+			// This is polled, so don't log connection failures as errors
+			let offline = e instanceof Zotero.HTTP.BrowserOfflineException
+				|| (e instanceof Zotero.HTTP.UnexpectedStatusException && e.status === 0);
+			if (!offline) {
+				Zotero.logError(e);
+			}
 			return { standardCreditsRemaining: null, premiumCreditsRemaining: null };
 		}
 	},

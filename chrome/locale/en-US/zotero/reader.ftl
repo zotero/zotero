@@ -231,6 +231,10 @@ reader-read-aloud-quota-exceeded-message = <add-more-time>{ reader-read-aloud-ad
     [standard] Standard voices
     *[local] local voices
 }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = An unknown error occurred.
 reader-read-aloud-error-network = Unable to connect to the Read Aloud service. Please check your internet connection.

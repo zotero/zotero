@@ -1942,6 +1942,14 @@ class ReaderInstance {
 				});
 			},
 
+			getSwitchedFromPremium: () => {
+				return Zotero.Prefs.get('reader.readAloud.switchedFromPremium');
+			},
+
+			setSwitchedFromPremium: (value) => {
+				Zotero.Prefs.set('reader.readAloud.switchedFromPremium', !!value);
+			},
+
 			getAudio: (segment, voice) => {
 				return new targetWindow.Promise(async (resolve) => {
 					let cacheURL = this._getReadAloudCacheURL(segment, voice);
