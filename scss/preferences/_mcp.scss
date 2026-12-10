@@ -1,5 +1,14 @@
 /* AI Apps pane */
 #zotero-prefpane-mcp {
+	#mcp-server-disabled {
+		gap: 6px;
+		color: var(--color-invalid);
+		
+		> button {
+			margin-inline: 0;
+		}
+	}
+	
 	#mcp-settings {
 		margin-top: 12px;
 	}
@@ -47,11 +56,7 @@
 		background-color: var(--accent-yellow);
 	}
 	
-	.mcp-apps-buttons > button:first-child {
-		margin-inline-start: 0;
-	}
-	
-	.mcp-apps-buttons > button:last-child {
-		margin-inline-end: 0;
+	#mcp-connect {
+		margin-inline-end: 6px;
 	}
 }
