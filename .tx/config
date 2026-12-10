@@ -1,0 +1,83 @@
+[main]
+host     = https://app.transifex.com
+lang_map = zh_CN: zh-CN, th_TH: th-TH, bg_BG: bg-BG, pl_PL: pl-PL, zh_TW: zh-TW, el_GR: el-GR, mn_MN: mn-MN, gl_ES: gl-ES, sv_SE: sv-SE, he_IL: he-IL, es_ES: es-ES, nn_NO: nn-NO, hr_HR: hr-HR, en_GB: en-GB, pt_BR: pt-BR, nl_NL: nl-NL, sk_SK: sk-SK, ca: ca-AD, it_IT: it-IT, ru_RU: ru-RU, fr_FR: fr-FR, pt_PT: pt-PT, fi_FI: fi-FI, cs_CZ: cs-CZ, ko_KR: ko-KR, id_ID: id-ID, tr_TR: tr-TR, sl_SI: sl-SI, nb_NO: nb-NO, vi_VN: vi-VN, sr_RS: sr-RS, lt_LT: lt-LT, af_ZA: af-ZA, et_EE: et-EE, hu_HU: hu-HU, eu_ES: eu-ES, uk_UA: uk-UA, ja_JP: ja-JP, da_DK: da-DK, ro_RO: ro-RO, is_IS: is-IS
+
+[o:zotero:p:zotero:r:aboutdtd]
+file_filter            = chrome/locale/<lang>/zotero/about.dtd
+source_file            = chrome/locale/en-US/zotero/about.dtd
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:connectorjson]
+file_filter            = chrome/locale/<lang>/zotero/connector.json
+source_file            = chrome/locale/en-US/zotero/connector.json
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:csleditdtd]
+file_filter            = chrome/locale/<lang>/zotero/csledit.dtd
+source_file            = chrome/locale/en-US/zotero/csledit.dtd
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:cslpreviewdtd]
+file_filter            = chrome/locale/<lang>/zotero/cslpreview.dtd
+source_file            = chrome/locale/en-US/zotero/cslpreview.dtd
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:preferencesdtd]
+file_filter            = chrome/locale/<lang>/zotero/preferences.dtd
+source_file            = chrome/locale/en-US/zotero/preferences.dtd
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:publicationsdtd]
+file_filter            = chrome/locale/<lang>/zotero/publications.dtd
+source_file            = chrome/locale/en-US/zotero/publications.dtd
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:searchboxdtd]
+file_filter            = chrome/locale/<lang>/zotero/searchbox.dtd
+source_file            = chrome/locale/en-US/zotero/searchbox.dtd
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:standalonedtd]
+file_filter            = chrome/locale/<lang>/zotero/standalone.dtd
+source_file            = chrome/locale/en-US/zotero/standalone.dtd
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:zoterodtd]
+file_filter            = chrome/locale/<lang>/zotero/zotero.dtd
+source_file            = chrome/locale/en-US/zotero/zotero.dtd
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:zoterojson]
+file_filter            = chrome/locale/<lang>/zotero/zotero.json
+source_file            = chrome/locale/en-US/zotero/zotero.json
+type                   = STRUCTURED_JSON
+minimum_perc           = 0
+resource_name          = zotero.json
+replace_edited_strings = false
+keep_translations      = false
+
+[o:zotero:p:zotero:r:zoteroproperties]
+file_filter            = chrome/locale/<lang>/zotero/zotero.properties
+source_file            = chrome/locale/en-US/zotero/zotero.properties
+source_lang            = en-US
+replace_edited_strings = false
+keep_translations      = false
+
