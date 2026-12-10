@@ -77,6 +77,12 @@
 	"general-show-in-library": {
 		"string": "Show in Library"
 	},
+	"general-open-in-new-tab": {
+		"string": "Open in New Tab"
+	},
+	"general-open-in-new-window": {
+		"string": "Open in New Window"
+	},
 	"general-restartApp": {
 		"string": "Restart { app-name }"
 	},
@@ -281,6 +287,12 @@
 	"menu-show-tabs-menu.label": {
 		"string": "Show Tabs Menu"
 	},
+	"menu-new-library-tab.label": {
+		"string": "New Library Tab"
+	},
+	"menu-new-window.label": {
+		"string": "New Window"
+	},
 	"menu-edit-copy-annotation.label": {
 		"string": "{count, plural, one {Copy Annotation} other {Copy { count } Annotations}}"
 	},
@@ -346,6 +358,12 @@
 	},
 	"items-section-library-recently-read": {
 		"string": "{ library } ({ recently-read })"
+	},
+	"collections-menu-open-in-new-tab.label": {
+		"string": "{count, plural, one {Open in New Tab} other {Open in New Tabs}}"
+	},
+	"collections-menu-open-in-new-window.label": {
+		"string": "Open in New Window"
 	},
 	"collections-menu-rename.label": {
 		"string": "Rename"
@@ -439,6 +457,9 @@
 	},
 	"view-online": {
 		"string": "View Online"
+	},
+	"locate-view-on-service.label": {
+		"string": "View on { service }"
 	},
 	"file-renaming-file-renamed-to": {
 		"string": "File renamed to { filename }"
@@ -574,6 +595,15 @@
 	},
 	"tab-title-multiple-collections": {
 		"string": "Multiple"
+	},
+	"tabs-reopen-closed-window.label": {
+		"string": "Reopen Closed Window"
+	},
+	"tabs-pin.label": {
+		"string": "Pin Tab"
+	},
+	"tabs-unpin.label": {
+		"string": "Unpin Tab"
 	},
 	"items-table-cell-notes.aria-label": {
 		"string": "{count, plural, one {{ count } Note} other {{ count } Notes}}"
@@ -983,8 +1013,8 @@
 	"attachment-info-accessed": {
 		"string": "Accessed"
 	},
-	"attachment-info-pages": {
-		"string": "Pages"
+	"attachment-info-page-count": {
+		"string": "Page Count"
 	},
 	"attachment-info-modified": {
 		"string": "Modified"
@@ -1508,6 +1538,18 @@
 	"attachment-storage-type-webLink": {
 		"string": "Web Link"
 	},
+	"attachment-open-from-link-title": {
+		"string": "Open File"
+	},
+	"attachment-open-from-link-confirm": {
+		"string": "“{ filename }” will open in another application. Only open files from people you trust."
+	},
+	"attachment-open-from-link-button": {
+		"string": "Open"
+	},
+	"attachment-open-executable": {
+		"string": "“{ filename }” can’t be opened from { app-name } because it’s an application or script."
+	},
 	"post-upgrade-message": {
 		"string": "You’ve been upgraded to <span data-l10n-name=\"post-upgrade-appver\">{ app-name } { version }</span>! Learn about <a data-l10n-name=\"new-features-link\">what’s new</a>."
 	},
@@ -1531,6 +1573,21 @@
 	},
 	"mac-word-plugin-install-wrong-folder-selected": {
 		"string": "The suggested folder must be selected. Please try again without choosing a different folder."
+	},
+	"mac-word-plugin-install-folder-missing": {
+		"string": "{source, select, settings {Word hasn’t finished setting up its startup folder. Open Word once, and then try again.} other {Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { app-name } settings.}}"
+	},
+	"integration-upgrade-template-title": {
+		"string": "Plugin Update Available"
+	},
+	"integration-upgrade-template-faster": {
+		"string": "An update to the { app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating."
+	},
+	"integration-upgrade-template-outdated": {
+		"string": "The { app-name } plugin for { client } is outdated."
+	},
+	"integration-upgrade-template-update-button": {
+		"string": "Update Plugin"
 	},
 	"file-renaming-banner-message": {
 		"string": "{ app-name } now automatically keeps attachment filenames in sync as you make changes to items."
@@ -1574,11 +1631,29 @@
 	"plugins-blocked-plugin.message": {
 		"string": "This plugin has been disabled by { app-name }."
 	},
+	"plugins-blocked-plugin-reason.message": {
+		"string": "This plugin has been disabled by { app-name }: { reason }"
+	},
 	"data-dir-unsupported-storage": {
 		"string": "This can happen if the { app-name } data directory is in a cloud storage folder (OneDrive, Dropbox, etc.) or on a network share."
 	},
+	"data-dir-not-writable": {
+		"string": "{ app-name } can’t write to { path }."
+	},
+	"data-dir-use-default-location": {
+		"string": "You may be able to fix this by using the default location in your home folder instead. If your { app-name } data is in the current location, move it to the recommended location before selecting “{ button }”."
+	},
 	"data-dir-check-parent-write-access": {
 		"string": "Make sure you have write access to { path } and that security software isn’t preventing { app-name } from writing to the disk."
+	},
+	"data-dir-in-installation-dir-selected": {
+		"string": "The data directory cannot be inside the { app-name } installation folder."
+	},
+	"data-dir-in-installation-dir-existing": {
+		"string": "Your { app-name } data directory is inside the { app-name } installation folder, where it could be lost when { app-name } is updated or uninstalled."
+	},
+	"startup-error-incomplete-update": {
+		"string": "A { app-name } update wasn’t installed completely. Download and reinstall { app-name } from { domain }."
 	},
 	"login-manager-reset": {
 		"string": "{ app-name } was unable to read your saved login information, so it has been reset. Please log in again in the { preferences-pane-account } pane of the { app-name } settings."
@@ -1739,6 +1814,21 @@
 	"undo-action-merge-items": {
 		"string": "{count, plural, one {Merge Item} other {Merge { count } Items}}"
 	},
+	"undo-action-add-annotation": {
+		"string": "{count, plural, =1 {Add Annotation} one {Add { count } Annotation} other {Add { count } Annotations}}"
+	},
+	"undo-action-edit-annotation": {
+		"string": "{count, plural, =1 {Edit Annotation} one {Edit { count } Annotation} other {Edit { count } Annotations}}"
+	},
+	"undo-action-delete-annotation": {
+		"string": "{count, plural, =1 {Delete Annotation} one {Delete { count } Annotation} other {Delete { count } Annotations}}"
+	},
+	"undo-action-convert-annotation": {
+		"string": "{count, plural, =1 {Convert Annotation} one {Convert { count } Annotation} other {Convert { count } Annotations}}"
+	},
+	"undo-action-merge-annotations": {
+		"string": "{count, plural, one {Merge { count } Annotation} other {Merge { count } Annotations}}"
+	},
 	"menu-edit-undo-action": {
 		"string": "Undo { action }"
 	},
@@ -1793,8 +1883,14 @@
 	"preferences-reader-auto-disable-tool.label": {
 		"string": "Turn off note, text, and image annotation tools after each use"
 	},
-	"preferences-reader-ebook-font": {
-		"string": "Ebook font:"
+	"preferences-ebooks-reading-mode-title": {
+		"string": "Ebooks and Reading Mode"
+	},
+	"preferences-ebooks-reading-mode-note": {
+		"string": "Additional appearance options can be set for each document within the reader."
+	},
+	"preferences-ebooks-reading-mode-font": {
+		"string": "Font:"
 	},
 	"preferences-reader-ebook-hyphenate.label": {
 		"string": "Enable automatic hyphenation"
@@ -1813,9 +1909,6 @@
 	},
 	"preferences-read-aloud-highlight-granularity-word.label": {
 		"string": "word"
-	},
-	"preferences-note-title": {
-		"string": "Notes"
 	},
 	"preferences-note-open-in-new-window.label": {
 		"string": "Open notes in new windows instead of tabs"
@@ -1843,6 +1936,18 @@
 	},
 	"preferences-item-pane-header-missing-style": {
 		"string": "Missing style: <{ shortName }>"
+	},
+	"preferences-tabs-and-windows-title": {
+		"string": "Tabs and Windows"
+	},
+	"preferences-new-library-tab-target": {
+		"string": "Open new library tabs to"
+	},
+	"preferences-new-library-tab-target-last.label": {
+		"string": "last opened collection"
+	},
+	"preferences-show-reader-tabs-as": {
+		"string": "Show reader tabs as"
 	},
 	"preferences-locate-library-lookup-intro": {
 		"string": "Library Lookup can find a resource online using your library’s OpenURL resolver."
@@ -2531,6 +2636,18 @@
 	"reader-read-aloud-quota-exceeded-message": {
 		"string": "<add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> or continue reading with {tier, select, standard {Standard voices} local {local voices}}."
 	},
+	"reader-read-aloud-premium-available": {
+		"string": "Premium voice time is available again"
+	},
+	"reader-read-aloud-premium-resumed": {
+		"string": "Premium voice time is available again — you’ve been switched back automatically"
+	},
+	"reader-read-aloud-premium-switch-back": {
+		"string": "Switch Back"
+	},
+	"reader-read-aloud-premium-dismiss": {
+		"string": "Dismiss"
+	},
 	"reader-read-aloud-error-unknown": {
 		"string": "An unknown error occurred."
 	},
@@ -2713,6 +2830,9 @@
 	},
 	"integration-citationDialog-preview-error": {
 		"string": "Preview unavailable"
+	},
+	"integration-citationDialog-preview-loading": {
+		"string": "Loading preview…"
 	},
 	"integration-citationDialog-btn-displayPreview.title": {
 		"string": "Display citation preview"
@@ -2983,9 +3103,6 @@
 	},
 	"note-editor-find-and-replace": {
 		"string": "Find and Replace"
-	},
-	"note-editor-edit-in-window": {
-		"string": "Edit in a Separate Window"
 	},
 	"note-editor-apply-annotation-colors": {
 		"string": "Show Annotation Colors"
