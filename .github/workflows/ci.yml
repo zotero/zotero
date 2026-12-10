@@ -149,6 +149,7 @@ jobs:
         if: matrix.shard == 'smb'
         timeout-minutes: 10
         run: |
+          sudo apt-get update
           sudo apt install -y --no-install-recommends samba cifs-utils
           sudo mkdir -p /srv/zotero-smb /mnt/zotero-smb
           sudo chown $(whoami) /srv/zotero-smb
@@ -166,6 +167,7 @@ jobs:
         if: matrix.shard == 'nfs'
         timeout-minutes: 10
         run: |
+          sudo apt-get update
           sudo apt install -y --no-install-recommends nfs-kernel-server
           sudo mkdir -p /srv/zotero-nfs /mnt/zotero-nfs
           sudo chown $(whoami) /srv/zotero-nfs
