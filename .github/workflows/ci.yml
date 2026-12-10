@@ -292,9 +292,11 @@ jobs:
         with:
           node-version: 24
 
-      # Git Bash has unzip but not zip, which fetch_xulrunner needs to repack omni.ja
-      - name: Install zip
-        run: choco install zip --no-progress -y
+      # fetch_xulrunner needs zip to repack omni.ja, and the build runs unzip from cmd.exe
+      # (via Node's exec()) to extract the prebuilt reader, note-editor, and document-worker
+      # builds, so both have to be on the Windows PATH
+      - name: Install zip and unzip
+        run: choco install zip unzip --no-progress -y
 
       - name: Cache xulrunner
         id: xulrunner-cache
