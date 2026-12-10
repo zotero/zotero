@@ -1,17 +1,17 @@
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 # Version of Gecko to build with
-GECKO_VERSION_MAC="153.8.0esr"
-GECKO_VERSION_LINUX="153.8.0esr"
-GECKO_VERSION_WIN="153.8.0esr"
+GECKO_VERSION_MAC="153.9.0esr"
+GECKO_VERSION_LINUX="153.9.0esr"
+GECKO_VERSION_WIN="153.9.0esr"
 RUST_VERSION=1.94.0
 
 # URL prefix for custom builds of Firefox components
 custom_components_url="https://download.zotero.org/dev/firefox-components/"
-custom_components_hash_mac="20692a6e98799f9e8d83fd253dcd2713d589f92a0a84cb5e166fa8dd7f718b16"
-custom_components_hash_win_x64="7cdf585c2a3a44e86465f237d7f1b14557e92b46a5b1f9ab7708d0602453af13"
-custom_components_hash_win_arm64="fe01c0c16022aa4447a16b76735ef475cf01d1ba674a025fccfbda2535bab300"
-custom_components_hash_win32="95bae1b8ee416669611be380e8de7565c00df695fab23445961ce44d21ab91a4"
+custom_components_hash_mac="3e612e52c46434c479dc73b1eac767892bd9dcf28e60b4f5048d9f99041aa98b"
+custom_components_hash_win_x64="c9d37f3896b73f3366d0e2cfe46fbe94ca6692a40e8d02718f399c3183e35957"
+custom_components_hash_win_arm64="760140b0325229533340aa6c655b22e5835a6798cc780ee0cf02379dd2a11840"
+custom_components_hash_win32="044fd013018ebf2ebff07f7d797cfe4f667b0a1f45ab6ddfe0134a4c6c0018ea"
 
 APP_NAME="Zotero"
 APP_ID="zotero\@zotero.org"
