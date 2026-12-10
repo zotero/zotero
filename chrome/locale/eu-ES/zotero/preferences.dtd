@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Automatikoki ezabatu zaborran daudek elementuak ">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "egun atzera">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Erakutxi fitxak honela:">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Sortzailea - Urtea - Izenburua">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Izenburua - Sortzailea - Urtea">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Fitxategiaren izena">

@@ -34,7 +34,7 @@ general-print = Štampaj
 general-remove = Ukloni
 general-add = Dodaj
 general-remind-me-later = Podseti me kasnije
-general-dont-ask-again = Ne pitaj me ponovo
+general-dont-ask-again = Ne pitaj ponovo
 general-choose-file = Izaberi datoteku…
 general-open-settings = Otvori podešavanja
 general-settings = Podešavanja…
@@ -42,62 +42,65 @@ general-help = Pomoć
 general-tag = Oznaka
 general-got-it = Razumem
 general-done = Gotovo
-general-view-troubleshooting-instructions = Pogledaj uputstva za rešavanje problema
+general-view-troubleshooting-instructions = Prikaži uputstva za rešavanje problema
 general-go-back = Idi nazad
 general-accept = Prihvati
 general-cancel = Otkaži
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Prikaži u biblioteci
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = Ponovo pokreni { -app-name }
-general-restartInTroubleshootingMode = Pokreni u režimu za traženje problema
+general-restartInTroubleshootingMode = Ponovo pokreni u režimu za rešavanje problema
 general-save = Sačuvaj
 general-clear = Očisti
 clear-button =
     .label = { general-clear }
-general-update = Ažuriranje
+general-update = Ažuriraj
 general-reset-to-default = Vrati na podrazumevano
 general-back = Nazad
-general-edit = Uređivanje
+general-edit = Uredi
 general-cut = Iseci
 general-copy = Kopiraj
-general-paste = Ubaci
-general-find = Nađi
+general-paste = Nalepi
+general-find = Pronađi
 general-delete = Obriši
+general-hide = Sakrij
 general-insert = Umetni
 general-and = i
-general-et-al = i sar.
+general-et-al = i dr.
 general-previous = Prethodno
 general-next = Sledeće
 general-learn-more = Saznajte više
-general-more-information = Više podataka
+general-more-information = Više informacija
 general-warning = Upozorenje
 general-type-to-continue = Ukucajte „{ $text }” da biste nastavili.
 general-continue = Nastavi
 general-allow = Dozvoli
 general-always-allow = Uvek dozvoli
 general-deny = Odbij
-general-red = Crveno
-general-orange = Narandžasto
-general-yellow = Žuto
-general-green = Zeleno
-general-teal = Svetlo plavo
-general-blue = Plavo
-general-purple = Purpurno
-general-magenta = Magentno
-general-violet = Ljubičasto
-general-maroon = Smeđe
-general-gray = Sivo
-general-black = Crno
-general-loading = Učitavam…
+general-red = Crvena
+general-orange = Narandžasta
+general-yellow = Žuta
+general-green = Zelena
+general-teal = Tirkizna
+general-blue = Plava
+general-purple = Purpurna
+general-magenta = Magenta
+general-violet = Ljubičasta
+general-maroon = Kestenjasta
+general-gray = Siva
+general-black = Crna
+general-loading = Učitavanje…
 db-checking-integrity = Provera integriteta baze podataka…
 db-repairing = Popravka baze podataka…
-citation-style-label = Stil citata:
+citation-style-label = Stil citiranja:
 language-label = Jezik:
 menu-custom-group-submenu =
     .label = Više opcija…
 menu-file-show-in-finder =
-    .label = Prikaži u pretrazi
+    .label = Prikaži u programu Fajnder
 menu-file-show-file =
     .label = Prikaži datoteku
 menu-file-show-files =
@@ -109,7 +112,7 @@ menu-density =
 add-attachment = Dodaj prilog
 new-note = Nova beleška
 menu-add-by-identifier =
-    .label = Dodaj na osnovu identifikatora…
+    .label = Dodaj po identifikatoru…
 menu-add-attachment =
     .label = { add-attachment }
 menu-add-standalone-file-attachment =
@@ -117,23 +120,23 @@ menu-add-standalone-file-attachment =
 menu-add-standalone-linked-file-attachment =
     .label = Dodaj vezu do datoteke…
 menu-add-child-file-attachment =
-    .label = Dodaj datoteku…
+    .label = Priloži datoteku…
 menu-add-child-linked-file-attachment =
     .label = Priloži vezu do datoteke…
 menu-add-child-linked-url-attachment =
-    .label = Priloži vezu na vebu…
+    .label = Priloži veb-vezu…
 menu-new-note =
     .label = { new-note }
 menu-new-standalone-note =
     .label = Nova samostalna beleška
 menu-new-item-note =
-    .label = Beleška o novoj stavki
+    .label = Nova beleška uz stavku
 menu-restoreToLibrary =
     .label = Vrati u biblioteku
 menu-deletePermanently =
-    .label = Trajno izbriši…
+    .label = Obriši trajno…
 menu-tools-plugins =
-    .label = Priključci
+    .label = Dodaci
 menu-view-columns-move-left =
     .label = Pomeri kolonu levo
 menu-view-columns-move-right =
@@ -141,11 +144,15 @@ menu-view-columns-move-right =
 menu-view-hide-context-annotation-rows =
     .label = Sakrij napomene koje ne odgovaraju filteru
 menu-view-note-font-size =
-    .label = Veličina fonta za beleške
+    .label = Veličina fonta beleške
 menu-view-note-tab-font-size =
-    .label = Veličina fonta kartice beleške
+    .label = Veličina fonta beleške u kartici
 menu-show-tabs-menu =
     .label = Prikaži meni kartica
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -158,8 +165,8 @@ main-window-command =
 main-window-key =
     .key = L
 zotero-toolbar-tabs-menu =
-    .tooltiptext = Izlistaj sve kartice
-filter-collections = Filter zbirki
+    .tooltiptext = Prikaži sve kartice
+filter-collections = Filtriraj zbirke
 zotero-collections-search =
     .placeholder = { filter-collections }
 zotero-collections-search-btn =
@@ -182,7 +189,7 @@ item-menu-remove-from-recently-read =
 collections-menu-clear-all-last-read =
     .label = Obriši sve datume poslednjeg čitanja…
 recently-read-clear-all-confirm = Svi datumi poslednjeg čitanja u ovoj biblioteci biće obrisani.
-items-list-load-error-plugin = Error loading items list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
+items-list-load-error-plugin = Greška pri učitavanju liste stavki. Isključivanje dodatka „{ $plugin }” i ponovno pokretanje programa { -app-name } mogu rešiti ovaj problem.
 items-section-collections-selected =
     { $count ->
         [one] Izabrana je { $count } zbirka
@@ -221,6 +228,14 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = Preimenuj
 edit-saved-search = Uredi sačuvanu pretragu
@@ -233,7 +248,7 @@ collections-menu-move-collection =
 collections-menu-copy-collection =
     .label = Kopiraj u
 collections-menu-export =
-    .label = Izvoz…
+    .label = Izvezi…
 collections-menu-generate-report =
     .label = Napravi izveštaj…
 collections-menu-create-bibliography =
@@ -261,6 +276,8 @@ collections-menu-delete-search =
             [few] Obriši pretrage…
            *[other] Obriši pretrage…
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
         [one] Obriši zbirku
@@ -304,11 +321,11 @@ collections-delete-search-message =
        *[other] Da li ste sigurni da želite da obrišete { $count } pretraga?
     }
 item-creator-moveDown =
-    .label = Premesti dole
+    .label = Pomeri nadole
 item-creator-moveToTop =
-    .label = Premesti na vrh
+    .label = Pomeri na vrh
 item-creator-moveUp =
-    .label = Premesti gore
+    .label = Pomeri nagore
 item-menu-viewAttachment =
     .label =
         Otvori { $numAttachments ->
@@ -346,87 +363,99 @@ item-menu-add-file =
 item-menu-add-linked-file =
     .label = Povezana datoteka
 item-menu-add-url =
-    .label = Veza na vebu
+    .label = Veb-veza
 item-menu-change-parent-item =
-    .label = Promeni roditeljsku stavku…
+    .label = Promeni nadređenu stavku…
 item-menu-relate-items =
     .label = Poveži stavke
-view-online = Pogledaj na mreži
+item-menu-unrelate-items =
+    .label = Ukloni veze između stavki
+view-online = Prikaži na mreži
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
-file-renaming-file-renamed-to = Datoteka je preimenovana u { $filename }
-file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
+locate-view-on-service =
+    .label = View on { $service }
+file-renaming-file-renamed-to = Datoteka preimenovana u { $filename }
+file-access-error-fs-corrupted = { -os-name } je prijavio da su datoteka ili disk oštećeni. Pokrenite proveru diska na kojem se datoteka nalazi.
 itembox-button-options =
     .tooltiptext = Otvori kontekstni meni
 itembox-button-merge =
     .aria-label = Izaberi verziju polja { $field }
-create-parent-intro = Unesite DOI, ISBN, PMIB, arHib IB ili ADS Bibkod za identifikaciju ove datoteke:
+create-parent-intro = Unesite DOI, ISBN, PMID, arXiv ID ili ADS bibliografski kod da biste identifikovali ovu datoteku:
 reader-use-dark-mode-for-content =
-    .label = Tamni režim za sadržaj
+    .label = Koristi tamni režim za sadržaj
 update-updates-found-intro-minor = Dostupno je ažuriranje za { -app-name }:
-update-updates-found-desc = Preporučujemo da primenite ovo ažuriranje što pre.
+update-updates-found-desc = Preporučuje se da primenite ovo ažuriranje što je pre moguće.
 import-window =
-    .title = Uvezi
+    .title = Uvoz
 import-where-from = Odakle želite da uvezete?
 import-online-intro-title = Uvod
 import-source-file =
-    .label = Iz datoteke (BibTeKs, RIS, Zoterov RDF…)
+    .label = Datoteka (BibTeX, RIS, Zotero RDF itd.)
 import-source-folder =
-    .label = Fascikla sa PDF ili drugim datotekama
+    .label = Fascikla sa PDF i drugim datotekama
 import-source-online =
-    .label = { $targetApp } uvoz sa mreže
+    .label = { $targetApp } onlajn uvoz
 import-options = Opcije
-import-importing = Uvozim…
+import-importing = Uvoz…
 import-create-collection =
-    .label = Postavi uvezene zbirke i stavke u novu zbirku
+    .label = Smesti uvezene zbirke i stavke u novu zbirku
 import-recreate-structure =
-    .label = Ponovo napravi strukturu u vidu zbirki
+    .label = Ponovo napravi strukturu fascikli kao zbirke
 import-fileTypes-header = Vrste datoteka za uvoz:
 import-fileTypes-pdf =
     .label = PDF-ovi
 import-fileTypes-other =
-    .placeholder = Otvori datoteke na osnovu šablona razdvojenog zarezima (npr. *.jpg,*.png)
+    .placeholder = Ostale datoteke po obrascu, odvojene zarezima (npr. *.jpg,*.png)
 import-file-handling = Rad sa datotekama
 import-file-handling-store =
-    .label = Kopiraj datoteke u { -app-name } fasciklu sa skladištem
+    .label = Kopiraj datoteke u fasciklu za skladištenje programa { -app-name }
 import-file-handling-link =
-    .label = Poveži sa datotekama na originalnoj lokaciji
-import-fileHandling-description = Ne mogu da uskladim povezane datoteke u programu { -app-name }.
+    .label = Poveži sa datotekama na prvobitnoj lokaciji
+import-fileHandling-description = { -app-name } ne može da sinhronizuje povezane datoteke.
 import-online-new =
     .label = Preuzmi samo nove stavke; ne ažuriraj prethodno uvezene stavke
 import-mendeley-username = Korisničko ime
 import-mendeley-password = Lozinka
 general-error = Greška
-file-interface-import-error = Greška pri uvozu izabrane datoteke. Proverite da li je datoteka ispravna i pokušajte ponovo.
-file-interface-import-complete = Uvoz je završen
+file-interface-import-error = Došlo je do greške pri uvozu izabrane datoteke. Proverite da li je datoteka ispravna i pokušajte ponovo.
+file-interface-import-complete = Uvoz završen
 file-interface-items-were-imported =
     { $numItems ->
-        [0] Nisu uvezene stavke
-        [one] Stavka je uvezena
-       *[other] Uvezenih stavki: { $numItems }
+        [0] Nijedna stavka nije uvezena
+        [one] Jedna stavka je uvezena
+        [few] { $numItems } stavke su uvezene
+       *[other] { $numItems } stavki je uvezeno
     }
 file-interface-items-were-relinked =
     { $numRelinked ->
-        [0] Stavke nisu ponovo povezane
-        [one] Stavka je ponovo povezana
-       *[other] Ponovo povezanih stavki: { $numRelinked }
+        [0] Nijedna stavka nije ponovo povezana
+        [one] Jedna stavka je ponovo povezana
+        [few] { $numRelinked } stavke su ponovo povezane
+       *[other] { $numRelinked } stavki je ponovo povezano
     }
-import-mendeley-cannot-decrypt = The selected Mendeley database could not be decrypted. This can happen if the database file has been renamed. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-unsupported = The selected file does not appear to be a Mendeley database. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-db-in-use = The selected Mendeley database is in use. Please quit Mendeley Desktop and try again.
-file-interface-import-error-translator = Greška prilikom uvoza izabrane datoteke preko „{ $translator }“. Proverite da li je datoteka ispravna i pokušajte ponovo.
-import-online-intro = U sledećem koraku ćemo vas pozvati da se prijavite na { $targetAppOnline } i date dozvole za pristup programu { -app-name }. Ovo je nophodno da uvezete vašu { $targetApp } biblioteku u { -app-name }.
-import-online-intro2 = { -app-name } nikada neće videti ili čuvati vašu { $targetApp } lozinku.
-import-online-form-intro = Unesite vaše podatke za prijavu na { $targetAppOnline }. Ovo je neophodno da uvezete { $targetApp } biblioteku u { -app-name }.
-import-online-wrong-credentials = Nije uspela prijava na { $targetApp }. Unesite podatke za prijavu i pokušajte ponovo.
-import-online-blocked-by-plugin = Ne možete da nastavite uvoz dok je pokrenut priključak { $plugin }. Isključite ovaj priključak i pokušajte ponovo.
+import-mendeley-cannot-decrypt = Izabrana Mendeley baza podataka nije mogla da se dešifruje. To se može desiti ako je datoteka baze podataka preimenovana. Za više informacija pogledajte <a data-l10n-name="mendeley-import-kb">Kako da uvezem Mendeley biblioteku u Zotero?</a>
+import-mendeley-unsupported = Izgleda da izabrana datoteka nije Mendeley baza podataka. Za više informacija pogledajte <a data-l10n-name="mendeley-import-kb">Kako da uvezem Mendeley biblioteku u Zotero?</a>
+import-mendeley-db-in-use = Izabrana Mendeley baza podataka je u upotrebi. Zatvorite Mendeley Desktop i pokušajte ponovo.
+file-interface-import-error-translator = Došlo je do greške prilikom uvoza izabrane datoteke pomoću „{ $translator }”. Molimo vas da proverite da li je datoteka ispravna i pokušajte ponovo.
+import-online-intro = U sledećem koraku biće vam zatraženo da se prijavite na { $targetAppOnline } i odobrite { -app-name } pristup. Ovo je neophodno za uvoz vaše { $targetApp } biblioteke u { -app-name }.
+import-online-intro2 = { -app-name } nikada neće videti niti sačuvati vašu { $targetApp } lozinku.
+import-online-form-intro = Molimo vas da unesete svoje podatke za prijavu na { $targetAppOnline }. Ovo je neophodno za uvoz vaše { $targetApp } biblioteke u { -app-name }.
+import-online-wrong-credentials = Prijavljivanje na { $targetApp } nije uspelo. Ponovo unesite podatke za prijavu i pokušajte ponovo.
+import-online-blocked-by-plugin = Uvoz ne može da se nastavi dok je instaliran { $plugin }. Molimo vas da onemogućite ovaj dodatak i pokušate ponovo.
 import-online-relink-only =
-    .label = Ponovo poveži citate iz Mendeljejeva
+    .label = Ponovo poveži citate iz programa Mendeley Desktop
 import-online-relink-kb = { general-more-information }
-import-online-connection-error = { -app-name } ne može da se poveže na { $targetApp }. Proverite vezu sa internetom i pokušajte ponovo.
-tab-title-multiple-collections = Više
+import-online-connection-error = { -app-name } ne može da se poveže sa { $targetApp }. Molimo vas da proverite internet vezu i pokušate ponovo.
+tab-title-multiple-collections = Više zbirki
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -438,159 +467,159 @@ items-column-added-by = Dodao/la
 items-column-modified-by = Izmenio/la
 items-column-last-read = Poslednji put čitano
 report-error =
-    .label = Greška u izveštaju…
+    .label = Prijavi grešku…
 rtfScan-wizard =
-    .title = RTF skener
-rtfScan-introPage-description = { -app-name } može automatski da izvuče, ponovo formatira citate i ubaci bibliografiju u RTF datoteke. Trenutno podržava citate u varijantama sledećih formata:
-rtfScan-introPage-description2 = Za počatak otvorite RTF datoteku i izaberite izlaznu datoteku:
+    .title = RTF skeniranje
+rtfScan-introPage-description = { -app-name } može automatski da izdvoji i preoblikuje citate i ubaci bibliografiju u RTF datoteke. Trenutno podržava citate u varijacijama sledećih formata:
+rtfScan-introPage-description2 = Za početak, izaberite ulaznu RTF datoteku i izlaznu datoteku ispod:
 rtfScan-input-file = Ulazna datoteka:
 rtfScan-output-file = Izlazna datoteka:
-rtfScan-no-file-selected = Nije izabrana datoteka
+rtfScan-no-file-selected = Nijedna datoteka nije izabrana
 rtfScan-choose-input-file =
     .label = { general-choose-file }
-    .aria-label = Izaberite ulaznu datoteku
+    .aria-label = Izaberi ulaznu datoteku
 rtfScan-choose-output-file =
     .label = { general-choose-file }
-    .aria-label = Izaberite izlaznu datoteku
+    .aria-label = Izaberi izlaznu datoteku
 rtfScan-intro-page = Uvod
-rtfScan-scan-page = Tražim citate
-rtfScan-scanPage-description = { -app-name } pretražuje vaš dokument u potrazi za citatima. Budite strpljivi.
-rtfScan-citations-page = Verifikuj citirane stavke
-rtfScan-citations-page-description = Pregledajte spisak prepoznatih citata kako bi proverili da li je { -app-name } pravilno izabrao odgovarajuće stavke. Ukoliko postoje citati koji nisu povezani ili su čudni, morate ih srediti pre nego što nastavite dalje.
-rtfScan-style-page = Formatiram dokument
-rtfScan-format-page = Formatiram citate
-rtfScan-format-page-description = { -app-name } obrađuje i formatira vašu RTF datoteku. Budite strpljivi.
+rtfScan-scan-page = Skeniranje citata
+rtfScan-scanPage-description = { -app-name } skenira vaš dokument u potrazi za citatima. Molimo vas za strpljenje.
+rtfScan-citations-page = Proveri citirane stavke
+rtfScan-citations-page-description = Pregledajte spisak prepoznatih citata ispod da biste proverili da li je { -app-name } ispravno izabrao odgovarajuće stavke. Svaki citat koji nije povezan sa stavkom ili može da se odnosi na više stavki morate razjasniti pre sledećeg koraka.
+rtfScan-style-page = Formatiranje dokumenta
+rtfScan-format-page = Formatiranje citata
+rtfScan-format-page-description = { -app-name } obrađuje i formatira vašu RTF datoteku. Molimo vas za strpljenje.
 rtfScan-complete-page = RTF skeniranje je završeno
-rtfScan-complete-page-description = Vaš dokument je skeniran i obrađen. Proverite da li je ispravno formatiran.
+rtfScan-complete-page-description = Vaš dokument je sada skeniran i obrađen. Molimo vas da proverite da li je ispravno formatiran.
 rtfScan-action-find-match =
-    .title = Izaberi stavke koje se podudaraju
+    .title = Izaberi odgovarajuću stavku
 rtfScan-action-accept-match =
     .title = Prihvati ovo podudaranje
-runJS-title = Pokreni JavaSkript
+runJS-title = Pokreni JavaScript
 runJS-editor-label = Kod:
 runJS-run = Pokreni
 runJS-help = { general-help }
 runJS-completed = uspešno završeno
 runJS-result =
     { $type ->
-        [async] Vraćena vrednost:
+        [async] Povratna vrednost:
        *[other] Rezultat:
     }
 runJS-run-async = Pokreni kao asinhronu funkciju
 bibliography-window =
-    .title = { -app-name } - pravljenje citata/bibliografije
+    .title = { -app-name } - Napravi citat/bibliografiju
 bibliography-style-label = { citation-style-label }
 bibliography-locale-label = { language-label }
 bibliography-displayAs-label = Prikaži citate kao:
 bibliography-advancedOptions-label = Napredne opcije
-bibliography-outputMode-label = Izvezi kao:
+bibliography-outputMode-label = Režim izlaza:
 bibliography-outputMode-citations =
     .label =
         { $type ->
-            [citation] Citate
+            [citation] Citati
             [note] Beleške
-           *[other] Citate
+           *[other] Citati
         }
 bibliography-outputMode-bibliography =
-    .label = Bibliografiju
-bibliography-outputMethod-label = Način izvoza:
+    .label = Bibliografija
+bibliography-outputMethod-label = Način izlaza:
 bibliography-outputMethod-saveAsRTF =
-    .label = Snimi kao RTF
+    .label = Sačuvaj kao RTF
 bibliography-outputMethod-saveAsHTML =
-    .label = Snimi kao HTML
+    .label = Sačuvaj kao HTML
 bibliography-outputMethod-copyToClipboard =
-    .label = Kopiraj u ostavu
+    .label = Kopiraj u privremenu memoriju
 bibliography-outputMethod-print =
     .label = Štampaj
-bibliography-manageStyles-label = Uredi stilove…
+bibliography-manageStyles-label = Upravljaj stilovima…
 styleEditor-locatorType =
-    .aria-label = Vrsta lokatora
+    .aria-label = Tip lokatora
 styleEditor-locatorInput = Unos lokatora
 styleEditor-citationStyle = { citation-style-label }
 styleEditor-locale = { language-label }
 styleEditor-editor =
-    .aria-label = Uređivač stilova
+    .aria-label = Uređivač stila
 styleEditor-preview =
     .aria-label = Pregled
 stylePreview-generating = Generisanje pregleda…
-publications-intro-page = Moji radovi
-publications-intro = Stavke koje ste dodali u Moji radovi će biti prikazane na vašoj stranici u okviru sajta zotero.org. Ukoliko želite da dodate i priloge, oni će biti javno dostupni pod licencom koji izaberete. Dodajte samo radove koje ste sami napravili i datoteke za koje posedujete odgovarajuće pravne dozvole za deljenje.
+publications-intro-page = Moje publikacije
+publications-intro = Stavke koje dodate u Moje publikacije biće prikazane na vašoj profilnoj stranici na zotero.org. Ako izaberete da uključite priložene datoteke, one će biti javno dostupne pod licencom koju navedete. Dodajte samo radove koje ste sami kreirali i uključite datoteke samo ako imate prava da ih distribuirate i želite to da uradite.
 publications-include-checkbox-files =
     .label = Uključi datoteke
 publications-include-checkbox-notes =
     .label = Uključi beleške
-publications-include-adjust-at-any-time = Možete podesiti šta se ovde prikazuje ako odete u zbirku Moji radovi.
+publications-include-adjust-at-any-time = U svakom trenutku možete podesiti šta će se prikazivati iz zbirke Moje publikacije.
 publications-intro-authorship =
-    .label = Ja sam autor ovog rada.
+    .label = Ja sam kreirao ovaj rad.
 publications-intro-authorship-files =
-    .label = Ja sam napravio ovaj rad i imam prava da delim priključene datoteke.
-publications-sharing-page = Izaberite kako ćete deliti vaš rad sa drugima
+    .label = Ja sam kreirao ovaj rad i imam prava da distribuiram uključene datoteke.
+publications-sharing-page = Izaberite kako se vaš rad može deliti
 publications-sharing-keep-rights-field =
-    .label = Zadrži polje sa autorskim pravima
+    .label = Zadrži postojeće polje Prava
 publications-sharing-keep-rights-field-where-available =
-    .label = Zadrži postojeće polje sa autorskim pravima, ukoliko je dostupno
-publications-sharing-text = Možete zadržati sva prava nad svojim radom, podeliti ga pod slobodnom licencom ili ga podeliti preko javnog domena. U svim slučajevima će rad biti javno dostupan na stranici zotero.org.
-publications-sharing-prompt = Da li želite da podelite svoj rad sa ostalima?
+    .label = Zadrži postojeće polje Prava gde je dostupno
+publications-sharing-text = Možete zadržati sva prava na svoj rad, objaviti ga pod licencom Creative Commons ili ga ustupiti javnom domenu. U svakom slučaju, rad će biti javno dostupan preko zotero.org.
+publications-sharing-prompt = Da li želite da dozvolite drugima da dele vaš rad?
 publications-sharing-reserved =
-    .label = Ne, samo objavi moje podatke na zotero.org.
+    .label = Ne, samo objavi moj rad na zotero.org
 publications-sharing-cc =
-    .label = Da, pod licencom Zajedničko kreativno dobro
+    .label = Da, pod licencom Creative Commons
 publications-sharing-cc0 =
-    .label = Da, postavi moj rad u javni domen
-publications-license-page = Izaberite licencu Zajedničko kreativno dobro
-publications-choose-license-text = Zajedničko kreativno dobro dozvoljava drugima da kopiraju i dalje dele vaš rad dok god je vaša zasluga jasno istaknuta, uz davanje veze do licence i navođenje ako je došlo do nekih promena. Dodatni uslovi mogu biti postavljeni ovde.
-publications-choose-license-adaptations-prompt = Da li dozvoljavate deljenje izmena vašeg rada?
+    .label = Da, i stavi moj rad u javni domen
+publications-license-page = Izaberite licencu Creative Commons
+publications-choose-license-text = Licenca Creative Commons dozvoljava drugima da kopiraju i dalje dele vaš rad pod uslovom da navedu autora, obezbede vezu do licence i naznače da li su unete izmene. Dodatne uslove možete odrediti u nastavku.
+publications-choose-license-adaptations-prompt = Dozvoliti deljenje adaptacija vašeg rada?
 publications-choose-license-yes =
     .label = Da
-    .accesskey = Y
+    .accesskey = D
 publications-choose-license-no =
     .label = Ne
     .accesskey = N
 publications-choose-license-sharealike =
-    .label = Da, dok god ga i drugi dele pod istim uslovima
-    .accesskey = S
-publications-choose-license-commercial-prompt = Da li dozvoljavate upotrebu vašeg rada u komercijalne svrhe?
+    .label = Da, pod uslovom da drugi dele pod istim uslovima
+    .accesskey = U
+publications-choose-license-commercial-prompt = Dozvoliti komercijalnu upotrebu vašeg rada?
 publications-buttons-add-to-my-publications =
-    .label = Dodaj u Moji radovi
+    .label = Dodaj u Moje publikacije
 publications-buttons-next-sharing =
-    .label = Sledeće: deljenje
+    .label = Sledeće: Deljenje
 publications-buttons-next-choose-license =
     .label = Izaberite licencu
-licenses-cc-0 = CC0 1.0, posvećenost univerzalnom javnom domenu
-licenses-cc-by = Zajedničko kreativno dobro, autorstvo, 4.0, internacionalna licenca
-licenses-cc-by-nd = Zajedničko kreativno dobro, autorstvo-bez izmena, 4.0, internacionalna licenca
-licenses-cc-by-sa = Zajedničko kreativno dobro, autorstvo-deljenje pod istim uslovima, 4.0, internacionalna licenca
-licenses-cc-by-nc = Zajedničko kreativno dobro, autorstvo-nekomercijalno, 4.0, internacionalna licenca
-licenses-cc-by-nc-nd = Zajedničko kreativno dobro, autorstvo-nekomercijalno-bez izmena, 4.0, internacionalna licenca
-licenses-cc-by-nc-sa = Zajedničko kreativno dobro, autorstvo-nekomercijalno-deljenje pod istim uslovima, 4.0, internacionalna licenca
-licenses-cc-more-info = Pročitajte Zajedničko kreativno dobro, <a data-l10n-name="license-considerations">Razmatranja za izdavaoce licenci</a> pre nego što postavite rad pod CC licencom. Ukoliko primenite ovu licencu, ne možete opozvati, čak ni ukoliko kasnije izaberete drugačije uslove ili povučete objavljeni rad.
-licenses-cc0-more-info = Pročitajte Zajedničko kreativno dobro, <a data-l10n-name="license-considerations">CC0 pitanja i odgovori</a> pre nego što primenite CC0 na vaš rad. Ne možete opozvati odluku da postavite svoj rad u na javni domen, čak ni ukoliko kasnije izaberete drugačije uslove ili povučete objavljeni rad.
+licenses-cc-0 = Univerzalno ustupanje javnom domenu CC0 1.0
+licenses-cc-by = Međunarodna licenca Creative Commons Autorstvo 4.0
+licenses-cc-by-nd = Međunarodna licenca Creative Commons Autorstvo — Bez prerada 4.0
+licenses-cc-by-sa = Međunarodna licenca Creative Commons Autorstvo — Deliti pod istim uslovima 4.0
+licenses-cc-by-nc = Međunarodna licenca Creative Commons Autorstvo — Nekomercijalno 4.0
+licenses-cc-by-nc-nd = Međunarodna licenca Creative Commons Autorstvo — Nekomercijalno — Bez prerada 4.0
+licenses-cc-by-nc-sa = Međunarodna licenca Creative Commons Autorstvo — Nekomercijalno — Deliti pod istim uslovima 4.0
+licenses-cc-more-info = Obavezno pročitajte <a data-l10n-name="license-considerations">napomene za davaoce licence</a> organizacije Creative Commons pre nego što svoje delo objavite pod licencom CC. Imajte na umu da dodeljenu licencu ne možete opozvati, čak i ako kasnije izaberete drugačije uslove ili prestanete da objavljujete delo.
+licenses-cc0-more-info = Obavezno pročitajte <a data-l10n-name="license-considerations">česta pitanja o CC0</a> organizacije Creative Commons pre nego što primenite CC0 na svoje delo. Imajte na umu da je ustupanje dela javnom domenu neopozivo, čak i ako kasnije izaberete drugačije uslove ili prestanete da objavljujete delo.
 debug-output-logging-restart-in-troubleshooting-mode-checkbox = { general-restartInTroubleshootingMode }
 restart-in-troubleshooting-mode-menuitem =
-    .label = Pokreni u režimu za traženje problema…
-    .accesskey = T
+    .label = Ponovo pokreni u režimu za rešavanje problema…
+    .accesskey = R
 restart-in-troubleshooting-mode-dialog-title = { general-restartInTroubleshootingMode }
-restart-in-troubleshooting-mode-dialog-description = { -app-name } će se ponovo pokrenuti sa isključenim dodacima. Neke mogućnosti možda neće raditi kako treba dok je režim za traženje problema uključen.
+restart-in-troubleshooting-mode-dialog-description = { -app-name } će se ponovo pokrenuti sa svim onemogućenim dodacima. Neke funkcije možda neće raditi ispravno dok je Režim za rešavanje problema omogućen.
 menu-ui-density =
     .label = Gustina
 menu-ui-density-comfortable =
     .label = Udobno
 menu-ui-density-compact =
-    .label = Zbijeno
+    .label = Kompaktno
 pane-item-details = Detalji stavke
-pane-info = Podaci
+pane-info = Informacije
 pane-abstract = Sažetak
 pane-attachments = Prilozi
 pane-notes = Beleške
 pane-note-info = Informacije o belešci
 pane-libraries-collections = Biblioteke i zbirke
 pane-tags = Oznake
-pane-related = Srodno
-pane-attachment-info = Podaci o prilogu
+pane-related = Povezano
+pane-attachment-info = Informacije o prilogu
 pane-attachment-preview = Pregled
 pane-attachment-annotations = Napomene
 pane-header-attachment-associated =
-    .label = Preimenujte povezanu datoteku
+    .label = Preimenuj povezanu datoteku
 item-details-pane =
     .aria-label = { pane-item-details }
 section-info =
@@ -609,9 +638,9 @@ section-attachment-preview =
 section-attachments-annotations =
     .label =
         { $count ->
-            [one] { $count } beleška
-            [few] { $count } beleške
-           *[other] { $count } beleški
+            [one] { $count } napomena
+            [few] { $count } napomene
+           *[other] { $count } napomena
         }
 section-attachments-move-to-trash-message = Da li ste sigurni da želite da premestite „{ $title }” u smeće?
 section-notes =
@@ -631,7 +660,7 @@ section-tags =
            *[other] { $count } oznaka
         }
 section-related =
-    .label = { $count } poveznice
+    .label = { $count } povezano
 section-attachment-info =
     .label = { pane-attachment-info }
 section-button-remove =
@@ -646,9 +675,9 @@ section-button-collapse =
     .label = Skupi odeljak { $section }
 annotations-count =
     { $count ->
-        [one] { $count } beleška
-        [few] { $count } beleške
-       *[other] { $count } beleški
+        [one] { $count } napomena
+        [few] { $count } napomene
+       *[other] { $count } napomena
     }
 section-button-annotations =
     .title = { annotations-count }
@@ -688,17 +717,17 @@ sidenav-reorder-reset =
 toggle-item-pane =
     .tooltiptext = Prikaži/sakrij okno stavke
 toggle-context-pane =
-    .tooltiptext = Prikaz kontekstne površi
+    .tooltiptext = Prikaži/sakrij kontekstno okno
 pin-section =
     .label = Zakači odeljak
 unpin-section =
     .label = Otkači odeljak
 collapse-other-sections =
-    .label = Skupi druge odeljke
+    .label = Skupi ostale odeljke
 expand-all-sections =
     .label = Proširi sve odeljke
 abstract-field =
-    .placeholder = Dodaj apstrakt…
+    .placeholder = Dodaj sažetak…
 tag-field =
     .aria-label = { general-tag }
 tagselector-search =
@@ -707,6 +736,10 @@ context-notes-search =
     .placeholder = Pretraži beleške
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = Nova zbirka…
 menu-new-collection =
     .label = { new-collection }
@@ -714,25 +747,25 @@ toolbar-new-collection =
     .tooltiptext = { new-collection }
 new-collection-dialog =
     .title = Nova zbirka
-    .buttonlabelaccept = Napravi odeljak
-new-collection-name = Ime:
+    .buttonlabelaccept = Napravi zbirku
+new-collection-name = Naziv:
 new-collection-create-in = Napravi u:
 show-publications-menuitem =
     .label = Prikaži Moje publikacije
 attachment-info-title = Naslov
 attachment-info-filename = Ime datoteke
 attachment-info-accessed = Pristupljeno
-attachment-info-pages = Stranice
+attachment-info-page-count = Page Count
 attachment-info-modified = Izmenjeno
 attachment-info-index = Indeksirano
 attachment-info-convert-note =
     .label =
-        Premesti u { $type ->
+        Prebaci u { $type ->
             [standalone] samostalnu belešku
-            [child] stavku beleške
+            [child] belešku stavke
            *[unknown] novu belešku
         }
-    .tooltiptext = Više nije podržano dodavanje beleški i priloga, ali možete izmeniti ovu belešku tako što ćete je premestiti u zasebnu belešku.
+    .tooltiptext = Dodavanje beleški prilozima više nije podržano, ali možete urediti ovu belešku tako što ćete je prebaciti u zasebnu belešku.
 section-note-info =
     .label = { pane-note-info }
 note-info-title = Naslov
@@ -752,12 +785,12 @@ note-info-date-modified = Izmenjeno
 note-info-size = Veličina
 note-info-word-count = Broj reči
 note-info-character-count = Broj znakova
-item-title-empty-note = Bezimena beleška
+item-title-empty-note = Beleška bez naslova
 attachment-preview-placeholder = Nema priloga za pregled
 attachment-rename-from-parent =
     .tooltiptext = Preimenuj datoteku da se podudara sa nadređenom stavkom
 account-log-in = Prijavi se
-account-not-logged-in-text = Prijavite se na svoj Zotero nalog da biste sinhronizovali podatke.
+account-not-logged-in-text = Prijavite se na svoj nalog za Zotero da biste sinhronizovali podatke.
 account-error-login-session-expired = Vaša sesija za prijavu je istekla. Pokušajte ponovo.
 toggle-preview =
     .label =
@@ -786,7 +819,7 @@ advanced-search-expand =
 advanced-search-collapse =
     .tooltiptext = Skupi naprednu pretragu
 item-pane-header-view-as =
-    .label = Pregledaj kao
+    .label = Prikaži kao
 item-pane-header-none =
     .label = Ništa
 item-pane-header-title =
@@ -799,39 +832,42 @@ item-pane-header-more-options =
     .label = Više opcija
 item-pane-message-items-selected =
     { $count ->
-        [0] Nije izabrana stavke
-        [one] Izabrana je { $count } stavka
-       *[other] Izabrano je { $count } stavki
+        [0] Nijedna stavka nije izabrana
+        [one] { $count } stavka izabrana
+        [few] { $count } stavke izabrane
+       *[other] { $count } stavki izabrano
     }
 item-pane-message-collections-selected =
     { $count ->
-        [one] Izabrana je { $count } zbirka
-        [few] Izabrane su { $count } zbirke
-       *[other] Izabrano je { $count } zbirki
+        [one] { $count } zbirka izabrana
+        [few] { $count } zbirke izabrane
+       *[other] { $count } zbirki izabrano
     }
 item-pane-message-searches-selected =
     { $count ->
-        [one] Izabrana je { $count } pretraga
-        [few] Izabrane su { $count } pretrage
-       *[other] Izabrano je { $count } pretraga
+        [one] { $count } sačuvana pretraga izabrana
+        [few] { $count } sačuvane pretrage izabrane
+       *[other] { $count } sačuvanih pretraga izabrano
     }
 item-pane-message-objects-selected =
     { $count ->
-        [one] Izabran je { $count } objekat
-        [few] Izabrana su { $count } objekta
-       *[other] Izabrano je { $count } objekata
+        [one] { $count } objekat izabran
+        [few] { $count } objekta izabrana
+       *[other] { $count } objekata izabrano
     }
 item-pane-message-unselected =
     { $count ->
-        [0] Nema stavki u ovom pregledu
-        [one] { $count } stavka u ovom pregledu
-       *[other] { $count } stavke u ovom pregledu
+        [0] Nema stavki u ovom prikazu
+        [one] { $count } stavka u ovom prikazu
+        [few] { $count } stavke u ovom prikazu
+       *[other] { $count } stavki u ovom prikazu
     }
 item-pane-message-objects-unselected =
     { $count ->
-        [0] Nema objekata u ovom pregledu
-        [one] { $count } objekat u ovom pregledu
-       *[other] { $count } objekta u ovom pregledu
+        [0] Nema objekata u ovom prikazu
+        [one] { $count } objekat u ovom prikazu
+        [few] { $count } objekta u ovom prikazu
+       *[other] { $count } objekata u ovom prikazu
     }
 item-pane-duplicates-merge-items =
     .label =
@@ -840,12 +876,12 @@ item-pane-duplicates-merge-items =
             [few] Spoji { $count } stavke
            *[other] Spoji { $count } stavki
         }
-locate-library-lookup-no-resolver = Morate da izaberete razrešitelja iz površi { $pane } u podešavanjima programa { -app-name }.
-architecture-win32-warning-message = Prebacite se na 64-tvoro bitni { -app-name } za brži rad programa. Vaši podaci neće biti promenjeni.
-architecture-warning-action = Preuzmi 64-tvoro bitni { -app-name }
-architecture-x64-on-arm64-message = { -app-name } je pokrenut u kroz emulaciju. Dostupna verzija programa { -app-name } za vaš procesor je mnogo efikasnija.
+locate-library-lookup-no-resolver = Morate izabrati razrešivač u oknu „{ $pane }“ u podešavanjima programa { -app-name }.
+architecture-win32-warning-message = Pređite na 64-bitni { -app-name } za najbolje performanse. Ovo neće uticati na vaše podatke.
+architecture-warning-action = Preuzmi 64-bitni { -app-name }
+architecture-x64-on-arm64-message = { -app-name } radi u emuliranom režimu. Verzija programa { -app-name } prilagođena vašem procesoru radiće efikasnije.
 architecture-x64-on-arm64-action = Preuzmi { -app-name } za ARM64
-first-run-guidance-authorMenu = { -app-name } vam dozvoljava da unesete urednika i prevodioca. Možete da postavite autora za urednika ili prevodioca iz ovog menija.
+first-run-guidance-authorMenu = { -app-name } vam omogućava da navedete i urednike i prevodioce. Možete pretvoriti autora u urednika ili prevodioca izborom iz ovog menija.
 first-run-guidance-readAloud = { -app-name } sada može da vam čita vaše dokumente koristeći glasove koji zvuče prirodno.
 advanced-search-remove-btn =
     .tooltiptext = Ukloni uslov
@@ -860,7 +896,7 @@ advanced-search-ungroup-btn =
 advanced-search-result-level-menu =
     .aria-label = Tip rezultata
 advanced-search-result-level-prefix-root =
-    .value = Nađi
+    .value = Pronađi
 advanced-search-join-prefix-root =
     .value = koji se podudaraju
 advanced-search-result-level-any =
@@ -874,7 +910,7 @@ advanced-search-result-level-note =
 advanced-search-result-level-annotation =
     .label = napomene
 advanced-search-binding-menu =
-    .aria-label = Poklapanje sa istom stavkom
+    .aria-label = Primeni uslove na istu stavku
 advanced-search-binding-separate =
     .label = odvojeno
 advanced-search-binding-same-attachment =
@@ -886,12 +922,12 @@ advanced-search-binding-same-annotation =
 advanced-search-of-the-following =
     .value = od sledećeg
 advanced-search-binding-hint-attachment =
-    .value = Ovi uslovi se mogu poklapati sa odvojenim prilozima.
+    .value = Ove uslove mogu ispunjavati različiti prilozi.
 advanced-search-binding-hint-note =
-    .value = Ovi uslovi se mogu poklapati sa odvojenim beleškama.
+    .value = Ove uslove mogu ispunjavati različite beleške.
 advanced-search-binding-hint-annotation =
-    .value = Ovi uslovi se mogu poklapati sa odvojenim napomenama.
-advanced-search-level-warning-mixed = Ovi uslovi se ne mogu svi poklapati sa istom stavkom, tako da ova pretraga nikada neće vratiti rezultate. Pokušajte da poklopite „{ $matchAny }” od njih, ili postavite tip rezultata na „{ $topLevelItems }”.
+    .value = Ove uslove mogu ispunjavati različite napomene.
+advanced-search-level-warning-mixed = Ista stavka ne može da ispuni sve ove uslove, pa ova pretraga neće dati rezultate. Pokušajte sa opcijom „{ $matchAny }“ ili postavite vrstu rezultata na „{ $topLevelItems }“.
 advanced-search-level-warning-unreachable = Ova pretraga ima uslov koji se ne može primeniti na izabrani tip rezultata. Postavite tip rezultata na „{ $topLevelItems }” ili uklonite nekompatibilni uslov.
 advanced-search-group-warning-unreachable =
     Ovaj uslov ne može da se primeni zajedno sa ostalim uslovima na { $entity ->
@@ -899,18 +935,18 @@ advanced-search-group-warning-unreachable =
         [note] belešku
        *[annotation] napomenu
     }. Proverite ih odvojeno ili uklonite neodgovarajući uslov.
-advanced-search-group-warning-mixed = Ovi uslovi se ne mogu svi poklapati sa istom stavkom, tako da se ova grupa nikada neće poklapati. Pokušajte da poklopite „{ $matchAny }” od njih, ili postavite tip rezultata na „{ $topLevelItems }”.
+advanced-search-group-warning-mixed = Ista stavka ne može da ispuni sve ove uslove, pa ova grupa uslova neće dati rezultate. Pokušajte sa opcijom „{ $matchAny }“ ili postavite vrstu rezultata na „{ $topLevelItems }“.
 advanced-search-bind-same-attachment =
-    .label = Poklapanje sa istim prilogom
+    .label = Primeni uslove na isti prilog
 advanced-search-bind-same-note =
-    .label = Poklapanje sa istom beleškom
+    .label = Primeni uslove na istu belešku
 advanced-search-bind-same-annotation =
-    .label = Poklapanje sa istom napomenom
+    .label = Primeni uslove na istu napomenu
 advanced-search-conditions-menu =
-    .aria-label = Uslov za pretragu
+    .aria-label = Uslov pretrage
     .label = { $label }
 advanced-search-operators-menu =
-    .aria-label = Operacija
+    .aria-label = Operator
     .label = { $label }
 advanced-search-condition-input =
     .aria-label = Vrednost
@@ -918,61 +954,61 @@ advanced-search-condition-input =
 search-operator-isEmpty = je prazno
 search-operator-isNotEmpty = nije prazno
 search-conditions-tooltip-fields = Polja:
-search-conditions-collection = Kolekcija
+search-conditions-collection = Zbirka
 search-conditions-savedSearch = Sačuvana pretraga
-search-conditions-itemTypeID = Vrsta stavke
-search-query-keyword-creator = by
-search-query-keyword-publication = in, publication, journal
-search-query-keyword-item-type = type
-search-query-keyword-language = lang
-search-query-keyword-abstract = abstract
-search-query-keyword-fulltext = fulltext, text
-search-query-keyword-date = year
-search-query-keyword-date-before = before
-search-query-keyword-date-after = after, since
-search-query-keyword-date-added = added
-search-query-keyword-date-modified = modified
-search-query-keyword-no-annotations = no annotations
-search-query-keyword-has-annotations = has annotations
-search-query-keyword-no-notes = no notes
-search-query-keyword-has-notes = has notes
-search-query-keyword-no-tags = no tags
-search-query-keyword-has-tags = has tags
-search-query-keyword-no-attachments = no attachments
-search-query-keyword-has-attachments = has attachments
-search-query-keyword-and = and
-search-query-keyword-or = or
-search-query-keyword-no = no
-search-query-keyword-has = has
-search-query-keyword-days = day, days
-search-query-keyword-weeks = week, weeks
-search-query-keyword-months = month, months
-search-query-keyword-years = year, years
-search-query-keyword-range = between 2020 and 2025, from 2020 to 2025, 2020 to 2025
-search-query-keyword-range-excluded = not between 2020 and 2025
+search-conditions-itemTypeID = Tip stavke
+search-query-keyword-creator = autor, tvorac, od
+search-query-keyword-publication = u, publikacija, časopis
+search-query-keyword-item-type = tip, vrsta
+search-query-keyword-language = jezik
+search-query-keyword-abstract = sažetak, apstrakt
+search-query-keyword-fulltext = pun tekst, puni tekst, tekst
+search-query-keyword-date = godina
+search-query-keyword-date-before = pre
+search-query-keyword-date-after = posle, nakon, od
+search-query-keyword-date-added = dodato, dodata, dodat
+search-query-keyword-date-modified = izmenjeno, izmenjena, izmenjen
+search-query-keyword-no-annotations = bez napomena, nema napomena, bez anotacija, nema anotacija
+search-query-keyword-has-annotations = ima napomene, ima napomena, sa napomenama, ima anotacije, sa anotacijama
+search-query-keyword-no-notes = bez beleški, nema beleški
+search-query-keyword-has-notes = ima beleške, ima beleški, sa beleškama
+search-query-keyword-no-tags = bez oznaka, nema oznaka
+search-query-keyword-has-tags = ima oznake, ima oznaka, sa oznakama
+search-query-keyword-no-attachments = bez priloga, nema priloga
+search-query-keyword-has-attachments = ima priloge, ima priloga, sa prilozima
+search-query-keyword-and = i
+search-query-keyword-or = ili
+search-query-keyword-no = bez, nema
+search-query-keyword-has = ima, sa
+search-query-keyword-days = dan, dana, dane
+search-query-keyword-weeks = nedelja, nedelje, nedelju, nedeljama, sedmica, sedmice, sedmicu
+search-query-keyword-months = mesec, meseca, meseci, mesece
+search-query-keyword-years = godina, godine, godinu
+search-query-keyword-range = između 2020 i 2025, od 2020 do 2025, 2020 do 2025
+search-query-keyword-range-excluded = ne između 2020 i 2025
 search-conditions-tag = Oznaka
 search-conditions-numTags = Broj oznaka
 search-conditions-numNotes = Broj beleški
 search-conditions-numAttachments = Broj priloga
 search-conditions-numAnnotations = Broj napomena
 search-conditions-note = Beleška
-search-conditions-childNote = Podbeleška
+search-conditions-childNote = Podređena beleška
 search-conditions-creator = Autor
-search-conditions-thesisType = Vrsta teze
-search-conditions-reportType = Vrsta izveštaja
-search-conditions-videoRecordingFormat = Format za snimanje videa
-search-conditions-audioFileType = Vrsta zvučne datoteke
-search-conditions-audioRecordingFormat = Format za snimanje zvuka
-search-conditions-letterType = Vrsta pisma
-search-conditions-interviewMedium = Medijum razgovora
+search-conditions-thesisType = Tip teze
+search-conditions-reportType = Tip izveštaja
+search-conditions-videoRecordingFormat = Format video-snimka
+search-conditions-audioFileType = Tip audio datoteke
+search-conditions-audioRecordingFormat = Format audio-snimka
+search-conditions-letterType = Tip pisma
+search-conditions-interviewMedium = Medijum intervjua
 search-conditions-manuscriptType = Vrsta rukopisa
 search-conditions-presentationType = Vrsta prezentacije
 search-conditions-mapType = Vrsta mape
 search-conditions-artworkMedium = Medijum umetničkog dela
-search-conditions-dateModified = Datum promene
+search-conditions-dateModified = Datum izmene
 search-conditions-fulltextContent = Sadržaj priloga
 search-conditions-programmingLanguage = Programski jezik
-search-conditions-fileTypeID = Vrsta priložene datoteke
+search-conditions-fileTypeID = Vrsta datoteke priloga
 search-conditions-attachmentStorageType = Vrsta skladištenja priloga
 search-conditions-lastRead = Prilog poslednji put pročitan
 search-conditions-annotationText = Tekst napomene
@@ -980,37 +1016,37 @@ search-conditions-annotationComment = Komentar napomene
 search-conditions-annotationType = Vrsta napomene
 search-conditions-annotationColor = Boja napomene
 search-conditions-annotationAuthor = Autor napomene
-search-conditions-anyField = Sva polja
+search-conditions-anyField = Bilo koje polje
 search-conditions-titleCreatorYear = Naslov, autor, godina
 search-conditions-submenu-attachment = Prilog
 search-conditions-submenu-annotation = Napomena
 search-conditions-short-fulltextContent = Sadržaj
-search-conditions-short-fileTypeID = Vrsta datoteke
+search-conditions-short-fileTypeID = Tip datoteke
 search-conditions-short-attachmentStorageType = Tip skladištenja
-search-conditions-short-lastRead = Poslednji put čitano
+search-conditions-short-lastRead = Poslednje pročitano
 search-conditions-short-annotationText = Tekst
 search-conditions-short-annotationComment = Komentar
-search-conditions-short-annotationType = Vrsta
+search-conditions-short-annotationType = Tip
 search-conditions-short-annotationColor = Boja
 search-conditions-short-annotationAuthor = Autor
 find-pdf-files-added =
     { $count ->
-        [one] { $count } polje je dodato
-        [few] { $count } polja su dodata
-       *[other] { $count } polja je dodato
+        [one] Dodata je { $count } datoteka
+        [few] Dodate su { $count } datoteke
+       *[other] Dodato je { $count } datoteka
     }
 select-items-window =
     .title = Izaberi stavke
 select-items-dialog =
     .buttonlabelaccept = Izaberi
 select-items-convertToStandalone =
-    .label = Pretvori u samostalnu stavku
+    .label = Pretvori u samostalno
 select-items-convertToStandaloneAttachment =
     .label =
         { $count ->
-            [one] Pretvori u samostalne priloge
+            [one] Pretvori u samostalni prilog
             [few] Pretvori u samostalne priloge
-           *[other] Pretvori u samostalni prilog
+           *[other] Pretvori u samostalne priloge
         }
 select-items-convertToStandaloneNote =
     .label =
@@ -1019,40 +1055,53 @@ select-items-convertToStandaloneNote =
             [few] Pretvori u samostalne beleške
            *[other] Pretvori u samostalne beleške
         }
-file-type-webpage = Veb stranica
+file-type-webpage = Veb-stranica
 file-type-image = Slika
 file-type-pdf = PDF
-file-type-audio = Zvuk
+file-type-audio = Audio
 file-type-video = Video
 file-type-presentation = Prezentacija
 file-type-document = Dokument
 file-type-ebook = E-knjiga
 attachment-storage-type-storedFile = Sačuvana datoteka
 attachment-storage-type-linkedFile = Povezana datoteka
-attachment-storage-type-webLink = Veza na vebu
+attachment-storage-type-webLink = Veb-veza
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = Nadograđeni ste na <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Saznajte <a data-l10n-name="new-features-link">šta je novo</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
 post-upgrade-done =
     .label = { general-done }
 text-action-paste-and-search =
-    .label = Ubaci i pretraži
-mac-word-plugin-install-message = Zotero treba da pristupi podacima programa Word kako bi instalirao priključak za Word.
-mac-word-plugin-install-folder-message = { -app-name } zahteva pristup Word-ovoj fascikli za pokretanje kako bi instalirao Word dodatak.
+    .label = Nalepi i pretraži
+mac-word-plugin-install-message = Zotero zahteva pristup podacima programa Word da bi instalirao dodatak za Word.
+mac-word-plugin-install-folder-message = { -app-name } zahteva pristup Vordovoj fascikli za pokretanje kako bi instalirao Word dodatak.
 mac-word-plugin-install-action-button =
-    .label = Instaliraj Word priključak
+    .label = Instaliraj dodatak za Word
 mac-word-plugin-install-remind-later-button =
     .label = { general-remind-me-later }
 mac-word-plugin-install-dont-ask-again-button =
     .label = { general-dont-ask-again }
-mac-word-plugin-install-folder-dialog-title = Instaliraj dodatak u Wordovu početnu fasciklu
+mac-word-plugin-install-folder-dialog-title = Instaliraj dodatak u Wordovu fasciklu za pokretanje
 mac-word-plugin-install-folder-dialog-button = Instaliraj
 mac-word-plugin-install-wrong-folder-selected = Predložena fascikla mora biti izabrana. Pokušajte ponovo bez biranja druge fascikle.
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } sada automatski održava imena datoteka priloga sinhronizovanim dok menjate stavke.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
-connector-version-warning = { -app-name } Connector mora biti ažuriran da bi radio sa ovom verzijom programa { -app-name }.
-userjs-pref-warning = Neka { -app-name } podešavanja su prepisana korišćenjem nepodržanog metoda. { -app-name } će ih vratiti na staro i ponovo se pokrenuti.
+connector-version-warning = Povezivač programa { -app-name } mora biti ažuriran da bi radio sa ovom verzijom programa { -app-name }.
+userjs-pref-warning = Neka podešavanja programa { -app-name } izmenjena su nepodržanim postupkom. { -app-name } će ih vratiti na prethodne vrednosti i ponovo se pokrenuti.
 migrate-extra-fields-progress-headline = Ažuriranje stavki…
 migrate-extra-fields-progress-message = Premeštanje novih polja iz polja „Dodatni podaci”
 fulltext-indexing-progress-title = Indeksiranje
@@ -1065,7 +1114,7 @@ menu-normalize-attachment-titles =
     .label = Normalizuj naslove priloga…
 normalize-attachment-titles-title = Normalizuj naslove priloga
 normalize-attachment-titles-text =
-    { -app-name } automatski preimenuje datoteke na disku koristeći metapodatke nadređene stavke, ali koristi zasebne, jednostavnije naslove kao što su „Full Text PDF”, „Preprint PDF” ili „PDF” za primarne priloge kako bi lista stavki bila preglednija i kako bi se izbeglo dupliranje informacija.
+    { -app-name } automatski preimenuje datoteke na disku koristeći metapodatke nadređene stavke, ali koristi zasebne, jednostavnije naslove kao što su „PDF sa punim tekstom”, „PDF preprinta” ili „PDF” za primarne priloge kako bi lista stavki bila preglednija i kako bi se izbeglo dupliranje informacija.
     
     U starijim verzijama programa { -app-name }, kao i pri korišćenju određenih dodataka, naslovi priloga su mogli biti nepotrebno promenjeni da bi se podudarali sa imenima datoteka.
     
@@ -1073,39 +1122,46 @@ normalize-attachment-titles-text =
 banner-close-button =
     .aria-label = Odbaci obaveštenje
 plugins-blocked-plugin =
-    .message = Ovaj dodatak je onemogućen od strane programa { -app-name }.
+    .message = { -app-name } je onemogućio ovaj dodatak.
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = Ovo se može desiti ako se direktorijum sa podacima programa { -app-name } nalazi u fascikli za skladištenje u oblaku (OneDrive, Dropbox, itd.) ili na mrežnom deljenom disku.
-data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-check-parent-write-access = Proverite da li imate pravo upisa u { $path } i da bezbednosni softver ne sprečava program { -app-name } da upisuje podatke na disk.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } nije mogao da pročita vaše sačuvane podatke za prijavljivanje, pa su oni resetovani. Molimo vas da se ponovo prijavite u oknu { preferences-pane-account } u podešavanjima programa { -app-name }.
-login-manager-open-profile-directory = Open Profile Directory
+login-manager-open-profile-directory = Otvori direktorijum profila
 os-keystore-save-failed =
     { PLATFORM() ->
-        [macos] { -app-name } nije mogao da pristupi { -os-name } Keychain-u kako bi bezbedno sačuvao vaše akreditive. Proverite da li je vaš Keychain dostupan i pokušajte ponovo.
-        [windows] { -app-name } nije mogao bezbedno da sačuva vaše akreditive. Pokušajte ponovo ili ponovo pokrenite { -app-name }.
-       *[other] { -app-name } nije mogao da pristupi vašem { -os-name } keyring-u kako bi bezbedno sačuvao vaše akreditive. Proverite da li je keyring servis pokrenut i pokušajte ponovo.
+        [macos] { -app-name } nije mogao da pristupi skladištu Keychain sistema { -os-name } da bezbedno sačuva vaše podatke za prijavljivanje. Proverite da li je Keychain dostupan i pokušajte ponovo.
+        [windows] { -app-name } nije mogao da koristi upravljač akreditivima sistema { -os-name } da bezbedno sačuva vaše podatke za prijavljivanje. Pokušajte ponovo ili ponovo pokrenite { -app-name }.
+       *[other] { -app-name } nije mogao da pristupi skladištu ključeva sistema { -os-name } da bezbedno sačuva vaše podatke za prijavljivanje. Proverite da li je servis za skladištenje ključeva, kao što je Gnomov svežanj ključeva ili K-novčanik, instaliran i pokrenut, pa pokušajte ponovo.
     }
 os-keystore-read-failed =
     { PLATFORM() ->
-        [macos] { -app-name } nije mogao da pristupi aplikaciji Keychain na sistemu { -os-name } da bi pročitao sačuvane podatke za prijavu. Proverite da li je Keychain dostupan i pokušajte ponovo.
-        [windows] { -app-name } nije mogao da koristi Menadžer akreditiva na sistemu { -os-name } da bi pročitao sačuvane podatke za prijavu. Pokušajte ponovo ili ponovo pokrenite { -app-name }.
-       *[other] { -app-name } nije mogao da pristupi skladištu ključeva na sistemu { -os-name } da bi pročitao sačuvane podatke za prijavu. Proverite da li je pokrenuta usluga kao što je GNOME Keyring ili KWallet, pa pokušajte ponovo.
+        [macos] { -app-name } nije mogao da pristupi skladištu Keychain sistema { -os-name } da pročita vaše sačuvane podatke za prijavljivanje. Proverite da li je Keychain dostupan i pokušajte ponovo.
+        [windows] { -app-name } nije mogao da koristi upravljač akreditivima sistema { -os-name } da pročita vaše sačuvane podatke za prijavljivanje. Pokušajte ponovo ili ponovo pokrenite { -app-name }.
+       *[other] { -app-name } nije mogao da pristupi skladištu ključeva sistema { -os-name } da pročita vaše sačuvane podatke za prijavljivanje. Proverite da li je servis za skladištenje ključeva, kao što je Gnomov svežanj ključeva ili K-novčanik, instaliran i pokrenut, pa pokušajte ponovo.
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
-        [macos] { -app-name } couldn’t read your saved credentials from the { -os-name } Keychain.
-        [windows] { -app-name } couldn’t read your saved credentials from { -os-name } Credential Manager.
-       *[other] { -app-name } couldn’t read your saved credentials from your { -os-name } keyring.
-    } You’ll need to set up syncing again in the { -app-name } settings.
+        [macos] { -app-name } nije mogao da pročita vaše sačuvane podatke za prijavljivanje iz skladišta Keychain sistema { -os-name }.
+        [windows] { -app-name } nije mogao da pročita vaše sačuvane podatke za prijavljivanje iz upravljača akreditivima sistema { -os-name }.
+       *[other] { -app-name } nije mogao da pročita vaše sačuvane podatke za prijavljivanje iz skladišta ključeva sistema { -os-name }.
+    } Moraćete ponovo da podesite sinhronizaciju u podešavanjima programa { -app-name }.
 os-keystore-save-unencrypted = { -app-name } može umesto toga da sačuva podatke za prijavu bez šifrovanja. Svako ko ima pristup fascikli profila programa { -app-name } tada bi mogao da ih pročita.
 os-keystore-save-unencrypted-button = Ipak sačuvaj
 os-keystore-migrate-failed =
     { PLATFORM() ->
-        [macos] { -app-name } nije mogao da pristupi { -os-name } Keychain-u kako bi šifrovao vaše sačuvane akreditive. Vaši akreditivi ostaju sačuvani nešifrovani na disku. Proverite da li je vaš Keychain dostupan i ponovo pokrenite { -app-name }.
-        [windows] { -app-name } nije mogao da šifruje vaše sačuvane akreditive. Vaši akreditivi ostaju sačuvani nešifrovani na disku. Ponovo pokrenite { -app-name } i pokušajte ponovo.
-       *[other] { -app-name } nije mogao da pristupi vašem { -os-name } keyring-u kako bi šifrovao vaše sačuvane akreditive. Vaši akreditivi ostaju sačuvani nešifrovani na disku. Proverite da li je keyring servis pokrenut i ponovo pokrenite { -app-name }.
+        [macos] { -app-name } nije mogao da pristupi skladištu Keychain sistema { -os-name } da šifruje vaše sačuvane podatke za prijavljivanje. Podaci ostaju sačuvani na disku bez šifrovanja. Proverite da li je Keychain dostupan i ponovo pokrenite { -app-name }.
+        [windows] { -app-name } nije mogao da šifruje vaše sačuvane podatke za prijavljivanje. Podaci ostaju sačuvani na disku bez šifrovanja. Ponovo pokrenite { -app-name } i pokušajte ponovo.
+       *[other] { -app-name } nije mogao da pristupi skladištu ključeva sistema { -os-name } da šifruje vaše sačuvane podatke za prijavljivanje. Podaci ostaju sačuvani na disku bez šifrovanja. Proverite da li je servis za skladištenje ključeva, kao što je Gnomov svežanj ključeva ili K-novčanik, instaliran i pokrenut, pa ponovo pokrenite { -app-name }.
     }
 search-button =
-    .label = Pretraga
+    .label = Pretraži
 save-search-new-button =
     .label = Sačuvaj pretragu…
 save-search-edit-button =
@@ -1223,7 +1279,7 @@ undo-action-add-creator = Dodaj autora
 undo-action-remove-creator = Ukloni autora
 undo-action-edit-creator = Uredi autora
 undo-action-reorder-creator = Promeni redosled autora
-undo-action-change-type = Promeni vrstu stavke
+undo-action-change-type = Promeni tip stavke
 undo-action-change-parent-item =
     { $count ->
         [one] Promeni nadređenu stavku
@@ -1236,15 +1292,46 @@ undo-action-convert-to-standalone =
         [few] Pretvori { $count } stavke u samostalne stavke
        *[other] Pretvori { $count } stavki u samostalne stavke
     }
-undo-action-add-related = Dodaj srodno
-undo-action-remove-related = Ukloni srodno
+undo-action-add-related = Dodaj povezanu stavku
+undo-action-remove-related = Ukloni povezanu stavku
+undo-action-relate-items = Poveži stavke
+undo-action-unrelate-items = Ukloni veze između stavki
 undo-action-merge-items =
     { $count ->
         [one] Spoji stavku
         [few] Spoji { $count } stavke
        *[other] Spoji { $count } stavki
     }
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
+    }
 menu-edit-undo-action = Opozovi { $action }
 menu-edit-redo-action = Ponovi { $action }
-local-api-authorize-title = Lokalna API autorizacija
+local-api-authorize-title = Ovlašćenje za lokalni API
 local-api-authorize-text = „{ $appName }”, aplikacija koja je pokrenuta na vašem računaru, želi da izmeni vašu { -app-name } biblioteku.

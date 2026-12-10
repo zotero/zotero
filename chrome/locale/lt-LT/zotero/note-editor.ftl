@@ -45,7 +45,6 @@ note-editor-show-on-page = Rodyti puslapyje
 note-editor-add-citation = Pridėti citatą
 note-editor-remove-citation = Slėpti citatą
 note-editor-find-and-replace = Ieškoti ir pakeisti
-note-editor-edit-in-window = Redaguoti atskirame lange
 note-editor-apply-annotation-colors = Rodyti anotacijų spalvas
 note-editor-remove-annotation-colors = Slėpti anotacijų spalvas
 note-editor-add-citations = Rodyti anotacijų citatas

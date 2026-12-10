@@ -45,7 +45,6 @@ note-editor-show-on-page = 페이지에 표시
 note-editor-add-citation = 인용 추가
 note-editor-remove-citation = 인용 숨김
 note-editor-find-and-replace = 찾기 및 바꾸기
-note-editor-edit-in-window = 새 창에서 편집
 note-editor-apply-annotation-colors = 주석 색상 표시
 note-editor-remove-annotation-colors = 주석 색상 숨김
 note-editor-add-citations = 주석 인용 표시

@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Pridať poznámku o zázname z anotácií">
 <!ENTITY zotero.context.addStandaloneNote "Pridať samostatnú poznámku">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Pridať samostatnú poznámku z anotácií">
-<!ENTITY zotero.context.editInWindow "Upraviť v samostatnom okne">
 
 <!ENTITY zotero.pdfReader.firstPage "Prvá strana">
 <!ENTITY zotero.pdfReader.lastPage "Posledná strana">

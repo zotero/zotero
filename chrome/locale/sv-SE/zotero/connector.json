@@ -3,7 +3,7 @@
     "message": "Mer…"
   },
   "general_moreInfo": {
-    "message": "Mer info…"
+    "message": "Mer information…"
   },
   "general_needHelp": {
     "message": "Behöver du hjälp?"
@@ -33,7 +33,7 @@
     "message": "Markera allt"
   },
   "general_deselectAll": {
-    "message": "Avmarkera alla"
+    "message": "Avmarkera allt"
   },
   "general_pleaseWait": {
     "message": "Vänta…"
@@ -60,7 +60,7 @@
     "message": "Bilaga"
   },
   "progressWindow_savingTo": {
-    "message": "Spara till"
+    "message": "Sparar i"
   },
   "progressWindow_detailsBtnView": {
     "message": "Visa detaljer"
@@ -105,7 +105,7 @@
     "message": "Filtrera samlingar"
   },
   "progressWindow_error_translation": {
-    "message": "Ett fel uppstod när källan skulle sparas.  Se $1 för mer information."
+    "message": "Ett fel uppstod när posten skulle sparas. Se $1 för mer information."
   },
   "progressWindow_error_siteAccessLimitsError": {
     "message": "Ett fel uppstod när posten sparades. $1 kan begränsa hur många poster du kan spara samtidigt. Läs $2 för mer information."
@@ -159,67 +159,67 @@
     "message": "Körs $1?"
   },
   "error_connection_save": {
-    "message": "$1 kunde inte kommunicera med $2 programmet. Connector kan spara vissa sidor direkt till ditt $3 konto, men du bör se till att $2 är startat innan du sparar för bästa resultat."
+    "message": "$1 kunde inte kommunicera med datorprogrammet $2. Connector kan spara vissa sidor direkt i ditt konto på $3, men för bästa resultat bör du se till att $2 är igång innan du sparar."
   },
   "error_connection_downloadOrTroubleshoot": {
-    "message": "Du kan <a href=\"$1\">ladda ner $2</a> eller <a href=\"$3\">felsöka anslutningen</a> om nödvändigt."
+    "message": "Du kan <a href=\"$1\">hämta $2</a> eller <a href=\"$3\">felsöka anslutningen</a> vid behov."
   },
   "error_connection_enableSavingToOnlineLibrary": {
-    "message": "Aktivera spara i onlinebibliotek"
+    "message": "Aktivera sparande i onlinebiblioteket"
   },
   "reports_report_submitted": {
-    "message": "Din felrapport har skickats in.\n\nRapport ID: $1\n\nSkapa gärna ett inlägg i Zoteros forum med denna rapport ID, tillsammans med en beskrivning av problemet och vad du gjorde för att problemet skulle uppstå.\n\nFelrapporter gås inte igenom förrän de har beskrivits i forumet."
+    "message": "Din felrapport har skickats in.\n\nRapport-id: $1\n\nSkriv ett inlägg i Zoteros forum med detta rapport-id, en beskrivning av problemet och de steg som krävs för att återskapa det.\n\nFelrapporter granskas bara om de hänvisas till i forumet."
   },
   "reports_debug_output_submitted": {
-    "message": "Din felsökningsinformation har skickats in.\n\nFelsöknings ID (Debug ID) är $1."
+    "message": "Dina felsökningsutdata har skickats in.\n\nDitt felsöknings-id (Debug ID) är $1."
   },
   "reports_submission_failed": {
-    "message": "Ett fel har uppstått när rapporten skulle skickas in\n\n$1\n\nKontrollera din internetuppkoppling. Om problemet kvarstår, gör ett inlägg i Zoteros forum."
+    "message": "Ett fel uppstod när rapporten skulle skickas in.\n\n$1\n\nKontrollera din internetanslutning. Om problemet kvarstår, skriv ett inlägg i Zoteros forum."
   },
   "integration_error_clientUpgrade": {
-    "message": "Webbaserad referenstagning kräver $1 eller senare."
+    "message": "Referenshantering på webben kräver $1 eller senare."
   },
   "integration_error_connection": {
-    "message": "$1kunde inte kommunicera med $2 programmet. $2 måste vara igång för att möjliggöra webbaserad referenstagning."
+    "message": "$1 kunde inte kommunicera med datorprogrammet $2. $2 måste vara igång för att du ska kunna använda referenshantering på webben."
   },
   "integration_googleDocs_unlinkBeforeSaving_warning": {
-    "message": "Detta dokument har aktiva Zotero-referenser som visas som zotero.org-länkar i en nedladdad kopia."
+    "message": "Det här dokumentet innehåller aktiva Zotero-referenser som kommer att visas som zotero.org-länkar i en hämtad kopia."
   },
   "integration_googleDocs_unlinkBeforeSaving_instructions": {
-    "message": "Gör att skapa en version som lämpar sig för delning, välj <b>Gör en kopia…</b> från Arkiv-menyn, välj <b>Ta bort länkar för referenser</b> ur Zotero-menyn i det nya dokumentet och ladda sedan hem versionen utan länkar. Behåll detta originaldokument med länkar om du behöver göra ändringar framöver."
+    "message": "För att skapa en version som lämpar sig för delning, välj <b>Skapa en kopia…</b> i Arkiv-menyn, välj <b>Ta bort länkar för referenser</b> i Zotero-menyn i det nya dokumentet och hämta sedan versionen utan länkar. Behåll det här originaldokumentet med länkar om du behöver göra fler ändringar."
   },
   "integration_googleDocs_unlinkBeforeSaving_downloadAnyway": {
-    "message": "Ladda hem länkad version ändå"
+    "message": "Hämta länkad version ändå"
   },
   "integration_googleDocs_updating": {
     "message": "$1 uppdaterar ditt dokument."
   },
   "integration_googleDocs_docxAlert": {
-    "message": "$1 integreringen är inte tillgänglig när du redigerar Microsoft Word .docx files direkt i Google Docs. Välj Arkiv → Spara som Google Docs för att aktivera denna funktionalitet.<br/><br/>Om du vill föra över ett Word-dokument med $1 referenser till Google Docs, se <a href=\"https://www.zotero.org/support/kb/moving_documents_between_word_processors\">Flytta dokument mellan ordbehandlare</a>."
+    "message": "Integreringen med $1 är inte tillgänglig när du redigerar Microsoft Word-filer (.docx) direkt i Google Dokument. Välj Arkiv → Spara som Google Dokument för att aktivera den här funktionen.<br/><br/>Om du vill föra över ett Word-dokument med referenser från $1 till Google Dokument, se <a href=\"https://www.zotero.org/support/kb/moving_documents_between_word_processors\">Flytta dokument mellan ordbehandlare</a>."
   },
   "integration_googleDocs_documentLocked": {
-    "message": "Dokumentets citeringar redigeras av en annan användare av $1. Försök igen senare."
+    "message": "Dokumentets referenser redigeras av en annan användare av $1. Försök igen senare."
   },
   "integration_googleDocs_documentLocked_moreInfo": {
-    "message": "$1 låser dokumentet för att förhindra att flera användare redigerar citeringar samtidigt. Samtidig citeringsredigering i dokumentet kan skada citeringar eller dokumentet. Vissa oförutsedda omständigheter, till exempel nätverksfel, kan göra att dokumentet låses permanent. Om du tror att detta har hänt kan du åsidosätta låset.<br/><br/>Vill du åsidosätta dokumentlåset?"
+    "message": "$1 låser dokumentet för att förhindra att flera användare redigerar referenser samtidigt. Samtidig redigering av referenser i dokumentet kan skada referenserna eller dokumentet. Vissa oförutsedda omständigheter, till exempel nätverksfel, kan göra att dokumentet låses permanent. Om du tror att detta har hänt kan du åsidosätta låset.<br/><br/>Vill du åsidosätta dokumentlåset?"
   },
   "integration_googleDocs_authScopeError": {
-    "message": "$1 behöver behörighet att redigera dina Google Dokument för att kunna infoga citeringar. Försök igen och se till att tillåta att $1 får visa, redigera, skapa och ta bort dina Google Dokument."
+    "message": "$1 behöver behörighet att redigera dina dokument i Google Dokument för att kunna infoga referenser. Försök igen och se till att tillåta att $1 får visa, redigera, skapa och ta bort dina dokument i Google Dokument."
   },
   "integration_googleDocs_documentPermissionError": {
     "message": "Det Google-konto du valde har inte behörighet att redigera det här dokumentet. Försök igen och välj kontot med redigeringsbehörighet."
   },
   "integration_googleDocs_orphanedCitations_buttonTooltip": {
-    "message": "Visa avlänkade $1 referenser"
+    "message": "Visa avlänkade referenser från $1"
   },
   "integration_googleDocs_orphanedCitations_alert": {
-    "message": "Den referens du försöker redigera har avlänkats från $1.,"
+    "message": "Den referens du försöker redigera har avlänkats från $1."
   },
   "integration_googleDocs_orphanedCitations_alertButton": {
-    "message": "Länka om referens"
+    "message": "Länka referensen igen"
   },
   "integration_googleDocs_orphanedCitations_disclaimer": {
-    "message": "Dessa referenser har blivit <a target=\"_blank\" href=\"https://www.zotero.org/support/kb/google_docs_citations_unlinked\">avlänkade från $1</a>. Du kommer att behöva omlänka dem innan de uppdateras eller visas i din källförteckning."
+    "message": "Dessa referenser har blivit <a target=\"_blank\" href=\"https://www.zotero.org/support/kb/google_docs_citations_unlinked\">avlänkade från $1</a>. Du behöver länka dem igen innan de kan uppdateras eller visas i din källförteckning."
   },
   "copyUnproxiedLink": {
     "message": "Kopiera länk utan proxy"

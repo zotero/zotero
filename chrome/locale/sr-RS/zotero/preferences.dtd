@@ -5,155 +5,154 @@
 <!ENTITY zotero.preferences.default "Подразумевано:">
 <!ENTITY zotero.preferences.items "ставке">
 <!ENTITY zotero.preferences.period ".">
-<!ENTITY zotero.preferences.custom "Произвољно…">
+<!ENTITY zotero.preferences.custom "Прилагођено…">
 
 <!ENTITY zotero.preferences.prefpane.general "Опште">
 
-<!ENTITY zotero.preferences.interface "Сучеље">
+<!ENTITY zotero.preferences.interface "Интерфејс">
 <!ENTITY zotero.preferences.fileHandling "Рад са датотекама">
-<!ENTITY zotero.preferences.automaticSnapshots "Самостално узми снимак када се прави ставка са веб странице">
-<!ENTITY zotero.preferences.downloadAssociatedFiles "Самостално приложи повезане PDF и друге датотека када чуваш ставке">
+<!ENTITY zotero.preferences.automaticSnapshots "Аутоматски сачувај копије веб-страница при прављењу ставки">
+<!ENTITY zotero.preferences.downloadAssociatedFiles "Аутоматски приложи повезане ПДФ и друге датотеке при чувању ставки">
 <!ENTITY zotero.preferences.autoRenameFiles.renameLinked "Преименуј повезане датотеке">
-<!ENTITY zotero.preferences.fileHandler.openPDFsUsing "Отварај ПДФ помоћу">
-<!ENTITY zotero.preferences.fileHandler.systemDefault "Подразумевано на систему">
+<!ENTITY zotero.preferences.fileHandler.openPDFsUsing "Отварај ПДФ датотеке помоћу">
+<!ENTITY zotero.preferences.fileHandler.systemDefault "Подразумевани системски програм">
 
-<!ENTITY zotero.preferences.miscellaneous "Остале поставке">
-<!ENTITY zotero.preferences.autoUpdate "Аутоматски потражи нова ажурирања превода и стилова">
+<!ENTITY zotero.preferences.miscellaneous "Разно">
+<!ENTITY zotero.preferences.autoUpdate "Аутоматски провери ажурирања модула за преузимање са сајтова и стилова">
 <!ENTITY zotero.preferences.updateNow "Ажурирај сада">
-<!ENTITY zotero.preferences.reportTranslationFailure "Пријави неисправне преводиоце странице">
-<!ENTITY zotero.preferences.parseRISRefer "Користи Зотеро за преузимање BibTeX/RIS/Refer датотека">
-<!ENTITY zotero.preferences.automaticTags "Самостално стави назнаку на ставке са кључним речима и насловом субјекта">
-<!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Уклони ставке из смећа које су обрисане пре">
+<!ENTITY zotero.preferences.reportTranslationFailure "Пријави неисправан модул за преузимање са сајта">
+<!ENTITY zotero.preferences.parseRISRefer "Користи Зотеро за преузете БибТеХ/РИС/Рефер датотеке">
+<!ENTITY zotero.preferences.automaticTags "Аутоматски означи ставке кључним речима и предметним одредницама">
+<!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Аутоматски уклони ставке из смећа обрисане пре више од">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "дана">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Прикажи језичке као">
-<!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "аутор – година – наслов">
-<!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "наслов – аутор – година">
-<!ENTITY zotero.preferences.reader.tabsTitle.filename "име датотеке">
+<!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Творац - Година - Наслов">
+<!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Наслов - Творац - Година">
+<!ENTITY zotero.preferences.reader.tabsTitle.filename "Име датотеке">
 
 <!ENTITY zotero.preferences.groups "Групе">
-<!ENTITY zotero.preferences.groups.whenCopyingInclude "Приликом копирања ставке у другу библиотеку задржи:">
-<!ENTITY zotero.preferences.groups.childNotes "подбелешке">
-<!ENTITY zotero.preferences.groups.childFiles "приложене фотке и увезене датотеке">
+<!ENTITY zotero.preferences.groups.whenCopyingInclude "Приликом копирања ставки између библиотека, укључи:">
+<!ENTITY zotero.preferences.groups.childNotes "подређене белешке">
+<!ENTITY zotero.preferences.groups.childFiles "подређене сачуване копије страница и увезене датотеке">
 <!ENTITY zotero.preferences.groups.annotations "напомене">
-<!ENTITY zotero.preferences.groups.childLinks "приложене везе">
+<!ENTITY zotero.preferences.groups.childLinks "подређене везе">
 <!ENTITY zotero.preferences.groups.tags "ознаке">
 
-<!ENTITY zotero.preferences.feeds "Доводи">
-<!ENTITY zotero.preferences.feeds.sorting.label "Ређање:">
-<!ENTITY zotero.preferences.feeds.sorting.newest "Најпре најновије ставке">
-<!ENTITY zotero.preferences.feeds.sorting.oldest "Најпре најстарије ставке">
-<!ENTITY zotero.preferences.feeds.feedDefaults "Подразумевано за довод">
+<!ENTITY zotero.preferences.feeds "РСС извори">
+<!ENTITY zotero.preferences.feeds.sorting.label "Сортирање:">
+<!ENTITY zotero.preferences.feeds.sorting.newest "Прво најновије ставке">
+<!ENTITY zotero.preferences.feeds.sorting.oldest "Прво најстарије ставке">
+<!ENTITY zotero.preferences.feeds.feedDefaults "Подразумевано за РСС извор">
 
-<!ENTITY zotero.preferences.prefpane.sync "Усклађивање">
+<!ENTITY zotero.preferences.prefpane.sync "Синхронизација">
 <!ENTITY zotero.preferences.sync.username "Корисничко име:">
 <!ENTITY zotero.preferences.sync.password "Лозинка:">
 <!ENTITY zotero.preferences.sync.createAccount "Направи налог">
 <!ENTITY zotero.preferences.sync.lostPassword "Изгубили сте лозинку?">
-<!ENTITY zotero.preferences.sync.syncAutomatically "Аутоматско усклађивање">
-<!ENTITY zotero.preferences.sync.syncFullTextContent "Усклади читав садржај">
-<!ENTITY zotero.preferences.sync.syncFullTextContent.desc "Зотеро може да усклади целокупан садржај Зотерове библиотеке са страницом zotero.org и између осталих уређаја, што омогућава да једноставно нађете ваше датотеке где год да се налазите. Потпуни садржај датотека ће бити доступан само вама.">
-<!ENTITY zotero.preferences.sync.about "О усклађивању">
-<!ENTITY zotero.preferences.sync.fileSyncing "Усклађивање датотека">
-<!ENTITY zotero.preferences.sync.fileSyncing.url "Адреса:">
-<!ENTITY zotero.preferences.sync.fileSyncing.myLibrary "Усклади прилоге из моје библиотеке">
+<!ENTITY zotero.preferences.sync.syncAutomatically "Синхронизуј аутоматски">
+<!ENTITY zotero.preferences.sync.syncFullTextContent "Синхронизуј садржај целог текста">
+<!ENTITY zotero.preferences.sync.syncFullTextContent.desc "Зотеро може да синхронизује садржај целог текста датотека у вашим Зотеро библиотекама са zotero.org и другим повезаним уређајима, омогућавајући вам да лако претражујете своје датотеке где год да се налазите. Садржај целог текста ваших датотека неће бити јавно дељен.">
+<!ENTITY zotero.preferences.sync.about "О синхронизацији">
+<!ENTITY zotero.preferences.sync.fileSyncing "Синхронизација датотека">
+<!ENTITY zotero.preferences.sync.fileSyncing.url "УРЛ:">
+<!ENTITY zotero.preferences.sync.fileSyncing.myLibrary "Синхронизуј датотеке прилога у Мојој библиотеци користећи">
 
 <!ENTITY zotero.preferences.sync.fileSyncing.download "Преузми датотеке">
-<!ENTITY zotero.preferences.sync.fileSyncing.download.atSyncTime "током усклаљивања">
+<!ENTITY zotero.preferences.sync.fileSyncing.download.atSyncTime "током синхронизације">
 <!ENTITY zotero.preferences.sync.fileSyncing.download.onDemand "по потреби">
 <!ENTITY zotero.preferences.sync.fileSyncing.verifyServer "Провери сервер">
-<!ENTITY zotero.preferences.sync.librariesToSync "Библиотеке за усклађивање">
-<!ENTITY zotero.preferences.sync.librariesToSync.button "Изаберите библиотеке…">
-<!ENTITY zotero.preferences.sync.librariesToSync.sync "Усклади">
+<!ENTITY zotero.preferences.sync.librariesToSync "Библиотеке за синхронизацију">
+<!ENTITY zotero.preferences.sync.librariesToSync.button "Изабери библиотеке…">
+<!ENTITY zotero.preferences.sync.librariesToSync.sync "Синхронизуј">
 <!ENTITY zotero.preferences.sync.librariesToSync.library "Библиотека">
-<!ENTITY zotero.preferences.sync.reset.warning1 "Следеће радње служе само у ретким, спецфичним околностима и не треба их користити за свакодневно тражење грешака у програму. Оне ће у многим случајевима само изазвати додатне проблеме. Погледајте страницу">
-<!ENTITY zotero.preferences.sync.reset.warning2 "Опције за поништавање усклађивања">
-<!ENTITY zotero.preferences.sync.reset.warning3 "за више података.">
-<!ENTITY zotero.preferences.sync.reset.resetDataSyncHistory "Поништи историју усклађивања податка">
-<!ENTITY zotero.preferences.sync.reset.resetDataSyncHistory.desc "Споји локалне податке са подацима на серверу, занемарујући историју усклађивања.">
-<!ENTITY zotero.preferences.sync.reset.restoreFromOnlineLibrary "Врати податке из библиотеке на мрежи">
-<!ENTITY zotero.preferences.sync.reset.restoreFromOnlineLibrary.desc "Преписује Зотерове локалне податке библиотеком која се налази на интернету.">
-<!ENTITY zotero.preferences.sync.reset.restoreToOnlineLibrary "Замени мрежну библиотеку овом">
-<!ENTITY zotero.preferences.sync.reset.restoreToOnlineLibrary.desc "Преписује податке који се налазе у билиотеци на интернету Зотеровим локалним подацима са овог рачунара.">
-<!ENTITY zotero.preferences.sync.reset.resetFileSyncHistory "Поништи историју усклађивања">
-<!ENTITY zotero.preferences.sync.reset.resetFileSyncHistory.desc "Упореди све приложене датотеке са онима на остави">
-<!ENTITY zotero.preferences.sync.reset "Поново постави">
-<!ENTITY zotero.preferences.sync.reset.showResetOptions "Опције поновног постављања…">
-<!ENTITY zotero.preferences.sync.reset.button "Поново постави…">
+<!ENTITY zotero.preferences.sync.reset.warning1 "Следеће операције су за употребу само у ретким, специфичним ситуацијама и не би их требало користити за опште решавање проблема. У многим случајевима, ресетовање ће изазвати додатне проблеме. Погледајте ">
+<!ENTITY zotero.preferences.sync.reset.warning2 "Опције за ресетовање синхронизације">
+<!ENTITY zotero.preferences.sync.reset.warning3 " за више информација.">
+<!ENTITY zotero.preferences.sync.reset.resetDataSyncHistory "Поништи историју синхронизације података">
+<!ENTITY zotero.preferences.sync.reset.resetDataSyncHistory.desc "Споји локалне податке са подацима на серверу, занемарујући историју синхронизације">
+<!ENTITY zotero.preferences.sync.reset.restoreFromOnlineLibrary "Врати из библиотеке на мрежи">
+<!ENTITY zotero.preferences.sync.reset.restoreFromOnlineLibrary.desc "Препиши локалне Зотеро податке подацима из библиотеке на мрежи.">
+<!ENTITY zotero.preferences.sync.reset.restoreToOnlineLibrary "Замени библиотеку на мрежи">
+<!ENTITY zotero.preferences.sync.reset.restoreToOnlineLibrary.desc "Препиши библиотеку на мрежи локалним Зотеро подацима">
+<!ENTITY zotero.preferences.sync.reset.resetFileSyncHistory "Поништи историју синхронизације датотека">
+<!ENTITY zotero.preferences.sync.reset.resetFileSyncHistory.desc "Упореди све датотеке прилога са сервисом за складиштење">
+<!ENTITY zotero.preferences.sync.reset "Ресетуј">
+<!ENTITY zotero.preferences.sync.reset.showResetOptions "Прикажи опције ресетовања…">
+<!ENTITY zotero.preferences.sync.reset.button "Ресетуј…">
 
 
-<!ENTITY zotero.preferences.prefpane.search "Претражи">
-<!ENTITY zotero.preferences.search.fulltextCache "Текст кеш">
+<!ENTITY zotero.preferences.prefpane.search "Претрага">
+<!ENTITY zotero.preferences.search.fulltextCache "Кеш пуног текста">
 <!ENTITY zotero.preferences.search.indexStats "Статистика индекса">
 
 <!ENTITY zotero.preferences.search.indexStats.indexed "Индексирано:">
 <!ENTITY zotero.preferences.search.indexStats.partial "Делимично:">
-<!ENTITY zotero.preferences.search.indexStats.unindexed "Није индексирано:">
+<!ENTITY zotero.preferences.search.indexStats.unindexed "Неиндексирано:">
 <!ENTITY zotero.preferences.search.indexStats.words "Речи:">
 
-<!ENTITY zotero.preferences.fulltext.textMaxLength "Број знакова индексираних по датотеци:">
-<!ENTITY zotero.preferences.fulltext.pdfMaxPages "Број страница индексираних по датотеци:">
+<!ENTITY zotero.preferences.fulltext.textMaxLength "Максималан број знакова за индексирање по датотеци:">
+<!ENTITY zotero.preferences.fulltext.pdfMaxPages "Максималан број страница за индексирање по датотеци:">
 
 <!ENTITY zotero.preferences.prefpane.export "Извоз">
 
-<!ENTITY zotero.preferences.citationOptions.caption "Опције за цитате">
-<!ENTITY zotero.preferences.export.citePaperJournalArticleURL "Укључи УРЛе чланака у референцама">
-<!ENTITY zotero.preferences.export.citePaperJournalArticleURL.description "Када је ова опција искључена, Zoterо ће ставити УРЛе при цитирању чланака из журнала, магазина и новина само ако чланак нема наведен опсег страница.">
+<!ENTITY zotero.preferences.citationOptions.caption "Опције цитирања">
+<!ENTITY zotero.preferences.export.citePaperJournalArticleURL "Укључи УРЛ адресе штампаних чланака у референце">
+<!ENTITY zotero.preferences.export.citePaperJournalArticleURL.description "Када је ова опција онемогућена, Зотеро укључује УРЛ адресе при цитирању чланака из часописа, магазина и новина само ако чланак нема наведен опсег страница.">
 
 <!ENTITY zotero.preferences.quickCopy.caption "Брзо копирање">
 <!ENTITY zotero.preferences.quickCopy.itemFormat "Формат ставке:">
 <!ENTITY zotero.preferences.quickCopy.noteFormat "Формат белешке:">
 <!ENTITY zotero.preferences.quickCopy.copyAsHTML "Копирај као ХТМЛ">
-<!ENTITY zotero.preferences.quickCopy.siteEditor.setings "Поставке нарочите за веб место:">
+<!ENTITY zotero.preferences.quickCopy.siteEditor.setings "Подешавања специфична за сајт:">
 <!ENTITY zotero.preferences.quickCopy.siteEditor.domainPath "Домен/путања">
-<!ENTITY zotero.preferences.quickCopy.siteEditor.domainPath.example "(нпр. wikipedia.rs)">
+<!ENTITY zotero.preferences.quickCopy.siteEditor.domainPath.example "(нпр. wikipedia.org)">
 <!ENTITY zotero.preferences.quickCopy.siteEditor.format "Формат">
 <!ENTITY zotero.preferences.quickCopy.siteEditor.locale "Језик">
 <!ENTITY zotero.preferences.quickCopy.dragLimit "Онемогући Брзо копирање када се превуче више од">
 
-<!ENTITY zotero.preferences.prefpane.cite "Цитати">
-<!ENTITY zotero.preferences.cite.wordProcessors "Програм за уређивање текста">
-<!ENTITY zotero.preferences.styleEditor "Уредник стилова">
+<!ENTITY zotero.preferences.prefpane.cite "Цитирање">
+<!ENTITY zotero.preferences.cite.wordProcessors "Програми за обраду текста">
+<!ENTITY zotero.preferences.styleEditor "Уређивач стилова">
 <!ENTITY zotero.preferences.stylePreview "Преглед стила">
 
-<!ENTITY zotero.preferences.cite.styles.styleManager "Управљање стиловима">
+<!ENTITY zotero.preferences.cite.styles.styleManager "Управљач стиловима">
 <!ENTITY zotero.preferences.cite.styles.styleManager.title "Наслов">
-<!ENTITY zotero.preferences.cite.styles.styleManager.updated "Ажуриран">
+<!ENTITY zotero.preferences.cite.styles.styleManager.updated "Ажурирано">
 <!ENTITY zotero.preferences.cite.styles.styleManager.csl "CSL">
 
-<!ENTITY zotero.preferences.keys.saveToZotero "Сачувај у Зотеро (иконица траке за адресу)">
-<!ENTITY zotero.preferences.keys.focusLibrariesPane "Пребаци на површ са библиотеком">
+<!ENTITY zotero.preferences.keys.saveToZotero "Сачувај у Зотеро (иконица у адресној траци)">
+<!ENTITY zotero.preferences.keys.focusLibrariesPane "Пређи на окно библиотека">
 <!ENTITY zotero.preferences.keys.quicksearch "Брза претрага">
 <!ENTITY zotero.preferences.keys.newItem "Направи нову ставку">
 <!ENTITY zotero.preferences.keys.newNote "Направи нову белешку">
-<!ENTITY zotero.preferences.keys.toggleAllRead "Означи све ставке из довода као прочитане/непрочитане">
-<!ENTITY zotero.preferences.keys.copySelectedItemCitationsToClipboard "Копирај цитат изабране ставке у списак исечака">
-<!ENTITY zotero.preferences.keys.copySelectedItemsToClipboard "Копирај изабране ставке у списак исечака">
-<!ENTITY zotero.preferences.keys.importFromClipboard "Увези из оставе">
-<!ENTITY zotero.preferences.keys.changesTakeEffect "Измене се прихватају након поновног покретања програма">
+<!ENTITY zotero.preferences.keys.toggleAllRead "Означи све ставке РСС извора као прочитане/непрочитане">
+<!ENTITY zotero.preferences.keys.copySelectedItemCitationsToClipboard "Копирај цитате изабраних ставки у привремену меморију">
+<!ENTITY zotero.preferences.keys.copySelectedItemsToClipboard "Копирај изабране ставке у привремену меморију">
+<!ENTITY zotero.preferences.keys.importFromClipboard "Увези из привремене меморије">
+<!ENTITY zotero.preferences.keys.changesTakeEffect "Измене ступају на снагу након поновног покретања">
 
-<!ENTITY zotero.preferences.prefpane.proxies "Мрежни посредници">
+<!ENTITY zotero.preferences.prefpane.proxies "Проксији">
 
-<!ENTITY zotero.preferences.proxies.proxyOptions "Опције мрежног посредника">
-<!ENTITY zotero.preferences.proxies.desc_before_link "Зотеро ће преусмерити све захтеве проз мрежне посреднике (проксије). За више података погледајте">
-<!ENTITY zotero.preferences.proxies.desc_link "документацију">
-<!ENTITY zotero.preferences.proxies.desc_after_link "везану за мрежне посреднике.">
-<!ENTITY zotero.preferences.proxies.transparent "Transparently redirect requests through previously used proxies">
-<!ENTITY zotero.preferences.proxies.autoRecognize "Сам препознај изворе који захтевају посредника">
-<!ENTITY zotero.preferences.proxies.showRedirectNotification "Прикажи обавештење приликом преузмеравања преко посредника">
-<!ENTITY zotero.preferences.proxies.disableByDomain "Онемогући преузмеравање преко посредника када назив домена садржи">
-<!ENTITY zotero.preferences.proxies.configured "Подешени посредници">
-<!ENTITY zotero.preferences.proxies.hostname "Адреса">
-<!ENTITY zotero.preferences.proxies.scheme "Шаблон">
+<!ENTITY zotero.preferences.proxies.proxyOptions "Опције проксија">
+<!ENTITY zotero.preferences.proxies.desc_before_link "Зотеро ће аутоматски преусмеравати захтеве кроз сачуване проксије. Погледајте ">
+<!ENTITY zotero.preferences.proxies.desc_link "документацију о проксијима">
+<!ENTITY zotero.preferences.proxies.desc_after_link "за више информација.">
+<!ENTITY zotero.preferences.proxies.transparent "Омогући преусмеравање преко проксија">
+<!ENTITY zotero.preferences.proxies.autoRecognize "Аутоматски препознај ресурсе који користе прокси">
+<!ENTITY zotero.preferences.proxies.showRedirectNotification "Прикажи обавештење приликом преусмеравања преко проксија">
+<!ENTITY zotero.preferences.proxies.disableByDomain "Онемогући преусмеравање преко проксија када назив мог домена садржи ">
+<!ENTITY zotero.preferences.proxies.configured "Подешени проксији">
+<!ENTITY zotero.preferences.proxies.hostname "Име хоста">
+<!ENTITY zotero.preferences.proxies.scheme "Шема">
 
-<!ENTITY zotero.preferences.proxies.multiSite "Више-сајтова">
-<!ENTITY zotero.preferences.proxies.autoAssociate "Сам додели нове домаћине">
-<!ENTITY zotero.preferences.proxies.variables "Можете користити следеће променљиве унутар шаблона за мрежног посредника:">
-<!ENTITY zotero.preferences.proxies.h_variable "&#37;h - Адреса сајта који иде преко посредника (нпр. www.zotero.org)">
-<!ENTITY zotero.preferences.proxies.p_variable "&#37;p - Путања до странице која иде преко посредника, без почетне адресе (нпр. about/index.html)">
-<!ENTITY zotero.preferences.proxies.d_variable "&#37;d - Путања до директоријума (нпр about/)">
+<!ENTITY zotero.preferences.proxies.multiSite "Више сајтова">
+<!ENTITY zotero.preferences.proxies.autoAssociate "Аутоматски придружи нове хостове">
+<!ENTITY zotero.preferences.proxies.variables "Можете користити следеће променљиве у вашој прокси шеми:">
+<!ENTITY zotero.preferences.proxies.h_variable "&#37;h - Име хоста сајта који иде преко проксија (нпр. www.zotero.org)">
+<!ENTITY zotero.preferences.proxies.p_variable "&#37;p - Путања до странице која иде преко проксија без почетне косе црте (нпр. about/index.html)">
+<!ENTITY zotero.preferences.proxies.d_variable "&#37;d - Путања до директоријума (нпр. about/)">
 <!ENTITY zotero.preferences.proxies.f_variable "&#37;f - Назив датотеке (нпр. index.html)">
-<!ENTITY zotero.preferences.proxies.a_variable "&#37;a - Било који други знак">
+<!ENTITY zotero.preferences.proxies.a_variable "&#37;a - Било који низ знакова">
 
 <!ENTITY zotero.preferences.prefpane.advanced "Напредно">
 <!ENTITY zotero.preferences.advanced.filesAndFolders "Датотеке и фасцикле">
@@ -162,33 +161,33 @@
 <!ENTITY zotero.preferences.advanced.advancedConfiguration "Напредна подешавања">
 
 <!ENTITY zotero.preferences.prefpane.locate "Пронађи">
-<!ENTITY zotero.preferences.locate.locateEngineManager "Управник позадинским програмима за претрагу научних радова">
+<!ENTITY zotero.preferences.locate.locateEngineManager "Управљање претраживачима чланака">
 <!ENTITY zotero.preferences.locate.description "Опис">
 <!ENTITY zotero.preferences.locate.name "Назив">
-<!ENTITY zotero.preferences.locate.addDescription "Да додате позадински програм за претрагу научних радова који није на списку, посетите жељени претраживач у вашем веб прегледачу и изаберите „Додај“ унутар одговарајућег Зотеровог менија.">
+<!ENTITY zotero.preferences.locate.addDescription "Да бисте додали претраживач који није на списку, отворите га у прегледачу и изаберите „Додај“ из Зотеровог менија „Пронађи“.">
 <!ENTITY zotero.preferences.locate.restoreDefaults "Врати подразумевано">
 
 <!ENTITY zotero.preferences.charset "Кодирање знакова">
-<!ENTITY zotero.preferences.charset.importCharset "Кодирање знакова приликом увоза">
-<!ENTITY zotero.preferences.charset.displayExportOption "Прикажи опцију за избор кодирања знакова приликом извоза">
+<!ENTITY zotero.preferences.charset.importCharset "Кодирање знакова при увозу">
+<!ENTITY zotero.preferences.charset.displayExportOption "Прикажи опцију за кодирање знакова при извозу">
 
-<!ENTITY zotero.preferences.dataDir "Место за складиштење">
-<!ENTITY zotero.preferences.dataDir.useProfile "Користи Firefox директоријум за профил">
+<!ENTITY zotero.preferences.dataDir "Локација директоријума са подацима">
+<!ENTITY zotero.preferences.dataDir.useProfile "Користи директоријум профила">
 <!ENTITY zotero.preferences.dataDir.custom "Прилагођено:">
 <!ENTITY zotero.preferences.dataDir.choose "Изабери…">
-<!ENTITY zotero.preferences.dataDir.viaCommandLine "(постављено из командне линије)">
+<!ENTITY zotero.preferences.dataDir.viaCommandLine "(одређено преко командне линије)">
 <!ENTITY zotero.preferences.dataDir.reveal "Прикажи директоријум података">
 <!ENTITY zotero.preferences.dataDir.migrate "Премести на нову подразумевану локацију…">
 
-<!ENTITY zotero.preferences.attachmentBaseDir.caption "Основни директоријум за прилоге">
-<!ENTITY zotero.preferences.attachmentBaseDir.message "Зотеро ће користити релативне путање за приложене датотеке унутар основног директоријума, што омогућава приступ датотекама на различитим рачунарима док год је структура основног директоријума иста.">
+<!ENTITY zotero.preferences.attachmentBaseDir.caption "Основни директоријум за повезане прилоге">
+<!ENTITY zotero.preferences.attachmentBaseDir.message "Зотеро ће за повезане датотеке у основном директоријуму користити релативне путање. Тако ћете моћи да им приступите са различитих рачунара ако структура датотека у том директоријуму остане иста.">
 <!ENTITY zotero.preferences.attachmentBaseDir.basePath "Основни директоријум:">
 <!ENTITY zotero.preferences.attachmentBaseDir.selectBasePath "Изабери…">
-<!ENTITY zotero.preferences.attachmentBaseDir.resetBasePath "Врати на потпуне путање…">
+<!ENTITY zotero.preferences.attachmentBaseDir.resetBasePath "Врати на апсолутне путање…">
 
 <!ENTITY zotero.preferences.dbMaintenance "Одржавање базе података">
-<!ENTITY zotero.preferences.dbMaintenance.integrityCheck "Провери целовитост базе података">
-<!ENTITY zotero.preferences.dbMaintenance.resetTranslatorsAndStyles "Поново постави преводиоце и стилове…">
-<!ENTITY zotero.preferences.dbMaintenance.resetTranslators "Поново постави преводиоце…">
+<!ENTITY zotero.preferences.dbMaintenance.integrityCheck "Провери интегритет базе података">
+<!ENTITY zotero.preferences.dbMaintenance.resetTranslatorsAndStyles "Врати модуле за преузимање са сајтова и стилове на подразумевано…">
+<!ENTITY zotero.preferences.dbMaintenance.resetTranslators "Врати модуле за преузимање са сајтова на подразумевано…">
 
-<!ENTITY zotero.preferences.configEditor "Уредник подешавања">
+<!ENTITY zotero.preferences.configEditor "Уређивач подешавања">

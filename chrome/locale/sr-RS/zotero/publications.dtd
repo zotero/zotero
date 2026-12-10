@@ -1,19 +1,19 @@
-<!ENTITY zotero.publications.my_publications "Моје објаве">
+<!ENTITY zotero.publications.my_publications "Моје публикације">
 
-<!ENTITY zotero.publications.intro "Ставке које сте додали у Моје објаве ће бити приказане на вашој страници у оквиру сајта zotero.org. Уколико желите да додате и прилоге, они ће бити јавно доступни под лиценцом који изаберете. Додајте само радове које сте сами направили и датотеке за које поседујете одговарајуће правне дозволе за дељење.">
+<!ENTITY zotero.publications.intro "Ставке које додате у Моје публикације биће приказане на вашој профилној страници на zotero.org. Ако изаберете да укључите приложене датотеке, оне ће бити јавно доступне под лиценцом коју наведете. Додајте само радове које сте сами креирали и укључите датотеке само ако имате права да их дистрибуирате и желите то да учините.">
 <!ENTITY zotero.publications.include.checkbox.files "Укључи датотеке">
 <!ENTITY zotero.publications.include.checkbox.notes "Укључи белешке">
-<!ENTITY zotero.publications.include.adjustAtAnyTime "Можете подесити шта се овде приказује ако одете у збирку Моје објаве.">
+<!ENTITY zotero.publications.include.adjustAtAnyTime "У сваком тренутку можете подесити шта ће се приказивати из збирке Моје публикације.">
 
-<!ENTITY zotero.publications.sharing.title "Изаберите како ћете делити ваш рад са другима">
-<!ENTITY zotero.publications.sharing.text "Можете задржати сва права над својим радом, поставити слободну лиценцу или доделити јавни домен. У свим случајевима ће рад бити јавно доступан на страници zotero.org.">
-<!ENTITY zotero.publications.sharing.prompt "Да ли желите да поделите свој рад са осталима?">
-<!ENTITY zotero.publications.sharing.cc "Да, под слободном Creative Commons лиценцом">
-<!ENTITY zotero.publications.sharing.cc0 "Да, постави мој рад у јавни домен">
-<!ENTITY zotero.publications.sharing.reserved "Не, само објави моје податке на zotero.org.">
+<!ENTITY zotero.publications.sharing.title "Изаберите како се ваш рад може делити">
+<!ENTITY zotero.publications.sharing.text "Можете задржати сва права на свој рад, објавити га под лиценцом Кријејтив комонс или га уступити јавном домену. У сваком случају, рад ће бити јавно доступан преко zotero.org.">
+<!ENTITY zotero.publications.sharing.prompt "Да ли желите да дозволите другима да деле ваш рад?">
+<!ENTITY zotero.publications.sharing.cc "Да, под лиценцом Кријејтив комонс">
+<!ENTITY zotero.publications.sharing.cc0 "Да, и уступи мој рад јавном домену">
+<!ENTITY zotero.publications.sharing.reserved "Не, само објави мој рад на zotero.org">
 
 <!ENTITY zotero.publications.chooseLicense.title "Изаберите Creative Commons лиценцу">
-<!ENTITY zotero.publications.chooseLicense.text "Creative Commons лиценца дозвољава другима да копирају и даље деле ваш рад док год је ваша заслуга јасно истакнута, уз давање везе до лиценце и навођење ако је дошло до неких промена. Додатни услови могу бити постављени овде.">
-<!ENTITY zotero.publications.chooseLicense.adaptations.prompt "Да ли да дозволим дељење измена вашег рада?">
-<!ENTITY zotero.publications.chooseLicense.adaptations.sharealike "Да, док год га и други деле под истим условима">
-<!ENTITY zotero.publications.chooseLicense.commercial.prompt "Да ли дозвољавате употребу вашег рада у комерцијалне сврхе?">
+<!ENTITY zotero.publications.chooseLicense.text "Лиценца Кријејтив комонс дозвољава другима да копирају и даље деле ваш рад под условом да наведу аутора, обезбеде везу до лиценце и назначе да ли су унете измене. Додатне услове можете одредити у наставку.">
+<!ENTITY zotero.publications.chooseLicense.adaptations.prompt "Дозволити дељење адаптација вашег рада?">
+<!ENTITY zotero.publications.chooseLicense.adaptations.sharealike "Да, све док други деле под истим условима">
+<!ENTITY zotero.publications.chooseLicense.commercial.prompt "Дозволити комерцијалну употребу вашег рада?">

@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Automatiškai šalinti šiukšlinės įrašus, senesnius nei">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "d.">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Kortelių antraštės:">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "autorius - metai - pavadinimas">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "pavadinimas - autorius - metai">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Rinkmenos vardas">

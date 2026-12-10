@@ -45,7 +45,6 @@ note-editor-show-on-page = Показать на странице
 note-editor-add-citation = Добавить цитирование
 note-editor-remove-citation = Скрыть цитирование
 note-editor-find-and-replace = Найти и заменить
-note-editor-edit-in-window = Редактировать в отдельном окне
 note-editor-apply-annotation-colors = Показать цвета аннотации
 note-editor-remove-annotation-colors = Скрыть цвета аннотации
 note-editor-add-citations = Показать цитирования аннотации

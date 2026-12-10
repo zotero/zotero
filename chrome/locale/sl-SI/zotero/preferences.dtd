@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Samodejno odstrani iz koša vse izbrisano pred več kot">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "dnevi">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Pokaži zavihke kot">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Avtor - leto - naslov">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Naslov - avtor - leto">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Ime datoteke">

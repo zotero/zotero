@@ -218,14 +218,18 @@ reader-read-aloud-log-in-button = ログイン
 reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = 時間を追加
 reader-read-aloud-quota-exceeded-message =
-    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> するか { $tier ->
+    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time>、または { $tier ->
         [standard] 標準音声
        *[local] ローカル音声
-    }で読み続けてください。
+    } で読み続けます。
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = 不明なエラーが発生しました。
 reader-read-aloud-error-network = 読み上げサービスに接続できません。インターネット接続を確認してください。
-reader-read-aloud-error-daily-limit-exceeded = { -app-name } 音声の1日の利用上限に達しました。
+reader-read-aloud-error-daily-limit-exceeded = { -app-name } の音声機能は、本日の利用上限に達しました。上限がリセットされる { $time } までは、ローカルの音声で読み続けることができます。
 reader-read-aloud-retry = 再試行
 reader-read-aloud-first-run-title = 読み上げに使用する音声を選択してください :
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = オペレーティングシステムが提供する音声
@@ -245,11 +249,10 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = { -app-
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = 幅広い言語に対応
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = 多言語サポートあり
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = ソーステキストは外部のテキスト読み上げプロバイダーによって処理される
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } プランには毎月プレミアム音声の利用分数が含まれる
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = ベータ期間中は追加分数のクレジットをリクエスト可能
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } のサブスクリプションには、毎月数時間のプレミアム・ボイス聴取時間が含まれています
 reader-read-aloud-sample-text = 私はローカル音声 { $name } です
 reader-read-aloud-voices-none-available = 利用可能な音声がありません
-reader-read-aloud-first-run-no-voices-for-language = { $tier } 音声は { $language } に対応していません。
+reader-read-aloud-first-run-no-voices-for-language = { $tier } の音声は { $language } に対応していません。
 reader-read-aloud-region = 地域
 reader-read-aloud-region-auto = 自動
 reader-read-aloud-annotation-popup-move = 1文単位で注釈を移動

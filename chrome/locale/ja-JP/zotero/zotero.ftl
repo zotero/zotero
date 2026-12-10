@@ -49,6 +49,8 @@ general-cancel = キャンセル
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = ライブラリに表示
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = { -app-name } を再起動する
 general-restartInTroubleshootingMode = トラブルシューティングモードで再起動する
 general-save = 保存
@@ -64,6 +66,7 @@ general-copy = コピー
 general-paste = 貼り付け
 general-find = 検索
 general-delete = 削除
+general-hide = 隠す
 general-insert = 挿入
 general-and = and
 general-et-al = et al.
@@ -97,7 +100,7 @@ language-label = 言語 :
 menu-custom-group-submenu =
     .label = その他...
 menu-file-show-in-finder =
-    .label = ファインダーで表示
+    .label = Finderで表示
 menu-file-show-file =
     .label = ファイルの場所を開く
 menu-file-show-files =
@@ -146,6 +149,10 @@ menu-view-note-tab-font-size =
     .label = メモのタブのフォントサイズ
 menu-show-tabs-menu =
     .label = タブメニューを表示
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -180,7 +187,7 @@ item-menu-remove-from-recently-read =
 collections-menu-clear-all-last-read =
     .label = 最終閲覧日をすべて消去…
 recently-read-clear-all-confirm = このライブラリ内の最終閲覧日はすべて消去されます。
-items-list-load-error-plugin = Error loading items list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
+items-list-load-error-plugin = 項目リストの読み込み中にエラーが発生しました。 “{ $plugin }”  プラグインを無効にして { -app-name } を再起動すると、解決する可能性があります。
 items-section-collections-selected =
     { $count ->
        *[other] { $count } 件のコレクションが選択済み
@@ -207,6 +214,14 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = 名前の変更
 edit-saved-search = 保存済み検索条件の編集
@@ -241,6 +256,8 @@ collections-menu-delete-search =
         { $count ->
            *[other] 検索条件を削除...
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
        *[other] コレクションを削除…
@@ -308,19 +325,23 @@ item-menu-add-url =
 item-menu-change-parent-item =
     .label = 親項目の変更…
 item-menu-relate-items =
-    .label = 関連項目
+    .label = 項目同士を関連付ける
+item-menu-unrelate-items =
+    .label = 項目同士の関連付けを解除
 view-online = オンラインで表示
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
+locate-view-on-service =
+    .label = View on { $service }
 file-renaming-file-renamed-to = ファイル名が変更されました { $filename }
-file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
+file-access-error-fs-corrupted = { -os-name } から、ファイルまたはディスクが破損しているとの報告がありました。そのファイルが保存されているドライブでディスクチェックを実行してください。
 itembox-button-options =
     .tooltiptext = コンテキストメニューを開く
 itembox-button-merge =
     .aria-label = { $field } フィールドのバージョンを選択
-create-parent-intro = このファイルを識別するには、DOI、ISBN、PMID、arXiv ID、または ADS Bibcode を入力してください :
+create-parent-intro = DOI、ISBN、PMID、arXiv ID、または ADS Bibcode を入力して、このファイルの識別情報を取得 :
 reader-use-dark-mode-for-content =
     .label = コンテンツにダークモードを使用する
 update-updates-found-intro-minor = { -app-name } の更新が利用可能です :
@@ -371,9 +392,9 @@ file-interface-items-were-relinked =
         [one] 1 個の項目が再リンクされました
        *[other] { $numRelinked } 個の項目が再リンクされました
     }
-import-mendeley-cannot-decrypt = The selected Mendeley database could not be decrypted. This can happen if the database file has been renamed. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-unsupported = The selected file does not appear to be a Mendeley database. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-db-in-use = The selected Mendeley database is in use. Please quit Mendeley Desktop and try again.
+import-mendeley-cannot-decrypt = 選択した Mendeley データベースを復号できませんでした。これは、データベースファイルの名前が変更されている場合に発生することがあります。詳細については、<a data-l10n-name="mendeley-import-kb">Mendeley ライブラリを Zotero にインポートするにはどうすればよいですか?</a> を参照してください。
+import-mendeley-unsupported = 選択されたファイルは、Mendeley データベースではないようです。詳細については、 <a data-l10n-name="mendeley-import-kb">Mendeley ライブラリを Zotero にインポートするにはどうすればよいですか?</a> を参照してください。
+import-mendeley-db-in-use = 選択された Mendeley データベースは現在使用中です。Mendeley Desktop を終了してから、再度試してください。
 file-interface-import-error-translator = “{ $translator }” で選択したファイルのインポート中にエラーが発生しました。ファイルが有効であることを確認して、もう一度試してください。
 import-online-intro = 次のステップでは、 { $targetAppOnline } にログインし、 { -app-name } にアクセスを許可するよう求められます。これは、 { $targetApp } ライブラリを { -app-name } にインポートするために必要です。
 import-online-intro2 = { -app-name } は { $targetApp } のパスワードを表示したり保存したりすることはありません。
@@ -385,6 +406,12 @@ import-online-relink-only =
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } は { $targetApp } に接続できませんでした。インターネット接続を確認して、もう一度試してください。
 tab-title-multiple-collections = 複数
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -653,6 +680,10 @@ context-notes-search =
     .placeholder = メモの検索
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = 新規コレクション...
 menu-new-collection =
     .label = { new-collection }
@@ -668,7 +699,7 @@ show-publications-menuitem =
 attachment-info-title = タイトル
 attachment-info-filename = ファイル名
 attachment-info-accessed = アクセス日時
-attachment-info-pages = ページ
+attachment-info-page-count = Page Count
 attachment-info-modified = 更新日時
 attachment-info-index = 索引済の項目
 attachment-info-convert-note =
@@ -860,34 +891,34 @@ search-conditions-collection = コレクション
 search-conditions-savedSearch = 保存済み検索条件
 search-conditions-itemTypeID = 項目の種類
 search-query-keyword-creator = by
-search-query-keyword-publication = in, publication, journal
-search-query-keyword-item-type = type
-search-query-keyword-language = lang
-search-query-keyword-abstract = abstract
-search-query-keyword-fulltext = fulltext, text
-search-query-keyword-date = year
-search-query-keyword-date-before = before
-search-query-keyword-date-after = after, since
-search-query-keyword-date-added = added
-search-query-keyword-date-modified = modified
-search-query-keyword-no-annotations = no annotations
-search-query-keyword-has-annotations = has annotations
-search-query-keyword-no-notes = no notes
-search-query-keyword-has-notes = has notes
-search-query-keyword-no-tags = no tags
-search-query-keyword-has-tags = has tags
-search-query-keyword-no-attachments = no attachments
-search-query-keyword-has-attachments = has attachments
+search-query-keyword-publication = 出版物, 雑誌略語
+search-query-keyword-item-type = 種類
+search-query-keyword-language = 言語
+search-query-keyword-abstract = 抄録
+search-query-keyword-fulltext = 全文, テキスト
+search-query-keyword-date = 年
+search-query-keyword-date-before = 前
+search-query-keyword-date-after = 以降
+search-query-keyword-date-added = 追加日時
+search-query-keyword-date-modified = 更新日時
+search-query-keyword-no-annotations = 注釈なし
+search-query-keyword-has-annotations = 注釈あり
+search-query-keyword-no-notes = メモなし
+search-query-keyword-has-notes = メモあり
+search-query-keyword-no-tags = タグなし
+search-query-keyword-has-tags = タグあり
+search-query-keyword-no-attachments = 添付ファイルなし
+search-query-keyword-has-attachments = 添付ファイルあり
 search-query-keyword-and = and
-search-query-keyword-or = or
-search-query-keyword-no = no
-search-query-keyword-has = has
-search-query-keyword-days = day, days
-search-query-keyword-weeks = week, weeks
-search-query-keyword-months = month, months
-search-query-keyword-years = year, years
-search-query-keyword-range = between 2020 and 2025, from 2020 to 2025, 2020 to 2025
-search-query-keyword-range-excluded = not between 2020 and 2025
+search-query-keyword-or = または
+search-query-keyword-no = なし
+search-query-keyword-has = あり
+search-query-keyword-days = 日
+search-query-keyword-weeks = 週
+search-query-keyword-months = 月
+search-query-keyword-years = 年
+search-query-keyword-range = 2020年から2025年の間、2020年から2025年にかけて、2020年から2025年まで
+search-query-keyword-range-excluded = 2020年から2025年の間ではない
 search-conditions-tag = タグ
 search-conditions-numTags = # タグ数
 search-conditions-numNotes = # メモ数
@@ -962,6 +993,10 @@ file-type-ebook = 電子書籍
 attachment-storage-type-storedFile = 保存ファイル
 attachment-storage-type-linkedFile = リンクされたファイル
 attachment-storage-type-webLink = ウェブリンク
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>にアップグレードされました！ <a data-l10n-name="new-features-link">新機能</a>について詳しくはこちら。
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -980,6 +1015,15 @@ mac-word-plugin-install-dont-ask-again-button =
 mac-word-plugin-install-folder-dialog-title = Word のスタートアップフォルダーにプラグインをインストール
 mac-word-plugin-install-folder-dialog-button = インストール
 mac-word-plugin-install-wrong-folder-selected = 提案されたフォルダーを選択する必要があります。別のフォルダーを選択せずに、もう一度試してください。
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name }は、項目に変更を加えると、添付ファイル名を自動的に同期するようになりました。
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
@@ -1006,35 +1050,42 @@ banner-close-button =
     .aria-label = 通知を閉じる
 plugins-blocked-plugin =
     .message = このプラグインは { -app-name } によって無効化されました。
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = これは、{ -app-name } データディレクトリがクラウドストレージフォルダー (OneDrive、Dropboxなど) またはネットワーク共有上にある場合に発生する可能性があります。
-data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-check-parent-write-access = { $path } への書き込みアクセス権があり、セキュリティソフトウェアによって { -app-name } のディスクへの書き込みが妨げられていないことを確認してください。
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } は保存されたログイン情報を読み取れなかったため、リセットされました。{ -app-name } 設定の { preferences-pane-account } ペインで再度ログインしてください。
-login-manager-open-profile-directory = Open Profile Directory
+login-manager-open-profile-directory = プロファイルディレクトリを開く
 os-keystore-save-failed =
     { PLATFORM() ->
         [macos] { -app-name } が { -os-name } のキーチェーンにアクセスできず、認証情報を安全に保存できませんでした。キーチェーンにアクセスできることを確認してから、もう一度試してください。
         [windows] { -app-name } が { -os-name } の認証情報マネージャーを使用して、認証情報を安全に保存できませんでした。もう一度試すか、{ -app-name } を再起動してください。
-       *[other] { -app-name } が { -os-name } のキーリングにアクセスできず、認証情報を安全に保存できませんでした。GNOME Keyring や KWallet などのキーリングサービスが実行されていることを確認してから、もう一度試してください。
+       *[other] { -app-name } が { -os-name } のキーリングにアクセスできず、認証情報を安全に保存できませんでした。GNOME Keyring や KWallet などのキーリングサービスがインストールされ、実行されていることを確認してから、もう一度試してください。
     }
 os-keystore-read-failed =
     { PLATFORM() ->
-        [macos] { -app-name } が { -os-name } のキーチェーンにアクセスできず、保存された認証情報を読み取ることができませんでした。キーチェーンにアクセスできることを確認してから、もう一度試してください。
+        [macos] { -app-name } が { -os-name } のキーチェーンにアクセスできず、保存された認証情報を読み取ることができませんでした。キーチェーンにアクセスできる状態であることを確認してから、もう一度試してください。
         [windows] { -app-name } が { -os-name } の認証情報マネージャーを使用して、保存された認証情報を読み取ることができませんでした。もう一度試すか、{ -app-name } を再起動してください。
-       *[other] { -app-name } が { -os-name } のキーリングにアクセスできず、保存された認証情報を読み取ることができませんでした。GNOME Keyring や KWallet などのキーリングサービスが実行されていることを確認してから、もう一度試してください。
+       *[other] { -app-name } が { -os-name } のキーリングにアクセスできず、保存された認証情報を読み取ることができませんでした。GNOME Keyring や KWallet などのキーリングサービスがインストールされ、実行されていることを確認してから、もう一度試してください。
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
-        [macos] { -app-name } couldn’t read your saved credentials from the { -os-name } Keychain.
-        [windows] { -app-name } couldn’t read your saved credentials from { -os-name } Credential Manager.
-       *[other] { -app-name } couldn’t read your saved credentials from your { -os-name } keyring.
-    } You’ll need to set up syncing again in the { -app-name } settings.
+        [macOS] { -app-name } が { -os-name } のキーチェーンから保存済みの認証情報を読み取ることができませんでした。
+        [Windows] { -app-name } が { -os-name } の認証情報マネージャーから保存済みの認証情報を読み取ることができませんでした。
+       *[other] { -app-name } が { -os-name } のキーリングから保存済みの認証情報を読み取ることができませんでした。
+    } { -app-name } の設定で、同期を再度設定する必要があります。
 os-keystore-save-unencrypted = { -app-name } では、認証情報を暗号化せずに保存してしまう可能性があります。その結果、{ -app-name } のプロファイルフォルダにアクセスできる人なら誰でも、その情報を読み取ることができるようになります。
 os-keystore-save-unencrypted-button = そのまま保存
 os-keystore-migrate-failed =
     { PLATFORM() ->
-        [macos] { -app-name } は、保存されている認証情報を暗号化するために { -os-name } のキーチェーンにアクセスできませんでした。認証情報は暗号化されずにディスク上に保存されたままになります。キーチェーンにアクセスできることを確認し、{ -app-name } を再起動してください。
+        [macos] { -app-name } は、保存されている認証情報を暗号化するために { -os-name } のキーチェーンにアクセスできませんでした。認証情報は暗号化されずにディスク上に保存されたままとなります。キーチェーンにアクセスできることを確認し、{ -app-name } を再起動してください。
         [windows] { -app-name } は、保存されている認証情報を暗号化できませんでした。認証情報は暗号化されずにディスク上に保存されたままになります。{ -app-name } を再起動して、もう一度試してください。
-       *[other] { -app-name } は、保存された認証情報を暗号化するために { -os-name } のキーリングにアクセスできませんでした。認証情報は暗号化されずにディスク上に保存されたままになります。GNOME Keyring や KWallet などのキーリングサービスが実行されていることを確認し、{ -app-name } を再起動してください。
+       *[other] { -app-name } は、保存されている認証情報を暗号化するために { -os-name } のキーリングにアクセスできませんでした。認証情報は暗号化されずにディスク上に保存されたままになります。GNOME Keyring や KWallet などのキーリングサービスがインストールされ、実行されていることを確認してから、{ -app-name } を再起動してください。
     }
 search-button =
     .label = 検索実行
@@ -1120,7 +1171,7 @@ undo-action-remove-tags-from-item =
        *[other] { $count } 個のタグを削除
     }
 undo-action-remove-all-tags = すべてのタグを削除
-undo-action-edit-note = メモを編集
+undo-action-edit-note = メモの編集
 undo-action-add-creator = 作成者を追加
 undo-action-remove-creator = 作成者を削除
 undo-action-edit-creator = 作成者を編集
@@ -1136,9 +1187,40 @@ undo-action-convert-to-standalone =
     }
 undo-action-add-related = 関連項目を追加
 undo-action-remove-related = 関連項目を削除
+undo-action-relate-items = 項目同士を関連付ける
+undo-action-unrelate-items = 項目同士の関連付けを解除
 undo-action-merge-items =
     { $count ->
        *[other] { $count } 個の項目を統合
+    }
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
     }
 menu-edit-undo-action = { $action } を元に戻す
 menu-edit-redo-action = { $action } をやり直す

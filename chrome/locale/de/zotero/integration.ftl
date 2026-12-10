@@ -56,6 +56,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = Quellen sortiert lassen
 integration-citationDialog-preview-error = Vorschau nicht verfügbar
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = Zitationsvorschau anzeigen
 integration-citationDialog-btn-settings =

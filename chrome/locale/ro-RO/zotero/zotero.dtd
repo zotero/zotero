@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Adaugă notiță pentru item din adnotări">
 <!ENTITY zotero.context.addStandaloneNote "Adaugă notiță independentă">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Adaugă notiță independentă din adnotări">
-<!ENTITY zotero.context.editInWindow "Editează într-o fereastră separată">
 
 <!ENTITY zotero.pdfReader.firstPage "Prima pagină">
 <!ENTITY zotero.pdfReader.lastPage "Ultima pagină">

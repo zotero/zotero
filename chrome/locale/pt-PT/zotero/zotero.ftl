@@ -49,6 +49,8 @@ general-cancel = Cancelar
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Mostrar na Biblioteca
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = Reiniciar { -app-name }
 general-restartInTroubleshootingMode = Reiniciar no modo de resolução de erros
 general-save = Guardar
@@ -64,6 +66,7 @@ general-copy = Copiar
 general-paste = Colar
 general-find = Localizar
 general-delete = Remover
+general-hide = Esconder
 general-insert = Inserir
 general-and = e
 general-et-al = et al.
@@ -146,6 +149,10 @@ menu-view-note-tab-font-size =
     .label = Tamanho da fonte das notas em Aba
 menu-show-tabs-menu =
     .label = Mostrar menu de abas
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -182,7 +189,7 @@ item-menu-remove-from-recently-read =
 collections-menu-clear-all-last-read =
     .label = Limpar todas as últimas datas lidas...
 recently-read-clear-all-confirm = Todas as datas de últimas leituras nesta biblioteca serão apagadas.
-items-list-load-error-plugin = Error loading items list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
+items-list-load-error-plugin = Erro ao carregar lista de itens. Desativar “{ $plugin }” e reiniciar { -app-name } pode resolver o problema.
 items-section-collections-selected =
     { $count ->
         [one] { $count } coleção selecionada
@@ -221,6 +228,14 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = Renomear
 edit-saved-search = Editar Procura Guardada
@@ -261,6 +276,8 @@ collections-menu-delete-search =
             [many] Excluir buscas...
            *[other] Excluir buscas...
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
         [one] Excluir coleção
@@ -343,13 +360,17 @@ item-menu-change-parent-item =
     .label = Mudar item pai…
 item-menu-relate-items =
     .label = Relacionar itens
+item-menu-unrelate-items =
+    .label = Itens não relacionados
 view-online = Ver em Linha
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
+locate-view-on-service =
+    .label = View on { $service }
 file-renaming-file-renamed-to = Arquivo renomeado para { $filename }
-file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
+file-access-error-fs-corrupted = { -os-name } reportou que o arquivo ou disco está corrompido. Faça uma checagem de disco na pasta contendo o arquivo.
 itembox-button-options =
     .tooltiptext = Abrir menu de contexto
 itembox-button-merge =
@@ -405,9 +426,9 @@ file-interface-items-were-relinked =
         [one] Um item foi religado
        *[other] { $numRelinked } itens foram religados
     }
-import-mendeley-cannot-decrypt = The selected Mendeley database could not be decrypted. This can happen if the database file has been renamed. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-unsupported = The selected file does not appear to be a Mendeley database. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-db-in-use = The selected Mendeley database is in use. Please quit Mendeley Desktop and try again.
+import-mendeley-cannot-decrypt = A base de dados Mendeley selecionada não pode ser descriptografado. Isto pode acontecer se o arquivo da base de dados foi renomeado. Veja <a data-l10n-name="mendeley-import-kb">Como importar biblioteca Mendeley para Zotero?</a> para mais informações.
+import-mendeley-unsupported = O arquivo selecionado não parece ser uma base de dados do Mendeley. Veja <a data-l10n-name="mendeley-import-kb">Como importar biblioteca Mendeley para Zotero?</a> para mais informações.
+import-mendeley-db-in-use = A base de dados Mendeley selecionada está em uso. Por favor, feche o Mendeley Desktop e tente novamente.
 file-interface-import-error-translator = Ocorreu um erro ao importar o arquivo selecionado com “{ $translator }”. Por favor, verifique se o arquivo e válido e tente novamente.
 import-online-intro = No próximo passo será solicitado que faça login no { $targetAppOnline } e permita acesso ao { -app-name }. Isto é necessário para importar sua biblioteca { $targetApp } para o { -app-name }.
 import-online-intro2 = { -app-name } jamais verá ou armazenará sua senha do { $targetApp }.
@@ -419,6 +440,12 @@ import-online-relink-only =
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } não conseguiu se conectar ao { $targetApp }. Por favor, verifique sua conexão com a internet e tente novamente.
 tab-title-multiple-collections = Múltiplo
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -699,6 +726,10 @@ context-notes-search =
     .placeholder = Pesquisar notas
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = Nova Colecção...
 menu-new-collection =
     .label = { new-collection }
@@ -714,7 +745,7 @@ show-publications-menuitem =
 attachment-info-title = Título
 attachment-info-filename = Nome do arquivo
 attachment-info-accessed = Acedido
-attachment-info-pages = Páginas
+attachment-info-page-count = Page Count
 attachment-info-modified = Modificado
 attachment-info-index = Indexado
 attachment-info-convert-note =
@@ -883,15 +914,15 @@ advanced-search-binding-hint-note =
     .value = These conditions can match separate notes.
 advanced-search-binding-hint-annotation =
     .value = These conditions can match separate annotations.
-advanced-search-level-warning-mixed = These conditions cannot all match the same item, so this search will never return results. Try matching “{ $matchAny }” of them, or set the result type to “{ $topLevelItems }”.
-advanced-search-level-warning-unreachable = This search has a condition that cannot apply to the chosen result type. Set the result type to “{ $topLevelItems }” or remove the incompatible condition.
+advanced-search-level-warning-mixed = Todas estas condições não podem corresponder ao mesmo item e retornar resultado. Tente alterar para “{ $matchAny }”, ou configurar o tipo de resultado para “{ $topLevelItems }”.
+advanced-search-level-warning-unreachable = Esta busca tem um parâmetro que não pode ser aplicada ao tipo de resultado escolhido. Altere o tipo de resultado para “{ $topLevelItems }” ou remova o parâmetro incompatível.
 advanced-search-group-warning-unreachable =
-    A condition here cannot be in the same { $entity ->
-        [attachment] attachment
-        [note] note
-       *[annotation] annotation
-    }. Match these separately or remove the incompatible condition.
-advanced-search-group-warning-mixed = These conditions cannot all match the same item, so this group will never match. Try matching “{ $matchAny }” of them, or set the result type to “{ $topLevelItems }”.
+    Um parâmetro não pode estar em mesmo { $entity ->
+        [anexo] attachment
+        [nota] note
+       *[o] annotation
+    }. Combine separadamente ou remova o parâmetro incompatível.
+advanced-search-group-warning-mixed = Todas estas condições não podem corresponder ao mesmo item e retornar resultado. Tente alterar para “{ $matchAny }”, ou configurar o tipo de resultado para “{ $topLevelItems }”.
 advanced-search-bind-same-attachment =
     .label = Match the same attachment
 advanced-search-bind-same-note =
@@ -915,33 +946,33 @@ search-conditions-savedSearch = Procura Guardada
 search-conditions-itemTypeID = Tipo de Item
 search-query-keyword-creator = by
 search-query-keyword-publication = in, publication, journal
-search-query-keyword-item-type = type
+search-query-keyword-item-type = tipo
 search-query-keyword-language = lang
-search-query-keyword-abstract = abstract
+search-query-keyword-abstract = resumo
 search-query-keyword-fulltext = fulltext, text
-search-query-keyword-date = year
-search-query-keyword-date-before = before
-search-query-keyword-date-after = after, since
-search-query-keyword-date-added = added
-search-query-keyword-date-modified = modified
-search-query-keyword-no-annotations = no annotations
-search-query-keyword-has-annotations = has annotations
-search-query-keyword-no-notes = no notes
-search-query-keyword-has-notes = has notes
-search-query-keyword-no-tags = no tags
-search-query-keyword-has-tags = has tags
-search-query-keyword-no-attachments = no attachments
-search-query-keyword-has-attachments = has attachments
-search-query-keyword-and = and
-search-query-keyword-or = or
-search-query-keyword-no = no
-search-query-keyword-has = has
-search-query-keyword-days = day, days
-search-query-keyword-weeks = week, weeks
-search-query-keyword-months = month, months
-search-query-keyword-years = year, years
-search-query-keyword-range = between 2020 and 2025, from 2020 to 2025, 2020 to 2025
-search-query-keyword-range-excluded = not between 2020 and 2025
+search-query-keyword-date = ano
+search-query-keyword-date-before = antes
+search-query-keyword-date-after = depois, desde
+search-query-keyword-date-added = adicionado
+search-query-keyword-date-modified = modificado
+search-query-keyword-no-annotations = sem anotações
+search-query-keyword-has-annotations = tem anotações
+search-query-keyword-no-notes = sem notas
+search-query-keyword-has-notes = tem notas
+search-query-keyword-no-tags = sem etiquetas
+search-query-keyword-has-tags = sem etiquetas
+search-query-keyword-no-attachments = sem anexos
+search-query-keyword-has-attachments = tem anexos
+search-query-keyword-and = e
+search-query-keyword-or = ou
+search-query-keyword-no = não
+search-query-keyword-has = tem
+search-query-keyword-days = dia, dias
+search-query-keyword-weeks = semana, semanas
+search-query-keyword-months = mês, meses
+search-query-keyword-years = ano, anos
+search-query-keyword-range = entre 2020 e 2025, de 2020 a 2025, 2020 a 2025
+search-query-keyword-range-excluded = não entre 2020 e 2025
 search-conditions-tag = Etiqueta
 search-conditions-numTags = # de Etiquetas
 search-conditions-numNotes = # de Notas
@@ -1022,6 +1053,10 @@ file-type-ebook = e-book
 attachment-storage-type-storedFile = Arquivo armazenado
 attachment-storage-type-linkedFile = Arquivo relacionado
 attachment-storage-type-webLink = Ligação web
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = Foi atualizado para { -app-name } { $version }! Descubra as novidades.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1040,6 +1075,15 @@ mac-word-plugin-install-dont-ask-again-button =
 mac-word-plugin-install-folder-dialog-title = Instalar o plugin na pasta inicialização do Word
 mac-word-plugin-install-folder-dialog-button = Instalar
 mac-word-plugin-install-wrong-folder-selected = A pasta sugerida deve ser selecionada. Por favor, tente novamente sem escolher uma pasta diferente.
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name }  agora mantém nomes de arquivos de anexos automaticamente sincronizados a medida que faz alteração nos itens.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
@@ -1066,21 +1110,28 @@ banner-close-button =
     .aria-label = Dispensar notificação
 plugins-blocked-plugin =
     .message = Este complemento foi desabilitado por { -app-name }.
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = Isto pode acontecer se o diretório de dados do { -app-name } estiver em uma pasta de armazenamento na nuvem (OneDrive, Dropbox, etc.) ou em uma rede de compartilhamento.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
 data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } was unable to read your saved login information, so it has been reset. Please log in again in the { preferences-pane-account } pane of the { -app-name } settings.
 login-manager-open-profile-directory = Open Profile Directory
 os-keystore-save-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to securely save your credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to securely save your credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to read your saved credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to read your saved credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
@@ -1094,7 +1145,7 @@ os-keystore-migrate-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure your Keychain is accessible and restart { -app-name }.
         [windows] { -app-name } couldn’t encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Restart { -app-name } and try again.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is running and restart { -app-name }.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and restart { -app-name }.
     }
 search-button =
     .label = Procurar
@@ -1104,7 +1155,7 @@ save-search-edit-button =
     .label = Guardar
 save-search-name-title = Guardar a Procura
 save-search-name-message = Enter a name for the saved search:
-saved-search-close-confirmation-title = Editing Saved Search
+saved-search-close-confirmation-title = Editar busca salva
 saved-search-close-confirmation-body = Do you want to save changes you made to this saved search?
 item-pane-batch-editing-prompt =
     .aria-label = Batch editing
@@ -1213,10 +1264,41 @@ undo-action-convert-to-standalone =
     }
 undo-action-add-related = Add Related
 undo-action-remove-related = Remove Related
+undo-action-relate-items = Relacionar itens
+undo-action-unrelate-items = Itens não relacionados
 undo-action-merge-items =
     { $count ->
         [one] Merge Item
        *[other] Merge { $count } Items
+    }
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
     }
 menu-edit-undo-action = Undo { $action }
 menu-edit-redo-action = Redo { $action }

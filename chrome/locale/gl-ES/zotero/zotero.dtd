@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Engadir elemento de nota desde anotacións">
 <!ENTITY zotero.context.addStandaloneNote "Engadir nota independente">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Engadir nota independente desde anotacións">
-<!ENTITY zotero.context.editInWindow "Editar nunha xanela independente">
 
 <!ENTITY zotero.pdfReader.firstPage "Primeira páxina">
 <!ENTITY zotero.pdfReader.lastPage "Última páxina">

@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Elementuaren oharra gehitu oharpenetara">
 <!ENTITY zotero.context.addStandaloneNote "Ohar autonomoa gehitu">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Ohar autonomoa gehitu oharpenetatik">
-<!ENTITY zotero.context.editInWindow "Aparteko leihoan editatu">
 
 <!ENTITY zotero.pdfReader.firstPage "Lehen orrialdea">
 <!ENTITY zotero.pdfReader.lastPage "Azken orrialdea">

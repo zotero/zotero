@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Создать заметку из аннотаций">
 <!ENTITY zotero.context.addStandaloneNote "Создать отдельную заметку">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Создать отдельную заметку из аннотаций">
-<!ENTITY zotero.context.editInWindow "Редактировать в отдельном окне">
 
 <!ENTITY zotero.pdfReader.firstPage "Первая страница">
 <!ENTITY zotero.pdfReader.lastPage "Последняя страница">

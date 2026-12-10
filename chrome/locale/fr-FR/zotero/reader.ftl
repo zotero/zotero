@@ -224,14 +224,18 @@ reader-read-aloud-log-in-button = Se connecter
 reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = Ajouter plus de temps
 reader-read-aloud-quota-exceeded-message =
-    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> ou continuer la lecture avec { $tier ->
-        [standard] Standard Voices
-       *[local] Local Voices
+    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> ou continuez la lecture avec les { $tier ->
+        [standard] voix Standard
+       *[local] voix locales
     }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Une erreur indéterminée est survenue.
 reader-read-aloud-error-network = Impossible de se connecter au service de lecture à haute voix. Veuillez vérifier votre connexion Internet.
-reader-read-aloud-error-daily-limit-exceeded = Vous avez dépassé votre limite quotidienne pour les voix de { -app-name }.
+reader-read-aloud-error-daily-limit-exceeded = Vous avez atteint votre limite quotidienne pour les voix { -app-name }. Vous pouvez continuer la lecture avec des voix locales jusqu'à la réinitialisation de la limite à { $time }.
 reader-read-aloud-retry = Essayer à nouveau
 reader-read-aloud-first-run-title = Choisissez la voix de lecture à haute voix que vous préférez :
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Voix fournies par votre système d'exploitation
@@ -251,11 +255,10 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Nécess
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Large choix de langues
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Prise en charge du multilinguisme
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = Le texte source est traité par des fournisseurs externes de synthèse vocale
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = Les forfaits { -subscription-name } comprennent des minutes de voix Premium mensuelles
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = Demander des crédits pour obtenir des minutes supplémentaires pendant la phase bêta
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = Les abonnements { -subscription-name } incluent des heures d'écoute avec voix Premium chaque mois
 reader-read-aloud-sample-text = Je suis la voix locale { $name }
 reader-read-aloud-voices-none-available = Aucune voix disponible
-reader-read-aloud-first-run-no-voices-for-language = Les voix { $tier } ne prennent pas en charge le { $language }.
+reader-read-aloud-first-run-no-voices-for-language = Les voix { $tier } ne prennent pas en charge cette langue : { $language }.
 reader-read-aloud-region = Région
 reader-read-aloud-region-auto = Automatique
 reader-read-aloud-annotation-popup-move = Déplacer l'annotation de phrase

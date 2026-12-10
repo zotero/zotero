@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "由標註來新增項目筆記">
 <!ENTITY zotero.context.addStandaloneNote "新增獨立筆記">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "由標註來新增獨立筆記">
-<!ENTITY zotero.context.editInWindow "在獨立視窗中編輯">
 
 <!ENTITY zotero.pdfReader.firstPage "首頁">
 <!ENTITY zotero.pdfReader.lastPage "尾頁">

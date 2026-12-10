@@ -7,13 +7,13 @@
 
 <!ENTITY zotero.search.recursive.label "Претражи подзбирке">
 <!ENTITY zotero.search.noChildren "Прикажи само ставке на највишем нивоу">
-<!ENTITY zotero.search.includeParentsAndChildren "Укључи родитеља и дете ставке која се преклапа са нађеним ставкама">
+<!ENTITY zotero.search.includeParentsAndChildren "Укључи надређене и подређене ставке пронађених ставки">
 
 <!ENTITY zotero.search.textModes.phrase "Израз">
-<!ENTITY zotero.search.textModes.phraseBinary "Израз (укључујући бинарне датотеке)">
+<!ENTITY zotero.search.textModes.phraseBinary "Израз (укљ. бинарне датотеке)">
 <!ENTITY zotero.search.textModes.regexp "Регуларни израз">
-<!ENTITY zotero.search.textModes.regexpCS "Регуларни израз (препознаје велика/мала слова)">
+<!ENTITY zotero.search.textModes.regexpCS "Регуларни израз (разликуј велика и мала слова)">
 
-<!ENTITY zotero.search.date.units.days "дани">
+<!ENTITY zotero.search.date.units.days "дана">
 <!ENTITY zotero.search.date.units.months "месеци">
-<!ENTITY zotero.search.date.units.years "године">
+<!ENTITY zotero.search.date.units.years "година">

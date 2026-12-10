@@ -53,6 +53,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = Utrzymaj źródła posortowane
 integration-citationDialog-preview-error = Podgląd nie jest dostępny
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = Wyświetl podgląd cytowania
 integration-citationDialog-btn-settings =

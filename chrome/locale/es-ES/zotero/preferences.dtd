@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Eliminar automáticamente elementos en la papelera eliminados hace más de ">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "hace días">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Mostrar pestañas como">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Creador - Año - Título">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Título - Creador - Año">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Nombre de archivo">

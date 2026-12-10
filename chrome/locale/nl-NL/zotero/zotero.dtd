@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Aantekening bij item toevoegen uit annotaties">
 <!ENTITY zotero.context.addStandaloneNote "Op zich zelf staande aantekening toevoegen">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Op zich zelf staande aantekening toevoegen vanuit annotaties">
-<!ENTITY zotero.context.editInWindow "In een afzonderlijk scherm bewerken">
 
 <!ENTITY zotero.pdfReader.firstPage "Eerste pagina">
 <!ENTITY zotero.pdfReader.lastPage "Laatste pagina">

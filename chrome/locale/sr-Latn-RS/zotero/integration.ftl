@@ -1,9 +1,9 @@
 integration-docPrefs-window =
-    .title = { -app-name } - postavke dokumenta
+    .title = { -app-name } - Podešavanja dokumenta
 integration-addEditCitation-window =
-    .title = { -app-name } - dodavanje/uređivanje citata
+    .title = { -app-name } - Dodaj/Uredi citat
 integration-editBibliography-window =
-    .title = { -app-name } - uređivanje bibliografije
+    .title = { -app-name } - Uredi bibliografiju
 integration-editBibliography-add-button =
     .aria-label = { general-add }
 integration-editBibliography-remove-button =
@@ -31,7 +31,7 @@ integration-citationDialog-section-cited =
     }
 integration-citationDialog-details-suffix = Sufiks
 integration-citationDialog-details-prefix = Prefiks
-integration-citationDialog-details-suppressAuthor = Preskoči autora
+integration-citationDialog-details-suppressAuthor = Izostavi autora
 integration-citationDialog-details-locator-info = Savet: Možete i direktno uneti brojeve stranica i druge lokatore u glavno polje. <a data-l10n-name="docs-link">Saznajte više</a>
 integration-citationDialog-details-includeComments = Uključi komentare
 integration-citationDialog-details-remove = { general-remove }
@@ -54,8 +54,9 @@ integration-citationDialog-lib-message-annotations =
         [true] Nijedna stavka sa napomenama ne odgovara trenutnoj pretrazi
        *[other] Nema izabranih ili otvorenih stavki sa napomenama
     }
-integration-citationDialog-settings-keepSorted = Zadrži izvore poređane
+integration-citationDialog-settings-keepSorted = Održavaj izvore sortiranim
 integration-citationDialog-preview-error = Pregled nije dostupan
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = Prikaži pregled citata
 integration-citationDialog-btn-settings =
@@ -63,7 +64,7 @@ integration-citationDialog-btn-settings =
 integration-citationDialog-mode-library = Biblioteka
 integration-citationDialog-mode-list = Lista
 integration-citationDialog-btn-type-citation =
-    .title = Dodaj/uredi citat
+    .title = Dodaj/Uredi citat
 integration-citationDialog-btn-type-add-note =
     .title = Dodaj belešku
 integration-citationDialog-btn-type-annotations =
@@ -89,7 +90,7 @@ integration-citationDialog-input-citation =
     .placeholder = { integration-citationDialog-search-for-items }
     .aria-description = { integration-citationDialog-general-instructions }
 integration-citationDialog-single-input-add-note =
-    .placeholder = Pretražite belešku za umetanje u dokument
+    .placeholder = Pronađite belešku za umetanje u dokument
 integration-citationDialog-single-input-annotations =
     .placeholder = Pretražite napomene za umetanje u dokument
 integration-citationDialog-aria-item-list =
@@ -125,28 +126,28 @@ integration-prefs-footnotes =
 integration-prefs-endnotes =
     .label = Endnote
 integration-prefs-bookmarks =
-    .label = Sačuvaj citat u obeleživače
-integration-prefs-bookmarks-description = Obeleživači se mogu deliti između programa Word i LibreOffice, ali mogu napraviti probleme ukoliko ih slučajno promenite i ne mogu biti umetnuti kao fusnote.
+    .label = Sačuvaj citate kao obeleživače
+integration-prefs-bookmarks-description = Obeleživači se mogu deliti između programa Word i LibreOffice, ali mogu izazvati greške ako se slučajno izmene i ne mogu se umetnuti u fusnote.
 integration-prefs-bookmarks-formatNotice =
     { $show ->
-        [true] Morate da sačuvate dokument kao .doc ili .docx.
+        [true] Dokument mora biti sačuvan kao .doc ili .docx.
        *[other] { "" }
     }
 integration-prefs-automaticCitationUpdates =
     .label = Automatski ažuriraj citate
-    .tooltip = Citati koji čekaju na ažuriranje će biti istaknuti unutar dokumenta
-integration-prefs-automaticCitationUpdates-description = Onemogućavanjem ažuriranja možete ubrzati dodavanje citata kada radite sa velikim dokumentima. Uvek možete kliknite na „Osveži“ kako bi ručno ažurirali citate.
+    .tooltip = Citati sa ažuriranjima na čekanju biće istaknuti u dokumentu
+integration-prefs-automaticCitationUpdates-description = Onemogućavanje ažuriranja može ubrzati umetanje citata u velikim dokumentima. Kliknite na Osveži da biste ručno ažurirali citate.
 integration-prefs-automaticJournalAbbeviations =
-    .label = Koristi skraćenice časopisa iz Medlajna
-integration-prefs-automaticJournalAbbeviations-description = Polje „Skraćenica časopisa“ će biti zanemareno.
+    .label = Koristi skraćenice naziva časopisa iz baze Medlajn
+integration-prefs-automaticJournalAbbeviations-description = Polje „Skrać. časopisa” biće zanemareno.
 integration-prefs-exportDocument =
-    .label = Prebacite se na drugi program za obradu teksta…
-integration-error-unable-to-find-winword = { -app-name } ne može da pronađe pokrenuti Word program.
+    .label = Pređi na drugi program za obradu teksta…
+integration-error-unable-to-find-winword = { -app-name } nije mogao da pronađe pokrenuti program Word.
 integration-warning-citation-changes-will-be-lost = Napravili ste izmene u citatu koje će biti izgubljene ako nastavite.
 integration-warning-bibliography-changes-will-be-lost = Napravili ste izmene u bibliografiji koje će biti izgubljene ako nastavite.
 integration-warning-documentPreferences-changes-will-be-lost = Napravili ste izmene u podešavanjima dokumenta koje će biti izgubljene ako nastavite.
 integration-warning-discard-changes = Odbaci izmene
-integration-warning-command-is-running = Komanda za integraciju sa procesorom teksta je već pokrenuta.
+integration-warning-command-is-running = Komanda za integraciju sa programom za obradu teksta već je pokrenuta.
 first-run-guidance-citationDialog =
     Kliknite na oblačić ili koristite tastere ← i ↓ da biste videli detalje citata i prilagodili opcije kao što su broj stranice, prefiks i sufiks.
     

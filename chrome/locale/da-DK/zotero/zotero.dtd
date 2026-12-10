@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Til emne note fra Kommentar">
 <!ENTITY zotero.context.addStandaloneNote "Tilføj selvstændig note">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Tilføj selvstændig note fra Kommentar">
-<!ENTITY zotero.context.editInWindow "Redigér i nyt vindue">
 
 <!ENTITY zotero.pdfReader.firstPage "Første side">
 <!ENTITY zotero.pdfReader.lastPage "Sidste side">

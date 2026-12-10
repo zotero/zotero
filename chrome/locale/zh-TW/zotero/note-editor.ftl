@@ -45,7 +45,6 @@ note-editor-show-on-page = 在頁面中顯示
 note-editor-add-citation = 新增引文
 note-editor-remove-citation = 隱藏引文
 note-editor-find-and-replace = 尋找及替換
-note-editor-edit-in-window = 在獨立的視窗編輯
 note-editor-apply-annotation-colors = 顯示標註顏色
 note-editor-remove-annotation-colors = 隱藏標註顏色
 note-editor-add-citations = 顯示標註引文

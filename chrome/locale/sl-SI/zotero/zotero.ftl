@@ -49,6 +49,8 @@ general-cancel = Prekliči
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Pokaži v knjižnici
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = Restart { -app-name }
 general-restartInTroubleshootingMode = Restart in Troubleshooting Mode
 general-save = Shrani
@@ -64,6 +66,7 @@ general-copy = Kopiraj
 general-paste = Prilepi
 general-find = Najdi
 general-delete = Izbriši
+general-hide = Skrij
 general-insert = Vstavi
 general-and = in
 general-et-al = idr.
@@ -146,6 +149,10 @@ menu-view-note-tab-font-size =
     .label = Note Tab Font Size
 menu-show-tabs-menu =
     .label = Show Tabs Menu
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -214,6 +221,14 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = Rename
 edit-saved-search = Uredi shranjeno iskanje
@@ -251,6 +266,8 @@ collections-menu-delete-search =
             [one] Delete Search…
            *[other] Delete Searches…
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
         [one] Delete Collection
@@ -326,11 +343,15 @@ item-menu-change-parent-item =
     .label = Spremeni nadrejeni vnos ...
 item-menu-relate-items =
     .label = Relate Items
+item-menu-unrelate-items =
+    .label = Unrelate Items
 view-online = Pokaži na spletu
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
+locate-view-on-service =
+    .label = View on { $service }
 file-renaming-file-renamed-to = Datoteka preimenovana v { $filename }
 file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
 itembox-button-options =
@@ -402,6 +423,12 @@ import-online-relink-only =
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } could not connect to { $targetApp }. Please check your internet connection and try again.
 tab-title-multiple-collections = Multiple
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -676,6 +703,10 @@ context-notes-search =
     .placeholder = Search Notes
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = Nova zbirka ...
 menu-new-collection =
     .label = { new-collection }
@@ -691,7 +722,7 @@ show-publications-menuitem =
 attachment-info-title = Naslov
 attachment-info-filename = Ime datoteke
 attachment-info-accessed = Dostopano
-attachment-info-pages = Strani
+attachment-info-page-count = Page Count
 attachment-info-modified = Spremenjeno
 attachment-info-index = Indeksirano
 attachment-info-convert-note =
@@ -905,7 +936,7 @@ search-query-keyword-no-tags = no tags
 search-query-keyword-has-tags = has tags
 search-query-keyword-no-attachments = no attachments
 search-query-keyword-has-attachments = has attachments
-search-query-keyword-and = and
+search-query-keyword-and = in
 search-query-keyword-or = or
 search-query-keyword-no = no
 search-query-keyword-has = has
@@ -992,6 +1023,10 @@ file-type-ebook = E-knjiga
 attachment-storage-type-storedFile = Stored File
 attachment-storage-type-linkedFile = Povezana datoteka
 attachment-storage-type-webLink = Spletna povezava
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = You’ve been upgraded to <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Learn about <a data-l10n-name="new-features-link">what’s new</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1010,6 +1045,15 @@ mac-word-plugin-install-dont-ask-again-button =
 mac-word-plugin-install-folder-dialog-title = Install the plugin in the Word startup folder
 mac-word-plugin-install-folder-dialog-button = Namesti
 mac-word-plugin-install-wrong-folder-selected = The suggested folder must be selected. Please try again without choosing a different folder.
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } now automatically keeps attachment filenames in sync as you make changes to items.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
@@ -1036,21 +1080,28 @@ banner-close-button =
     .aria-label = Dismiss notification
 plugins-blocked-plugin =
     .message = This plugin has been disabled by { -app-name }.
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = This can happen if the { -app-name } data directory is in a cloud storage folder (OneDrive, Dropbox, etc.) or on a network share.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
 data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } was unable to read your saved login information, so it has been reset. Please log in again in the { preferences-pane-account } pane of the { -app-name } settings.
 login-manager-open-profile-directory = Open Profile Directory
 os-keystore-save-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to securely save your credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to securely save your credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to read your saved credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to read your saved credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
@@ -1064,7 +1115,7 @@ os-keystore-migrate-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure your Keychain is accessible and restart { -app-name }.
         [windows] { -app-name } couldn’t encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Restart { -app-name } and try again.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is running and restart { -app-name }.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and restart { -app-name }.
     }
 search-button =
     .label = Išči
@@ -1183,10 +1234,41 @@ undo-action-convert-to-standalone =
     }
 undo-action-add-related = Add Related
 undo-action-remove-related = Remove Related
+undo-action-relate-items = Relate Items
+undo-action-unrelate-items = Unrelate Items
 undo-action-merge-items =
     { $count ->
         [one] Merge Item
        *[other] Merge { $count } Items
+    }
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
     }
 menu-edit-undo-action = Undo { $action }
 menu-edit-redo-action = Redo { $action }

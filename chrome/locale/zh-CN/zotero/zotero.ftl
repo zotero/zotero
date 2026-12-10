@@ -49,6 +49,8 @@ general-cancel = 取消
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = 在文献库中显示
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = 重启 { -app-name }
 general-restartInTroubleshootingMode = 以故障排除模式重启
 general-save = 保存
@@ -64,6 +66,7 @@ general-copy = 复制
 general-paste = 粘贴
 general-find = 查找
 general-delete = 删除
+general-hide = 隐藏
 general-insert = 插入
 general-and = 和
 general-et-al = 等
@@ -146,6 +149,10 @@ menu-view-note-tab-font-size =
     .label = 笔记标签页字体大小
 menu-show-tabs-menu =
     .label = 显示标签页列表
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -207,6 +214,14 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = 重命名
 edit-saved-search = 编辑已保存搜索
@@ -241,6 +256,8 @@ collections-menu-delete-search =
         { $count ->
            *[other] 删除搜索…
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
        *[other] 删除分类
@@ -309,11 +326,15 @@ item-menu-change-parent-item =
     .label = 改变上级条目...
 item-menu-relate-items =
     .label = 关联条目
+item-menu-unrelate-items =
+    .label = Unrelate Items
 view-online = 在线查看
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
+locate-view-on-service =
+    .label = View on { $service }
 file-renaming-file-renamed-to = 文件已重命名为 { $filename }
 file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
 itembox-button-options =
@@ -385,6 +406,12 @@ import-online-relink-only =
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } 无法连接到 { $targetApp }。请检查您的网络连接并重试。
 tab-title-multiple-collections = 多个
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -653,6 +680,10 @@ context-notes-search =
     .placeholder = 搜索笔记
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = 新建分类…
 menu-new-collection =
     .label = { new-collection }
@@ -668,7 +699,7 @@ show-publications-menuitem =
 attachment-info-title = 标题
 attachment-info-filename = 文件名
 attachment-info-accessed = 访问时间
-attachment-info-pages = 页数
+attachment-info-page-count = Page Count
 attachment-info-modified = 修改日期
 attachment-info-index = 已索引
 attachment-info-convert-note =
@@ -878,7 +909,7 @@ search-query-keyword-no-tags = no tags
 search-query-keyword-has-tags = has tags
 search-query-keyword-no-attachments = no attachments
 search-query-keyword-has-attachments = has attachments
-search-query-keyword-and = and
+search-query-keyword-and = 和
 search-query-keyword-or = or
 search-query-keyword-no = no
 search-query-keyword-has = has
@@ -962,6 +993,10 @@ file-type-ebook = 电子书
 attachment-storage-type-storedFile = 存储文件
 attachment-storage-type-linkedFile = 链接的文件
 attachment-storage-type-webLink = 网页链接
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = 你已升级到 <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version } </span>！了解一下<a data-l10n-name="new-features-link">新特性</a>。
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -980,6 +1015,15 @@ mac-word-plugin-install-dont-ask-again-button =
 mac-word-plugin-install-folder-dialog-title = 将插件安装到 Word 的 startup 文件夹中
 mac-word-plugin-install-folder-dialog-button = 安装
 mac-word-plugin-install-wrong-folder-selected = 必须选择建议的文件夹。请重试且不要选择其他文件夹。
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } 现在支持在您修改条目时自动保持附件文件名同步。
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
@@ -1006,21 +1050,28 @@ banner-close-button =
     .aria-label = 关闭通知
 plugins-blocked-plugin =
     .message = 此插件已被 { -app-name } 禁用。
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = 如果 { -app-name } 的数据目录位于云存储文件夹（如OneDrive、Dropbox等）或网络共享位置，则可能会出现这种情况。
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
 data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } 无法读取您保存的登录信息，因此已重置。请在 { -app-name } 设置的 { preferences-pane-account } 窗格中重新登录。
 login-manager-open-profile-directory = Open Profile Directory
 os-keystore-save-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to securely save your credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to securely save your credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to read your saved credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to read your saved credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
@@ -1034,7 +1085,7 @@ os-keystore-migrate-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure your Keychain is accessible and restart { -app-name }.
         [windows] { -app-name } couldn’t encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Restart { -app-name } and try again.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is running and restart { -app-name }.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and restart { -app-name }.
     }
 search-button =
     .label = 搜索
@@ -1136,9 +1187,40 @@ undo-action-convert-to-standalone =
     }
 undo-action-add-related = 添加关联
 undo-action-remove-related = 移除关联
+undo-action-relate-items = 关联条目
+undo-action-unrelate-items = Unrelate Items
 undo-action-merge-items =
     { $count ->
        *[other] 合并 { $count } 个条目
+    }
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
     }
 menu-edit-undo-action = 撤销 { $action }
 menu-edit-redo-action = 重做 { $action }

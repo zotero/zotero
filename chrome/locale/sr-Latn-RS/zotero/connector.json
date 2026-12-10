@@ -48,13 +48,13 @@
     "message": "EPUB prilog"
   },
   "itemType_snapshot": {
-    "message": "Sličica"
+    "message": "Sačuvana kopija stranice"
   },
   "itemType_note": {
     "message": "Beleška"
   },
   "itemType_link": {
-    "message": "Veb stranica"
+    "message": "Veb-veza"
   },
   "itemType_attachment": {
     "message": "Prilog"
@@ -81,10 +81,10 @@
     "message": "Stavka $1: $2"
   },
   "progressWindow_downloadComplete": {
-    "message": "Sačuvao sam $1"
+    "message": "Sačuvano: $1"
   },
   "progressWindow_downloadCompletePlural": {
-    "message": "Sačuvao sam $1 za stavku $2"
+    "message": "Sačuvano: $1 za stavku $2"
   },
   "progressWindow_downloadFailed": {
     "message": "Nije uspelo preuzimanje $1"
@@ -102,7 +102,7 @@
     "message": "Oznake (razdvojene zarezima)"
   },
   "progressWindow_filterPlaceholder": {
-    "message": "Filter zbirki"
+    "message": "Filtriraj zbirke"
   },
   "progressWindow_error_translation": {
     "message": "Javila se greška prilikom čuvanja ove stavke. Pogledajte $1 za više podataka."
@@ -114,7 +114,7 @@
     "message": "Ispravljanje problema u prevodiocu"
   },
   "progressWindow_error_siteAccessLimits": {
-    "message": "Ograničenja pristupu stranici"
+    "message": "Ograničenja pristupa veb-sajtu"
   },
   "progressWindow_error_fallback": {
     "message": "Javila se greška prilikom čuvanja pomoću $1. Pokušavam da sačuvam sa $2."
@@ -126,7 +126,7 @@
     "message": "poslednja verzija"
   },
   "itemSelector_title": {
-    "message": "Izaberite koje stavke želite da dodate u vašu zbirku:"
+    "message": "Izaberite stavke koje želite da dodate u svoju biblioteku:"
   },
   "extensionIsDisabled": {
     "message": "$1 povezivač nije dostupan na ovoj stranici"
@@ -135,7 +135,7 @@
     "message": "$1 povezivač nije dostupan za adrese datoteka"
   },
   "extensionIsDisabled_extensionPage": {
-    "message": "$1 povezivač nije dostupan za ekstenziju stranica"
+    "message": "Povezivač $1 nije dostupan na stranicama dodataka pregledača"
   },
   "appConnector": {
     "message": "$1 povezivač"
@@ -147,10 +147,10 @@
     "message": "Instalirali ste $1 povezivač!"
   },
   "firstRun_text1": {
-    "message": " $1 povezivač vam omogućava da <a href=\"$2\">sačuvate stavke u $1</a> iz pregledača interneta na jedan klik."
+    "message": "Povezivač $1 omogućava da <a href=\"$2\">sačuvate stavke u programu $1</a> iz pregledača jednim klikom."
   },
   "firstRun_text2": {
-    "message": "Još uvek niste <a href=\"$2\">preuzeli</a> $1 aplikaciju kako bi imali najbolje iskustvo."
+    "message": "Ako još niste, <a href=\"$2\">preuzmite</a> aplikaciju $1 da biste najbolje koristili Povezivač."
   },
   "firstRun_acceptButton": {
     "message": "Shvatam"
@@ -159,19 +159,19 @@
     "message": "Da li je $1 pokrenut?"
   },
   "error_connection_save": {
-    "message": "$1 ne može da stupi u vezu sa $2 programom za računar. Povezivač može da sačuva neke stranice na vaš $3 nalog, ali je najbolje da proverite da li je $2 otvoren pre pokušaja čuvanja."
+    "message": "$1 nije mogao da se poveže sa programom $2 na računaru. Povezivač može da sačuva neke stranice direktno na vaš nalog $3, ali za najbolje rezultate otvorite $2 pre nego što pokušate čuvanje."
   },
   "error_connection_downloadOrTroubleshoot": {
-    "message": "Možete <a href=\"$1\">preuzeti $2</a> ili <a href=\"$3\">potražiti grešku u vezi </a> ukoliko je neophodno."
+    "message": "Možete <a href=\"$1\">preuzeti $2</a> ili, po potrebi, <a href=\"$3\">proveriti problem sa vezom</a>."
   },
   "error_connection_enableSavingToOnlineLibrary": {
     "message": "Omogući čuvanje u mrežnu biblioteku"
   },
   "reports_report_submitted": {
-    "message": "Vaš izveštaj o grešci je poslat.\n\nID broj izveštaja: $1\n\nMožete poslati poruku na Zoterov forum sa ovim ID brojem uz dodatne podatke koji opisuju problem i korake koji će pomoći programerima da ponove grešku.\n\nIzveštaji o greškama neće biti pregledani osim ukoliko ih ne postavite na forum."
+    "message": "Izveštaj o grešci je poslat.\n\nID izveštaja: $1\n\nObjavite poruku na Zoterovom forumu sa ovim ID-jem, opisom problema i koracima za njegovo ponavljanje.\n\nIzveštaji o greškama ne pregledaju se dok ih neko ne navede na forumu."
   },
   "reports_debug_output_submitted": {
-    "message": "Vaš izveštaj za pronalaženje grešaka je poslat.\n\nID broj greške je $1."
+    "message": "Podaci za otklanjanje grešaka su poslati.\n\nID ovih podataka je $1."
   },
   "reports_submission_failed": {
     "message": "Došlo je do greške prilikom slanja vašeg izveštaja.\n\n$1\n\nProverite vezu sa internetom, a ukoliko se problem nastavi, pošaljite poruku na Zoterov forum."
@@ -180,13 +180,13 @@
     "message": "Citiranje pomoću veba zahteva izdanje $1 ili novije."
   },
   "integration_error_connection": {
-    "message": "$1 ne može da stupi u vezu sa $2 programom za računar. $2 mora biti otvoren kako bi koristili citiranje pomoću veba."
+    "message": "$1 ne može da se poveže sa programom $2 na računaru. Program $2 mora biti otvoren da biste mogli da koristite citiranje na vebu."
   },
   "integration_googleDocs_unlinkBeforeSaving_warning": {
-    "message": "Ovaj dokument sadrži aktivne Zoterove citate koji će biti prikazani kao veze na zotero.org u preuzetim kopijama."
+    "message": "Ovaj dokument sadrži aktivne Zoterove citate koji će u preuzetoj kopiji biti prikazani kao veze ka zotero.org."
   },
   "integration_googleDocs_unlinkBeforeSaving_instructions": {
-    "message": "Da napravite verziju koja je pogodna za deljenje, izaberite <b>Napravi kopiju…</b> iz menija stavke, a zatim <b>Ukloni veze do citata</b> iz Zoterovog menija nove stavke i na kraju preuzmite kopiju bez veza. Uvek čuvajte originalne veze do dokumenata u slučaju da vam budu potrebne dodatne izmene."
+    "message": "Da biste napravili verziju pogodnu za deljenje, izaberite <b>Napravi kopiju…</b> iz menija Datoteka. U novom dokumentu izaberite <b>Ukloni veze sa citatima</b> iz Zoterovog menija, pa preuzmite tu verziju. Sačuvajte i originalni dokument sa povezanim citatima ako kasnije budete želeli da ga menjate."
   },
   "integration_googleDocs_unlinkBeforeSaving_downloadAnyway": {
     "message": "Ipak preuzmi verziju sa vezama"
@@ -195,31 +195,31 @@
     "message": "$1 ažurira vaš dokument."
   },
   "integration_googleDocs_docxAlert": {
-    "message": "$1 integracija nije dostupna kada uređujete Microsoft Word .docx datoteke u Google Dokumentima. Izaberite Datoteka → Sačuvaj kao Google Dokument da omogućite integraciju.<br/><br/>Ukoliko želite da prenesete dokumente iz Word-a sa $1 citata u Google Dokumente, pogledajte tekst o <a href=\"https://www.zotero.org/support/kb/moving_documents_between_word_processors\">deljenju dokumenata između programa za obradu teksta</a>."
+    "message": "Integracija sa $1 nije dostupna kada direktno uređujete Word .docx datoteku u Google dokumentima. Izaberite Datoteka → Sačuvaj kao Google dokument da biste je uključili.<br/><br/>Ako želite da prenesete Word dokument sa citatima programa $1 u Google dokumente, pogledajte <a href=\"https://www.zotero.org/support/kb/moving_documents_between_word_processors\">prenošenje dokumenata između programa za obradu teksta</a>."
   },
   "integration_googleDocs_documentLocked": {
     "message": "Citate dokumenta uređuje drugi korisnik $1. Pokušajte ponovo malo kasnije."
   },
   "integration_googleDocs_documentLocked_moreInfo": {
-    "message": "$1 zaključava vaš dokument kako bi onemogućio drugim korisnicima da uređuju citate u isto vreme. Istovremeno uređivanje citata u dokumentu ga može oštetiti ili obrisati citate. Neke nepredvidive okolnosti, kao što su problemi na mreži, mogu trajno da zaključaju vaš dokument. Ukoliko verujete da se to desilo, možete zaobići zaključavanje.<br/><br/>Da li želite da zaobiđete zaključavanje dokumenta?"
+    "message": "$1 zaključava dokument kako više korisnika ne bi istovremeno uređivalo citate. Takvo uređivanje može da ošteti citate ili dokument. Zbog nepredviđenih okolnosti, poput prekida mreže, dokument može ostati trajno zaključan. Ako mislite da se to dogodilo, možete ručno ukloniti zaključavanje.<br/><br/>Da li želite da uklonite zaključavanje dokumenta?"
   },
   "integration_googleDocs_authScopeError": {
-    "message": "Za dodavanje citati, programu $1 su potrebne dozvole da uređuje dokumente u Google Dokumentima. Pokušajte ponovo, ali dozvolite programu $1 da vidi, uređuje, pravi i briše vaše dokumente u Google Dokumentima."
+    "message": "Da bi umetnuo citate, program $1 mora imati dozvolu za uređivanje vaših Google dokumenata. Pokušajte ponovo i dozvolite programu $1 da pregleda, uređuje, pravi i briše vaše Google dokumente."
   },
   "integration_googleDocs_documentPermissionError": {
     "message": "Izabrani Google nalog nema dozvole za uređivanje ovog dokumenta. Pokušajte ponovo i proverite da li ste izabrali nalog koji omogućava izmene dokumenta."
   },
   "integration_googleDocs_orphanedCitations_buttonTooltip": {
-    "message": "Prikaži $1 nepovezanih citata"
+    "message": "Prikaži citate programa $1 koji više nisu povezani"
   },
   "integration_googleDocs_orphanedCitations_alert": {
-    "message": "Citati koje pokušavate da uredite su postali nevezani za $1."
+    "message": "Citat koji pokušavate da uredite više nije povezan sa programom $1."
   },
   "integration_googleDocs_orphanedCitations_alertButton": {
     "message": "Ponovo poveži citat"
   },
   "integration_googleDocs_orphanedCitations_disclaimer": {
-    "message": "Ovi citati si postali <a target=\"_blank\" href=\"https://www.zotero.org/support/kb/google_docs_citations_unlinked\">nevezani sa $1</a>. Potrebno je da ih ponovo povežete pre nego što budu ažurirani ili prikazani unutar vaše bibliografije."
+    "message": "Ovi citati <a target=\"_blank\" href=\"https://www.zotero.org/support/kb/google_docs_citations_unlinked\">više nisu povezani sa programom $1</a>. Ponovo ih povežite da bi mogli da se ažuriraju i pojave u bibliografiji."
   },
   "copyUnproxiedLink": {
     "message": "Kopiraj vezu bez proksija"

@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "சிறுகுறிப்புகளிலிருந்து உருப்படி குறிப்பைச் சேர்">
 <!ENTITY zotero.context.addStandaloneNote "முழுமையான குறிப்பைச் சேர்">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "சிறுகுறிப்புகளிலிருந்து முழுமையான குறிப்பைச் சேர்">
-<!ENTITY zotero.context.editInWindow "ஒரு தனி சாளரத்தில் திருத்து">
 
 <!ENTITY zotero.pdfReader.firstPage "முதல் பக்கம்">
 <!ENTITY zotero.pdfReader.lastPage "கடைசி பக்கம்">

@@ -45,7 +45,6 @@ note-editor-show-on-page = العرض على الصفحة
 note-editor-add-citation = إضافة استشهاد
 note-editor-remove-citation = إخفاء الاستشهاد
 note-editor-find-and-replace = ابحث واستبدل
-note-editor-edit-in-window = التحرير في نافذة منفصلة
 note-editor-apply-annotation-colors = إظهار ألوان التعليقات التوضيحية
 note-editor-remove-annotation-colors = إخفاء ألوان التعليقات التوضيحية
 note-editor-add-citations = إظهار استشهادات التعليقات التوضيحية

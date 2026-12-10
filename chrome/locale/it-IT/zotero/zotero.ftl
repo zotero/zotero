@@ -49,6 +49,8 @@ general-cancel = Annulla
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Mostra nella biblioteca
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = Riavvia { -app-name }
 general-restartInTroubleshootingMode = Riavvia in Modalità Provvisoria
 general-save = Salva
@@ -64,6 +66,7 @@ general-copy = Copia
 general-paste = Incolla
 general-find = Trova
 general-delete = Elimina
+general-hide = Nascondi
 general-insert = Inserisci
 general-and = e
 general-et-al = et al.
@@ -146,6 +149,10 @@ menu-view-note-tab-font-size =
     .label = Dimensione font nella scheda delle note
 menu-show-tabs-menu =
     .label = Mostra menù delle schede
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -182,7 +189,7 @@ item-menu-remove-from-recently-read =
 collections-menu-clear-all-last-read =
     .label = Cancella tutte le date di ultima lettura...
 recently-read-clear-all-confirm = Tutte le date di ultima lettura in questa biblioteca saranno cancellate.
-items-list-load-error-plugin = Error loading items list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
+items-list-load-error-plugin = Errore nel caricamento della lista degli elementi. Disabilitare il plugin “{ $plugin }”e riavviare { -app-name } potrebbe risolvere il problema.
 items-section-collections-selected =
     { $count ->
         [one] { $count } collezione selezionata
@@ -221,6 +228,14 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = Rinomina
 edit-saved-search = Modifica ricerca salvata
@@ -261,6 +276,8 @@ collections-menu-delete-search =
             [many] Elimina ricerche...
            *[other] Elimina ricerche...
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
         [one] Elimina la collezione
@@ -343,13 +360,17 @@ item-menu-change-parent-item =
     .label = Cambia elemento genitore...
 item-menu-relate-items =
     .label = Correla elementi
+item-menu-unrelate-items =
+    .label = Rimuovi correlazione
 view-online = Visualizza online
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
+locate-view-on-service =
+    .label = View on { $service }
 file-renaming-file-renamed-to = Il file è stato rinominato in { $filename }
-file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
+file-access-error-fs-corrupted = { -os-name } ha riportato che il file o il disco è danneggiato. Eseguire un controllo del disco sull'unità che contiene il file.
 itembox-button-options =
     .tooltiptext = Apri menu contestuale
 itembox-button-merge =
@@ -405,9 +426,9 @@ file-interface-items-were-relinked =
         [one] Un elemento ricollegato
        *[other] { $numRelinked } elementi ricollegati
     }
-import-mendeley-cannot-decrypt = The selected Mendeley database could not be decrypted. This can happen if the database file has been renamed. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-unsupported = The selected file does not appear to be a Mendeley database. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-db-in-use = The selected Mendeley database is in use. Please quit Mendeley Desktop and try again.
+import-mendeley-cannot-decrypt = Impossibile decrittografare il database Mendeley selezionato. Questo può accadere se il file del database è stato rinominato. Per maggiori informazioni, consulta la pagina<a data-l10n-name="mendeley-import-kb">Come importare una libreria Mendeley in Zotero</a> .
+import-mendeley-unsupported = Il file selezionato non sembra un database Mendeley. Per maggiori informazioni, consulta la pagina <a data-l10n-name="mendeley-import-kb">Come importare una libreria Mendeley in Zotero</a>.
+import-mendeley-db-in-use = Il database Mendeley selezionato è in uso. Si prega di uscire da Mendeley Desktop e riprovare.
 file-interface-import-error-translator = L'importazione del file selezionato con “{ $translator }” ha dato un errore. Si prega di controllare che sia un file valido e riprovare.
 import-online-intro = Nel passaggio successivo verrà richiesto di autenticarsi in { $targetAppOnline } e fornire l'accesso a { -app-name }. Ciò è necessario per importare la biblioteca di { $targetApp } in { -app-name }.
 import-online-intro2 = { -app-name } non sarà mai in grado di vedere o salvare la password di { $targetApp }.
@@ -419,6 +440,12 @@ import-online-relink-only =
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } non è riuscito a connettersi a { $targetApp }. Si prega di verificare la connessione a Internet e riprovare.
 tab-title-multiple-collections = Multiple
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -699,6 +726,10 @@ context-notes-search =
     .placeholder = Cerca nelle note
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = Nuova collezione…
 menu-new-collection =
     .label = { new-collection }
@@ -714,7 +745,7 @@ show-publications-menuitem =
 attachment-info-title = Titolo
 attachment-info-filename = Nome File
 attachment-info-accessed = Consultato
-attachment-info-pages = Pagine
+attachment-info-page-count = Page Count
 attachment-info-modified = Data ultima modifica
 attachment-info-index = Indicizzato
 attachment-info-convert-note =
@@ -913,35 +944,35 @@ search-conditions-tooltip-fields = Campi:
 search-conditions-collection = Collezione
 search-conditions-savedSearch = Ricerca salvata
 search-conditions-itemTypeID = Tipo di elemento
-search-query-keyword-creator = by
-search-query-keyword-publication = in, publication, journal
-search-query-keyword-item-type = type
-search-query-keyword-language = lang
+search-query-keyword-creator = da
+search-query-keyword-publication = in, pubblicazione, rivista
+search-query-keyword-item-type = Tipo
+search-query-keyword-language = lingua
 search-query-keyword-abstract = abstract
-search-query-keyword-fulltext = fulltext, text
-search-query-keyword-date = year
-search-query-keyword-date-before = before
-search-query-keyword-date-after = after, since
-search-query-keyword-date-added = added
-search-query-keyword-date-modified = modified
-search-query-keyword-no-annotations = no annotations
-search-query-keyword-has-annotations = has annotations
-search-query-keyword-no-notes = no notes
-search-query-keyword-has-notes = has notes
-search-query-keyword-no-tags = no tags
-search-query-keyword-has-tags = has tags
-search-query-keyword-no-attachments = no attachments
-search-query-keyword-has-attachments = has attachments
-search-query-keyword-and = and
-search-query-keyword-or = or
+search-query-keyword-fulltext = fulltext, testo
+search-query-keyword-date = anno
+search-query-keyword-date-before = prima
+search-query-keyword-date-after = dopo, da
+search-query-keyword-date-added = aggiunto
+search-query-keyword-date-modified = modificato
+search-query-keyword-no-annotations = nessuna annotazione
+search-query-keyword-has-annotations = ha annotazioni
+search-query-keyword-no-notes = nessuna nota
+search-query-keyword-has-notes = ha note
+search-query-keyword-no-tags = nessun tag
+search-query-keyword-has-tags = ha tag
+search-query-keyword-no-attachments = nessun allegato
+search-query-keyword-has-attachments = ha allegati
+search-query-keyword-and = e
+search-query-keyword-or = o
 search-query-keyword-no = no
-search-query-keyword-has = has
-search-query-keyword-days = day, days
-search-query-keyword-weeks = week, weeks
-search-query-keyword-months = month, months
-search-query-keyword-years = year, years
-search-query-keyword-range = between 2020 and 2025, from 2020 to 2025, 2020 to 2025
-search-query-keyword-range-excluded = not between 2020 and 2025
+search-query-keyword-has = ha
+search-query-keyword-days = giorno, giorni
+search-query-keyword-weeks = settimana, settimane
+search-query-keyword-months = mese, mesi
+search-query-keyword-years = anno, anni
+search-query-keyword-range = tra 2020 e 2025, da 2020 a 2025, 2020 a 2025
+search-query-keyword-range-excluded = non compreso tra il 2020 e il 2025
 search-conditions-tag = Tag
 search-conditions-numTags = # di Tag
 search-conditions-numNotes = # di Note
@@ -1022,6 +1053,10 @@ file-type-ebook = Ebook
 attachment-storage-type-storedFile = File archiviato
 attachment-storage-type-linkedFile = File collegato
 attachment-storage-type-webLink = Link web
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = È stato effettuato l'aggiornamento a <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Scopri le <a data-l10n-name="new-features-link">novità</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1040,6 +1075,15 @@ mac-word-plugin-install-dont-ask-again-button =
 mac-word-plugin-install-folder-dialog-title = Installa il plugin nella cartella di avvio di Word
 mac-word-plugin-install-folder-dialog-button = Installa
 mac-word-plugin-install-wrong-folder-selected = È necessario selezionare la cartella suggerita. Si prega di riprovare senza scegliere una cartella diversa.
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } ora mantiene automaticamente sincronizzati i nomi degli allegati mentre vengono modificati gli elementi.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
@@ -1061,35 +1105,42 @@ banner-close-button =
     .aria-label = Chiudi notifica
 plugins-blocked-plugin =
     .message = Questo plugin è stato disabilitato da { -app-name }.
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = Questo può succedere se la cartella dei dati di { -app-name } si trova in un servizio di storage cloud (OneDrive, Dropbox, ecc.) o su una rete condivisa.
-data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-check-parent-write-access = Assicurati di disporre dei permessi di scrittura per { $path } e che il software di sicurezza non impedisca a { -app-name } di scrivere sul disco.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } non è riuscito a leggere i dati di accesso salvati, che sono stati quindi azzerati. Accedi nuovamente nel pannello { preferences-pane-account } delle impostazioni di { -app-name }.
-login-manager-open-profile-directory = Open Profile Directory
+login-manager-open-profile-directory = Apri la cartella del profilo
 os-keystore-save-failed =
     { PLATFORM() ->
         [macos] { -app-name } non è riuscito ad accedere al Portachiavi di { -os-name } per salvare in modo sicuro le tue credenziali. Assicurati che il Portachiavi sia accessibile e riprova.
         [windows] { -app-name } non ha potuto utilizzare Gestione credenziali di { -os-name } per salvare in modo sicuro le tue credenziali. Riprova o riavvia { -app-name }.
-       *[other] { -app-name } non ha potuto accedere al portachiavi di { -os-name } per salvare in modo sicuro le tue credenziali. Assicurati che un servizio di portachiavi come GNOME Keyring o KWallet sia attivo e riprova.
+       *[other] { -app-name } non ha potuto accedere al portachiavi di { -os-name } per salvare in modo sicuro le tue credenziali. Assicurati che un servizio di portachiavi come GNOME Keyring o KWallet sia installato e attivo, quindi riprova.
     }
 os-keystore-read-failed =
     { PLATFORM() ->
         [macos] { -app-name } non è riuscito ad accedere al Portachiavi di { -os-name } per leggere le tue credenziali salvate. Assicurati che il Portachiavi sia accessibile e riprova.
         [windows] { -app-name } non ha potuto utilizzare Gestione credenziali di { -os-name } per leggere le tue credenziali salvate. Riprova o riavvia { -app-name }.
-       *[other] { -app-name } non è riuscito ad accedere al portachiavi di { -os-name } per leggere le tue credenziali salvate. Assicurati che un servizio di portachiavi come GNOME Keyring o KWallet sia attivo e riprova.
+       *[other] { -app-name } non è riuscito ad accedere al portachiavi di { -os-name } per leggere le tue credenziali salvate. Assicurati che un servizio di portachiavi come GNOME Keyring o KWallet sia installato e attivo, quindi riprova.
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
-        [macos] { -app-name } couldn’t read your saved credentials from the { -os-name } Keychain.
-        [windows] { -app-name } couldn’t read your saved credentials from { -os-name } Credential Manager.
-       *[other] { -app-name } couldn’t read your saved credentials from your { -os-name } keyring.
-    } You’ll need to set up syncing again in the { -app-name } settings.
+        [macos] { -app-name }non è riuscito a leggere le credenziali salvate dal Portachiavi di { -os-name }.
+        [windows] { -app-name } non ha potuto leggere le tue credenziali salvate da Gestione Credenziali di { -os-name }.
+       *[other] { -app-name } non ha potuto leggere le tue credenziali salvate dal portachiavi di { -os-name }.
+    } È necessario configurare nuovamente la sincronizzazione nelle impostazioni di { -app-name }.
 os-keystore-save-unencrypted = { -app-name } può invece salvare le tue credenziali in chiaro. Chiunque abbia accesso alla cartella del profilo di { -app-name } sarà in grado di leggerle.
 os-keystore-save-unencrypted-button = Salva comunque
 os-keystore-migrate-failed =
     { PLATFORM() ->
         [macos] { -app-name } non è riuscito ad accedere al Portachiavi di { -os-name } per crittografare le credenziali salvate. Assicurati che il Portachiavi sia accessibile e riavvia { -app-name }.
         [windows] { -app-name } non è riuscito a crittografare le tue credenziali salvate. Le credenziali rimangono salvate in chiaro. Riavvia { -app-name } e riprova.
-       *[other] { -app-name } non è riuscito ad accedere al portachiavi di { -os-name } per crittografare le credenziali salvate. Assicurati che un servizio di portachiavi come GNOME Keyring o KWallet sia attivo e riavvia { -app-name }.
+       *[other] { -app-name } non è riuscito ad accedere al portachiavi di { -os-name } per crittografare le credenziali salvate. Assicurati che un servizio di portachiavi come GNOME Keyring o KWallet sia installato e attivo, quindi riavvia { -app-name }.
     }
 search-button =
     .label = Cerca
@@ -1225,11 +1276,42 @@ undo-action-convert-to-standalone =
     }
 undo-action-add-related = Aggiungi elemento correlato
 undo-action-remove-related = Rimuovi elemento correlato
+undo-action-relate-items = Correla elementi
+undo-action-unrelate-items = Rimuovi correlazione
 undo-action-merge-items =
     { $count ->
         [one] Unisci elemento
         [many] Unisci { $count } elementi
        *[other] Unisci { $count } elementi
+    }
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
     }
 menu-edit-undo-action = Annulla { $action }
 menu-edit-redo-action = Ripeti { $action }

@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Lisää nimikkeelle muistiinpano huomautuksista">
 <!ENTITY zotero.context.addStandaloneNote "Lisää itsenäinen muistiinpano">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Lisää itsenäinen muistiinpano huomautuksista">
-<!ENTITY zotero.context.editInWindow "Muokkaa erillisessä ikkunassa">
 
 <!ENTITY zotero.pdfReader.firstPage "Ensimmäinen sivu">
 <!ENTITY zotero.pdfReader.lastPage "Viimeinen sivu">

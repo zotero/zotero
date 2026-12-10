@@ -22,7 +22,7 @@ integration-editBibliography-wrapper =
 integration-citationDialog = Caixa de citação
 integration-citationDialog-section-open = Abrir documentos ({ $count })
 integration-citationDialog-section-selected = Itens Selecionados ({ $count }/{ $total })
-integration-citationDialog-section-selectedAnnotations = Selected Annotations
+integration-citationDialog-section-selectedAnnotations = Anotações selecionadas
 integration-citationDialog-section-selectedItems = Itens Selecionados
 integration-citationDialog-section-cited =
     { $count ->
@@ -56,6 +56,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = Manter as fontes ordenadas
 integration-citationDialog-preview-error = Preview unavailable
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = Display citation preview
 integration-citationDialog-btn-settings =
@@ -91,7 +92,7 @@ integration-citationDialog-input-citation =
 integration-citationDialog-single-input-add-note =
     .placeholder = Busque por nota para inserir no documento
 integration-citationDialog-single-input-annotations =
-    .placeholder = Search for annotations to insert into the document
+    .placeholder = Procurar anotações para inserir no documento
 integration-citationDialog-aria-item-list =
     .aria-description = Utilize as setas direcionais para cima/para baixo para mudar a seleção. { integration-citationDialog-enter-to-add-item }
 integration-citationDialog-aria-item-library =
@@ -107,8 +108,9 @@ integration-citationDialog-items-table-added =
     .aria-label = Este item foi adicionado a citação. Pressione { return-or-enter } para adicioná-lo novamente ou { delete-or-backspace } para removê-lo.
 integration-citationDialog-add-to-citation-tooltip =
     { $count ->
-        [one] Add to Citation
-       *[other] Add { $count } Items to Citation
+        [one] Adicionar na citação
+        [many] Adicionar { $count } itens na citação
+       *[other] Adicionar { $count } itens na citação
     }
 integration-citationDialog-add-all = Adicionar tudo
 integration-citationDialog-collapse-section =
@@ -117,7 +119,7 @@ integration-citationDialog-bubble-empty = (sem título)
 integration-citationDialog-add-to-citation = Adicionar citação
 integration-citationDialog-annotations-filter =
     .placeholder = Filtrar anotações
-integration-citationDialog-annotations-empty = Select an item, attachment, or annotation to view annotation details
+integration-citationDialog-annotations-empty = Selecione um item, anexo ou anotação para ver os detalhes da anotação
 integration-prefs-displayAs-label = Mostrar Citações Como:
 integration-prefs-footnotes =
     .label = Notas de pé-de-página

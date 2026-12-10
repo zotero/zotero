@@ -45,7 +45,6 @@ note-editor-show-on-page = הצגה בעמוד
 note-editor-add-citation = הוספת ציטוט
 note-editor-remove-citation = הסתרת ציטוט
 note-editor-find-and-replace = איתור והחלפה
-note-editor-edit-in-window = עריכה בחלון נפרד
 note-editor-apply-annotation-colors = הצגת צבעי הסברים
 note-editor-remove-annotation-colors = הסתרת צבעי הסברים
 note-editor-add-citations = הצגת ציטוטי הסברים

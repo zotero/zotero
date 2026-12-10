@@ -218,14 +218,18 @@ reader-read-aloud-log-in-button = 登录
 reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = 添加更多时长
 reader-read-aloud-quota-exceeded-message =
-    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> 或继续使用 { $tier ->
-        [standard] 标准语音
-       *[local] 本地语音
-    } 朗读。
+    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> or continue reading with { $tier ->
+        [standard] Standard voices
+       *[local] local voices
+    }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = 发生一个未知错误。
 reader-read-aloud-error-network = 无法连接到朗读服务。请检查你的网络连接。
-reader-read-aloud-error-daily-limit-exceeded = 你已经超出 { -app-name } 语音的每日限额。
+reader-read-aloud-error-daily-limit-exceeded = You’ve reached your daily limit for { -app-name } Voices. You can continue reading with local voices until the limit resets at { $time }.
 reader-read-aloud-retry = 重试
 reader-read-aloud-first-run-title = 选择你喜欢的朗读声音：
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = 当前操作系统提供的声音
@@ -245,11 +249,10 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = 需要 
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = 广泛的语言选择
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = 多语言支持
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = 源文本由外部文本转语音供应商处理
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } 计划包含每月高级语音时长
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = 在 Beta 测试期间申请额外时长
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } subscriptions include hours of Premium Voice listening each month
 reader-read-aloud-sample-text = 我是本地声音 { $name }
 reader-read-aloud-voices-none-available = 没有声音可用
-reader-read-aloud-first-run-no-voices-for-language = { $tier } 声音不支持 { $language }。
+reader-read-aloud-first-run-no-voices-for-language = { $tier } voices do not support { $language }.
 reader-read-aloud-region = 地区
 reader-read-aloud-region-auto = 自动
 reader-read-aloud-annotation-popup-move = 按句子移动注释

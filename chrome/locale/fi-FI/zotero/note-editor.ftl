@@ -45,7 +45,6 @@ note-editor-show-on-page = Näytä sivulla
 note-editor-add-citation = Lisää viittaus
 note-editor-remove-citation = piilota viite
 note-editor-find-and-replace = Etsi ja korvaa
-note-editor-edit-in-window = Muokkaa erillisessä ikkunassa
 note-editor-apply-annotation-colors = Näytä huomautusten värit
 note-editor-remove-annotation-colors = Piilota huomautusten värit
 note-editor-add-citations = Näytä huomautusten viitteet

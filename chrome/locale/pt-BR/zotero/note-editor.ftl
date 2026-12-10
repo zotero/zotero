@@ -45,7 +45,6 @@ note-editor-show-on-page = Mostrar página
 note-editor-add-citation = Adicionar citação
 note-editor-remove-citation = Ocultar Citação
 note-editor-find-and-replace = Buscar e substituir
-note-editor-edit-in-window = Editar em uma janela separada
 note-editor-apply-annotation-colors = Mostrar Cores da Anotação
 note-editor-remove-annotation-colors = Ocultar Cores das Anotações
 note-editor-add-citations = Mostrar Citações de Anotações

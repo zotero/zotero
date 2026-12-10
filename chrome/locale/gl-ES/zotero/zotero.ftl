@@ -1,9 +1,9 @@
 general-sentence-separator = { " " }
-general-key-control = Control
-general-key-shift = Shift
+general-key-control = Ctrl
+general-key-shift = Maiús
 general-key-alt = Alt
-general-key-option = Option
-general-key-command = Command
+general-key-option = Opción
+general-key-command = Comando
 option-or-alt =
     { PLATFORM() ->
         [macos] { general-key-option }
@@ -49,6 +49,8 @@ general-cancel = Cancelar
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Amosar na biblioteca
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = Reiniciar { -app-name }
 general-restartInTroubleshootingMode = Reiniciar en modo solución de erros
 general-save = Gardar
@@ -64,6 +66,7 @@ general-copy = Copiar
 general-paste = Pegar
 general-find = Procurar
 general-delete = Eliminar
+general-hide = Agochar
 general-insert = Inserir
 general-and = e
 general-et-al = et al.
@@ -125,7 +128,7 @@ menu-add-child-linked-url-attachment =
 menu-new-note =
     .label = { new-note }
 menu-new-standalone-note =
-    .label = Nova nota independente
+    .label = Nova nota aillada
 menu-new-item-note =
     .label = Nova nota de elemento
 menu-restoreToLibrary =
@@ -146,6 +149,10 @@ menu-view-note-tab-font-size =
     .label = Tamaño de fonte da lapela de nota
 menu-show-tabs-menu =
     .label = Amosar menú das lapelas
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -181,7 +188,7 @@ item-menu-remove-from-recently-read =
 collections-menu-clear-all-last-read =
     .label = Limpar tódalas datas das últimas lecturas...
 recently-read-clear-all-confirm = Tódalas datas das últimas lecturas nesta biblioteca serán borradas.
-items-list-load-error-plugin = Error loading items list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
+items-list-load-error-plugin = Error cargando a lista de elementos. Desabilitar o complemento “{ $plugin }” e reiniciar  { -app-name } pode resolver este problema.
 items-section-collections-selected =
     { $count ->
         [one] { $count } colección seleccionada
@@ -214,6 +221,14 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = Renomear
 edit-saved-search = Editar Procura Gravada
@@ -251,6 +266,8 @@ collections-menu-delete-search =
             [one] Eliminar busca...
            *[other] Eliminar buscas...
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
         [one] Eliminar colección
@@ -319,29 +336,33 @@ item-menu-viewAttachment =
 item-menu-add-file =
     .label = Ficheiro
 item-menu-add-linked-file =
-    .label = Linked File
+    .label = Arquivo ligado
 item-menu-add-url =
     .label = Ligazón web
 item-menu-change-parent-item =
-    .label = Change Parent Item…
+    .label = Cambiar o elemento superior...
 item-menu-relate-items =
-    .label = Relate Items
+    .label = Conectar elementos
+item-menu-unrelate-items =
+    .label = Desconectar elementos
 view-online = Ver en liña
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
-file-renaming-file-renamed-to = File renamed to { $filename }
-file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
+locate-view-on-service =
+    .label = View on { $service }
+file-renaming-file-renamed-to = Arquivo renomeado como  { $filename }
+file-access-error-fs-corrupted = Segundo { -os-name }, o arquivo ou disco está corrompido. Chequee o disco que contén o arquivo.
 itembox-button-options =
-    .tooltiptext = Open context menu
+    .tooltiptext = Abrir o menú de contexto
 itembox-button-merge =
-    .aria-label = Select version of { $field } field
+    .aria-label = Escoller versión do campo { $field }
 create-parent-intro = Introduce un DOI, ISBN, PMID, arXiv ID, ou bibcode ADS para identificar este ficheiro
 reader-use-dark-mode-for-content =
     .label = Usar modo escuro para Contido
-update-updates-found-intro-minor = An update for { -app-name } is available:
-update-updates-found-desc = It is recommended that you apply this update as soon as possible.
+update-updates-found-intro-minor = Unha actualización para { -app-name } está dispoñíbel:
+update-updates-found-desc = Recomendamos que actualice o máis axiña posíbel.
 import-window =
     .title = Importar
 import-where-from = De onde queres importar?
@@ -357,18 +378,18 @@ import-importing = Importando...
 import-create-collection =
     .label = Poñer as coleccións e elementos importados nunha nova colección
 import-recreate-structure =
-    .label = Recreate folder structure as collections
-import-fileTypes-header = File Types to Import:
+    .label = Reconstruí-la estrutura de carpetas como coleccións
+import-fileTypes-header = Tipos de arquivo para ser importados:
 import-fileTypes-pdf =
     .label = PDFs
 import-fileTypes-other =
-    .placeholder = Other files by pattern, comma-separated (e.g., *.jpg,*.png)
+    .placeholder = Outros arquivos segundo modelo, separado por comas (por ex., *.jpg,*.png)
 import-file-handling = Xestión de ficheiros
 import-file-handling-store =
-    .label = Copy files to the { -app-name } storage folder
+    .label = Copiar arquivos á carpeta de almacenamento de  { -app-name }
 import-file-handling-link =
     .label = Ligar os ficheiros coa posición orixinal
-import-fileHandling-description = Linked files cannot be synced by { -app-name }.
+import-fileHandling-description = Os arquivos ligados non poden ser sincronizados por { -app-name }.
 import-online-new =
     .label = Descargar só os novos elementos; non actualizar os elementos importados con anterioridade
 import-mendeley-username = Nome de usuario
@@ -388,20 +409,26 @@ file-interface-items-were-relinked =
         [one] One item was relinked
        *[other] { $numRelinked } items were relinked
     }
-import-mendeley-cannot-decrypt = The selected Mendeley database could not be decrypted. This can happen if the database file has been renamed. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-unsupported = The selected file does not appear to be a Mendeley database. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-db-in-use = The selected Mendeley database is in use. Please quit Mendeley Desktop and try again.
-file-interface-import-error-translator = An error occurred importing the selected file with “{ $translator }”. Please ensure that the file is valid and try again.
-import-online-intro = In the next step you will be asked to log in to { $targetAppOnline } and grant { -app-name } access. This is necessary to import your { $targetApp } library into { -app-name }.
-import-online-intro2 = { -app-name } will never see or store your { $targetApp } password.
-import-online-form-intro = Please enter your credentials to log in to { $targetAppOnline }. This is necessary to import your { $targetApp } library into { -app-name }.
-import-online-wrong-credentials = Login to { $targetApp } failed. Please re-enter credentials and try again.
-import-online-blocked-by-plugin = The import cannot continue with { $plugin } installed. Please disable this plugin and try again.
+import-mendeley-cannot-decrypt = A base de datos de Mendeley seleccionada non pode ser descifrada. Isto pode ocorrer se o arquivo da base de datos foi renomeado. Mirar <a data-l10n-name="mendeley-import-kb">Como importo unha biblioteca de Mendeley a Zotero?</a> para máis información.
+import-mendeley-unsupported = O arquivo seleccionado non parece ser unha base de datos de Mendeley. Ver <a data-l10n-name="mendeley-import-kb">Como importo unha biblioteca de Mendeley a Zotero?</a> para máis información.
+import-mendeley-db-in-use = A dase de datos de Mendeley seleccionada está en uso. Peche o escritorio de Mendeley e inténteo de novo.
+file-interface-import-error-translator = Ocorreu un erro importando o arquivo seleccionado con “{ $translator }”. Asegúrese que o arquivo é válido e inténteo de novo.
+import-online-intro = No seguinte paso pediráselle iniciar a sesión en { $targetAppOnline } e permitir o acceso de { -app-name }. Isto é necesario para importar a súa biblioteca de { $targetApp } a { -app-name }.
+import-online-intro2 = { -app-name } nunca terá acceso ao seu contrasinal de { $targetApp }.
+import-online-form-intro = Entre as súas credenciais para iniciar sesión en { $targetAppOnline }. Isto é necesario para importar a súa biblioteca en { $targetApp } a { -app-name }.
+import-online-wrong-credentials = O inicio de sesión en { $targetApp } fallou. Entre de novo as súas credenciais.
+import-online-blocked-by-plugin = A importación non pode continuar co complemento { $plugin } instalado. Desabilite este complemento e inténteo de novo.
 import-online-relink-only =
     .label = Volver a ligar as citas de Mendeley Desktop
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } non puido conectar con { $targetApp }. Por favor, comprobe a súa conexión a internet e vólvao intentar.
-tab-title-multiple-collections = Multiple
+tab-title-multiple-collections = Múltiple
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -415,7 +442,7 @@ report-error =
     .label = Informar dun erro ...
 rtfScan-wizard =
     .title = Esculcar RTF
-rtfScan-introPage-description = { -app-name } can automatically extract and reformat citations and insert a bibliography into RTF files. It currently supports citations in variations of the following formats:
+rtfScan-introPage-description = { -app-name } pode extraer e reformatear citas, e insertar unha bibliografía en arquivos RTF automáticamente. Actualmente soporta citas en variantes dos seguintes formatos:
 rtfScan-introPage-description2 = Para comezar escolla abaixo un ficheiro RTF de entrada e un ficheiro de saída:
 rtfScan-input-file = Ficheiro de entrada:
 rtfScan-output-file = Ficheiro de saída:
@@ -428,23 +455,23 @@ rtfScan-choose-output-file =
     .aria-label = Escoller ficheiro de saída
 rtfScan-intro-page = Introdución
 rtfScan-scan-page = Esculcando as citas
-rtfScan-scanPage-description = { -app-name } is scanning your document for citations. Please be patient.
+rtfScan-scanPage-description = { -app-name } está escaneando o seu documento en busca de citas. Sexa paciente.
 rtfScan-citations-page = Comproba os elementos citados
-rtfScan-citations-page-description = Please review the list of recognized citations below to ensure that { -app-name } has selected the corresponding items correctly. Any unmapped or ambiguous citations must be resolved before proceeding to the next step.
+rtfScan-citations-page-description = Revise a lista de citas identificadas abaixo para asegurarse que { -app-name } seleccionou os elementos relativos correctamente. Calquera cita non relacionada ou ambigua debe ser resolta andte de proceder ao seguinte paso.
 rtfScan-style-page = Formato de documentos
 rtfScan-format-page = Formato de citas
-rtfScan-format-page-description = { -app-name } is processing and formatting your RTF file. Please be patient.
+rtfScan-format-page-description = { -app-name } está procesando e formateando o seu arquivo RTF. Sexa paciente.
 rtfScan-complete-page = Esculcado completo do RTF
 rtfScan-complete-page-description = O seu documento xa foi esculcado e procesado. Asegúrate de que o formato é correcto.
 rtfScan-action-find-match =
-    .title = Select matching item
+    .title = Seleccionar elemento coincidente
 rtfScan-action-accept-match =
-    .title = Accept this match
-runJS-title = Run JavaScript
+    .title = Aceptar esta coincidencia
+runJS-title = Executar JavaScript
 runJS-editor-label = Código:
-runJS-run = Run
+runJS-run = Executar
 runJS-help = { general-help }
-runJS-completed = completed successfully
+runJS-completed = completado con éxito
 runJS-result =
     { $type ->
         [async] Return value:
@@ -452,10 +479,10 @@ runJS-result =
     }
 runJS-run-async = Run as async function
 bibliography-window =
-    .title = { -app-name } - Create Citation/Bibliography
+    .title = { -app-name } - Crear cita/Bibliografía
 bibliography-style-label = { citation-style-label }
 bibliography-locale-label = { language-label }
-bibliography-displayAs-label = Display citations as:
+bibliography-displayAs-label = Expor citas como:
 bibliography-advancedOptions-label = Opcións avanzadas
 bibliography-outputMode-label = Modo de saída:
 bibliography-outputMode-citations =
@@ -483,10 +510,10 @@ styleEditor-locatorInput = Locator input
 styleEditor-citationStyle = { citation-style-label }
 styleEditor-locale = { language-label }
 styleEditor-editor =
-    .aria-label = Style editor
+    .aria-label = Editor de estilo
 styleEditor-preview =
     .aria-label = Vista previa
-stylePreview-generating = Generating previews…
+stylePreview-generating = Xerando vistas previas...
 publications-intro-page = As miñas publicacións
 publications-intro = Os elementos que se engaden ás Miñas publicacións móstranse no teu perfil público na páxina de zotero.org. Se escolleu engadir ficheiros anexos, estes van a estar accesibles ao público baixo a licenza que especificase. Engade só aquel traballo que fixeras ti, e só aqueles ficheiros dos cales teñas permiso e queiras distribuílos.
 publications-include-checkbox-files =
@@ -544,22 +571,22 @@ restart-in-troubleshooting-mode-menuitem =
     .label = Reiniciar en modo solución de erros...
     .accesskey = P
 restart-in-troubleshooting-mode-dialog-title = { general-restartInTroubleshootingMode }
-restart-in-troubleshooting-mode-dialog-description = { -app-name } will restart with all plugins disabled. Some features may not function correctly while Troubleshooting Mode is enabled.
+restart-in-troubleshooting-mode-dialog-description = { -app-name } se reiniciará con tódolos complementos desabilitados. Algunhas características podes non funcionar correctamente mentres o Modo de reparación está habilitado.
 menu-ui-density =
     .label = Densidade
 menu-ui-density-comfortable =
-    .label = Comfortable
+    .label = Confortábel
 menu-ui-density-compact =
     .label = Compacto
-pane-item-details = Item Details
+pane-item-details = Detalles do elemento
 pane-info = Información
-pane-abstract = Resumen
+pane-abstract = Sinopse
 pane-attachments = Anexos
 pane-notes = Notas
-pane-note-info = Note Info
+pane-note-info = Información da nota
 pane-libraries-collections = Bibliotecas e coleccións
 pane-tags = Etiquetas
-pane-related = Relacionados
+pane-related = Relacionado(s)
 pane-attachment-info = Información do anexo
 pane-attachment-preview = Vista previa
 pane-attachment-annotations = Anotacións
@@ -585,7 +612,7 @@ section-attachments-annotations =
             [one] { $count } anotación
            *[other] { $count } anotacións
         }
-section-attachments-move-to-trash-message = Are you sure you want to move “{ $title }” to the trash?
+section-attachments-move-to-trash-message = Seguro que queres mover “{ $title }” ao lixo?
 section-notes =
     .label =
         { $count ->
@@ -601,7 +628,7 @@ section-tags =
            *[other] { $count } etiquetas
         }
 section-related =
-    .label = { $count } relacionados
+    .label = { $count } relacionado(s)
 section-attachment-info =
     .label = { pane-attachment-info }
 section-button-remove =
@@ -649,11 +676,11 @@ sidenav-related =
 sidenav-main-btn-grouping =
     .aria-label = { pane-item-details }
 sidenav-reorder-up =
-    .label = Move Section Up
+    .label = Subir a sección
 sidenav-reorder-down =
-    .label = Move Section Down
+    .label = Baixar a sección
 sidenav-reorder-reset =
-    .label = Reset Section Order
+    .label = Restituír a orde das seccións
 toggle-item-pane =
     .tooltiptext = Alternar panel de elementos
 toggle-context-pane =
@@ -667,7 +694,7 @@ collapse-other-sections =
 expand-all-sections =
     .label = Expandir todas as seccións
 abstract-field =
-    .placeholder = Engadir resumo
+    .placeholder = Engadir sinopse...
 tag-field =
     .aria-label = { general-tag }
 tagselector-search =
@@ -676,6 +703,10 @@ context-notes-search =
     .placeholder = Buscar notas
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = Colección nova
 menu-new-collection =
     .label = { new-collection }
@@ -687,25 +718,25 @@ new-collection-dialog =
 new-collection-name = Nome:
 new-collection-create-in = Crear en:
 show-publications-menuitem =
-    .label = Show My Publications
+    .label = Mostrar As miñas publicacións
 attachment-info-title = Título
 attachment-info-filename = Nome de ficheiro
 attachment-info-accessed = Consultado
-attachment-info-pages = Páxinas
+attachment-info-page-count = Page Count
 attachment-info-modified = Modificado
 attachment-info-index = Indexado
 attachment-info-convert-note =
     .label =
-        Migrate to { $type ->
-            [standalone] Standalone
-            [child] Item
-           *[unknown] New
-        } Note
-    .tooltiptext = Adding notes to attachments is no longer supported, but you can edit this note by migrating it to a separate note.
+        Migrar a nota { $type ->
+            [standalone] aillada
+            [child] inferior
+           *[unknown] nova
+        }
+    .tooltiptext = Non se soporta engadir notas a anexos, pero pode editar esta nota logo de migrala a unha nota independente.
 section-note-info =
     .label = { pane-note-info }
 note-info-title = Título
-note-info-parent-item = Parent Item
+note-info-parent-item = Elemento superior
 note-info-parent-item-button =
     { $hasParentItem ->
         [true] { $parentItemTitle }
@@ -716,28 +747,28 @@ note-info-parent-item-button =
             [true] View parent item in library
            *[false] View note item in library
         }
-note-info-date-created = Created
+note-info-date-created = Creado
 note-info-date-modified = Modificado
 note-info-size = Tamaño
 note-info-word-count = Número de palabras
 note-info-character-count = Número de caracteres
 item-title-empty-note = Nota sen título
-attachment-preview-placeholder = Non hai anexos para previsualizar
+attachment-preview-placeholder = Non hai anexos para mostrar na vista previa
 attachment-rename-from-parent =
-    .tooltiptext = Rename File to Match Parent Item
+    .tooltiptext = Renomear arquivo como o elemento superior
 account-log-in = Iniciar sesión
-account-not-logged-in-text = Log in to your Zotero account to sync your data.
-account-error-login-session-expired = Your login session has expired. Please try again.
+account-not-logged-in-text = Inicie sesión na súa conta de Zotero para sincroniza-los seus datos.
+account-error-login-session-expired = A súa sesión venceu. Inténteo de novo.
 toggle-preview =
     .label =
         { $type ->
             [open] Agochar
             [collapsed] Mostrar
            *[unknown] Alternar
-        } previsualización de anexos
-annotation-image-not-available = [Image not available]
+        } vista previa do anexo
+annotation-image-not-available = [Imaxe non dispoñíbel]
 quicksearch-mode =
-    .aria-label = Quick Search mode
+    .aria-label = Modo de busca rápida
 quicksearch-input =
     .aria-label = Busca rápida
     .placeholder = { $placeholder }
@@ -749,11 +780,11 @@ quicksearch-advanced-search-button =
     .tooltiptext = { advanced-search }
     .aria-label = { advanced-search }
 advanced-search-close =
-    .tooltiptext = Close Advanced Search
+    .tooltiptext = Pechar busca avanzada
 advanced-search-expand =
-    .tooltiptext = Expand Advanced Search
+    .tooltiptext = Expandir busca avanzada
 advanced-search-collapse =
-    .tooltiptext = Collapse Advanced Search
+    .tooltiptext = Colapsar busca avanzada
 item-pane-header-view-as =
     .label = Ver como
 item-pane-header-none =
@@ -806,71 +837,71 @@ item-pane-duplicates-merge-items =
            *[other] Combinar { $count } elementos
         }
 locate-library-lookup-no-resolver = You must choose a resolver from the { $pane } pane of the { -app-name } settings.
-architecture-win32-warning-message = Switch to 64-bit { -app-name } for the best performance. Your data won’t be affected.
+architecture-win32-warning-message = Cambie a { -app-name } 64-bits para un mellor rendemento. Non afectará aos seus datos.
 architecture-warning-action = Descargar { -app-name } 64-bit
 architecture-x64-on-arm64-message = { -app-name } is running in emulated mode. A native version of { -app-name } will run more efficiently.
-architecture-x64-on-arm64-action = Download { -app-name } for ARM64
+architecture-x64-on-arm64-action = Baixe { -app-name } para ARM64
 first-run-guidance-authorMenu = { -app-name } lets you specify editors and translators too. You can turn an author into an editor or translator by selecting from this menu.
-first-run-guidance-readAloud = { -app-name } can now read your documents to you using natural-sounding voices.
+first-run-guidance-readAloud = { -app-name } pode lerlle os seus documentos con voces que semellan naturais.
 advanced-search-remove-btn =
-    .tooltiptext = Remove Condition
+    .tooltiptext = Eliminar condición
 advanced-search-add-btn =
-    .tooltiptext = Add Condition
+    .tooltiptext = Engadir condición
 advanced-search-group-btn =
-    .tooltiptext = Add Condition Group
+    .tooltiptext = Engadir grupo de condicións
 advanced-search-remove-group-btn =
-    .tooltiptext = Remove Group
+    .tooltiptext = Eliminar grupo
 advanced-search-ungroup-btn =
-    .tooltiptext = Ungroup Conditions
+    .tooltiptext = Desagrupar condicións
 advanced-search-result-level-menu =
-    .aria-label = Result type
+    .aria-label = Tipo de resultado
 advanced-search-result-level-prefix-root =
     .value = Procurar
 advanced-search-join-prefix-root =
-    .value = matching
+    .value = concordando
 advanced-search-result-level-any =
-    .label = any items
+    .label = calquera elementos
 advanced-search-result-level-item =
-    .label = top-level items
+    .label = elementos principais
 advanced-search-result-level-attachment =
-    .label = attachments
+    .label = anexos
 advanced-search-result-level-note =
-    .label = notes
+    .label = notas
 advanced-search-result-level-annotation =
     .label = apuntamentos
 advanced-search-binding-menu =
-    .aria-label = Match against the same item
+    .aria-label = Concordar co mesmo elemento
 advanced-search-binding-separate =
-    .label = separately
+    .label = por separado
 advanced-search-binding-same-attachment =
-    .label = in the same attachment
+    .label = no mesmo anexo
 advanced-search-binding-same-note =
-    .label = in the same note
+    .label = na mesma nota
 advanced-search-binding-same-annotation =
-    .label = in the same annotation
+    .label = na mesma anotación
 advanced-search-of-the-following =
-    .value = of the following
+    .value = das seguintes
 advanced-search-binding-hint-attachment =
-    .value = These conditions can match separate attachments.
+    .value = Estas condicións poden coincidir con varios anexos.
 advanced-search-binding-hint-note =
-    .value = These conditions can match separate notes.
+    .value = Estas condicións poden coincidir con varias notas.
 advanced-search-binding-hint-annotation =
-    .value = These conditions can match separate annotations.
-advanced-search-level-warning-mixed = These conditions cannot all match the same item, so this search will never return results. Try matching “{ $matchAny }” of them, or set the result type to “{ $topLevelItems }”.
-advanced-search-level-warning-unreachable = This search has a condition that cannot apply to the chosen result type. Set the result type to “{ $topLevelItems }” or remove the incompatible condition.
+    .value = Estas condicións poden coincidir con varias anotacións.
+advanced-search-level-warning-mixed = Todas estas condicións non poden coincidir co mesmo elemento, de maneira que esta busca nunca retornará resultados. Intente concordando “{ $matchAny }” das mesmas, ou estableza o tipo de resultado como “{ $topLevelItems }”.
+advanced-search-level-warning-unreachable = Esta busca ten unha condición non aplicábel ao tipo de resultado escollido. Estableza o tipo de resultado a “{ $topLevelItems }”. ou elimine a condición incompatíbel.
 advanced-search-group-warning-unreachable =
     A condition here cannot be in the same { $entity ->
         [attachment] attachment
         [note] note
        *[annotation] annotation
     }. Match these separately or remove the incompatible condition.
-advanced-search-group-warning-mixed = These conditions cannot all match the same item, so this group will never match. Try matching “{ $matchAny }” of them, or set the result type to “{ $topLevelItems }”.
+advanced-search-group-warning-mixed = Todas estas condicións non poden coincidir co mesmo elemento, de maneira que este grupo nunca concordará. Intente concordando “{ $matchAny }” das mesmas, ou estableza o tipo de resultado como “{ $topLevelItems }”.
 advanced-search-bind-same-attachment =
-    .label = Match the same attachment
+    .label = Concordar o mesmo anexo
 advanced-search-bind-same-note =
-    .label = Match the same note
+    .label = Concordar a mesma nota
 advanced-search-bind-same-annotation =
-    .label = Match the same annotation
+    .label = Concordar a mesma anotación
 advanced-search-conditions-menu =
     .aria-label = Buscar condición
     .label = { $label }
@@ -880,46 +911,46 @@ advanced-search-operators-menu =
 advanced-search-condition-input =
     .aria-label = Valor
     .label = { $label }
-search-operator-isEmpty = is empty
-search-operator-isNotEmpty = is not empty
+search-operator-isEmpty = está baleira
+search-operator-isNotEmpty = non está baleira
 search-conditions-tooltip-fields = Campos:
 search-conditions-collection = Colección:
 search-conditions-savedSearch = Busca gardada
 search-conditions-itemTypeID = Tipo de elemento
-search-query-keyword-creator = by
-search-query-keyword-publication = in, publication, journal
-search-query-keyword-item-type = type
-search-query-keyword-language = lang
-search-query-keyword-abstract = abstract
-search-query-keyword-fulltext = fulltext, text
-search-query-keyword-date = year
-search-query-keyword-date-before = before
-search-query-keyword-date-after = after, since
-search-query-keyword-date-added = added
-search-query-keyword-date-modified = modified
-search-query-keyword-no-annotations = no annotations
-search-query-keyword-has-annotations = has annotations
-search-query-keyword-no-notes = no notes
-search-query-keyword-has-notes = has notes
-search-query-keyword-no-tags = no tags
-search-query-keyword-has-tags = has tags
-search-query-keyword-no-attachments = no attachments
-search-query-keyword-has-attachments = has attachments
-search-query-keyword-and = and
-search-query-keyword-or = or
-search-query-keyword-no = no
-search-query-keyword-has = has
-search-query-keyword-days = day, days
-search-query-keyword-weeks = week, weeks
-search-query-keyword-months = month, months
-search-query-keyword-years = year, years
-search-query-keyword-range = between 2020 and 2025, from 2020 to 2025, 2020 to 2025
-search-query-keyword-range-excluded = not between 2020 and 2025
+search-query-keyword-creator = por
+search-query-keyword-publication = en, publicación, revista
+search-query-keyword-item-type = tipo
+search-query-keyword-language = lingua
+search-query-keyword-abstract = sinopse
+search-query-keyword-fulltext = texto completo, texto
+search-query-keyword-date = ano
+search-query-keyword-date-before = antes de
+search-query-keyword-date-after = despois de, dende
+search-query-keyword-date-added = engadido
+search-query-keyword-date-modified = modificado
+search-query-keyword-no-annotations = ningunha anotación
+search-query-keyword-has-annotations = ten anotacións
+search-query-keyword-no-notes = ningunha nota
+search-query-keyword-has-notes = ten notas
+search-query-keyword-no-tags = ningunha etiqueta
+search-query-keyword-has-tags = ten etiquetas
+search-query-keyword-no-attachments = ningún anexo
+search-query-keyword-has-attachments = ten anexos
+search-query-keyword-and = e
+search-query-keyword-or = ou
+search-query-keyword-no = non
+search-query-keyword-has = ten
+search-query-keyword-days = día, días
+search-query-keyword-weeks = semana, semanas
+search-query-keyword-months = mes, meses
+search-query-keyword-years = ano, anos
+search-query-keyword-range = entre 2020 e 2025, dende 2020 a 2025, de 2020 a 2025
+search-query-keyword-range-excluded = non entre 2020 e 2025
 search-conditions-tag = Etiqueta
-search-conditions-numTags = # of Tags
-search-conditions-numNotes = # of Notes
-search-conditions-numAttachments = # of Attachments
-search-conditions-numAnnotations = # of Annotations
+search-conditions-numTags = # de etiquetas
+search-conditions-numNotes = # de notas
+search-conditions-numAttachments = # de anexos
+search-conditions-numAnnotations = # de anotacións
 search-conditions-note = Nota
 search-conditions-childNote = Nota filla
 search-conditions-creator = Creador
@@ -935,28 +966,28 @@ search-conditions-presentationType = Tipo de presentación
 search-conditions-mapType = Tipo de mapa
 search-conditions-artworkMedium = Medio de ilustracións
 search-conditions-dateModified = Data na que se modificou
-search-conditions-fulltextContent = Contido do adxunto
+search-conditions-fulltextContent = Contido do anexo
 search-conditions-programmingLanguage = Linguaxe de programación
-search-conditions-fileTypeID = Tipo de ficheiro adxunto
-search-conditions-attachmentStorageType = Attachment Storage Type
-search-conditions-lastRead = Attachment Last Read
+search-conditions-fileTypeID = Tipo de ficheiro anexo
+search-conditions-attachmentStorageType = Tipo de almacenamento do anexo
+search-conditions-lastRead = Última lectura do anexo
 search-conditions-annotationText = Texto da nota
 search-conditions-annotationComment = Comentario da nota
-search-conditions-annotationType = Annotation Type
-search-conditions-annotationColor = Annotation Color
-search-conditions-annotationAuthor = Annotation Author
+search-conditions-annotationType = Tipo da anotación
+search-conditions-annotationColor = Cor da anotación
+search-conditions-annotationAuthor = Autor da anotación
 search-conditions-anyField = Calquera campo
 search-conditions-titleCreatorYear = Título, creador, ano
 search-conditions-submenu-attachment = Anexo
 search-conditions-submenu-annotation = Anotación
-search-conditions-short-fulltextContent = Content
+search-conditions-short-fulltextContent = Contido
 search-conditions-short-fileTypeID = Tipo de ficheiro
-search-conditions-short-attachmentStorageType = Storage Type
+search-conditions-short-attachmentStorageType = Tipo de almacenamento
 search-conditions-short-lastRead = Lido por última vez
-search-conditions-short-annotationText = Text
-search-conditions-short-annotationComment = Comment
+search-conditions-short-annotationText = Texto
+search-conditions-short-annotationComment = Comentario
 search-conditions-short-annotationType = Tipo
-search-conditions-short-annotationColor = Color
+search-conditions-short-annotationColor = Cor
 search-conditions-short-annotationAuthor = Autor
 find-pdf-files-added =
     { $count ->
@@ -966,20 +997,20 @@ find-pdf-files-added =
 select-items-window =
     .title = Seleccionar elementos
 select-items-dialog =
-    .buttonlabelaccept = Select
+    .buttonlabelaccept = Seleccionar
 select-items-convertToStandalone =
-    .label = Convert to Standalone
+    .label = Mudar a aillado
 select-items-convertToStandaloneAttachment =
     .label =
         { $count ->
-            [one] Convert to Standalone Attachment
-           *[other] Convert to Standalone Attachments
+            [one] Mudar a anexo aillado
+           *[other] Mudar a anexos aillados
         }
 select-items-convertToStandaloneNote =
     .label =
         { $count ->
-            [one] Convert to Standalone Note
-           *[other] Convert to Standalone Notes
+            [one] Mudar a nota aillada
+           *[other] Mudar a notas ailladas
         }
 file-type-webpage = Páxina web
 file-type-image = Imaxe
@@ -989,68 +1020,88 @@ file-type-video = Vídeo
 file-type-presentation = Presentación
 file-type-document = Documento
 file-type-ebook = Libro electrónico
-attachment-storage-type-storedFile = Stored File
-attachment-storage-type-linkedFile = Linked File
+attachment-storage-type-storedFile = Arquivo almacenado
+attachment-storage-type-linkedFile = Arquivo ligado
 attachment-storage-type-webLink = Ligazón web
-post-upgrade-message = You’ve been upgraded to <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Learn about <a data-l10n-name="new-features-link">what’s new</a>.
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
+post-upgrade-message = A aplicación actualizouse á <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Saiba máis acerca das<a data-l10n-name="new-features-link">novidades</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
 post-upgrade-done =
     .label = { general-done }
 text-action-paste-and-search =
     .label = Pegar e buscar
-mac-word-plugin-install-message = Zotero needs access to Word data to install the Word plugin.
-mac-word-plugin-install-folder-message = { -app-name } needs access to Word’s startup folder to install the Word plugin.
+mac-word-plugin-install-message = Zotero necesita acceder aos datos de Microsoft Word para instala-lo complemento de Microsoft Word.
+mac-word-plugin-install-folder-message = { -app-name } necesita acceder á carpeta de inicio de Microsoft Word para instala-lo complemento de Microsoft Word.
 mac-word-plugin-install-action-button =
-    .label = Install Word plugin
+    .label = Instalar o complemento de Microsoft Word.
 mac-word-plugin-install-remind-later-button =
     .label = { general-remind-me-later }
 mac-word-plugin-install-dont-ask-again-button =
     .label = { general-dont-ask-again }
-mac-word-plugin-install-folder-dialog-title = Install the plugin in the Word startup folder
+mac-word-plugin-install-folder-dialog-title = Instala-lo complemento na carpeta de inicio de Microsoft Word
 mac-word-plugin-install-folder-dialog-button = Instalar
-mac-word-plugin-install-wrong-folder-selected = The suggested folder must be selected. Please try again without choosing a different folder.
-file-renaming-banner-message = { -app-name } now automatically keeps attachment filenames in sync as you make changes to items.
+mac-word-plugin-install-wrong-folder-selected = A carpeta suxerida debe ser seleccionada. Inténteo de novo sen escoller unha carpeta diferente.
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
+file-renaming-banner-message = Agora { -app-name } mantén os nomes dos arquivos anexos sincronizados automáticamente segundo os cambios dos elementos principais.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
 connector-version-warning = The { -app-name } Connector must be updated to work with this version of { -app-name }.
-userjs-pref-warning = Some { -app-name } settings have been overridden using an unsupported method. { -app-name } will revert them and restart.
-migrate-extra-fields-progress-headline = Updating Items…
-migrate-extra-fields-progress-message = Migrating new fields from Extra field
-fulltext-indexing-progress-title = Indexing
-fulltext-indexing-progress-message = Full-text search results may be incomplete until indexing finishes.
+userjs-pref-warning = Algunhas preferencias de { -app-name } foron invalidadas empregando un método non soportado. { -app-name } as revertirá e se reiniciará.
+migrate-extra-fields-progress-headline = Actualizando elementos...
+migrate-extra-fields-progress-message = Migrando os novos campos dende o campo Extra
+fulltext-indexing-progress-title = Indexación
+fulltext-indexing-progress-message = A busca de resultados en texto completo pode estar incompleta até que a indexación finalice.
 long-tag-fixer-window-title =
     .title = Dividir etiquetas
 long-tag-fixer-button-dont-split =
     .label = Non dividir
 menu-normalize-attachment-titles =
-    .label = Normalize Attachment Titles…
-normalize-attachment-titles-title = Normalize Attachment Titles
+    .label = Normalizar os títulos dos anexos...
+normalize-attachment-titles-title = Normalizar os títulos dos anexos
 normalize-attachment-titles-text =
-    { -app-name } automatically renames files on disk using parent item metadata, but it uses separate, simpler titles such as “Full Text PDF”, “Preprint PDF”, or “PDF” for primary attachments to keep the items list cleaner and avoid duplicating information.
+    { -app-name } renomea arquivos no disco automáticamente empregando os metadatos dos elementos superiores, pero utiliza títulos independentes, máis simples, tales como "Full Text PDF", "Preprint PDF", ou "PDF" para os anexos principais para manter a lista de elementos máis limpa e evitar información duplicada.
     
-    In older versions of { -app-name }, as well as when using certain plugins, attachment titles could be changed unnecessarily to match the filenames.
+    En versións previas de { -app-name }, así como mediante o emprego de certos complementos, os títulos dos anexos podían ser modificados de maneira innecesaria para facelos coincidir cos nomes dos arquivos.
     
-    Would you like to update the selected attachments to use simpler titles? Only primary attachments with titles that match the filename will be changed.
+    Querría actualiza-los anexosseleccionados para empregar títulos máis simples? Só se modificarían os anexos principais con títulos coincidentes cos nomes dos arquivos.
 banner-close-button =
-    .aria-label = Dismiss notification
+    .aria-label = Descartar notificación
 plugins-blocked-plugin =
-    .message = This plugin has been disabled by { -app-name }.
-data-dir-unsupported-storage = This can happen if the { -app-name } data directory is in a cloud storage folder (OneDrive, Dropbox, etc.) or on a network share.
-data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
-login-manager-reset = { -app-name } was unable to read your saved login information, so it has been reset. Please log in again in the { preferences-pane-account } pane of the { -app-name } settings.
-login-manager-open-profile-directory = Open Profile Directory
+    .message = O complemento foi desabilitado por { -app-name }.
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
+data-dir-unsupported-storage = Isto pode ocorrer se o directorio de datos de { -app-name } está nunha carpeta de almacenamento na nube (OneDrive, Dropbox, etc.) ou nunha rede compartida.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-check-parent-write-access = Asegúrese que ten permiso de escritura en { $path } e que o software de seguridade non está impedindo que { -app-name } escriba no disco.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
+login-manager-reset = { -app-name } foi incapaz de ler a súa información de inicio de sesión gardada, así que foi restituída. Inicie sesión de novo no panel { preferences-pane-account } das preferencias de { -app-name }.
+login-manager-open-profile-directory = Abrir o directorio do perfil
 os-keystore-save-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to securely save your credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to securely save your credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to read your saved credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to read your saved credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
@@ -1058,48 +1109,48 @@ os-keystore-read-unrecoverable =
         [windows] { -app-name } couldn’t read your saved credentials from { -os-name } Credential Manager.
        *[other] { -app-name } couldn’t read your saved credentials from your { -os-name } keyring.
     } You’ll need to set up syncing again in the { -app-name } settings.
-os-keystore-save-unencrypted = { -app-name } can save your credentials unencrypted instead. Anyone with access to your { -app-name } profile folder would then be able to read them.
-os-keystore-save-unencrypted-button = Save Anyway
+os-keystore-save-unencrypted = { -app-name } pode gardar as súas credenciais non cifradas. Quenquera con acceso á súa carpeta de perfil de { -app-name } podería lelas.
+os-keystore-save-unencrypted-button = Gardar de calquera maneira
 os-keystore-migrate-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure your Keychain is accessible and restart { -app-name }.
         [windows] { -app-name } couldn’t encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Restart { -app-name } and try again.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is running and restart { -app-name }.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and restart { -app-name }.
     }
 search-button =
     .label = Buscar
 save-search-new-button =
-    .label = Save Search…
+    .label = Gardar busca...
 save-search-edit-button =
     .label = Gardar
 save-search-name-title = Gardar a busca
-save-search-name-message = Enter a name for the saved search:
-saved-search-close-confirmation-title = Editing Saved Search
-saved-search-close-confirmation-body = Do you want to save changes you made to this saved search?
+save-search-name-message = Introducir un nome para a busca gardada:
+saved-search-close-confirmation-title = Editar busca gardada
+saved-search-close-confirmation-body = Quere garda-los cambios feitos nesta busca gardada?
 item-pane-batch-editing-prompt =
     .aria-label = Batch editing
 item-pane-batch-editing-enable =
-    .label = Edit Multiple Items…
-item-pane-batch-editing-multiple-values-placeholder = Multiple
-item-pane-batch-editing-clear-values = Clear all values
+    .label = Editar varios elementos...
+item-pane-batch-editing-multiple-values-placeholder = Múltiple
+item-pane-batch-editing-clear-values = Limpar tódolos valores
 item-pane-batch-editing-header =
     { $count ->
-        [one] Editing { $count } item
-       *[other] Editing { $count } items
+        [one] Editar { $count } elemento
+       *[other] Editar { $count } elementos
     }
 item-pane-batch-editing-done =
     .label = { general-done }
 undo-action-edit-metadata =
     { $count ->
-        [one] Edit Metadata
-       *[other] Edit Metadata for { $count } Items
+        [one] Editar metadatos
+       *[other] Editar metadatos de { $count } elementos
     }
 undo-action-edit-field =
     { $count ->
-        [one] Edit of “{ $field }”
-       *[other] Edit of “{ $field }” for { $count } Items
+        [one] Edición de “{ $field }”
+       *[other] Edición de “{ $field }” para { $count } elementos
     }
-undo-action-normalize-attachment-titles = Normalize Attachment Title
+undo-action-normalize-attachment-titles = Normalizar título do anexo
 undo-action-trash =
     { $count ->
         [one] Trash Item
@@ -1107,8 +1158,8 @@ undo-action-trash =
     }
 undo-action-restore-items =
     { $count ->
-        [one] Restore Item
-       *[other] Restore { $count } Items
+        [one] Restaurar elemento
+       *[other] Restaurar { $count } elementos
     }
 undo-action-trash-collection =
     { $count ->
@@ -1122,73 +1173,104 @@ undo-action-trash-search =
     }
 undo-action-restore-collection =
     { $count ->
-        [one] Restore Collection
-       *[other] Restore { $count } Collections
+        [one] Restaurar colección
+       *[other] Restaurar { $count } coleccións
     }
 undo-action-restore-objects =
     { $count ->
-        [one] Restore Object
-       *[other] Restore { $count } Objects
+        [one] Restaurar obxecto
+       *[other] Restaurar { $count } obxectos
     }
 undo-action-add-to-collection =
     { $count ->
-        [one] Add to Collection
-       *[other] Add { $count } Items to Collection
+        [one] Engadir á colección
+       *[other] Engadir { $count } elementos á colección
     }
 undo-action-remove-from-collection =
     { $count ->
-        [one] Remove from Collection
-       *[other] Remove { $count } Items from Collection
+        [one] Eliminar da colección
+       *[other] Eliminar { $count } elementos da colección
     }
 undo-action-move-to-collection =
     { $count ->
-        [one] Move to Collection
-       *[other] Move { $count } Items to Collection
+        [one] Mover á colección
+       *[other] Mover { $count } elementos á colección
     }
-undo-action-rename-collection = Rename Collection
-undo-action-move-collection = Move Collection
+undo-action-rename-collection = Renomear colección
+undo-action-move-collection = Mover colección
 undo-action-add-tag =
     { $count ->
-        [one] Add Tag
-       *[other] Add Tag to { $count } Items
+        [one] Engadir etiqueta
+       *[other] Engadir etiqueta a { $count } elementos
     }
-undo-action-change-tag = Change Tag
-undo-action-split-tag = Split Tag
+undo-action-change-tag = Cambiar etiqueta
+undo-action-split-tag = Partir etiqueta
 undo-action-remove-tag =
     { $count ->
-        [one] Remove Tag
-       *[other] Remove Tag from { $count } Items
+        [one] Eliminar etiqueta
+       *[other] Eliminar etiqueta de { $count } elementos
     }
 undo-action-remove-tags-from-item =
     { $count ->
-        [one] Remove Tag
-       *[other] Remove { $count } Tags
+        [one] Eliminar etiqueta
+       *[other] Eliminar { $count } etiquetas
     }
-undo-action-remove-all-tags = Remove All Tags
+undo-action-remove-all-tags = Eliminar tódalas etiquetas
 undo-action-edit-note = Editar a nota
-undo-action-add-creator = Add Creator
-undo-action-remove-creator = Remove Creator
-undo-action-edit-creator = Edit Creator
-undo-action-reorder-creator = Reorder Creator
+undo-action-add-creator = Engadir creador/a
+undo-action-remove-creator = Eliminar creador/a
+undo-action-edit-creator = Editar creador/a
+undo-action-reorder-creator = Reordenar creadores/as
 undo-action-change-type = Cambiar o tipo de elemento
 undo-action-change-parent-item =
     { $count ->
-        [one] Change Parent Item
-       *[other] Change Parent for { $count } Items
+        [one] Cambiar-lo elemento superior
+       *[other] Cambia-lo elemento superior de { $count } elementos
     }
 undo-action-convert-to-standalone =
     { $count ->
-        [one] Convert to Standalone
-       *[other] Convert { $count } Items to Standalone
+        [one] Mudar a aillado
+       *[other] Mudar { $count } elementos a aillados
     }
-undo-action-add-related = Add Related
-undo-action-remove-related = Remove Related
+undo-action-add-related = Engadir relacionado(s)
+undo-action-remove-related = Eliminar relacionado(s)
+undo-action-relate-items = Relacionar elementos
+undo-action-unrelate-items = Desconectar elementos
 undo-action-merge-items =
     { $count ->
-        [one] Merge Item
-       *[other] Merge { $count } Items
+        [one] Fusionar elemento
+       *[other] Fusionar { $count } elementos
     }
-menu-edit-undo-action = Undo { $action }
-menu-edit-redo-action = Redo { $action }
-local-api-authorize-title = Local API Authorization
-local-api-authorize-text = “{ $appName }”, an application running on your computer, wants to modify your { -app-name } library.
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
+    }
+menu-edit-undo-action = Desfacer { $action }
+menu-edit-redo-action = Refacer { $action }
+local-api-authorize-title = Autorización da API local
+local-api-authorize-text = “{ $appName }”, unha aplicaci|on en execución no seu ordenador, quere modificar a súa biblioteca de { -app-name }.

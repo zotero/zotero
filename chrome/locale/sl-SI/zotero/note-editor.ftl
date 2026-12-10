@@ -45,7 +45,6 @@ note-editor-show-on-page = Pokaži na strani
 note-editor-add-citation = Dodaj citat
 note-editor-remove-citation = Skrij citat
 note-editor-find-and-replace = Najdi in zamenjaj
-note-editor-edit-in-window = Uredi v ločenem oknu
 note-editor-apply-annotation-colors = Pokaži barve zaznamkov
 note-editor-remove-annotation-colors = Skrij barve zaznamkov
 note-editor-add-citations = Pokaži citate zaznamkov

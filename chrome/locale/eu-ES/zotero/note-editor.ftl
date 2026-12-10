@@ -45,7 +45,6 @@ note-editor-show-on-page = Erakutsi orrialdean
 note-editor-add-citation = Aipua gehitu
 note-editor-remove-citation = Aipua ezkutatu
 note-editor-find-and-replace = Bilatu eta ordezkatu
-note-editor-edit-in-window = Aparteko leihoan editatu
 note-editor-apply-annotation-colors = Oharpenen koloreak erakutsi
 note-editor-remove-annotation-colors = Oharpenen koloreak ezkutatu
 note-editor-add-citations = Oharpen aipuak erakutsi

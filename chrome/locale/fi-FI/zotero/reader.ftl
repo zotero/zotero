@@ -221,14 +221,18 @@ reader-read-aloud-log-in-button = Kirjaudu sisään
 reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = Lisää lukuaikaa
 reader-read-aloud-quota-exceeded-message =
-    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> tai jatka lukemista äänillä { $tier ->
-        [standard] Standard Voices
-       *[local] Local Voices
+    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> or continue reading with { $tier ->
+        [standard] Standard voices
+       *[local] local voices
     }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Tapahtui tuntematon virhe.
 reader-read-aloud-error-network = Virhe yhdistettäessä ääneenlukupalveluun. Tarkista internet-yhteytesi.
-reader-read-aloud-error-daily-limit-exceeded = Päivittäinen { -app-name }n lukuäänten aikaraja on saavutettu.
+reader-read-aloud-error-daily-limit-exceeded = You’ve reached your daily limit for { -app-name } Voices. You can continue reading with local voices until the limit resets at { $time }.
 reader-read-aloud-retry = Yritä uudelleen
 reader-read-aloud-first-run-title = Valitse suosikkilukuäänesi:
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Käyttöjärjestelmäsi tarjoamat lukuäänet
@@ -248,11 +252,10 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Vaatii 
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Laaja kielivalikoima
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Monikielinen tuki
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = Ulkoinen teksti ääneksi -palvelu käsittelee lähdetekstiäsi
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } tilaukset sisältävät Premium-ääneenlukupalvelun minuutteja
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = Pyydä lisälukuminuutteja varten krediittejä betatestausvaiheen aikana
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } subscriptions include hours of Premium Voice listening each month
 reader-read-aloud-sample-text = Olen paikallinen ääni { $name }
 reader-read-aloud-voices-none-available = Ei ääniä saatavilla
-reader-read-aloud-first-run-no-voices-for-language = { $tier } lukuääni ei tue kieltä { $language }.
+reader-read-aloud-first-run-no-voices-for-language = { $tier } voices do not support { $language }.
 reader-read-aloud-region = Alue
 reader-read-aloud-region-auto = Automaattinen
 reader-read-aloud-annotation-popup-move = Siirrä huomautusta lauseella eteenpäin

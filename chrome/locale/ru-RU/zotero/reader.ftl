@@ -227,14 +227,18 @@ reader-read-aloud-log-in-button = Войти
 reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = Добавить больше времени
 reader-read-aloud-quota-exceeded-message =
-    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> или продолжите чтение с { $tier ->
-        [standard] Стандартных голосов
-       *[local] Локальных голосов
+    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> or continue reading with { $tier ->
+        [standard] Standard voices
+       *[local] local voices
     }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Произошла неизвестная ошибка.
 reader-read-aloud-error-network = Не удаётся подключиться к сервису Read Aloud. Пожалуйста, проверьте своё интернет-соединение.
-reader-read-aloud-error-daily-limit-exceeded = Вы превысили свой дневной лимит для голосов { -app-name }.
+reader-read-aloud-error-daily-limit-exceeded = You’ve reached your daily limit for { -app-name } Voices. You can continue reading with local voices until the limit resets at { $time }.
 reader-read-aloud-retry = Пробовать снова
 reader-read-aloud-first-run-title = Выберите предпочитаемый голос для чтения вслух:
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Голоса, предоставляемые вашей операционной системой
@@ -254,11 +258,10 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Тре�
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Широкий языковой выбор
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Многоязычная поддержка
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = Исходный текст обрабатывается внешними провайдерами преобразования текста в речь
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } планы включают ежемесячные минуты Premium Voice
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = Запросите кредиты на дополнительные минуты во время беты
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } subscriptions include hours of Premium Voice listening each month
 reader-read-aloud-sample-text = Я — локальный голос { $name }
 reader-read-aloud-voices-none-available = Голосов нет.
-reader-read-aloud-first-run-no-voices-for-language = { $tier } Голоса не поддерживают { $language }.
+reader-read-aloud-first-run-no-voices-for-language = { $tier } voices do not support { $language }.
 reader-read-aloud-region = Регион
 reader-read-aloud-region-auto = Выбирать автоматически
 reader-read-aloud-annotation-popup-move = Переместить аннотацию по предложению

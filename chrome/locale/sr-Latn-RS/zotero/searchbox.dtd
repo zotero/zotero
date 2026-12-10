@@ -7,13 +7,13 @@
 
 <!ENTITY zotero.search.recursive.label "Pretraži podzbirke">
 <!ENTITY zotero.search.noChildren "Prikaži samo stavke na najvišem nivou">
-<!ENTITY zotero.search.includeParentsAndChildren "Uključi roditelja i dete stavke koja se preklapa sa nađenim stavkama">
+<!ENTITY zotero.search.includeParentsAndChildren "Uključi nadređene i podređene stavke pronađenih stavki">
 
 <!ENTITY zotero.search.textModes.phrase "Izraz">
-<!ENTITY zotero.search.textModes.phraseBinary "Izraz (uključujući binarne datoteke)">
+<!ENTITY zotero.search.textModes.phraseBinary "Izraz (uklj. binarne datoteke)">
 <!ENTITY zotero.search.textModes.regexp "Regularni izraz">
-<!ENTITY zotero.search.textModes.regexpCS "Regularni izraz (prepoznaje velika/mala slova)">
+<!ENTITY zotero.search.textModes.regexpCS "Regularni izraz (razlikuj velika i mala slova)">
 
-<!ENTITY zotero.search.date.units.days "dani">
+<!ENTITY zotero.search.date.units.days "dana">
 <!ENTITY zotero.search.date.units.months "meseci">
-<!ENTITY zotero.search.date.units.years "godine">
+<!ENTITY zotero.search.date.units.years "godina">

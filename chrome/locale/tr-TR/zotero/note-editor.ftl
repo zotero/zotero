@@ -45,7 +45,6 @@ note-editor-show-on-page = Sayfada Göster
 note-editor-add-citation = Alıntı Ekle
 note-editor-remove-citation = Alıntıyı Sakla
 note-editor-find-and-replace = Bul ve Değiştir
-note-editor-edit-in-window = Ayrı Bir Pencerede Düzenle
 note-editor-apply-annotation-colors = Ek Açıklama Renklerini Göster
 note-editor-remove-annotation-colors = Ek Açıklama Renklerini Sakla
 note-editor-add-citations = Ek Açıklama Alıntılarını Göster

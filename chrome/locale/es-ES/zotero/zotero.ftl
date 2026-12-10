@@ -49,6 +49,8 @@ general-cancel = Cancelar
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Mostrar en la biblioteca
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = Reiniciar { -app-name }
 general-restartInTroubleshootingMode = Reiniciar en modo de solución de problemas
 general-save = Guardar
@@ -64,6 +66,7 @@ general-copy = Copiar
 general-paste = Pegar
 general-find = Buscar
 general-delete = Borrar
+general-hide = Ocultar
 general-insert = Insertar
 general-and = y
 general-et-al = et al.
@@ -146,6 +149,10 @@ menu-view-note-tab-font-size =
     .label = Tamaño de fuente de la pestaña Notas
 menu-show-tabs-menu =
     .label = Mostrar menú de pestañas
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -182,7 +189,7 @@ item-menu-remove-from-recently-read =
 collections-menu-clear-all-last-read =
     .label = Borrar todas las fechas de última lectura…
 recently-read-clear-all-confirm = Se borrarán todas las fechas de «Última lectura» de esta biblioteca.
-items-list-load-error-plugin = Error loading items list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
+items-list-load-error-plugin = Error al cargar la lista de elementos. Desactivar el complemento «{ $plugin }» y reiniciar { -app-name } podría solucionar este problema.
 items-section-collections-selected =
     { $count ->
         [one] { $count } colección seleccionada
@@ -221,6 +228,14 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = Renombrar
 edit-saved-search = Editar búsqueda guardada
@@ -261,6 +276,8 @@ collections-menu-delete-search =
             [many] Eliminar búsquedas…
            *[other] Eliminar búsquedas…
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
         [one] Eliminar colección
@@ -343,13 +360,17 @@ item-menu-change-parent-item =
     .label = Cambiar elemento principal...
 item-menu-relate-items =
     .label = Relacionar elementos
+item-menu-unrelate-items =
+    .label = Elementos no relacionados
 view-online = Ver en línea
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
+locate-view-on-service =
+    .label = View on { $service }
 file-renaming-file-renamed-to = Archivo renombrado a { $filename }
-file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
+file-access-error-fs-corrupted = { -os-name } ha indicado que el archivo o el disco están dañados. Realice una comprobación del disco en la unidad que contiene el archivo.
 itembox-button-options =
     .tooltiptext = Abrir menú contextual
 itembox-button-merge =
@@ -405,9 +426,9 @@ file-interface-items-were-relinked =
         [one] Se ha vuelto a vincular un elemento
        *[other] { $numRelinked } elementos se han vuelto a vincular
     }
-import-mendeley-cannot-decrypt = The selected Mendeley database could not be decrypted. This can happen if the database file has been renamed. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-unsupported = The selected file does not appear to be a Mendeley database. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-db-in-use = The selected Mendeley database is in use. Please quit Mendeley Desktop and try again.
+import-mendeley-cannot-decrypt = No se ha podido descifrar la base de datos de Mendeley seleccionada. Esto puede ocurrir si se ha cambiado el nombre del archivo de la base de datos. Consulte <a data-l10n-name="mendeley-import-kb">¿Cómo importar una biblioteca de Mendely a Zotero? </a> para obtener más información
+import-mendeley-unsupported = El archivo seleccionado no parece ser una base de datos de Mendeley. Consulte <a data-l10n-name="mendeley-import-kb">¿Cómo importar una biblioteca de Mendeley a Zotero?</a> para obtener más información.
+import-mendeley-db-in-use = Se está utilizando la base de datos de Mendeley seleccionada. Cierre Mendeley Desktop e inténtelo de nuevo.
 file-interface-import-error-translator = Se ha producido un error al importar el archivo seleccionado con "{ $translator }". Asegúrese de que el archivo es válido e inténtelo de nuevo.
 import-online-intro = En el siguiente paso se le pedirá que inicie sesión en { $targetAppOnline } y conceda acceso a { -app-name }. Esto es necesario para importar su biblioteca { $targetApp } a { -app-name }.
 import-online-intro2 = { -app-name } nunca verá ni almacenará su contraseña de { $targetApp }.
@@ -419,6 +440,12 @@ import-online-relink-only =
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } no ha podido conectarse a { $targetApp }. Compruebe su conexión a Internet e inténtelo de nuevo.
 tab-title-multiple-collections = Múltiple
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -699,6 +726,10 @@ context-notes-search =
     .placeholder = Buscar notas
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = Nueva colección...
 menu-new-collection =
     .label = { new-collection }
@@ -714,7 +745,7 @@ show-publications-menuitem =
 attachment-info-title = Título
 attachment-info-filename = Nombre de archivo
 attachment-info-accessed = Accedido
-attachment-info-pages = Páginas
+attachment-info-page-count = Page Count
 attachment-info-modified = Modificado
 attachment-info-index = Indexado
 attachment-info-convert-note =
@@ -913,35 +944,35 @@ search-conditions-tooltip-fields = Campos:
 search-conditions-collection = Colección
 search-conditions-savedSearch = Búsqueda guardada
 search-conditions-itemTypeID = Tipo de elemento
-search-query-keyword-creator = by
-search-query-keyword-publication = in, publication, journal
-search-query-keyword-item-type = type
-search-query-keyword-language = lang
-search-query-keyword-abstract = abstract
-search-query-keyword-fulltext = fulltext, text
-search-query-keyword-date = year
-search-query-keyword-date-before = before
-search-query-keyword-date-after = after, since
-search-query-keyword-date-added = added
-search-query-keyword-date-modified = modified
-search-query-keyword-no-annotations = no annotations
-search-query-keyword-has-annotations = has annotations
-search-query-keyword-no-notes = no notes
-search-query-keyword-has-notes = has notes
-search-query-keyword-no-tags = no tags
-search-query-keyword-has-tags = has tags
-search-query-keyword-no-attachments = no attachments
-search-query-keyword-has-attachments = has attachments
-search-query-keyword-and = and
-search-query-keyword-or = or
+search-query-keyword-creator = por
+search-query-keyword-publication = en, publicación, revista
+search-query-keyword-item-type = tipo
+search-query-keyword-language = idioma
+search-query-keyword-abstract = resumen
+search-query-keyword-fulltext = texto completo, texto
+search-query-keyword-date = año
+search-query-keyword-date-before = antes
+search-query-keyword-date-after = después, desde
+search-query-keyword-date-added = añadido
+search-query-keyword-date-modified = modificado
+search-query-keyword-no-annotations = sin anotaciones
+search-query-keyword-has-annotations = tiene anotaciones
+search-query-keyword-no-notes = sin notas
+search-query-keyword-has-notes = tiene notas
+search-query-keyword-no-tags = sin etiquetas
+search-query-keyword-has-tags = tiene etiquetas
+search-query-keyword-no-attachments = sin adjuntos
+search-query-keyword-has-attachments = tiene adjuntos
+search-query-keyword-and = y
+search-query-keyword-or = o
 search-query-keyword-no = no
-search-query-keyword-has = has
-search-query-keyword-days = day, days
-search-query-keyword-weeks = week, weeks
-search-query-keyword-months = month, months
-search-query-keyword-years = year, years
-search-query-keyword-range = between 2020 and 2025, from 2020 to 2025, 2020 to 2025
-search-query-keyword-range-excluded = not between 2020 and 2025
+search-query-keyword-has = tiene
+search-query-keyword-days = día, días
+search-query-keyword-weeks = semana, semanas
+search-query-keyword-months = mes, meses
+search-query-keyword-years = año, años
+search-query-keyword-range = entre 2020 y 2025, de 2020 a 2025, de 2020 a 2025
+search-query-keyword-range-excluded = no entre 2020 y 2025
 search-conditions-tag = Etiqueta
 search-conditions-numTags = N.º de etiquetas
 search-conditions-numNotes = N.º de notas
@@ -1022,6 +1053,10 @@ file-type-ebook = Libro electrónico
 attachment-storage-type-storedFile = Archivo guardado
 attachment-storage-type-linkedFile = Archivo enlazado
 attachment-storage-type-webLink = Enlace web
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = ¡Se le ha actualizado a <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Descubra <a data-l10n-name="new-features-link">las novedades</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1040,6 +1075,15 @@ mac-word-plugin-install-dont-ask-again-button =
 mac-word-plugin-install-folder-dialog-title = Instala el complemento en la carpeta de inicio de Word
 mac-word-plugin-install-folder-dialog-button = Instalar
 mac-word-plugin-install-wrong-folder-selected = Debe seleccionarse la carpeta sugerida. Inténtelo de nuevo sin elegir otra carpeta.
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } ahora sincroniza automáticamente los nombres de los archivos adjuntos a medida que realizas cambios en los elementos.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
@@ -1061,35 +1105,42 @@ banner-close-button =
     .aria-label = Descartar notificación
 plugins-blocked-plugin =
     .message = Este complemento ha sido desactivado por { -app-name }.
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = Esto puede ocurrir si el directorio de datos de { -app-name } se encuentra en una carpeta de almacenamiento en la nube (OneDrive, Dropbox, etc.) o en un recurso compartido de red.
-data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-check-parent-write-access = Asegúrese de que tiene permiso de escritura en { $path } y de que ningún programa de seguridad impida que { -app-name } escriba en el disco.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } no ha podido leer sus datos de inicio de sesión guardados, por lo que se han restablecido. Inicie sesión de nuevo en el panel { preferences-pane-account } de los ajustes de { -app-name }.
-login-manager-open-profile-directory = Open Profile Directory
+login-manager-open-profile-directory = Abrir el directorio de perfiles
 os-keystore-save-failed =
     { PLATFORM() ->
-        [macos] { -app-name } no ha podido acceder al llavero de { -os-name } para guardar sus credenciales de forma segura. Asegúrese de que el llavero esté accesible e inténtalo de nuevo.
-        [Windows] { -app-name } no ha podido utilizar el gestor de credenciales de { -os-name } para guardar sus credenciales de forma segura. Inténtelo de nuevo o reinicie { -app-name }.
-       *[Otro] { -app-name } no ha podido acceder a su llavero de { -os-name } para guardar sus credenciales de forma segura. Asegúrese de que se esté ejecutando un servicio de llavero, como GNOME Keyring o KWallet, e inténtelo de nuevo.
+        [macos] { -app-name } no ha podido acceder al llavero de { -os-name } para guardar sus credenciales de forma segura. Asegúrese de que el llavero esté accesible e inténtelo de nuevo.
+        [windows] { -app-name } no ha podido utilizar el gestor de credenciales de { -os-name } para guardar sus credenciales de forma segura. Inténtelo de nuevo o reinicie { -app-name }.
+       *[other] { -app-name } no ha podido acceder a su llavero de { -os-name } para guardar de forma segura sus credenciales. Asegúrese de que un servicio de llavero, como GNOME Keyring o KWallet, esté instalado y en ejecución, y vuelva a intentarlo.
     }
 os-keystore-read-failed =
     { PLATFORM() ->
         [macos] { -app-name } no ha podido acceder al llavero de { -os-name } para leer sus credenciales guardadas. Asegúrese de que el llavero esté accesible e inténtelo de nuevo.
-        [Windows] { -app-name } no ha podido utilizar el gestor de credenciales de { -os-name } para leer sus credenciales guardadas. Inténtelo de nuevo o reinicie { -app-name }.
-       *[Otro] { -app-name } no ha podido acceder a su llavero de { -os-name } para leer sus credenciales guardadas. Asegúrese de que se esté ejecutando un servicio de llavero, como GNOME Keyring o KWallet, e inténtelo de nuevo.
+        [windows] { -app-name } no ha podido utilizar el gestor de credenciales de { -os-name } para leer sus credenciales guardadas. Inténtelo de nuevo o reinicie { -app-name }.
+       *[other] { -app-name } no ha podido acceder a su llavero de { -os-name } para leer sus credenciales guardadas. Asegúrese de que tiene instalado y en ejecución un servicio de llavero, como GNOME Keyring o KWallet, e inténtelo de nuevo.
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
-        [macos] { -app-name } couldn’t read your saved credentials from the { -os-name } Keychain.
-        [windows] { -app-name } couldn’t read your saved credentials from { -os-name } Credential Manager.
-       *[other] { -app-name } couldn’t read your saved credentials from your { -os-name } keyring.
-    } You’ll need to set up syncing again in the { -app-name } settings.
+        [macOS] { -app-name } no ha podido leer sus credenciales guardadas en el llavero de { -os-name }.
+        [windows] { -app-name } no ha podido leer tus credenciales guardadas en el gestor de credenciales de { -os-name }.
+       *[other] { -app-name } no ha podido leer sus credenciales guardadas en su llavero de { -os-name }.
+    } Tendrá que volver a configurar la sincronización en los ajustes de { -app-name }.
 os-keystore-save-unencrypted = { -app-name } puede guardar sus credenciales sin cifrar. Cualquier persona que tenga acceso a la carpeta de su perfil de { -app-name } podría leerlas.
 os-keystore-save-unencrypted-button = Guardar de todos modos
 os-keystore-migrate-failed =
     { PLATFORM() ->
-        [macOS] { -app-name } no ha podido acceder al llavero de { -os-name } para cifrar sus credenciales almacenadas. Sus credenciales permanecen almacenadas sin cifrar en el disco. Asegúrese de que se pueda acceder al llavero y reinicie { -app-name }.
-        [Windows] { -app-name } no ha podido cifrar tus credenciales almacenadas. Tus credenciales permanecen almacenadas sin cifrar en el disco. Reinicie { -app-name } e inténtelo de nuevo.
-       *[Otro] { -app-name } no ha podido acceder a su llavero de { -os-name } para cifrar sus credenciales almacenadas. Sus credenciales permanecen almacenadas sin cifrar en el disco. Asegúrese de que se esté ejecutando un servicio de llavero, como GNOME Keyring o KWallet, y reinicie { -app-name }.
+        [macOS] { -app-name } no ha podido acceder al llavero de { -os-name } para cifrar sus credenciales guardadas. Sus credenciales permanecen guardadas sin cifrar en el disco. Asegúrese de que se pueda acceder al llavero y reinicie { -app-name }.
+        [windows] { -app-name } no ha podido cifrar sus credenciales guardadas. Sus credenciales permanecen guardadas sin cifrar en el disco. Reinicie { -app-name } e inténtelo de nuevo.
+       *[other] { -app-name } no ha podido acceder a su llavero de { -os-name } para cifrar tus credenciales guardadas. Sus credenciales permanecen guardadas sin cifrar en el disco. Asegúrese de que un servicio de llavero, como GNOME Keyring o KWallet, esté instalado y en ejecución, y reinicie { -app-name }.
     }
 search-button =
     .label = Buscar
@@ -1225,11 +1276,42 @@ undo-action-convert-to-standalone =
     }
 undo-action-add-related = Añadir elemento relacionado
 undo-action-remove-related = Eliminar elemento relacionado
+undo-action-relate-items = Relacionar elementos
+undo-action-unrelate-items = Elementos no relacionados
 undo-action-merge-items =
     { $count ->
         [one] Combinar elemento
         [many] Combinar { $count } elementos
        *[other] Combinar { $count } elementos
+    }
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
     }
 menu-edit-undo-action = Deshacer { $action }
 menu-edit-redo-action = Rehacer { $action }

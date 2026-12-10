@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "הוספת הערת פריט מההסברים">
 <!ENTITY zotero.context.addStandaloneNote "הוספת הערה בודדת">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "הוספת הערה בודדת מההסברים">
-<!ENTITY zotero.context.editInWindow "עריכה בחלון נפרד">
 
 <!ENTITY zotero.pdfReader.firstPage "עמוד ראשון">
 <!ENTITY zotero.pdfReader.lastPage "עמוד אחרון">

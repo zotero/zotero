@@ -14,7 +14,7 @@
 <!ENTITY zotero.preferences.automaticSnapshots "ウェブページから項目を作成するときに自動的にスナップショットを作成する">
 <!ENTITY zotero.preferences.downloadAssociatedFiles "項目を作成するときに自動的に関連 PDF や他のファイルを添付する">
 <!ENTITY zotero.preferences.autoRenameFiles.renameLinked "リンクされたファイル名の変更">
-<!ENTITY zotero.preferences.fileHandler.openPDFsUsing "PDF 文書を開く">
+<!ENTITY zotero.preferences.fileHandler.openPDFsUsing "PDF 文書を開く :">
 <!ENTITY zotero.preferences.fileHandler.systemDefault "システムデフォルト">
 
 <!ENTITY zotero.preferences.miscellaneous "各種設定">
@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "ごみ箱内の項目を">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "日を経過したら自動的に削除する">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "タブで表示">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "著者 - 年 - タイトル">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "タイトル - 著者 - 年">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "ファイル名">
@@ -66,9 +65,9 @@
 <!ENTITY zotero.preferences.sync.librariesToSync.button "ライブラリの選択...">
 <!ENTITY zotero.preferences.sync.librariesToSync.sync "同期">
 <!ENTITY zotero.preferences.sync.librariesToSync.library "ライブラリ">
-<!ENTITY zotero.preferences.sync.reset.warning1 "次の操作は、稀に起こる特別な状況のためだけのもので、一般的な問題解決に用いられるべきではありません。多くの場合、リセットすることで更なる問題を引き起こします。以下をご参照ください。">
+<!ENTITY zotero.preferences.sync.reset.warning1 "次の操作は、稀に起こる特別な状況のためだけのもので、一般的な問題解決に用いられるべきではありません。多くの場合、リセットすることで更なる問題を引き起こします。">
 <!ENTITY zotero.preferences.sync.reset.warning2 "同期リセットの設定">
-<!ENTITY zotero.preferences.sync.reset.warning3 "詳細情報。">
+<!ENTITY zotero.preferences.sync.reset.warning3 "により詳しい情報があります。">
 <!ENTITY zotero.preferences.sync.reset.resetDataSyncHistory "データ同期の履歴をリセット">
 <!ENTITY zotero.preferences.sync.reset.resetDataSyncHistory.desc "ローカルのデータをリモートのデータと統合し、同期の履歴は無視する">
 <!ENTITY zotero.preferences.sync.reset.restoreFromOnlineLibrary "オンラインライブラリから復元">
@@ -102,7 +101,7 @@
 
 <!ENTITY zotero.preferences.quickCopy.caption "クィックコピー">
 <!ENTITY zotero.preferences.quickCopy.itemFormat "項目のフォーマット">
-<!ENTITY zotero.preferences.quickCopy.noteFormat "メモのフォーマット">
+<!ENTITY zotero.preferences.quickCopy.noteFormat "メモのフォーマット :">
 <!ENTITY zotero.preferences.quickCopy.copyAsHTML "HTMLとしてコピー">
 <!ENTITY zotero.preferences.quickCopy.siteEditor.setings "サイト固有の設定 :">
 <!ENTITY zotero.preferences.quickCopy.siteEditor.domainPath "ドメイン / パス">

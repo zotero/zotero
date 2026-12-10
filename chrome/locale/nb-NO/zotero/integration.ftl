@@ -56,6 +56,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = Behold sortering av kildene
 integration-citationDialog-preview-error = Forhåndsvisning ikke tilgjengelig
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = Vis forhåndsvisning av henvisning
 integration-citationDialog-btn-settings =

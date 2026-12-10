@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Dodaj bilješku stavke iz anotacija">
 <!ENTITY zotero.context.addStandaloneNote "Dodaj samostalnu bilješku">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Dodaj samostalnu bilješku iz anotacija">
-<!ENTITY zotero.context.editInWindow "Uredi u odvojenom prozoru">
 
 <!ENTITY zotero.pdfReader.firstPage "Prva stranica">
 <!ENTITY zotero.pdfReader.lastPage "Posljednja stranica">

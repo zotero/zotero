@@ -49,6 +49,8 @@ general-cancel = Anuluj
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Pokaż w Bibliotece
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = Uruchom ponownie { -app-name }
 general-restartInTroubleshootingMode = Uruchom ponownie w trybie rozwiązywania problemów
 general-save = Zapisz
@@ -64,6 +66,7 @@ general-copy = Kopiuj
 general-paste = Wklej
 general-find = Znajdź
 general-delete = Usuń
+general-hide = Ukryj
 general-insert = Wstaw
 general-and = i
 general-et-al = et al.
@@ -146,6 +149,10 @@ menu-view-note-tab-font-size =
     .label = Rozmiar czcionki zakładki notatek
 menu-show-tabs-menu =
     .label = Pokaż menu zakładek
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -217,11 +224,21 @@ items-section-library-searches =
     }
 items-section-library-sources =
     { $count ->
-        [one] { $library } ({ $count } source selected)
-       *[other] { $library } ({ $count } sources selected)
+        [one] { $library } ({ $count } wybrane źródło)
+        [few] { $library } ({ $count } wybrane źródła)
+        [many] { $library } ({ $count } wybranych źródeł)
+       *[other] { $library } ({ $count } wybranych źródeł)
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = Zmień nazwę
 edit-saved-search = Edytuj wynik wyszukiwania
@@ -265,6 +282,8 @@ collections-menu-delete-search =
             [many] Usuń wyszukiwania....
            *[other] Usuń wyszukiwania....
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
         [one] Usuń kolekcję
@@ -274,13 +293,17 @@ collections-delete-title =
     }
 collections-delete-message =
     { $count ->
-        [one] Are you sure you want to delete this collection?
-       *[other] Are you sure you want to delete { $count } collections?
+        [one] Czy na pewno chcesz usunąć { $count } kolekcję?
+        [few] Czy na pewno chcesz usunąć { $count } kolekcje?
+        [many] Czy na pewno chcesz usunąć { $count } kolekcji?
+       *[other] Czy na pewno chcesz usunąć { $count } kolekcji?
     }
 collections-delete-keep-items =
     { $count ->
-        [one] Items within this collection will not be deleted.
-       *[other] Items within these collections will not be deleted.
+        [one] Elementy zawarte w tej kolekcji nie zostaną usunięte.
+        [few] Elementy zawarte w tych kolekcjach nie zostaną usunięte.
+        [many] Elementy zawarte w tych kolekcjach nie zostaną usunięte.
+       *[other] Elementy zawarte w tych kolekcjach nie zostaną usunięte.
     }
 collections-delete-with-items-title =
     { $count ->
@@ -348,11 +371,15 @@ item-menu-change-parent-item =
     .label = Zmień element nadrzędny...
 item-menu-relate-items =
     .label = Powiąż elementy
+item-menu-unrelate-items =
+    .label = Usuń powiązanie elementów
 view-online = Pokaż online
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
+locate-view-on-service =
+    .label = View on { $service }
 file-renaming-file-renamed-to = Zmieniono nazwę pliku na { $filename }
 file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
 itembox-button-options =
@@ -424,6 +451,12 @@ import-online-relink-only =
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } nie może się połączyć z  { $targetApp }. Proszę, sprawdź swoje połączenie internetowe i spróbuj ponownie.
 tab-title-multiple-collections = Multiple
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -577,7 +610,7 @@ menu-ui-density-compact =
     .label = Zwarta
 pane-item-details = Szczegóły elementu
 pane-info = Informacje
-pane-abstract = Krótki opis
+pane-abstract = Streszczenie
 pane-attachments = Załączniki
 pane-notes = Notatki
 pane-note-info = Informacja o notatce
@@ -710,6 +743,10 @@ context-notes-search =
     .placeholder = Przeszukaj notatki
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = Nowa kolekcja...
 menu-new-collection =
     .label = { new-collection }
@@ -725,7 +762,7 @@ show-publications-menuitem =
 attachment-info-title = Tytuł
 attachment-info-filename = Nazwa pliku
 attachment-info-accessed = Dostęp
-attachment-info-pages = Strony
+attachment-info-page-count = Page Count
 attachment-info-modified = Zmodyfikowany
 attachment-info-index = Zindeksowane
 attachment-info-convert-note =
@@ -930,27 +967,27 @@ search-conditions-savedSearch = Zapisane wyszukiwanie
 search-conditions-itemTypeID = Typ elementu
 search-query-keyword-creator = by
 search-query-keyword-publication = in, publication, journal
-search-query-keyword-item-type = type
-search-query-keyword-language = lang
-search-query-keyword-abstract = abstract
+search-query-keyword-item-type = typ
+search-query-keyword-language = język
+search-query-keyword-abstract = streszczenie
 search-query-keyword-fulltext = fulltext, text
-search-query-keyword-date = year
-search-query-keyword-date-before = before
+search-query-keyword-date = rok
+search-query-keyword-date-before = przed
 search-query-keyword-date-after = after, since
-search-query-keyword-date-added = added
-search-query-keyword-date-modified = modified
-search-query-keyword-no-annotations = no annotations
-search-query-keyword-has-annotations = has annotations
-search-query-keyword-no-notes = no notes
-search-query-keyword-has-notes = has notes
-search-query-keyword-no-tags = no tags
-search-query-keyword-has-tags = has tags
-search-query-keyword-no-attachments = no attachments
-search-query-keyword-has-attachments = has attachments
-search-query-keyword-and = and
-search-query-keyword-or = or
-search-query-keyword-no = no
-search-query-keyword-has = has
+search-query-keyword-date-added = dodano
+search-query-keyword-date-modified = zmodyfikowano
+search-query-keyword-no-annotations = bez adnotacji
+search-query-keyword-has-annotations = z adnotacjami
+search-query-keyword-no-notes = bez notatek
+search-query-keyword-has-notes = z notatkami
+search-query-keyword-no-tags = bez etykiet
+search-query-keyword-has-tags = z etykietami
+search-query-keyword-no-attachments = bez załączników
+search-query-keyword-has-attachments = z załącznikami
+search-query-keyword-and = i
+search-query-keyword-or = lub
+search-query-keyword-no = brak
+search-query-keyword-has = posiada
 search-query-keyword-days = day, days
 search-query-keyword-weeks = week, weeks
 search-query-keyword-months = month, months
@@ -1040,6 +1077,10 @@ file-type-ebook = Ebook
 attachment-storage-type-storedFile = Zapisany plik
 attachment-storage-type-linkedFile = Odnośnik do pliku
 attachment-storage-type-webLink = Odnośnik do zasobu internetowego
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = <span data-l10n-name="post-upgrade-appver">{ -app-name } został zaktualizowany do wersji { $version }</span>! Dowiedz się <a data-l10n-name="new-features-link">co nowego?</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1058,6 +1099,15 @@ mac-word-plugin-install-dont-ask-again-button =
 mac-word-plugin-install-folder-dialog-title = Zainstaluj wtyczkę w katalogu startowym Worda
 mac-word-plugin-install-folder-dialog-button = Zainstaluj
 mac-word-plugin-install-wrong-folder-selected = Należy wybrać sugerowany katalog. Proszę spróbuj ponownie bez wybierania innego katalogu.
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } teraz automatycznie synchronizuje nazwy plików załączników podczas dokonywania zmian w elementach.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
@@ -1079,21 +1129,28 @@ banner-close-button =
     .aria-label = Odrzuć powiadomienie
 plugins-blocked-plugin =
     .message = Ta wtyczka została wyłączona przez { -app-name }.
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = This can happen if the { -app-name } data directory is in a cloud storage folder (OneDrive, Dropbox, etc.) or on a network share.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
 data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } was unable to read your saved login information, so it has been reset. Please log in again in the { preferences-pane-account } pane of the { -app-name } settings.
 login-manager-open-profile-directory = Open Profile Directory
 os-keystore-save-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to securely save your credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to securely save your credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to read your saved credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to read your saved credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
@@ -1102,12 +1159,12 @@ os-keystore-read-unrecoverable =
        *[other] { -app-name } couldn’t read your saved credentials from your { -os-name } keyring.
     } You’ll need to set up syncing again in the { -app-name } settings.
 os-keystore-save-unencrypted = { -app-name } can save your credentials unencrypted instead. Anyone with access to your { -app-name } profile folder would then be able to read them.
-os-keystore-save-unencrypted-button = Save Anyway
+os-keystore-save-unencrypted-button = Zapisz mimo wszystko
 os-keystore-migrate-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure your Keychain is accessible and restart { -app-name }.
         [windows] { -app-name } couldn’t encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Restart { -app-name } and try again.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is running and restart { -app-name }.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and restart { -app-name }.
     }
 search-button =
     .label = Wyszukiwanie
@@ -1175,18 +1232,24 @@ undo-action-restore-objects =
     }
 undo-action-add-to-collection =
     { $count ->
-        [one] Add to Collection
-       *[other] Add { $count } Items to Collection
+        [one] Dodaj { $count } element do kolekcji
+        [few] Dodaj { $count } elementy do kolekcji
+        [many] Dodaj { $count } elementów do kolekcji
+       *[other] Dodaj { $count } elementów do kolekcji
     }
 undo-action-remove-from-collection =
     { $count ->
-        [one] Remove from Collection
-       *[other] Remove { $count } Items from Collection
+        [one] Usuń { $count } element z kolekcji
+        [few] Usuń { $count } elementy z kolekcji
+        [many] Usuń { $count } elementów z kolekcji
+       *[other] Usuń { $count } elementów z kolekcji
     }
 undo-action-move-to-collection =
     { $count ->
-        [one] Move to Collection
-       *[other] Move { $count } Items to Collection
+        [one] Przenieś { $count } element do kolekcji
+        [few] Przenieś { $count } elementy do kolekcji
+        [many] Przenieś { $count } elementów do kolekcji
+       *[other] Przenieś { $count } elementów do kolekcji
     }
 undo-action-rename-collection = Zmień nazwę kolekcji
 undo-action-move-collection = Przenieś kolekcję
@@ -1199,13 +1262,17 @@ undo-action-change-tag = Zmień etykietę
 undo-action-split-tag = Podziel etykietę
 undo-action-remove-tag =
     { $count ->
-        [one] Remove Tag
-       *[other] Remove Tag from { $count } Items
+        [one] Usuń etykietę z { $count } elementu
+        [few] Usuń etykietę z { $count } elementów
+        [many] Usuń etykietę z { $count } elementów
+       *[other] Usuń etykietę z { $count } elementów
     }
 undo-action-remove-tags-from-item =
     { $count ->
-        [one] Remove Tag
-       *[other] Remove { $count } Tags
+        [one] Usuń { $count } etykietę
+        [few] Usuń { $count } etykiety
+        [many] Usuń { $count } etykiet
+       *[other] Usuń { $count } etykiet
     }
 undo-action-remove-all-tags = Usuń wszystkie etykiety
 undo-action-edit-note = Edytowanie notatki
@@ -1216,8 +1283,10 @@ undo-action-reorder-creator = Reorder Creator
 undo-action-change-type = Zmień typ elementu
 undo-action-change-parent-item =
     { $count ->
-        [one] Change Parent Item
-       *[other] Change Parent for { $count } Items
+        [one] Zmień element nadrzędny dla { $count } elementu
+        [few] Zmień element nadrzędny dla { $count } elementów
+        [many] Zmień element nadrzędny dla { $count } elementów
+       *[other] Zmień element nadrzędny dla { $count } elementów
     }
 undo-action-convert-to-standalone =
     { $count ->
@@ -1226,10 +1295,43 @@ undo-action-convert-to-standalone =
     }
 undo-action-add-related = Dodaj powiązane
 undo-action-remove-related = Usuń powiązane
+undo-action-relate-items = Powiąż elementy
+undo-action-unrelate-items = Usuń powiązanie elementów
 undo-action-merge-items =
     { $count ->
-        [one] Merge Item
-       *[other] Merge { $count } Items
+        [one] Złącz { $count } element
+        [few] Złącz { $count } elementy
+        [many] Złącz { $count } elementów
+       *[other] Złącz { $count } elementów
+    }
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
     }
 menu-edit-undo-action = Cofnij { $action }
 menu-edit-redo-action = Ponów { $action }

@@ -45,7 +45,6 @@ note-editor-show-on-page = Näita lehel
 note-editor-add-citation = Lisa viide
 note-editor-remove-citation = Peida viide
 note-editor-find-and-replace = Otsi ja asenda
-note-editor-edit-in-window = Muuda eraldi aknas
 note-editor-apply-annotation-colors = Show Annotation Colors
 note-editor-remove-annotation-colors = Hide Annotation Colors
 note-editor-add-citations = Show Annotation Citations

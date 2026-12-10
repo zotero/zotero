@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Elem jegyzet hozzáadása a jegyzetekből">
 <!ENTITY zotero.context.addStandaloneNote "Önálló jegyzet hozzáadása">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Önálló jegyzet hozzáadása jegyzetekből">
-<!ENTITY zotero.context.editInWindow "Szerkesztés külön ablakban">
 
 <!ENTITY zotero.pdfReader.firstPage "Első oldal">
 <!ENTITY zotero.pdfReader.lastPage "Utolsó oldal">

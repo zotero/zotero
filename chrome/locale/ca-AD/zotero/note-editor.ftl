@@ -45,7 +45,6 @@ note-editor-show-on-page = Mostra-ho a la pàgina
 note-editor-add-citation = Afegeix una cita
 note-editor-remove-citation = Amaga la cita
 note-editor-find-and-replace = Cerca i reemplaça
-note-editor-edit-in-window = Edita en una finestra separada
 note-editor-apply-annotation-colors = Mostra els colors d'anotació
 note-editor-remove-annotation-colors = Amaga els colors d'anotació
 note-editor-add-citations = Mostra les cites d'anotació

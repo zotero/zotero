@@ -1,11 +1,11 @@
 <!ENTITY zotero.general.yes "Ja">
 <!ENTITY zotero.general.no "Nej">
-<!ENTITY zotero.general.optional "(Valfritt)">
+<!ENTITY zotero.general.optional "(valfritt)">
 <!ENTITY zotero.general.note "Anteckning:">
 <!ENTITY zotero.general.selectAll "Markera allt">
 <!ENTITY zotero.general.deselectAll "Avmarkera allt">
-<!ENTITY zotero.general.edit "Ändra">
-<!ENTITY zotero.general.delete "Radera">
+<!ENTITY zotero.general.edit "Redigera">
+<!ENTITY zotero.general.delete "Ta bort">
 <!ENTITY zotero.general.moveToTrash "Flytta till papperskorgen">
 <!ENTITY zotero.general.ok "OK">
 <!ENTITY zotero.general.cancel "Avbryt">
@@ -25,74 +25,74 @@
 <!ENTITY zotero.general.reset "Återställ">
 
 
-<!ENTITY zotero.errorReport.title "Zotero-felrapporting">
-<!ENTITY zotero.errorReport.submissionInProgress "Var vänlig vänta medan felrapporten skickas.">
+<!ENTITY zotero.errorReport.title "Zoteros felrapport">
+<!ENTITY zotero.errorReport.submissionInProgress "Vänta medan felrapporten skickas.">
 <!ENTITY zotero.errorReport.submitted "Felrapporten har skickats.">
 <!ENTITY zotero.errorReport.reportID "Rapport-ID:">
-<!ENTITY zotero.errorReport.postToForums "Skriv ett meddelande på Zoteros forum (forums.zotero.org) med detta rapport-ID, en beskrivning av problemet, och vad man behöver göra för att få samma fel igen.">
-<!ENTITY zotero.errorReport.notReviewed "Felrapporter brukar inte kontrolleras om ingen skriver om dem på forumen.">
+<!ENTITY zotero.errorReport.postToForums "Skriv ett meddelande på Zoteros forum (forums.zotero.org) med detta rapport-ID, en beskrivning av problemet och de steg som behövs för att återskapa det.">
+<!ENTITY zotero.errorReport.notReviewed "Felrapporter granskas endast om de hänvisas till i forumen.">
 
-<!ENTITY zotero.upgrade.title "Zotero uppgraderingsguide">
+<!ENTITY zotero.upgrade.title "Zoteros uppgraderingsguide">
 <!ENTITY zotero.upgrade.newVersionInstalled "Du har installerat en ny version av Zotero.">
-<!ENTITY zotero.upgrade.upgradeRequired "Din Zoterodatabas måste uppgraderas för att fungera med den nya versionen.">
-<!ENTITY zotero.upgrade.autoBackup "Din existerande databas kommer att säkerhetskopieras innan några ändringar görs.">
+<!ENTITY zotero.upgrade.upgradeRequired "Din Zotero-databas måste uppgraderas för att fungera med den nya versionen.">
+<!ENTITY zotero.upgrade.autoBackup "Din befintliga databas säkerhetskopieras automatiskt innan några ändringar görs.">
 <!ENTITY zotero.upgrade.majorUpgrade "Detta är en stor uppgradering.">
-<!ENTITY zotero.upgrade.majorUpgradeBeforeLink "Var säker på att du läst igenom">
+<!ENTITY zotero.upgrade.majorUpgradeBeforeLink "Se till att du har läst igenom">
 <!ENTITY zotero.upgrade.majorUpgradeLink "uppgraderingsinstruktionerna">
 <!ENTITY zotero.upgrade.majorUpgradeAfterLink "innan du fortsätter.">
-<!ENTITY zotero.upgrade.upgradeInProgress "Var vänlig vänta tills uppgraderingsprocessen avslutas. Det kan ta några minuter.">
-<!ENTITY zotero.upgrade.upgradeSucceeded "Zotero lyckades uppdatera databasen">
-<!ENTITY zotero.upgrade.changeLogBeforeLink "Gå till">
-<!ENTITY zotero.upgrade.changeLogLink "Changelog">
+<!ENTITY zotero.upgrade.upgradeInProgress "Vänta tills uppgraderingen är klar. Det kan ta några minuter.">
+<!ENTITY zotero.upgrade.upgradeSucceeded "Din Zotero-databas har uppgraderats.">
+<!ENTITY zotero.upgrade.changeLogBeforeLink "Se">
+<!ENTITY zotero.upgrade.changeLogLink "ändringsloggen">
 <!ENTITY zotero.upgrade.changeLogAfterLink "för att se vad som är nytt eller ändrat.">
 
 <!ENTITY zotero.tabs.notes.label "Anteckningar">
 <!ENTITY zotero.tabs.attachments.label "Bilagor">
 
 <!ENTITY zotero.toolbar.duplicate.label "Visa dubletter">
-<!ENTITY zotero.collections.showUnfiledItems "Visa oregistererade källor">
-<!ENTITY zotero.collections.showRetractedItems "Visa återtagna källor">
+<!ENTITY zotero.collections.showUnfiledItems "Visa poster utan samling">
+<!ENTITY zotero.collections.showRetractedItems "Visa tillbakadragna poster">
 
-<!ENTITY zotero.items.itemType "Källtyp">
-<!ENTITY zotero.items.creator_column "Skapare">
+<!ENTITY zotero.items.itemType "Posttyp">
+<!ENTITY zotero.items.creator_column "Upphovsperson">
 <!ENTITY zotero.items.year_column "År">
-<!ENTITY zotero.items.dateModified_column "Ändrat datum">
+<!ENTITY zotero.items.dateModified_column "Ändringsdatum">
 <!ENTITY zotero.items.moreColumns.label "Fler kolumner">
 <!ENTITY zotero.items.restoreColumnOrder.label "Återställ kolumnordning">
 
-<!ENTITY zotero.items.menu.showInLibrary "Visa i bibliotek">
+<!ENTITY zotero.items.menu.showInLibrary "Visa i biblioteket">
 <!ENTITY zotero.items.menu.attach.note "Lägg till anteckning">
 <!ENTITY zotero.items.menu.attach "Lägg till bilaga">
 <!ENTITY zotero.items.menu.attach.link.uri "Bifoga länk till URI...">
-<!ENTITY zotero.items.menu.attach.file "Bifoga Lagrad kopia av filen...">
-<!ENTITY zotero.items.menu.attach.fileLink "Bifoga länk till fil...">
+<!ENTITY zotero.items.menu.attach.file "Bifoga lagrad kopia av fil…">
+<!ENTITY zotero.items.menu.attach.fileLink "Bifoga länk till fil…">
 
-<!ENTITY zotero.items.menu.restoreToLibrary "Återställ till bibliotek">
-<!ENTITY zotero.items.menu.duplicateItem "Duplicera vald post">
-<!ENTITY zotero.items.menu.mergeItems "Sammanfoga källor…">
-<!ENTITY zotero.items.menu.unrecognize "Ångra avläsning av metadata">
+<!ENTITY zotero.items.menu.restoreToLibrary "Återställ till biblioteket">
+<!ENTITY zotero.items.menu.duplicateItem "Duplicera post">
+<!ENTITY zotero.items.menu.mergeItems "Sammanfoga poster…">
+<!ENTITY zotero.items.menu.unrecognize "Ångra hämtning av metadata">
 
-<!ENTITY zotero.duplicatesMerge.versionSelect "Välj vilken version av källan som ska vara utgångspunkt:">
-<!ENTITY zotero.duplicatesMerge.fieldSelect "Välj fält att behålla från andra versioner av källan:">
+<!ENTITY zotero.duplicatesMerge.versionSelect "Välj vilken version av posten som ska användas som huvudpost:">
+<!ENTITY zotero.duplicatesMerge.fieldSelect "Välj vilka fält som ska behållas från andra versioner av posten:">
 
 <!ENTITY zotero.toolbar.newItem.label "Ny post">
 <!ENTITY zotero.toolbar.moreItemTypes.label "Mer">
-<!ENTITY zotero.toolbar.lookup.label "Lägg till källa via referensnummer">
-<!ENTITY zotero.toolbar.removeItem.label "Radera källa...">
-<!ENTITY zotero.toolbar.newGroup "Ny grupp...">
-<!ENTITY zotero.toolbar.newSubcollection.label "Ny undersamling...">
-<!ENTITY zotero.toolbar.emptyTrash.label "Töm papperskorg">
-<!ENTITY zotero.toolbar.tagSelector.label "Visa/göm etikettväljare">
+<!ENTITY zotero.toolbar.lookup.label "Lägg till poster via identifierare">
+<!ENTITY zotero.toolbar.removeItem.label "Ta bort post…">
+<!ENTITY zotero.toolbar.newGroup "Ny grupp…">
+<!ENTITY zotero.toolbar.newSubcollection.label "Ny undersamling…">
+<!ENTITY zotero.toolbar.emptyTrash.label "Töm papperskorgen">
+<!ENTITY zotero.toolbar.tagSelector.label "Visa/dölj etikettväljaren">
 <!ENTITY zotero.toolbar.actions.label "Åtgärder">
-<!ENTITY zotero.toolbar.import.label "Importera...">
+<!ENTITY zotero.toolbar.import.label "Importera…">
 <!ENTITY zotero.toolbar.importFromClipboard "Importera från urklipp">
-<!ENTITY zotero.toolbar.export.label "Exportera bibliotek...">
-<!ENTITY zotero.toolbar.rtfScan.label "RTF skanning">
-<!ENTITY zotero.toolbar.preferences.label "Inställningar...">
+<!ENTITY zotero.toolbar.export.label "Exportera bibliotek…">
+<!ENTITY zotero.toolbar.rtfScan.label "RTF-skanning">
+<!ENTITY zotero.toolbar.preferences.label "Inställningar…">
 <!ENTITY zotero.toolbar.supportAndDocumentation "Hjälp och dokumentation">
 <!ENTITY zotero.toolbar.about.label "Om Zotero">
 <!ENTITY zotero.toolbar.openURL.label "Hitta">
-<!ENTITY zotero.toolbar.openURL.tooltip "Hitta på ditt lokala bibliotek">
+<!ENTITY zotero.toolbar.openURL.tooltip "Hitta via ditt lokala bibliotek">
 
 <!ENTITY zotero.toolbar.feeds.new "Nytt flöde">
 <!ENTITY zotero.toolbar.feeds.new.fromURL "Från URL…">
@@ -102,35 +102,35 @@
 <!ENTITY zotero.item.add "Lägg till">
 <!ENTITY zotero.item.attachment.file.show "Visa fil">
 <!ENTITY zotero.item.textTransform "Omvandla text">
-<!ENTITY zotero.item.textTransform.titlecase "Engelsk Titelskrivning">
-<!ENTITY zotero.item.textTransform.sentencecase "Vanlig versalisering">
+<!ENTITY zotero.item.textTransform.titlecase "Engelsk titelversalisering">
+<!ENTITY zotero.item.textTransform.sentencecase "Meningsversalisering">
 <!ENTITY zotero.item.creatorTransform.nameSwap "Byt plats på för- och efternamn">
 <!ENTITY zotero.item.creatorTransform.fixCase "Korrigera versaler/gemener">
 <!ENTITY zotero.item.copyAsURL "Kopiera som URL">
-<!ENTITY zotero.item.deletePermanently "Radera permanent…">
+<!ENTITY zotero.item.deletePermanently "Ta bort permanent…">
 
-<!ENTITY zotero.item.tags.removeAll "Radera alla etiketter…">
+<!ENTITY zotero.item.tags.removeAll "Ta bort alla etiketter…">
 
 <!ENTITY zotero.toolbar.newNote "Ny anteckning">
 <!ENTITY zotero.toolbar.note.standalone "Ny fristående anteckning">
-<!ENTITY zotero.toolbar.note.child "Lägg till underliggande anteckning">
-<!ENTITY zotero.toolbar.lookup "Sök med referensnummer...">
-<!ENTITY zotero.toolbar.attachment.linked "Länk till fil...">
-<!ENTITY zotero.toolbar.attachment.add "Lagra kopia av fil...">
+<!ENTITY zotero.toolbar.note.child "Lägg till underordnad anteckning">
+<!ENTITY zotero.toolbar.lookup "Sök med identifierare…">
+<!ENTITY zotero.toolbar.attachment.linked "Länk till fil…">
+<!ENTITY zotero.toolbar.attachment.add "Lagra kopia av fil…">
 <!ENTITY zotero.toolbar.attachment.weblink "Spara länk till aktuell sida">
-<!ENTITY zotero.toolbar.attachment.snapshot "Ta lokal kopia av aktuell sida">
-<!ENTITY zotero.toolbar.context.item "Källa">
+<!ENTITY zotero.toolbar.attachment.snapshot "Spara ögonblicksbild av aktuell sida">
+<!ENTITY zotero.toolbar.context.item "Post">
 <!ENTITY zotero.toolbar.context.notes "Anteckningar">
 
 <!ENTITY zotero.tagSelector.noTagsToDisplay "Inga etiketter att visa">
 <!ENTITY zotero.tagSelector.loadingTags "Laddar etiketter…">
-<!ENTITY zotero.tagSelector.showAutomatic "Visa automatiskt">
+<!ENTITY zotero.tagSelector.showAutomatic "Visa automatiska etiketter">
 <!ENTITY zotero.tagSelector.displayAllInLibrary "Visa alla etiketter i detta bibliotek">
 <!ENTITY zotero.tagSelector.deleteAutomaticInLibrary "Ta bort automatiska etiketter i detta bibliotek…">
 <!ENTITY zotero.tagSelector.clearAll "Avmarkera alla">
 <!ENTITY zotero.tagSelector.assignColor "Ange färg…">
-<!ENTITY zotero.tagSelector.renameTag "Ändra namn på etikett...">
-<!ENTITY zotero.tagSelector.deleteTag "Radera etikett...">
+<!ENTITY zotero.tagSelector.renameTag "Byt namn på etikett…">
+<!ENTITY zotero.tagSelector.deleteTag "Ta bort etikett…">
 <!ENTITY zotero.tagSelector.splitTag "Dela upp…">
 
 <!ENTITY zotero.tagColorChooser.title "Ange etikettens färg och plats">
@@ -139,49 +139,49 @@
 <!ENTITY zotero.tagColorChooser.setColor "Ställ in färg">
 <!ENTITY zotero.tagColorChooser.removeColor "Ta bort färg">
 
-<!ENTITY zotero.lookup.description "Ange ISBN, DOI, PMID, arXiv ID, eller ADS Bibcode för att lägga till ditt bibliotek:">
+<!ENTITY zotero.lookup.description "Ange ISBN, DOI, PMID, arXiv-ID eller ADS Bibcode för att lägga till poster i ditt bibliotek:">
 <!ENTITY zotero.lookup.button.search "Sök">
 
-<!ENTITY zotero.createParent.title "Skapa föräldra-källa">
+<!ENTITY zotero.createParent.title "Skapa överordnad post">
 <!ENTITY zotero.createParent.button.manual "Manuell inmatning">
 
-<!ENTITY zotero.selectitems.title "Markera källor">
-<!ENTITY zotero.selectitems.intro.label "Välj vilka källor du vill lägga till i ditt bibliotek">
-<!ENTITY zotero.selectitems.cancel.label "Ångra">
-<!ENTITY zotero.selectitems.select.label "Ok">
+<!ENTITY zotero.selectitems.title "Välj poster">
+<!ENTITY zotero.selectitems.intro.label "Välj vilka poster du vill lägga till i ditt bibliotek">
+<!ENTITY zotero.selectitems.cancel.label "Avbryt">
+<!ENTITY zotero.selectitems.select.label "OK">
 
 <!ENTITY zotero.bibliography.title "Skapa referens/källförteckning">
-<!ENTITY zotero.bibliography.style.label "Referensstil">
+<!ENTITY zotero.bibliography.style.label "Referensstil:">
 <!ENTITY zotero.bibliography.manageStyles "Hantera stilar…">
 <!ENTITY zotero.bibliography.locale.label "Språk:">
-<!ENTITY zotero.bibliography.outputMode "Utmatningsläge">
+<!ENTITY zotero.bibliography.outputMode "Utdataläge:">
 <!ENTITY zotero.bibliography.bibliography "Källförteckning">
-<!ENTITY zotero.bibliography.outputMethod "Utmatningsmetod">
+<!ENTITY zotero.bibliography.outputMethod "Utdatametod:">
 <!ENTITY zotero.bibliography.saveAsRTF.label "Spara som RTF">
 <!ENTITY zotero.bibliography.saveAsHTML.label "Spara som HTML">
 <!ENTITY zotero.bibliography.copyToClipboard.label "Kopiera till urklipp">
 <!ENTITY zotero.bibliography.print.label "Skriv ut">
 
 <!ENTITY zotero.integration.docPrefs.title "Dokumentinställningar">
-<!ENTITY zotero.integration.addEditCitation.title "Lägg till/redigera källhänvisning">
+<!ENTITY zotero.integration.addEditCitation.title "Lägg till/redigera referens">
 <!ENTITY zotero.integration.editBibliography.title "Redigera källförteckning">
 
 <!ENTITY zotero.progress.title "Förlopp">
 
 <!ENTITY zotero.import "Importera">
 <!ENTITY zotero.import.whereToImportFrom "Varifrån vill du importera?">
-<!ENTITY zotero.import.source.file "En fil (BibTeX, RIS, Zotero RDF, etc.)">
+<!ENTITY zotero.import.source.file "En fil (BibTeX, RIS, Zotero RDF osv.)">
 <!ENTITY zotero.import.source.folder "En mapp med PDF-filer eller andra filer">
-<!ENTITY zotero.import.onlineImport "online import">
+<!ENTITY zotero.import.onlineImport "onlineimport">
 <!ENTITY zotero.import.importing "Importerar…">
 <!ENTITY zotero.import.database "Databas">
 <!ENTITY zotero.import.lastModified "Senast ändrad">
 <!ENTITY zotero.import.size "Storlek">
-<!ENTITY zotero.import.createCollection "Lägg importerade samlingar och källor i en ny samling">
+<!ENTITY zotero.import.createCollection "Placera importerade samlingar och poster i en ny samling">
 <!ENTITY zotero.import.fileHandling "Filhantering">
-<!ENTITY zotero.import.online.newItemsOnly "Hämta endast nya objekt; uppdatera inte tidigare importerade objekt">
+<!ENTITY zotero.import.online.newItemsOnly "Hämta endast nya poster; uppdatera inte tidigare importerade poster">
 
-<!ENTITY zotero.exportOptions.title "Exportera...">
+<!ENTITY zotero.exportOptions.title "Exportera…">
 <!ENTITY zotero.exportOptions.format.label "Format:">
 <!ENTITY zotero.exportOptions.translatorOptions.label "Inställningar för källfångare">
 
@@ -193,7 +193,7 @@
 <!ENTITY zotero.citation.suppressAuthor.label "Utelämna författare">
 <!ENTITY zotero.citation.prefix.label "Prefix:">
 <!ENTITY zotero.citation.suffix.label "Suffix:">
-<!ENTITY zotero.citation.editorWarning.label "Varning: Om du redigerar en referens i redigeraren så kommer den inte längre uppdateras för att spegla förändringar i databasen eller referensstilen.">
+<!ENTITY zotero.citation.editorWarning.label "Varning: Om du ändrar en referens i redigeraren uppdateras den inte längre när databasen eller referensstilen ändras.">
 
 <!ENTITY zotero.richText.italic.label "Kursiv">
 <!ENTITY zotero.richText.bold.label "Fet">
@@ -201,23 +201,23 @@
 <!ENTITY zotero.richText.superscript.label "Upphöjd">
 <!ENTITY zotero.richText.subscript.label "Nedsänkt">
 
-<!ENTITY zotero.annotate.toolbar.add.label "Lägg till kommentar">
-<!ENTITY zotero.annotate.toolbar.collapse.label "Göm alla kommentarer">
-<!ENTITY zotero.annotate.toolbar.expand.label "Visa alla kommentarer">
-<!ENTITY zotero.annotate.toolbar.highlight.label "Framhäv text">
-<!ENTITY zotero.annotate.toolbar.unhighlight.label "Sluta framhäv text">
+<!ENTITY zotero.annotate.toolbar.add.label "Lägg till annotering">
+<!ENTITY zotero.annotate.toolbar.collapse.label "Fäll ihop alla annoteringar">
+<!ENTITY zotero.annotate.toolbar.expand.label "Fäll ut alla annoteringar">
+<!ENTITY zotero.annotate.toolbar.highlight.label "Färgmarkera text">
+<!ENTITY zotero.annotate.toolbar.unhighlight.label "Ta bort färgmarkering">
 
-<!ENTITY zotero.integration.prefs.displayAs.label "Visa källor som:">
+<!ENTITY zotero.integration.prefs.displayAs.label "Visa referenser som:">
 <!ENTITY zotero.integration.prefs.footnotes.label "Fotnoter">
 <!ENTITY zotero.integration.prefs.endnotes.label "Slutnoter">
 
-<!ENTITY zotero.integration.prefs.formatUsing.label "Lagra källor som:">
+<!ENTITY zotero.integration.prefs.formatUsing.label "Lagra referenser som:">
 <!ENTITY zotero.integration.prefs.bookmarks.label "Bokmärken">
 <!ENTITY zotero.integration.prefs.bookmarks.caption "Bokmärken kan delas mellan Word och LibreOffice, men kan orsaka fel om de ändras av misstag. De kan inte infogas i fotnoter.">
 
 <!ENTITY zotero.integration.prefs.automaticCitationUpdates.label "Uppdatera referenser automatiskt">
 <!ENTITY zotero.integration.prefs.automaticCitationUpdates.tooltip "Referenser med väntande uppdateringar markeras i dokumentet">
-<!ENTITY zotero.integration.prefs.automaticCitationUpdates.description "Slå av uppdateringar för att snabba upp infogandet av referenser i stora dokument. Klicka på Uppdatera för att manuellt uppdatera referenserna.">
+<!ENTITY zotero.integration.prefs.automaticCitationUpdates.description "Om du stänger av uppdateringar kan det gå snabbare att infoga referenser i stora dokument. Klicka på Uppdatera för att uppdatera referenserna manuellt.">
 
 <!ENTITY zotero.integration.prefs.automaticJournalAbbeviations.label "Använd MEDLINE:s tidskriftsförkortningar">
 <!ENTITY zotero.integration.prefs.automaticJournalAbbeviations.caption "Tidskriftsförkortningsfältet kommer att ignoreras.">
@@ -237,69 +237,68 @@
 
 <!ENTITY zotero.sync.longTagFixer.followingTagTooLong "Följande etikett i ditt Zotero-bibliotek är för lång för att synkronisera med servern:">
 <!ENTITY zotero.sync.longTagFixer.syncedTagSizeLimit "Synkroniserade etiketter måste vara kortare än 256 tecken.">
-<!ENTITY zotero.sync.longTagFixer.splitEditDelete "Du kan antingen dela upp etiketten i flera etiketter, förkorta den, eller radera den.">
+<!ENTITY zotero.sync.longTagFixer.splitEditDelete "Du kan dela upp etiketten i flera etiketter, redigera den manuellt för att förkorta den eller ta bort den.">
 <!ENTITY zotero.sync.longTagFixer.split "Dela">
-<!ENTITY zotero.sync.longTagFixer.splitAtThe "Dela vid det">
+<!ENTITY zotero.sync.longTagFixer.splitAtThe "Avgränsare:">
 <!ENTITY zotero.sync.longTagFixer.character "tecken">
 <!ENTITY zotero.sync.longTagFixer.characters "tecken">
 <!ENTITY zotero.sync.longTagFixer.uncheckedTagsNotSaved "Omarkerade etiketter kommer inte att sparas.">
-<!ENTITY zotero.sync.longTagFixer.tagWillBeDeleted "Etiketten kommer att raderas från alla källor.">
+<!ENTITY zotero.sync.longTagFixer.tagWillBeDeleted "Etiketten tas bort från alla poster.">
 
 <!ENTITY zotero.merge.title "Hantera konflikt">
 <!ENTITY zotero.merge.of "av">
-<!ENTITY zotero.merge.deleted "Raderad">
+<!ENTITY zotero.merge.deleted "Borttagen">
 
 <!ENTITY zotero.proxy.recognized.title "Proxy hittad">
-<!ENTITY zotero.proxy.recognized.warning "Lägg bara till proxies från ditt bibliotek, din skola, eller från ett känt företag">
-<!ENTITY zotero.proxy.recognized.warning.secondary "Andra proxyservrar kan innehålla elakartad kod som kan låtsas vara hemsidor du litar på.">
-<!ENTITY zotero.proxy.recognized.disable.label "Skicka inte automatiskt vidare frågor genom tidigare funna proxies">
+<!ENTITY zotero.proxy.recognized.warning "Lägg bara till proxyservrar som länkas från ditt biblioteks, din skolas eller ditt företags webbplats">
+<!ENTITY zotero.proxy.recognized.warning.secondary "Om du lägger till andra proxyservrar kan skadliga webbplatser utge sig för att vara webbplatser du litar på.">
+<!ENTITY zotero.proxy.recognized.disable.label "Omdirigera inte automatiskt förfrågningar via tidigare identifierade proxyservrar">
 <!ENTITY zotero.proxy.recognized.ignore.label "Ignorera">
 
 <!ENTITY zotero.feedSettings.title "Flödesinställningar">
 <!ENTITY zotero.feedSettings.saveButton.label "Spara">
 <!ENTITY zotero.feedSettings.url.label "URL:">
 <!ENTITY zotero.feedSettings.title.label "Titel:">
-<!ENTITY zotero.feedSettings.refresh.label1 "Uppdatera flöde varje">
-<!ENTITY zotero.feedSettings.refresh.label2 "timme(ar)">
-<!ENTITY zotero.feedSettings.cleanupUnreadAfter.label1 "Ta bort olästa flödesobjekt efter">
+<!ENTITY zotero.feedSettings.refresh.label1 "Uppdatera flödet med intervallet">
+<!ENTITY zotero.feedSettings.refresh.label2 "timmar">
+<!ENTITY zotero.feedSettings.cleanupUnreadAfter.label1 "Ta bort olästa flödesposter efter">
 <!ENTITY zotero.feedSettings.cleanupUnreadAfter.label2 "dag(ar)">
-<!ENTITY zotero.feedSettings.cleanupReadAfter.label1 "Ta bort lästa flödesobjekt efter">
+<!ENTITY zotero.feedSettings.cleanupReadAfter.label1 "Ta bort lästa flödesposter efter">
 <!ENTITY zotero.feedSettings.cleanupReadAfter.label2 "dag(ar)">
 
-<!ENTITY zotero.rtfScan.title "RTF-scanning">
-<!ENTITY zotero.rtfScan.cancel.label "Ångra">
+<!ENTITY zotero.rtfScan.title "RTF-skanning">
+<!ENTITY zotero.rtfScan.cancel.label "Avbryt">
 <!ENTITY zotero.rtfScan.citation.label "Referens">
-<!ENTITY zotero.rtfScan.itemName.label "Källnamn">
-<!ENTITY zotero.rtfScan.unmappedCitations.label "Överblivna källhänvisningar">
-<!ENTITY zotero.rtfScan.ambiguousCitations.label "Mångtydiga källhänvisningar">
-<!ENTITY zotero.rtfScan.mappedCitations.label "Källhänvisningar kopplade till källa">
+<!ENTITY zotero.rtfScan.itemName.label "Postnamn">
+<!ENTITY zotero.rtfScan.unmappedCitations.label "Referenser utan koppling till en post">
+<!ENTITY zotero.rtfScan.ambiguousCitations.label "Tvetydiga referenser">
+<!ENTITY zotero.rtfScan.mappedCitations.label "Referenser kopplade till poster">
 <!ENTITY zotero.rtfScan.introPage.label "Introduktion">
-<!ENTITY zotero.rtfScan.introPage.description "Zotero kan automatiskt läsa av och omformatera hänvisningar och sätta in en bibliografi i RTF-filer. Välj en RTF-fil nedan för att börja.">
-<!ENTITY zotero.rtfScan.introPage.description2 "Välj en RTF-fil nedan att ladda in och en att spara till:">
-<!ENTITY zotero.rtfScan.scanPage.label "Letar efter hänvisningar">
-<!ENTITY zotero.rtfScan.scanPage.description "Zotero letar i ditt dokument efter hänvisningar.">
-<!ENTITY zotero.rtfScan.citationsPage.label "Bekräfta hänvisade källor">
-<!ENTITY zotero.rtfScan.citationsPage.description "Gå igenom listan nedan över igenkända källhänvisningar för att försäkra dig om att Zotero har valt motsvarande källor korrekt. Eventuella överblivna eller mångtydiga källhänvisningar måste åtgärdas innan nästa steg.">
-<!ENTITY zotero.rtfScan.stylePage.label "Dokumentformat">
-<!ENTITY zotero.rtfScan.formatPage.label "Justerar källhänvisningar">
-<!ENTITY zotero.rtfScan.formatPage.description "Zotero bearbetar och justerar din RTF-fil. ">
-<!ENTITY zotero.rtfScan.completePage.label "RTF-scanning färdig">
-<!ENTITY zotero.rtfScan.completePage.description "Ditt dokument har blivit bearbetat. Försäkra dig om att det är korrekt formaterat.">
+<!ENTITY zotero.rtfScan.introPage.description "Zotero kan automatiskt identifiera och formatera om referenser och infoga en källförteckning i RTF-filer. RTF-skanning stöder för närvarande referenser i varianter av följande format:">
+<!ENTITY zotero.rtfScan.introPage.description2 "Börja med att välja en RTF-fil att läsa in och en utfil att spara resultatet i:">
+<!ENTITY zotero.rtfScan.scanPage.label "Söker efter referenser">
+<!ENTITY zotero.rtfScan.scanPage.description "Zotero söker efter referenser i ditt dokument. Vänta tills sökningen är klar.">
+<!ENTITY zotero.rtfScan.citationsPage.label "Kontrollera refererade poster">
+<!ENTITY zotero.rtfScan.citationsPage.description "Granska listan med identifierade referenser nedan för att kontrollera att Zotero har valt rätt poster. Referenser utan koppling till en post och tvetydiga referenser måste åtgärdas innan du går vidare.">
+<!ENTITY zotero.rtfScan.stylePage.label "Dokumentformatering">
+<!ENTITY zotero.rtfScan.formatPage.label "Formaterar referenser">
+<!ENTITY zotero.rtfScan.formatPage.description "Zotero bearbetar och formaterar din RTF-fil. Vänta tills bearbetningen är klar.">
+<!ENTITY zotero.rtfScan.completePage.label "RTF-skanning slutförd">
+<!ENTITY zotero.rtfScan.completePage.description "Ditt dokument har nu skannats och bearbetats. Kontrollera att det är korrekt formaterat.">
 <!ENTITY zotero.rtfScan.inputFile.label "Infil">
 <!ENTITY zotero.rtfScan.outputFile.label "Utfil">
 
-<!ENTITY zotero.file.choose.label "Välj fil...">
+<!ENTITY zotero.file.choose.label "Välj fil…">
 <!ENTITY zotero.file.noneSelected.label "Ingen fil vald">
 
 <!ENTITY zotero.attachLink.title "Bifoga länk till URI">
 <!ENTITY zotero.attachLink.label.link "Länk:">
 <!ENTITY zotero.attachLink.label.title "Titel:">
 
-<!ENTITY zotero.context.addChildNote "Lägg till anteckning för källa">
-<!ENTITY zotero.context.addChildNoteFromAnnotations "Lägg till anteckning för källa från kommentarer">
+<!ENTITY zotero.context.addChildNote "Lägg till anteckning till post">
+<!ENTITY zotero.context.addChildNoteFromAnnotations "Lägg till anteckning till post från annoteringar">
 <!ENTITY zotero.context.addStandaloneNote "Lägg till fristående anteckning">
-<!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Lägg till fristående anteckning från kommentarer">
-<!ENTITY zotero.context.editInWindow "Redigera i eget fönster">
+<!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Lägg till fristående anteckning från annoteringar">
 
 <!ENTITY zotero.pdfReader.firstPage "Första sidan">
 <!ENTITY zotero.pdfReader.lastPage "Sista sidan">
@@ -308,7 +307,7 @@
 <!ENTITY zotero.pdfReader.handTool "Handverktyget">
 <!ENTITY zotero.pdfReader.verticalScrolling "Lodrät rullning">
 <!ENTITY zotero.pdfReader.horizontalScrolling "Vågrät rullning">
-<!ENTITY zotero.pdfReader.wrappedScrolling "Överlappande rullning">
+<!ENTITY zotero.pdfReader.wrappedScrolling "Rullning i rader">
 <!ENTITY zotero.pdfReader.noSpreads "Inga uppslag">
 <!ENTITY zotero.pdfReader.oddSpreads "Udda uppslag">
 <!ENTITY zotero.pdfReader.evenSpreads "Jämna uppslag">
@@ -319,9 +318,9 @@
 <!ENTITY zotero.pdfReader.zoomReset "Återställ zoom">
 <!ENTITY zotero.pdfReader.zoomAuto "Anpassa storlek automatiskt">
 <!ENTITY zotero.pdfReader.zoomPageWidth "Anpassa till sidbredd">
-<!ENTITY zotero.pdfReader.zoomPageHeight "Zooma till sidhöjd">
-<!ENTITY zotero.pdfReader.splitVertically "Dela vertikalt">
-<!ENTITY zotero.pdfReader.splitHorizontally "Dela horisontellt">
+<!ENTITY zotero.pdfReader.zoomPageHeight "Anpassa till sidhöjd">
+<!ENTITY zotero.pdfReader.splitVertically "Dela lodrätt">
+<!ENTITY zotero.pdfReader.splitHorizontally "Dela vågrätt">
 <!ENTITY zotero.pdfReader.transferFromPDF "Importera annoteringar…">
 <!ENTITY zotero.pdfReader.rotatePageLeft "Rotera sidan åt vänster">
 <!ENTITY zotero.pdfReader.rotatePageRight "Rotera sidan åt höger">

@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "自動移除刪入垃圾筒且超過">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "天以前">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "以……顯示分頁">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "創作者–年–標題">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "標題–創作者–年">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "檔名">

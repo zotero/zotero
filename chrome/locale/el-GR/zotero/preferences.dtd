@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Αυτόματη διαγραφή από τον κάδο ανακύκλωσης στοιχείων που έχουν διαγραφεί για περισσότερο από">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "ημέρες πριν">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Εμφάνιση καρτελών ως">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Δημιουργός - Έτος - Τίτλος">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Τίτλος - Δημιουργός - Έτος">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Όνομα αρχείου">

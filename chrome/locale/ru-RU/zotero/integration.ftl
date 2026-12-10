@@ -55,6 +55,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = Удерживать источники отсортированными
 integration-citationDialog-preview-error = Предварительный просмотр недоступен
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = Отобразить предварительный просмотр цитирования
 integration-citationDialog-btn-settings =

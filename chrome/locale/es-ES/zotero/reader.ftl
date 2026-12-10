@@ -117,17 +117,17 @@ reader-theme-black = Negro
 reader-add-theme = Añadir tema
 reader-theme-invert-images = Invertir imágenes
 reader-scroll-mode = Desplazamiento
-reader-spread-mode = Difusión
+reader-spread-mode = Pliegos
 reader-flow-mode = Diseño de página
 reader-columns = Columnas
 reader-split-view = Vista dividida
 reader-themes = Temas
 reader-vertical = Vertical
 reader-horizontal = Horizontal
-reader-wrapped = Envuelto
+reader-wrapped = Ajustado
 reader-none = Ninguno
-reader-odd = Extraño
-reader-even = Plano
+reader-odd = Impares
+reader-even = Pares
 reader-paginated = Paginado
 reader-scrolled = Desplazado
 reader-single = Sencillo
@@ -224,14 +224,18 @@ reader-read-aloud-log-in-button = Iniciar sesión
 reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = Añadir más tiempo
 reader-read-aloud-quota-exceeded-message =
-    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> o siga leyendo con { $tier ->
-        [standard] Standard Voices
-       *[local] Local Voices
+    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> o sigue leyendo con { $tier ->
+        [standard] voces estándar
+       *[local] voces locales
     }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Ha ocurrido un error desconocido.
 reader-read-aloud-error-network = No se puede conectar al servicio «Leer en voz alta». Compruebe su conexión a Internet.
-reader-read-aloud-error-daily-limit-exceeded = Has superado su límite diario de Voices en { -app-name }.
+reader-read-aloud-error-daily-limit-exceeded = Has alcanzado tu límite diario de voces de { -app-name }. Puedes seguir leyendo con voces locales hasta que el límite se restablezca a las  { $time }.
 reader-read-aloud-retry = Reintentar
 reader-read-aloud-first-run-title = Elija su voz preferida para la lectura en voz alta:
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Voces proporcionadas por su sistema operativo
@@ -251,11 +255,10 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Se nece
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Amplia selección de idiomas
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Asistencia multilingüe
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = El texto original es procesado por proveedores externos de conversión de texto a voz
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = Los planes de { -subscription-name } incluyen minutos de Premium Voice mensuales
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = Solicitar créditos para minutos adicionales durante la fase beta
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = Las suscripciones de { -subscription-name } incluyen horas de escucha de Premium Voice cada mes
 reader-read-aloud-sample-text = Soy la voz local { $name }
 reader-read-aloud-voices-none-available = No hay voces disponibles
-reader-read-aloud-first-run-no-voices-for-language = { $tier } Voices no es compatible con { $language }.
+reader-read-aloud-first-run-no-voices-for-language = Las voces de { $tier } no admiten { $language }.
 reader-read-aloud-region = Región
 reader-read-aloud-region-auto = Automático
 reader-read-aloud-annotation-popup-move = Mover la anotación por frase

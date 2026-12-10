@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Automaticky odstranit položky v koši smazané déle než">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "dní">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Zobrazit záložky jako">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Tvůrce - Rok – Název">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Název - Tvůrce - Rok">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Název souboru">

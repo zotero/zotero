@@ -45,7 +45,6 @@ note-editor-show-on-page = Zobrazit na straně
 note-editor-add-citation = Přidat citaci
 note-editor-remove-citation = Odebrat citaci
 note-editor-find-and-replace = Najít a nahradit
-note-editor-edit-in-window = Upravit v samostatném okně
 note-editor-apply-annotation-colors = Zobrazit barvu anotací
 note-editor-remove-annotation-colors = Skrýt barvu anotací
 note-editor-add-citations = Zobrazit citace anotace

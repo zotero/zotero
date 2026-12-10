@@ -45,7 +45,6 @@ note-editor-show-on-page = 在页面显示
 note-editor-add-citation = 添加引注
 note-editor-remove-citation = 隐藏引注
 note-editor-find-and-replace = 查找替换
-note-editor-edit-in-window = 在单独窗口编辑
 note-editor-apply-annotation-colors = 显示注释颜色
 note-editor-remove-annotation-colors = 隐藏注释颜色
 note-editor-add-citations = 显示注释引注

@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Ek Açıklamalardan Eser Notu Ekle">
 <!ENTITY zotero.context.addStandaloneNote "Bağımsız Not Ekle">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Ek Açıklamalardan Bağımsız Not Ekle">
-<!ENTITY zotero.context.editInWindow "Ayrı Bir Pencerede Düzenle">
 
 <!ENTITY zotero.pdfReader.firstPage "İlk Sayfa">
 <!ENTITY zotero.pdfReader.lastPage "Son Sayfa">

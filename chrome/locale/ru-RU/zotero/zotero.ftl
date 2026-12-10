@@ -49,6 +49,8 @@ general-cancel = Отменить
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Показать в библиотеке
+general-open-in-new-tab = Open in New Tab
+general-open-in-new-window = Open in New Window
 general-restartApp = Перезапустить { -app-name }
 general-restartInTroubleshootingMode = Перезапустить в режиме отладки
 general-save = Сохранить:
@@ -64,6 +66,7 @@ general-copy = Копировать
 general-paste = Вставить
 general-find = Найти
 general-delete = Удалить
+general-hide = Скрыть
 general-insert = Вставить
 general-and = и
 general-et-al = и др.
@@ -146,6 +149,10 @@ menu-view-note-tab-font-size =
     .label = Размер шрифта вкладки Заметка
 menu-show-tabs-menu =
     .label = Показать меню вкладок
+menu-new-library-tab =
+    .label = New Library Tab
+menu-new-window =
+    .label = New Window
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -228,6 +235,14 @@ items-section-library-sources =
     }
 items-section-library-recently-read = { $library } ({ recently-read })
 items-section-library = { $library }
+collections-menu-open-in-new-tab =
+    .label =
+        { $count ->
+            [one] Open in New Tab
+           *[other] Open in New Tabs
+        }
+collections-menu-open-in-new-window =
+    .label = Open in New Window
 collections-menu-rename =
     .label = Переименовать
 edit-saved-search = Редактировать сохранённый поисковый запрос
@@ -271,6 +286,8 @@ collections-menu-delete-search =
             [many] Удалить поисковые запросы…
            *[other] Удалить поисковые запросы…
         }
+collections-menu-hide =
+    .label = { general-hide }
 collections-delete-title =
     { $count ->
         [one] Удалить коллекцию
@@ -360,11 +377,15 @@ item-menu-change-parent-item =
     .label = Изменить родительскую запись…
 item-menu-relate-items =
     .label = Связать элементы
+item-menu-unrelate-items =
+    .label = Unrelate Items
 view-online = Просмотреть онлайн
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
+locate-view-on-service =
+    .label = View on { $service }
 file-renaming-file-renamed-to = Файл переименован в { $filename }
 file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
 itembox-button-options =
@@ -436,6 +457,12 @@ import-online-relink-only =
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } не смог подсоединиться к { $targetApp }. Пожалуйста, проверьте своё подключение к интернету и попробуйте снова.
 tab-title-multiple-collections = Множественный
+tabs-reopen-closed-window =
+    .label = Reopen Closed Window
+tabs-pin =
+    .label = Pin Tab
+tabs-unpin =
+    .label = Unpin Tab
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -722,6 +749,10 @@ context-notes-search =
     .placeholder = Искать Заметки
 context-notes-return-button =
     .aria-label = { general-go-back }
+context-notes-open-in-new-tab =
+    .label = { general-open-in-new-tab }
+context-notes-open-in-new-window =
+    .label = { general-open-in-new-window }
 new-collection = Новая Коллекция…
 menu-new-collection =
     .label = { new-collection }
@@ -737,7 +768,7 @@ show-publications-menuitem =
 attachment-info-title = Название
 attachment-info-filename = Имя файла
 attachment-info-accessed = Дата доступа
-attachment-info-pages = Страницы
+attachment-info-page-count = Page Count
 attachment-info-modified = Изменено
 attachment-info-index = Проиндексировано
 attachment-info-convert-note =
@@ -957,7 +988,7 @@ search-query-keyword-no-tags = no tags
 search-query-keyword-has-tags = has tags
 search-query-keyword-no-attachments = no attachments
 search-query-keyword-has-attachments = has attachments
-search-query-keyword-and = and
+search-query-keyword-and = и
 search-query-keyword-or = or
 search-query-keyword-no = no
 search-query-keyword-has = has
@@ -1050,6 +1081,10 @@ file-type-ebook = Электронная книга
 attachment-storage-type-storedFile = Сохранённый файл
 attachment-storage-type-linkedFile = Связанные файлы
 attachment-storage-type-webLink = Web-ссылка
+attachment-open-from-link-title = Open File
+attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
+attachment-open-from-link-button = Open
+attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = Вы проапгрейдились до <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Узнайте <a data-l10n-name="new-features-link">что нового</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1068,6 +1103,15 @@ mac-word-plugin-install-dont-ask-again-button =
 mac-word-plugin-install-folder-dialog-title = Установите плагин в папку автозагрузки Word
 mac-word-plugin-install-folder-dialog-button = Установить
 mac-word-plugin-install-wrong-folder-selected = Предложенная папка должна быть выбрана. Пожалуйста, повторите попытку, не выбирая другую папку.
+mac-word-plugin-install-folder-missing =
+    { $source ->
+        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
+       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+    }
+integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
+integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
+integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } теперь автосинхронизирует имена файлов вложений при внесении изменений в элементы.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
@@ -1094,21 +1138,28 @@ banner-close-button =
     .aria-label = Скрыть уведомление
 plugins-blocked-plugin =
     .message = Этот плагин был отключён { -app-name }.
+plugins-blocked-plugin-reason =
+    .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = Это может произойти, если каталог данных { -app-name } находится в папке облачного хранилища (OneDrive, Dropbox и т. д.) или в общей сетевой папке.
+data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
 data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
+data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
+startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } не смог прочитать сохраненную информацию для входа в систему, поэтому она была сброшена. Пожалуйста, войдите снова в { preferences-pane-account } панель настроек { -app-name }.
 login-manager-open-profile-directory = Open Profile Directory
 os-keystore-save-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to securely save your credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to securely save your credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to read your saved credentials. Make sure your Keychain is accessible and try again.
         [windows] { -app-name } couldn’t use { -os-name } Credential Manager to read your saved credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is running and try again.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
@@ -1122,7 +1173,7 @@ os-keystore-migrate-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure your Keychain is accessible and restart { -app-name }.
         [windows] { -app-name } couldn’t encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Restart { -app-name } and try again.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is running and restart { -app-name }.
+       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and restart { -app-name }.
     }
 search-button =
     .label = Поиск
@@ -1275,12 +1326,43 @@ undo-action-convert-to-standalone =
     }
 undo-action-add-related = Добавить Относящееся
 undo-action-remove-related = Удалить Относящееся
+undo-action-relate-items = Связать элементы
+undo-action-unrelate-items = Unrelate Items
 undo-action-merge-items =
     { $count ->
         [one] Объединить Элемент
         [few] Объединить { $count } Элементов
         [many] Объединить { $count } Элементов
        *[other] Объединить { $count } Элементов
+    }
+undo-action-add-annotation =
+    { $count ->
+        [1] Add Annotation
+        [one] Add { $count } Annotation
+       *[other] Add { $count } Annotations
+    }
+undo-action-edit-annotation =
+    { $count ->
+        [1] Edit Annotation
+        [one] Edit { $count } Annotation
+       *[other] Edit { $count } Annotations
+    }
+undo-action-delete-annotation =
+    { $count ->
+        [1] Delete Annotation
+        [one] Delete { $count } Annotation
+       *[other] Delete { $count } Annotations
+    }
+undo-action-convert-annotation =
+    { $count ->
+        [1] Convert Annotation
+        [one] Convert { $count } Annotation
+       *[other] Convert { $count } Annotations
+    }
+undo-action-merge-annotations =
+    { $count ->
+        [one] Merge { $count } Annotation
+       *[other] Merge { $count } Annotations
     }
 menu-edit-undo-action = Отменить { $action }
 menu-edit-redo-action = Повторить { $action }

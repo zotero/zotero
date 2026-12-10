@@ -45,7 +45,6 @@ note-editor-show-on-page = Afișează pe pagină
 note-editor-add-citation = Adaugă citare
 note-editor-remove-citation = Ascunde citare
 note-editor-find-and-replace = Căutare și înlocuire
-note-editor-edit-in-window = Editează într-o fereastră separată
 note-editor-apply-annotation-colors = Afișează culorile pentru adnotare
 note-editor-remove-annotation-colors = Ascunde culorile pentru adnotare
 note-editor-add-citations = Afișează citările adnotate

@@ -56,6 +56,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = 保持文献自动排序
 integration-citationDialog-preview-error = 预览不可用
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = 显示引注预览
 integration-citationDialog-btn-settings =

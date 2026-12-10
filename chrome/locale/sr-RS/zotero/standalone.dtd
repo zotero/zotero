@@ -1,96 +1,96 @@
-<!ENTITY preferencesCmdMac.label "Поставке…">
+<!ENTITY preferencesCmdMac.label "Подешавања…">
 <!ENTITY preferencesCmdMac.commandkey ",">
-<!ENTITY servicesMenuMac.label "Сервиси">
+<!ENTITY servicesMenuMac.label "Услуге">
 <!ENTITY hideThisAppCmdMac.label "Сакриј &brandShortName;">
 <!ENTITY hideThisAppCmdMac.commandkey "H">
 <!ENTITY hideOtherAppsCmdMac.label "Сакриј остале">
 <!ENTITY hideOtherAppsCmdMac.commandkey "H">
 <!ENTITY showAllAppsCmdMac.label "Прикажи све">
-<!ENTITY quitApplicationCmdMac.label "Напусти Зотеро">
+<!ENTITY quitApplicationCmdMac.label "Изађи из Зотера">
 <!ENTITY quitApplicationCmdMac.key "Q">
 
 <!ENTITY fileMenu.label "Датотека">
-<!ENTITY fileMenu.accesskey "F">
+<!ENTITY fileMenu.accesskey "Д">
 <!ENTITY saveCmd.label "Сачувај…">
 <!ENTITY saveCmd.key "S">
 <!ENTITY saveCmd.accesskey "A">
 <!ENTITY pageSetupCmd.label "Подешавање странице…">
-<!ENTITY pageSetupCmd.accesskey "U">
+<!ENTITY pageSetupCmd.accesskey "С">
 <!ENTITY printCmd.label "Штампај…">
 <!ENTITY printCmd.key "P">
 <!ENTITY printCmd.accesskey "P">
 <!ENTITY closeCmd.label "Затвори">
 <!ENTITY closeCmd.key "W">
-<!ENTITY closeCmd.accesskey "C">
-<!ENTITY manageAttachments.label "Уреди прилоге">
-<!ENTITY convertToStored.label "Претвори везе до датотека у сачуване датотеке…">
+<!ENTITY closeCmd.accesskey "З">
+<!ENTITY manageAttachments.label "Управљај прилозима">
+<!ENTITY convertToStored.label "Претвори повезане датотеке у сачуване датотеке…">
 <!ENTITY importCmd.label "Увези…">
 <!ENTITY importCmd.key "I">
-<!ENTITY importFromClipboardCmd.label "Увези из оставе">
+<!ENTITY importFromClipboardCmd.label "Увези из привремене меморије">
 <!ENTITY quitApplicationCmdWin.label "Изађи">
-<!ENTITY quitApplicationCmdWin.accesskey "x">
-<!ENTITY quitApplicationCmd.label "Напусти">
-<!ENTITY quitApplicationCmd.accesskey "Q">
+<!ENTITY quitApplicationCmdWin.accesskey "И">
+<!ENTITY quitApplicationCmd.label "Изађи">
+<!ENTITY quitApplicationCmd.accesskey "И">
 
 <!ENTITY copyCitationCmd.label "Копирај цитат">
 <!ENTITY copyBibliographyCmd.label "Копирај библиографију">
 <!ENTITY copyNoteCmd.label "Копирај белешку">
 
 <!ENTITY bidiSwitchPageDirectionItem.label "Промени смер странице">
-<!ENTITY bidiSwitchPageDirectionItem.accesskey "g">
+<!ENTITY bidiSwitchPageDirectionItem.accesskey "П">
 <!ENTITY bidiSwitchTextDirectionItem.label "Промени смер текста">
-<!ENTITY bidiSwitchTextDirectionItem.accesskey "w">
+<!ENTITY bidiSwitchTextDirectionItem.accesskey "С">
 <!ENTITY bidiSwitchTextDirectionItem.commandkey "X">
 
 <!ENTITY goMenu.label "Иди">
-<!ENTITY goMenu.accesskey "G">
+<!ENTITY goMenu.accesskey "И">
 
-<!ENTITY viewMenu.label "Преглед">
-<!ENTITY viewMenu.accesskey "V">
+<!ENTITY viewMenu.label "Приказ">
+<!ENTITY viewMenu.accesskey "П">
 <!ENTITY layout.label "Распоред">
-<!ENTITY standardView.label "Уобичајени приказ">
-<!ENTITY stackedView.label "Приказ на гомили">
-<!ENTITY collectionsPane.label "Површ са збиркама">
-<!ENTITY itemPane.label "Површ са ставкама">
-<!ENTITY tagSelector.label "Избор ознака">
+<!ENTITY standardView.label "Стандардни приказ">
+<!ENTITY stackedView.label "Наслагани приказ">
+<!ENTITY collectionsPane.label "Окно са збиркама">
+<!ENTITY itemPane.label "Окно ставке">
+<!ENTITY tagSelector.label "Бирач ознака">
 <!ENTITY recursiveCollections.label "Прикажи ставке из подзбирки">
 <!ENTITY fontSize.label "Величина фонта">
 <!ENTITY noteFontSize.label "Величина фонта за белешке">
 <!ENTITY columns.label "Колоне">
-<!ENTITY sortBy.label "Поређај по">
+<!ENTITY sortBy.label "Сортирај по">
 
 <!ENTITY toolsMenu.label "Алати">
 <!ENTITY toolsMenu.accesskey "T">
-<!ENTITY installConnector.label "Instaliraj povezivač za pregledač…">
-<!ENTITY installConnector.accesskey "C">
+<!ENTITY installConnector.label "Инсталирај повезивач за прегледач…">
+<!ENTITY installConnector.accesskey "п">
 <!ENTITY addons.label "Додаци">
-<!ENTITY developer.label "Програмер">
+<!ENTITY developer.label "За програмере">
 
-<!ENTITY bringAllToFront.label "Постави све напред">
+<!ENTITY bringAllToFront.label "Премести све прозоре у први план">
 
 <!ENTITY helpMenu.label "Помоћ">
-<!ENTITY helpMenu.accesskey "H">
+<!ENTITY helpMenu.accesskey "О">
 <!ENTITY helpMenuWin.label "Помоћ">
-<!ENTITY helpMenuWin.accesskey "H">
+<!ENTITY helpMenuWin.accesskey "О">
 <!ENTITY helpMac.commandkey "?">
 <!ENTITY aboutProduct.label "О програму &brandShortName;">
 <!ENTITY aboutProduct.accesskey "A">
 <!ENTITY productHelp.label "Подршка и документација">
 <!ENTITY productHelp.accesskey "D">
-<!ENTITY helpTroubleshootingInfo.label "Подаци о проблемима">
-<!ENTITY helpTroubleshootingInfo.accesskey "T">
-<!ENTITY helpFeedbackPage.label "Форуми за дискусију">
+<!ENTITY helpTroubleshootingInfo.label "Информације за решавање проблема">
+<!ENTITY helpTroubleshootingInfo.accesskey "И">
+<!ENTITY helpFeedbackPage.label "Зотеро форум">
 <!ENTITY helpFeedbackPage.accesskey "F">
 
 <!ENTITY helpReportErrors.label "Пријави грешке…">
 <!ENTITY helpReportErrors.accesskey "R">
 
-<!ENTITY debugOutputLogging.label "Дневник излаза са грешкама">
+<!ENTITY debugOutputLogging.label "Бележење излаза за отклањање грешака">
 <!ENTITY debugOutputLogging.accesskey "L">
 <!ENTITY debugOutputLogging.submit "Пошаљи излаз">
 <!ENTITY debugOutputLogging.view "Прикажи излаз">
 <!ENTITY debugOutputLogging.clear "Очисти излаз">
-<!ENTITY debugOutputLogging.restartWithLoggingEnabled "Поново покрени са дневником…">
+<!ENTITY debugOutputLogging.restartWithLoggingEnabled "Поново покрени са омогућеним бележењем…">
 
-<!ENTITY helpCheckForUpdates.label "Потражи ажурирања…">
+<!ENTITY helpCheckForUpdates.label "Провери ажурирања…">
 <!ENTITY helpCheckForUpdates.accesskey "U">

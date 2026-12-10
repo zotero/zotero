@@ -1,79 +1,85 @@
 preferences-window =
-    .title = { -app-name } подешавања
+    .title = Подешавања програма { -app-name }
 preferences-appearance-title = Изглед и језик
 preferences-auto-recognize-files =
-    .label = Аутоматски преузми метаподатке за ПДФ и е-књиге
+    .label = Аутоматски преузми метаподатке за ПДФ датотеке и е-књиге
 preferences-file-renaming-title = Преименовање датотека
-preferences-file-renaming-intro = { -app-name } može automatski da preimenuje datoteke na osnovu detalja nadređene stavke (naslov, autor, itd.) i da održava imena datoteka u sinhronizaciji dok unosite izmene. Preuzete datoteke se uvek na početku imenuju na osnovu nadređene stavke.
+preferences-file-renaming-intro = { -app-name } може аутоматски да преименује датотеке на основу детаља надређене ставке (наслов, аутор, итд.) и да одржава имена датотека у синхронизацији док уносите измене. Преузете датотеке се увек на почетку именују на основу надређене ставке.
 preferences-file-renaming-configure-button =
-    .label = Podesi preimenovanje datoteka…
-preferences-attachment-titles-title = Naslovi priloga
-preferences-attachment-titles-intro = Naslovi priloga se <label data-l10n-name="wiki-link">razlikuju od imena datoteka</label>. Da bi podržao određene tokove rada, { -app-name } može da prikaže imena datoteka umesto naslova priloga u listi stavki.
+    .label = Подеси преименовање датотека…
+preferences-attachment-titles-title = Наслови прилога
+preferences-attachment-titles-intro = Наслови прилога се <label data-l10n-name="wiki-link">разликују од имена датотека</label>. Да би подржао одређене токове рада, { -app-name } може да прикаже имена датотека уместо наслова прилога у листи ставки.
 preferences-attachment-titles-show-filenames =
-    .label = Prikaži imena datoteka priloga u listi stavki
+    .label = Прикажи имена датотека прилога у листи ставки
 preferences-reader-title = Читач
-preferences-reader-open-epubs-using = Отвори е-ењиге помоћу
-preferences-reader-open-snapshots-using = Отвори снимке помоћу
+preferences-reader-open-epubs-using = Отварај ЕПУБ датотеке помоћу
+preferences-reader-open-snapshots-using = Отварај сачуване копије страница помоћу
 preferences-reader-open-in-new-window =
     .label = Отвори датотеке у новим прозорима уместо у картицама
 preferences-reader-auto-disable-tool =
-    .label = Isključi alate za beleške, tekst i napomene na slikama nakon svake upotrebe
-preferences-reader-ebook-font = Фонт е-књиге:
+    .label = Искључи алате за напомене у виду белешке, текста и слике након сваке употребе
+preferences-ebooks-reading-mode-title = Ebooks and Reading Mode
+preferences-ebooks-reading-mode-note = Additional appearance options can be set for each document within the reader.
+preferences-ebooks-reading-mode-font = Font:
 preferences-reader-ebook-hyphenate =
-    .label = Омогући аутоматски прелом текста
-preferences-read-aloud-title = Čitaj naglas
-preferences-read-aloud-highlight-granularity = Istakni trenutni
+    .label = Омогући аутоматску поделу речи на крају реда
+preferences-read-aloud-title = Читање наглас
+preferences-read-aloud-highlight-granularity = Истакни тренутно:
 preferences-read-aloud-highlight-granularity-paragraph =
-    .label = pasus
+    .label = пасус
 preferences-read-aloud-highlight-granularity-sentence =
-    .label = rečenica
+    .label = реченица
 preferences-read-aloud-highlight-granularity-word =
-    .label = reč
-preferences-note-title = Белешке
+    .label = реч
 preferences-note-open-in-new-window =
-    .label = Otvori beleške u novim prozorima umesto u karticama
-preferences-color-scheme = Боје за приказ:
+    .label = Отвори белешке у новим прозорима уместо у картицама
+preferences-color-scheme = Шема боја:
 preferences-color-scheme-auto =
     .label = Аутоматски
 preferences-color-scheme-light =
-    .label = Светло
+    .label = Светла
 preferences-color-scheme-dark =
-    .label = Тамно
-preferences-item-pane-header = Наслов површи ставке:
-preferences-item-pane-header-style = Стил цитата заглавља:
+    .label = Тамна
+preferences-item-pane-header = Заглавље окна ставке:
+preferences-item-pane-header-style = Стил цитирања у заглављу:
 preferences-item-pane-header-locale = Језик заглавља:
-preferences-item-pane-header-missing-style = Стил који недостаје: <{ $shortName }>
-preferences-locate-library-lookup-intro = Претрага библиотеке може да пронађе ствари на мрежи преко ОупенУРЛ разрешитеља ваше библиотеке
+preferences-item-pane-header-missing-style = Недостаје стил: <{ $shortName }>
+preferences-tabs-and-windows-title = Tabs and Windows
+preferences-new-library-tab-target = Open new library tabs to
+preferences-new-library-tab-target-last =
+    .label = last opened collection
+preferences-show-reader-tabs-as = Show reader tabs as
+preferences-locate-library-lookup-intro = Претрага библиотеке може пронаћи ресурс на мрежи користећи ОпенУРЛ разрешивач ваше библиотеке.
 preferences-locate-resolver = Разрешивач:
-preferences-locate-base-url = Основна адреса:
+preferences-locate-base-url = Основни УРЛ:
 preferences-quickCopy-minus =
     .aria-label = { general-remove }
     .label = { $label }
 preferences-quickCopy-plus =
     .aria-label = { general-add }
     .label = { $label }
-preferences-styleManager-intro = { -app-name } može da generiše citate i bibliografije u preko 10.000 stilova citiranja. Dodajte stilove ovde da bi bili dostupni prilikom izbora stilova u celom { -app-name }.
+preferences-styleManager-intro = { -app-name } може да прави цитате и библиографије у преко 10.000 стилова цитирања. Овде додајте стилове да би били доступни за избор у целом програму { -app-name }.
 preferences-styleManager-get-additional-styles =
-    .label = Preuzmi dodatne stilove…
+    .label = Преузми додатне стилове…
 preferences-styleManager-restore-default =
-    .label = Vrati podrazumevane stilove…
+    .label = Врати подразумеване стилове…
 preferences-styleManager-add-from-file =
     .tooltiptext = Додај стил из датотеке
-    .label = Dodaj iz datoteke…
-preferences-styleManager-remove = Pritisnite { delete-or-backspace } da uklonite ovaj stil.
-preferences-citation-dialog = Dijalog za citiranje
-preferences-citation-dialog-mode = Režim dijaloga za citiranje:
+    .label = Додај из датотеке…
+preferences-styleManager-remove = Притисните { delete-or-backspace } да уклоните овај стил.
+preferences-citation-dialog = Дијалог за цитирање
+preferences-citation-dialog-mode = Режим дијалога за цитирање:
 preferences-citation-dialog-mode-last-used =
-    .label = Poslednje korišćeno
+    .label = Последње коришћено
 preferences-citation-dialog-mode-list =
-    .label = Režim liste
+    .label = Режим листе
 preferences-citation-dialog-mode-library =
-    .label = Režim biblioteke
+    .label = Режим библиотеке
 preferences-advanced-enable-local-api =
-    .label = Дозволи осталим програмима на овом рачунару да комуницирају са { -app-name }
+    .label = Дозволи другим апликацијама на овом рачунару да комуницирају са { -app-name }
 preferences-advanced-local-api-available = Доступно на <code data-l10n-name="url">{ $url }</span>
 preferences-advanced-local-api-clear-authorizations =
-    .label = Očisti ovlašćenja za pisanje
+    .label = Обриши овлашћења за упис
 preferences-advanced-server-disabled = { -app-name } ХТТП сервер је онемогућен.
 preferences-advanced-server-enable-and-restart =
     .label = Омогући и поново покрени
@@ -81,68 +87,68 @@ preferences-advanced-language-and-region-title = Језик и регион
 preferences-advanced-enable-bidi-ui =
     .label = Омогући алате за двосмерно уређивање текста
 preferences-advanced-data-dir =
-    .value = Direktorijum sa podacima:
+    .value = Директоријум са подацима:
 preferences-advanced-reset-data-dir =
-    .label = Vrati na podrazumevanu lokaciju…
+    .label = Врати на подразумевану локацију…
 preferences-advanced-custom-data-dir =
-    .label = Koristi prilagođenu lokaciju…
+    .label = Користи прилагођену локацију…
 preferences-advanced-default-data-dir =
-    .value = (Podrazumevano: { $directory })
-    .aria-label = Podrazumevana lokacija
-preferences-pane-account = Nalog
--preferences-sync-data-syncing = Усклађивање података
+    .value = (Подразумевано: { $directory })
+    .aria-label = Подразумевана локација
+preferences-pane-account = Налог
+-preferences-sync-data-syncing = Синхронизација података
 preferences-sync-data-syncing-groupbox =
     .aria-label = { -preferences-sync-data-syncing }
 preferences-sync-data-syncing-heading = { -preferences-sync-data-syncing }
-preferences-sync-data-syncing-description = Prijavite se sa svojim { -app-name } nalogom da biste sinhronizovali svoje podatke između uređaja, sarađivali sa drugima i još mnogo toga.
-preferences-sync-settings-heading = Усклади
-preferences-sync-settings-intro = { -app-name } može da sinhronizuje podatke vaše biblioteke i datoteke na svim uređajima. <label data-l10n-name="sync-link">Saznajte više</label>
-preferences-sync-reset-heading = Resetovanje sinhronizacije
+preferences-sync-data-syncing-description = Пријавите се са својим { -app-name } налогом да бисте синхронизовали своје податке између уређаја, сарађивали са другима и још много тога.
+preferences-sync-settings-heading = Синхронизација
+preferences-sync-settings-intro = { -app-name } може да синхронизује податке ваше библиотеке и датотеке на свим уређајима. <label data-l10n-name="sync-link">Сазнајте више</label>
+preferences-sync-reset-heading = Ресетовање синхронизације
 preferences-sync-fileSyncing-groups =
-    .label = Sinhronizuj datoteke priloga u grupnim bibliotekama koristeći { -app-name } Storage
-preferences-sync-fileSyncing-tos = Korišćenjem { -app-name } skladišta, slažete se sa njegovim <label data-l10n-name="terms-link">uslovima korišćenja</label>.
+    .label = Синхронизуј датотеке прилога у групним библиотекама помоћу складишта програма { -app-name }
+preferences-sync-fileSyncing-tos = Коришћењем складишта програма { -app-name } прихватате његове <label data-l10n-name="terms-link">услове коришћења</label>.
 preferences-account-log-out =
-    .label = Odjavi se…
-preferences-sync-reset-restore-to-server-body = { -app-name } će zameniti „{ $libraryName }” na { $domain } podacima sa ovog računara.
+    .label = Одјави се…
+preferences-sync-reset-restore-to-server-body = { -app-name } ће заменити „{ $libraryName }” на { $domain } подацима са овог рачунара.
 preferences-sync-reset-restore-to-server-deleted-items-text =
-    { $remoteItemsDeletedCount } { $remoteItemsDeletedCount ->
-        [one] stavka
-        [few] stavke
-       *[other] stavki
-    } u onlajn biblioteci biće trajno obrisano.
+    { $remoteItemsDeletedCount ->
+        [one] { $remoteItemsDeletedCount } ставка у библиотеци на мрежи биће трајно обрисана.
+        [few] { $remoteItemsDeletedCount } ставке у библиотеци на мрежи биће трајно обрисане.
+       *[other] { $remoteItemsDeletedCount } ставки у библиотеци на мрежи биће трајно обрисано.
+    }
 preferences-sync-reset-restore-to-server-remaining-items-text =
     { general-sentence-separator }{ $localItemsCount ->
-        [0] Biblioteka na ovom računaru i onlajn biblioteka biće prazne.
-        [one] 1 stavka će ostati na ovom računaru i u onlajn biblioteci.
-        [few] { $localItemsCount } stavke će ostati na ovom računaru i u onlajn biblioteci.
-       *[other] { $localItemsCount } stavki će ostati na ovom računaru i u onlajn biblioteci.
+        [0] Библиотека на овом рачунару и библиотека на мрежи биће празне.
+        [one] 1 ставка ће остати на овом рачунару и у библиотеци на мрежи.
+        [few] { $localItemsCount } ставке ће остати на овом рачунару и у библиотеци на мрежи.
+       *[other] { $localItemsCount } ставки ће остати на овом рачунару и у библиотеци на мрежи.
     }
 preferences-sync-reset-restore-to-server-checkbox-label =
     { $remoteItemsDeletedCount ->
-        [one] Obriši 1 stavku
-        [few] Obriši { $remoteItemsDeletedCount } stavke
-       *[other] Obriši { $remoteItemsDeletedCount } stavki
+        [one] Обриши 1 ставку
+        [few] Обриши { $remoteItemsDeletedCount } ставке
+       *[other] Обриши { $remoteItemsDeletedCount } ставки
     }
-preferences-sync-reset-restore-to-server-confirmation-text = obriši onlajn biblioteku
-preferences-sync-reset-restore-to-server-yes = Замени податке у мрежној библиотеци
+preferences-sync-reset-restore-to-server-confirmation-text = обриши библиотеку на мрежи
+preferences-sync-reset-restore-to-server-yes = Замени податке у библиотеци на мрежи
 preferences-account-log-in =
-    .label = Prijavi se
+    .label = Пријави се
 preferences-account-waiting-for-login =
-    .value = Čeka se prijava…
+    .value = Чека се пријава…
 preferences-account-cancel-button =
     .label = { general-cancel }
 preferences-account-logged-out-status =
-    .value = (odjavljen)
+    .value = (одјављен)
 preferences-account-email-label =
-    .value = E-pošta:
+    .value = Е-пошта:
 preferences-account-switch-accounts =
-    .label = Promeni nalog…
-preferences-account-switch-text = Prelazak na drugi nalog će ukloniti sve { -app-name } podatke na ovom računaru. Pre nego što nastavite, proverite da li su svi podaci i datoteke koje želite da zadržite sinhronizovani sa nalogom „{ $username }” ili imate rezervnu kopiju vašeg { -app-name } direktorijuma sa podacima.
-preferences-account-switch-confirmation-text = ukloni lokalne podatke
-preferences-account-switch-accept = Ukloni podatke i ponovo pokreni
-fulltext-index-status-indexing = Indeksiranje { $indexed } od { $total }…
-fulltext-index-status-complete = Indeks pretrage je ažuran
-fulltext-stats-attachments-indexed = Indeksirani prilozi:
-fulltext-stats-partially-indexed = Delimično indeksirano:
-fulltext-stats-not-available = Sadržaj celog teksta ili datoteka nisu dostupni:
-fulltext-stats-notes-indexed = Indeksirane beleške:
+    .label = Промени налог…
+preferences-account-switch-text = Преласком на други налог уклонићете све податке програма { -app-name } са овог рачунара. Пре него што наставите, проверите да ли су сви подаци и датотеке које желите да задржите синхронизовани са налогом „{ $username }“ или да ли имате резервну копију директоријума са подацима програма { -app-name }.
+preferences-account-switch-confirmation-text = уклони локалне податке
+preferences-account-switch-accept = Уклони податке и поново покрени
+fulltext-index-status-indexing = Индексирање { $indexed } од { $total }…
+fulltext-index-status-complete = Индекс претраге је ажуран
+fulltext-stats-attachments-indexed = Индексирани прилози:
+fulltext-stats-partially-indexed = Делимично индексирано:
+fulltext-stats-not-available = Садржај целог текста или датотека нису доступни:
+fulltext-stats-notes-indexed = Индексиране белешке:

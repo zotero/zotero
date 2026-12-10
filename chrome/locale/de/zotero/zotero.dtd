@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Eintragsnotiz aus Anmerkungen hinzufügen">
 <!ENTITY zotero.context.addStandaloneNote "Eigenständige Notiz hinzufügen">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Eigenständige Notiz aus Anmerkungen hinzufügen">
-<!ENTITY zotero.context.editInWindow "In einem neuen Fenster bearbeiten">
 
 <!ENTITY zotero.pdfReader.firstPage "Erste Seite">
 <!ENTITY zotero.pdfReader.lastPage "Letzte Seite">

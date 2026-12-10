@@ -222,13 +222,17 @@ reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = Mehr Zeit hinzufügen
 reader-read-aloud-quota-exceeded-message =
     <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> or continue reading with { $tier ->
-        [standard] Standard Voices
-       *[local] Local Voices
+        [standard] Standard voices
+       *[local] local voices
     }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Ein unbekannter Fehler ist aufgetreten.
 reader-read-aloud-error-network = Keine Verbindung zum Vorlese-Dienst möglich. Bitte überprüfen Sie die Internetverbindung.
-reader-read-aloud-error-daily-limit-exceeded = Du hast das Tageslimit für { -app-name } Voices überstiegen.
+reader-read-aloud-error-daily-limit-exceeded = You’ve reached your daily limit for { -app-name } Voices. You can continue reading with local voices until the limit resets at { $time }.
 reader-read-aloud-retry = Erneut versuchen
 reader-read-aloud-first-run-title = Wählen Sie Ihre bevorzugte Vorlese-Stimme:
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Stimmen, die von Ihrem Betriebssystem bereitgestellt werden
@@ -248,11 +252,10 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Benöti
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Große Sprachauswahl
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Mehrsprachigkeits-Unterstützung
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = Der Ausgangstext wird von externen Text-to-Speech-Anbietern verarbeitet
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name }-Abonnements enthalten monatliche Kontingente für Premiumstimmen.
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = Während der Beta Credits für zusätzliche Minuten beantragen
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } subscriptions include hours of Premium Voice listening each month
 reader-read-aloud-sample-text = Ich bin die lokale Sprache  { $name }
 reader-read-aloud-voices-none-available = Keine Stimmen verfügbar
-reader-read-aloud-first-run-no-voices-for-language = { $tier } Voices unterstützt { $language } nicht.
+reader-read-aloud-first-run-no-voices-for-language = { $tier } voices do not support { $language }.
 reader-read-aloud-region = Region
 reader-read-aloud-region-auto = Automatisch
 reader-read-aloud-annotation-popup-move = Anmerkung satzweise verschieben

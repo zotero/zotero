@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Poista roskakorista automaattisesti nimikkeet, jotka poistettiin yli">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "päivää sitten">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Näytä välilehdet">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Tekijä - Vuosi - Otsikko">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Otsikko - Tekijä - Vuosi">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Tiedostonimi">

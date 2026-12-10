@@ -45,7 +45,6 @@ note-editor-show-on-page = பக்கத்தில் காண்பி
 note-editor-add-citation = மேற்கோள் சேர்
 note-editor-remove-citation = மேற்கோளை மறை
 note-editor-find-and-replace = கண்டுபிடித்து மாற்றவும்
-note-editor-edit-in-window = ஒரு தனி சாளரத்தில் திருத்து
 note-editor-apply-annotation-colors = சிறுகுறிப்பு வண்ணங்களைக் காட்டு
 note-editor-remove-annotation-colors = சிறுகுறிப்பு வண்ணங்களை மறை
 note-editor-add-citations = சிறுகுறிப்பு மேற்கோள்களைக் காட்டு

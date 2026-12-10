@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Dodaj opombo vnosu iz zaznamkov">
 <!ENTITY zotero.context.addStandaloneNote "Dodaj samostojno opombo">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Dodaj samostojno opombo iz zaznamkov">
-<!ENTITY zotero.context.editInWindow "Uredi v ločenem oknu">
 
 <!ENTITY zotero.pdfReader.firstPage "Naslovnica">
 <!ENTITY zotero.pdfReader.lastPage "Zadnja stran">

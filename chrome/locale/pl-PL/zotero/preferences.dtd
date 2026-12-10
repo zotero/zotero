@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Automatycznie usuń z kosza elementy usunięte dawniej niż">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "dni temu">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Pokaż zakładki jako">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Autor - Rok - Tytuł">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Tytuł - Autor - Rok">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Nazwa pliku">

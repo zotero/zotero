@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Pridėti įrašo pastabą iš anotacijų">
 <!ENTITY zotero.context.addStandaloneNote "Pridėti nesusietą pastabą">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Pridėti nesusietą pastabą iš anotacijų">
-<!ENTITY zotero.context.editInWindow "Redaguoti atskirame lange">
 
 <!ENTITY zotero.pdfReader.firstPage "Pirmas puslapis">
 <!ENTITY zotero.pdfReader.lastPage "Paskutinis puslapis">

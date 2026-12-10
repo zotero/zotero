@@ -56,6 +56,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = الحفاظ على ترتيب المصادر
 integration-citationDialog-preview-error = Preview unavailable
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = Display citation preview
 integration-citationDialog-btn-settings =

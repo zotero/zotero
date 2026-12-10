@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "注釈からメモを追加">
 <!ENTITY zotero.context.addStandaloneNote "独立メモを追加">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "注釈から独立メモを追加">
-<!ENTITY zotero.context.editInWindow "別ウィンドウで編集">
 
 <!ENTITY zotero.pdfReader.firstPage "最初のページ">
 <!ENTITY zotero.pdfReader.lastPage "最後のページ">

@@ -56,6 +56,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = 出典の並び順を保持する
 integration-citationDialog-preview-error = プレビューは利用できません
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = 引用文献のプレビューを表示
 integration-citationDialog-btn-settings =

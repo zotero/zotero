@@ -2,7 +2,7 @@ preferences-window =
     .title = Inställningar för { -app-name }
 preferences-appearance-title = Utseende och språk
 preferences-auto-recognize-files =
-    .label = Hämta automatiskt metadata för PDF:er och e-böcker
+    .label = Hämta automatiskt metadata för PDF-filer och e-böcker
 preferences-file-renaming-title = Byt namn på filer
 preferences-file-renaming-intro = { -app-name } kan automatiskt byta namn på filer utifrån den överordnade postens uppgifter (titel, författare osv.) och hålla filnamnen synkroniserade när du gör ändringar. Hämtade filer namnges alltid först utifrån den överordnade posten.
 preferences-file-renaming-configure-button =
@@ -17,32 +17,38 @@ preferences-reader-open-snapshots-using = Öppna ögonblicksbilder med
 preferences-reader-open-in-new-window =
     .label = Öppna filer i nya fönster i stället för flikar
 preferences-reader-auto-disable-tool =
-    .label = Stäng av verktygen för anteckningar, textannoteringar och bildannoteringar efter varje användning
-preferences-reader-ebook-font = E-bokstypsnitt:
+    .label = Stäng av verktygen för antecknings-, text- och bildannoteringar efter varje användning
+preferences-ebooks-reading-mode-title = Ebooks and Reading Mode
+preferences-ebooks-reading-mode-note = Additional appearance options can be set for each document within the reader.
+preferences-ebooks-reading-mode-font = Font:
 preferences-reader-ebook-hyphenate =
     .label = Aktivera automatisk avstavning
 preferences-read-aloud-title = Läs upp
-preferences-read-aloud-highlight-granularity = Markera aktuell
+preferences-read-aloud-highlight-granularity = Markera aktuell del:
 preferences-read-aloud-highlight-granularity-paragraph =
     .label = stycke
 preferences-read-aloud-highlight-granularity-sentence =
     .label = mening
 preferences-read-aloud-highlight-granularity-word =
     .label = ord
-preferences-note-title = Anteckningar
 preferences-note-open-in-new-window =
     .label = Öppna anteckningar i nya fönster i stället för flikar
 preferences-color-scheme = Färgtema:
 preferences-color-scheme-auto =
-    .label = Automatisk
+    .label = Automatiskt
 preferences-color-scheme-light =
     .label = Ljust
 preferences-color-scheme-dark =
     .label = Mörkt
-preferences-item-pane-header = Postpanelsrubrik:
-preferences-item-pane-header-style = Citeringsstil för rubrik:
-preferences-item-pane-header-locale = Rubrikspråk:
+preferences-item-pane-header = Postpanelens rubrik:
+preferences-item-pane-header-style = Referensstil för rubriken:
+preferences-item-pane-header-locale = Språk för rubriken:
 preferences-item-pane-header-missing-style = Saknad stil: <{ $shortName }>
+preferences-tabs-and-windows-title = Tabs and Windows
+preferences-new-library-tab-target = Open new library tabs to
+preferences-new-library-tab-target-last =
+    .label = last opened collection
+preferences-show-reader-tabs-as = Show reader tabs as
 preferences-locate-library-lookup-intro = Biblioteksuppslag kan hitta en resurs på nätet med hjälp av bibliotekets OpenURL-uppslagsserver.
 preferences-locate-resolver = Länkserver:
 preferences-locate-base-url = Bas-URL:
@@ -52,19 +58,19 @@ preferences-quickCopy-minus =
 preferences-quickCopy-plus =
     .aria-label = { general-add }
     .label = { $label }
-preferences-styleManager-intro = { -app-name } kan skapa citeringar och referenslistor i fler än 10 000 citeringsstilar. Lägg till stilar här för att göra dem tillgängliga när du väljer stil i { -app-name }.
+preferences-styleManager-intro = { -app-name } kan skapa referenser och källförteckningar i fler än 10 000 referensstilar. Lägg till stilar här för att göra dem tillgängliga när du väljer stil i { -app-name }.
 preferences-styleManager-get-additional-styles =
     .label = Hämta fler stilar…
 preferences-styleManager-restore-default =
     .label = Återställ standardstilar…
 preferences-styleManager-add-from-file =
     .tooltiptext = Lägg till en stil från en fil
-    .label = Lägg till från fil...
+    .label = Lägg till från fil…
 preferences-styleManager-remove = Tryck på { delete-or-backspace } för att ta bort den här stilen.
-preferences-citation-dialog = Citeringsdialogruta
-preferences-citation-dialog-mode = Läge för citeringsdialogruta:
+preferences-citation-dialog = Referensdialogruta
+preferences-citation-dialog-mode = Läge för referensdialogruta:
 preferences-citation-dialog-mode-last-used =
-    .label = Senast använd
+    .label = Senast använda
 preferences-citation-dialog-mode-list =
     .label = Listläge
 preferences-citation-dialog-mode-library =
@@ -81,7 +87,7 @@ preferences-advanced-language-and-region-title = Språk och region
 preferences-advanced-enable-bidi-ui =
     .label = Aktivera hjälpmedel för dubbelriktad textredigering
 preferences-advanced-data-dir =
-    .value = Datakatalog:
+    .value = Datamapp:
 preferences-advanced-reset-data-dir =
     .label = Återgå till standardplats…
 preferences-advanced-custom-data-dir =
@@ -106,22 +112,22 @@ preferences-account-log-out =
 preferences-sync-reset-restore-to-server-body = { -app-name } ersätter ”{ $libraryName }” på { $domain } med data från den här datorn.
 preferences-sync-reset-restore-to-server-deleted-items-text =
     { $remoteItemsDeletedCount } { $remoteItemsDeletedCount ->
-        [one] objekt
-       *[other] objekt
+        [one] post
+       *[other] poster
     } i onlinebiblioteket tas bort permanent.
 preferences-sync-reset-restore-to-server-remaining-items-text =
     { general-sentence-separator }{ $localItemsCount ->
         [0] Biblioteket på den här datorn och onlinebiblioteket blir tomma.
-        [one] 1 objekt blir kvar på den här datorn och i onlinebiblioteket.
-       *[other] { $localItemsCount } objekt blir kvar på den här datorn och i onlinebiblioteket.
+        [one] 1 post blir kvar på den här datorn och i onlinebiblioteket.
+       *[other] { $localItemsCount } poster blir kvar på den här datorn och i onlinebiblioteket.
     }
 preferences-sync-reset-restore-to-server-checkbox-label =
     { $remoteItemsDeletedCount ->
-        [one] Ta bort 1 objekt
-       *[other] Ta bort { $remoteItemsDeletedCount } objekt
+        [one] Ta bort 1 post
+       *[other] Ta bort { $remoteItemsDeletedCount } poster
     }
 preferences-sync-reset-restore-to-server-confirmation-text = ta bort onlinebiblioteket
-preferences-sync-reset-restore-to-server-yes = Ersätt data i onlinebibliotek
+preferences-sync-reset-restore-to-server-yes = Ersätt data i onlinebiblioteket
 preferences-account-log-in =
     .label = Logga in
 preferences-account-waiting-for-login =
@@ -134,7 +140,7 @@ preferences-account-email-label =
     .value = E-post:
 preferences-account-switch-accounts =
     .label = Byt konto…
-preferences-account-switch-text = Ett kontobyte tar bort alla { -app-name }-data från den här datorn. Kontrollera innan du fortsätter att data och filer du vill behålla har synkroniserats med kontot ”{ $username }”, eller att du har en säkerhetskopia av { -app-name }-datakatalogen.
+preferences-account-switch-text = Ett kontobyte tar bort alla { -app-name }-data från den här datorn. Kontrollera innan du fortsätter att data och filer du vill behålla har synkroniserats med kontot ”{ $username }”, eller att du har en säkerhetskopia av { -app-name }-datamappen.
 preferences-account-switch-confirmation-text = ta bort lokala data
 preferences-account-switch-accept = Ta bort data och starta om
 fulltext-index-status-indexing = Indexerar { $indexed } av { $total }…

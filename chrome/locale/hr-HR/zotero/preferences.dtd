@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Automatski ukloni stavke iz otpada izbrisane prije više od">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "dana prije">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Prikaži kartice kao">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Autor - Godina - Naslov">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Naslov - Autor - Godina">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Naziv datoteke">

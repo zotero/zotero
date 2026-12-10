@@ -1,44 +1,44 @@
 integration-docPrefs-window =
-    .title = { -app-name } - Document Preferences
+    .title = { -app-name } - Preferencias de documento
 integration-addEditCitation-window =
-    .title = { -app-name } - Add/Edit Citation
+    .title = { -app-name } - Engadir/Editar cita
 integration-editBibliography-window =
-    .title = { -app-name } - Edit Bibliography
+    .title = { -app-name } - Editar bibliografía
 integration-editBibliography-add-button =
     .aria-label = { general-add }
 integration-editBibliography-remove-button =
     .aria-label = { general-remove }
 integration-editBibliography-editor =
-    .aria-label = Edit reference
--integration-editBibliography-include-uncited = To include an uncited item in your bibliography, select it from the items list and press { general-add }.
--integration-editBibliography-exclude-cited = You can also exclude a cited item by selecting it from the list of references and pressing { general-remove }.
--integration-editBibliography-edit-reference = To change how a reference is formatted, use the text editor.
+    .aria-label = Editar referencia
+-integration-editBibliography-include-uncited = Para incluír un elemento non citado na bibliografía, seleccióneo na lista de elementos e prema { general-add }.
+-integration-editBibliography-exclude-cited = Tamén pode excluír un elemento citado seleccionándoo na lista de referencias e premendo { general-remove }.
+-integration-editBibliography-edit-reference = Empregue oo editor de texto para cambiar o formato dunha referencia.
 integration-editBibliography-wrapper =
-    .aria-label = Edit Bibliography dialog
+    .aria-label = Diálogo de edición da bibliografía
     .aria-description =
         { -integration-editBibliography-include-uncited }
         { -integration-editBibliography-exclude-cited }
         { -integration-editBibliography-edit-reference }
-integration-citationDialog = Citation Dialog
+integration-citationDialog = Diálogo de citas
 integration-citationDialog-section-open = Open Documents ({ $count })
 integration-citationDialog-section-selected = Elementos seleccionados ({ $count }/{ $total })
-integration-citationDialog-section-selectedAnnotations = Selected Annotations
+integration-citationDialog-section-selectedAnnotations = Anotacións seleccionadas
 integration-citationDialog-section-selectedItems = Elementos seleccionados
 integration-citationDialog-section-cited =
     { $count ->
         [0] Cited Items
        *[other] Cited Items ({ $count })
     }
-integration-citationDialog-details-suffix = Suffix
-integration-citationDialog-details-prefix = Prefix
+integration-citationDialog-details-suffix = Sufixo
+integration-citationDialog-details-prefix = Prefixo
 integration-citationDialog-details-suppressAuthor = Obviar autor
-integration-citationDialog-details-locator-info = Tip: You can also type page numbers and other locators directly into the main field. <a data-l10n-name="docs-link">Learn more</a>
-integration-citationDialog-details-includeComments = Include Comments
+integration-citationDialog-details-locator-info = Consello: Pode escribir números de páxina e outros localizadores directamente no campo principal. <a data-l10n-name="docs-link">Saber máis</a>
+integration-citationDialog-details-includeComments = Incluír comentarios
 integration-citationDialog-details-remove = { general-remove }
 integration-citationDialog-details-done =
     .label = { general-done }
 integration-citationDialog-details-showInLibrary = { general-show-in-library }
-integration-citationDialog-settings-title = Citation Settings
+integration-citationDialog-settings-title = Preferencias de cita
 integration-citationDialog-lib-message-citation =
     { $search ->
         [true] No selected, open, or cited items match the current search
@@ -54,33 +54,34 @@ integration-citationDialog-lib-message-annotations =
         [true] No items with annotations match the current search
        *[other] No selected or open items with annotations
     }
-integration-citationDialog-settings-keepSorted = Keep sources sorted
-integration-citationDialog-preview-error = Preview unavailable
+integration-citationDialog-settings-keepSorted = Manter as fontes ordenadas
+integration-citationDialog-preview-error = Vista previa non dispoñíbel
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
-    .title = Display citation preview
+    .title = Mostrar vista previa da cita
 integration-citationDialog-btn-settings =
     .title = { general-open-settings }
 integration-citationDialog-mode-library = Biblioteca
-integration-citationDialog-mode-list = List
+integration-citationDialog-mode-list = Lista
 integration-citationDialog-btn-type-citation =
     .title = Engadir/Editar a cita
 integration-citationDialog-btn-type-add-note =
     .title = Engadir nota
 integration-citationDialog-btn-type-annotations =
-    .title = Add Annotations
+    .title = Engadir anotacións
 integration-citationDialog-btn-accept =
     .title = { general-accept }
 integration-citationDialog-btn-cancel =
     .title = { general-cancel }
-integration-citationDialog-general-instructions = Use Left/Right-Arrow to navigate the items of this citation. Press Tab to select items to add to this citation.
-integration-citationDialog-enter-to-add-item = Press { return-or-enter } to add this item to the citation.
-integration-citationDialog-search-for-items = Search for items to add to the citation
+integration-citationDialog-general-instructions = Empregue as teclas de frecha esquerda/dereita para navegar polos elementos desta cita. Prema Tab para escoller elementos que engadir a esta cita.
+integration-citationDialog-enter-to-add-item = Prema { return-or-enter } para engadir este elemento á cita.
+integration-citationDialog-search-for-items = Busque elementos para engadir á cita
 integration-citationDialog-aria-bubble =
     .aria-description = This item is included in the citation. Press space bar to customize the item. { integration-citationDialog-general-instructions }
 integration-citationDialog-single-input-citation =
     .placeholder = { integration-citationDialog-search-for-items }
-    .aria-description = Press Tab to select items to add to this citation. Press Escape to discard the changes and close the dialog.
-integration-citationDialog-just-added-input-placeholder = Type “10-15” to cite pages, or search for items
+    .aria-description = Prema Tab para escoller elementos que engadir a esta cita. Prema Esc para descarta-los cambios e pecha-lo diálogo.
+integration-citationDialog-just-added-input-placeholder = Prema  “10-15” para citar páxinas, ou buscar elementos
 integration-citationDialog-just-added-input-citation =
     .placeholder = { $placeholder }
     .title = { $title }
@@ -89,16 +90,16 @@ integration-citationDialog-input-citation =
     .placeholder = { integration-citationDialog-search-for-items }
     .aria-description = { integration-citationDialog-general-instructions }
 integration-citationDialog-single-input-add-note =
-    .placeholder = Search for a note to insert into the document
+    .placeholder = Busque unha nota para insertala no documento
 integration-citationDialog-single-input-annotations =
-    .placeholder = Search for annotations to insert into the document
+    .placeholder = Busque anotacións para insertalas no documento
 integration-citationDialog-aria-item-list =
     .aria-description = Use Up/Down Arrow to change item selection. { integration-citationDialog-enter-to-add-item }
 integration-citationDialog-aria-item-library =
     .aria-description = Use Right/Left Arrow to change item selection. { integration-citationDialog-enter-to-add-item }
 integration-citationDialog-collections-table =
-    .aria-label = Collections.
-    .aria-description = Select a collection and press Tab to navigate its items.
+    .aria-label = Coleccións.
+    .aria-description = Escolla unha colección e prema Tab para navegar polos seus elementos.
 integration-citationDialog-items-table =
     .title = { integration-citationDialog-add-to-citation-tooltip }
     .aria-label = { integration-citationDialog-enter-to-add-item }
@@ -107,24 +108,24 @@ integration-citationDialog-items-table-added =
     .aria-label = This item has been added to the citation. Press { return-or-enter } to add it again or { delete-or-backspace } to remove it.
 integration-citationDialog-add-to-citation-tooltip =
     { $count ->
-        [one] Add to Citation
-       *[other] Add { $count } Items to Citation
+        [one] Engadir á cita
+       *[other] Engadir { $count } elementos á cita
     }
-integration-citationDialog-add-all = Add all
+integration-citationDialog-add-all = Engadir todo
 integration-citationDialog-collapse-section =
     .title = Colapsar sección
 integration-citationDialog-bubble-empty = (no title)
-integration-citationDialog-add-to-citation = Add to Citation
+integration-citationDialog-add-to-citation = Engadir á cita
 integration-citationDialog-annotations-filter =
     .placeholder = Filtrar anotacións
-integration-citationDialog-annotations-empty = Select an item, attachment, or annotation to view annotation details
+integration-citationDialog-annotations-empty = Seleccionar un elemento, anexo ou anotación para ver os detalles
 integration-prefs-displayAs-label = Mostrar as citas como:
 integration-prefs-footnotes =
     .label = Notas ao pé de páxina
 integration-prefs-endnotes =
     .label = Notas no rodapé
 integration-prefs-bookmarks =
-    .label = Store citation as bookmarks
+    .label = Almacene a cita como marcador
 integration-prefs-bookmarks-description = Os marcapáxinas pódense compartir entre Word e LibreOffice. Porén, se se modifican por erro xa non se poden introducir nas notas ao pé do texto.
 integration-prefs-bookmarks-formatNotice =
     { $show ->
@@ -143,8 +144,8 @@ integration-prefs-exportDocument =
 integration-error-unable-to-find-winword = { -app-name } could not find a running Word instance.
 integration-warning-citation-changes-will-be-lost = You have made changes to a citation that will be lost if you continue.
 integration-warning-bibliography-changes-will-be-lost = You have made changes to the bibliography that will be lost if you continue.
-integration-warning-documentPreferences-changes-will-be-lost = You have made changes to the document preferences that will be lost if you continue.
-integration-warning-discard-changes = Discard Changes
+integration-warning-documentPreferences-changes-will-be-lost = Fixo cambios nas preferencias do documento que se perderán se continúa.
+integration-warning-discard-changes = Descartar os cambios
 integration-warning-command-is-running = A word processor integration command is already running.
 first-run-guidance-citationDialog =
     Click the bubble or use the ← and ↓ keys to view the citation details and customize options such as page number, prefix, and suffix.

@@ -301,7 +301,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "إضافة ملاحظة العنصر من التعليقات التوضيحية">
 <!ENTITY zotero.context.addStandaloneNote "إضافة ملاحظة مستقلة بذاتها">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "إضافة ملاحظة مستقلة من التعليقات التوضيحية">
-<!ENTITY zotero.context.editInWindow "التحرير في نافذة منفصلة">
 
 <!ENTITY zotero.pdfReader.firstPage "الصفحة الأولى">
 <!ENTITY zotero.pdfReader.lastPage "الصفحة الأخيرة">

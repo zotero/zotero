@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Em-zilemel an elfennoù er pod-lastez abaoe muioc'h evit">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "devezh 'zo">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Diskouez an ivinelloù evel">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Krouer - Bloavezh - Titl">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Titl - Krouer - Bloavezh">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Anv ar restr">

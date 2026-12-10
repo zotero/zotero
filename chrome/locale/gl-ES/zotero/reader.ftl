@@ -19,16 +19,16 @@ reader-add-text = Engadir Texto
 reader-select-area = Seleccionar área
 reader-highlight-annotation = Resaltar anotación
 reader-highlight-annotation-short = Resaltar
-reader-underline-annotation = Underline annotation
+reader-underline-annotation = Anotación en subliñado
 reader-underline-annotation-short = Subliñar
-reader-note-annotation = Note Annotation
+reader-note-annotation = Nota autoadhesiva
 reader-note-annotation-short = Nota
-reader-text-annotation = Text Annotation
-reader-text-annotation-short = Text
-reader-image-annotation = Image Annotation
+reader-text-annotation = Anotación en texto
+reader-text-annotation-short = Texto
+reader-image-annotation = Anotación en imaxe
 reader-image-annotation-short = Imaxe
-reader-ink-annotation = Ink Annotation
-reader-ink-annotation-short = Ink
+reader-ink-annotation = Anotación manuscrita
+reader-ink-annotation-short = Escritura manuscrita
 reader-search-result-index = Resultado da búsqueda
 reader-search-result-total = Tódolos resultados da búsqueda
 reader-draw = Debuxar
@@ -49,19 +49,19 @@ reader-page = Páxina
 reader-location = Ubicación
 reader-read-only = Só lectura
 reader-prompt-transfer-from-pdf-title = Importar anotacións
-reader-prompt-transfer-from-pdf-text = Annotations stored in the PDF file will be moved to { $target }.
+reader-prompt-transfer-from-pdf-text = As anotacións almacenadas no arquivo PDF serán movidas a { $target }.
 reader-prompt-password-protected = Esta operación non está aceptada para os ficheiros PDF protexidos con contrasinal.
 reader-prompt-delete-pages-title = Eliminar páxinas
 reader-prompt-delete-pages-text =
     { $count ->
-        [one] Are you sure you want to delete { $count } page from the PDF file?
-       *[other] Are you sure you want to delete { $count } pages from the PDF file?
+        [one] Seguro que quere eliminar { $count } páxina do arquivo PDF?
+       *[other] Seguro que quere eliminar { $count } páxinas do arquivo PDF?
     }
-reader-prompt-delete-annotations-title = Delete Annotations
+reader-prompt-delete-annotations-title = Eliminar anotacións
 reader-prompt-delete-annotations-text =
     { $count ->
-        [one] Are you sure you want to delete the selected annotation?
-       *[other] Are you sure you want to delete the selected annotations?
+        [one] Seguro que quere eliminar a anotación seleccionada?
+       *[other] Seguro que quere eliminar as anotacións seleccionadas?
     }
 reader-rotate-left = Rotar á esquerda
 reader-rotate-right = Rotar á dereita
@@ -113,7 +113,7 @@ reader-theme-sepia = Sepia
 reader-theme-dark = Escuro
 reader-theme-black = Negro
 reader-add-theme = Engadir tema
-reader-theme-invert-images = Invert Images
+reader-theme-invert-images = Invertir imaxes
 reader-scroll-mode = Desprazamento
 reader-spread-mode = Espállase
 reader-flow-mode = Composición de páxina
@@ -133,19 +133,19 @@ reader-double = Doble
 reader-theme-name = Nome do tema:
 reader-background = Fondo:
 reader-foreground = Primeiro plano:
-reader-reading-mode = Reading Mode
-reader-reading-mode-not-supported = Reading Mode is not supported in this document.
+reader-reading-mode = Modo de lectura
+reader-reading-mode-not-supported = Este documento non soporta o modo de lectura
 reader-clear-selection = Limpar a selección
-reader-epub-encrypted = This ebook is encrypted and cannot be opened.
+reader-epub-encrypted = Este libro electrónico está cifrado e non se pode abrir.
 reader-move-annotation-start-key =
     { PLATFORM() ->
         [macos] { general-key-command }
        *[other] { general-key-alt }
     }
-reader-a11y-move-annotation = Use the arrow keys to move the annotation.
+reader-a11y-move-annotation = Empregue as teclas frecha para move-la anotación.
 reader-a11y-edit-text-annotation = To move the end of the text annotation, hold { general-key-shift } and use the left/right arrow keys. To move the start of the annotation, hold { general-key-shift }-{ reader-move-annotation-start-key } and use the arrow keys.
 reader-a11y-resize-annotation = To resize the annotation, hold { general-key-shift } and use the arrow keys.
-reader-a11y-annotation-popup-appeared = Use Tab to navigate the annotation popup.
+reader-a11y-annotation-popup-appeared = Empregue Tab para navegar na ventá emerxente de anotación.
 reader-a11y-annotation-created = { $type } created.
 reader-a11y-annotation-selected = { $type } selected.
 -reader-a11y-textual-annotation-instruction = Para anotar texto co teclado, primeiro usa  «{ reader-find-in-document }» para atopar a frase e logo preme { general-key-control }-{ option-or-alt }-{ $number } para converter o resultado da busca nunha anotación.
@@ -166,15 +166,15 @@ reader-toolbar-area =
     .aria-description = { -reader-a11y-annotation-instruction(number: 5) }
     .title = { reader-select-area }
 reader-toolbar-draw =
-    .aria-description = This annotation type cannot be created via the keyboard.
+    .aria-description = Este tipo de anotación non se pode facer mediante o teclado.
     .title = { reader-draw }
 reader-find-in-document-input =
     .title = Procurar
     .placeholder = { reader-find-in-document }
     .aria-description = To turn a search result into a highlight annotation, press { general-key-control }-{ option-or-alt }-1. To turn a search result into an underline annotation, press { general-key-control }-{ option-or-alt }-2.
 reader-import-from-epub =
-    .label = Import Ebook Annotations…
-reader-import-from-epub-prompt-title = Import Ebook Annotations
+    .label = Importar anotacións do libro electrónico...
+reader-import-from-epub-prompt-title = Importar anotacións do libro electrónico
 reader-import-from-epub-prompt-text =
     { -app-name } found { $count ->
         [one] { $count } { $tool } annotation
@@ -183,83 +183,86 @@ reader-import-from-epub-prompt-text =
     
     Any { -app-name } annotations that were previously imported from this ebook will be updated.
 reader-import-from-epub-no-annotations-current-file =
-    This ebook does not appear to contain any importable annotations.
+    Este libro electrónico non semella conter anotacións importabeis.
     
-    { -app-name } can import ebook annotations created in Calibre and KOReader.
+    { -app-name }  pode importar anotacións de libro electrónico creadas en Calibre e KOReader.
 reader-import-from-epub-no-annotations-other-file =
-    “{ $filename }” does not appear to contain any Calibre or KOReader annotations.
+    “{ $filename }” non semella conter anotacións de Calibre ou KOReader.
     
-    If this ebook has been annotated with KOReader, try selecting a “metadata.epub.lua” file directly.
-reader-import-from-epub-select-other = Select Other File…
+    Se as anotacións foron feitas con KOReader, intente seleccionar un arquivo “metadata.epub.lua” directamente.
+reader-import-from-epub-select-other = Seleccionar outro arquivo...
 reader-selected-pages =
     { $count ->
         [one] 1 páxina seleccionada
        *[other] { $count } páxinas seleccionadas
     }
-reader-page-options = Page Options
+reader-page-options = Opcións de páxina
 reader-read-aloud = Ler en voz alta
 reader-read-aloud-from-here = Ler en voz alta desde aquí
 reader-read-aloud-options = Opcións
-reader-read-aloud-skip-back = Skip to Previous Paragraph
-reader-read-aloud-skip-back-sentence = Skip to Previous Sentence
-reader-read-aloud-skip-ahead = Skip to Next Paragraph
-reader-read-aloud-skip-ahead-sentence = Skip to Next Sentence
-reader-read-aloud-add-annotation = Annotate Sentence ({ $key1 }/{ $key2 })
-reader-read-aloud-play = Play
-reader-read-aloud-pause = Pause
-reader-read-aloud-speed = Reading Speed
-reader-read-aloud-voice = Voice
-reader-read-aloud-voice-tier = Voice Mode
+reader-read-aloud-skip-back = Saltar ao parágrafo previo
+reader-read-aloud-skip-back-sentence = Saltar á frase previa
+reader-read-aloud-skip-ahead = Saltar ao parágrafo seguinte
+reader-read-aloud-skip-ahead-sentence = Saltar á frase seguinte
+reader-read-aloud-add-annotation = Anotar frase ({ $key1 }/{ $key2 })
+reader-read-aloud-play = Reproducir
+reader-read-aloud-pause = Pausar
+reader-read-aloud-speed = Velocidade de lectura
+reader-read-aloud-voice = Voz
+reader-read-aloud-voice-tier = Modo de voz
 reader-read-aloud-voice-tier-local = Local
 reader-read-aloud-voice-tier-standard = Estándar
 reader-read-aloud-voice-tier-premium = Premium
-reader-read-aloud-more-voices = More Voices…
+reader-read-aloud-more-voices = Máis voces...
 reader-read-aloud-language = Lingua
-reader-read-aloud-remaining-time = Remaining reading time
-reader-read-aloud-log-in-link = <log-in>Log in</log-in> to access { -app-name } Voices.
+reader-read-aloud-remaining-time = Tempo de lectura restante
+reader-read-aloud-log-in-link = <log-in>Inicia sesión</log-in> para acceder a Voces de  { -app-name }.
 reader-read-aloud-log-in-button = Iniciar sesión
 reader-read-aloud-done-button = { general-done }
-reader-read-aloud-add-more-time = Add more time
+reader-read-aloud-add-more-time = Engadir máis tempo
 reader-read-aloud-quota-exceeded-message =
     <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> or continue reading with { $tier ->
-        [standard] Standard Voices
-       *[local] Local Voices
+        [standard] Standard voices
+       *[local] local voices
     }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Produciuse un erro descoñecido.
 reader-read-aloud-error-network = Non se puido conectar co servizo de Ler en voz alta. Comproba a conexión á internet.
-reader-read-aloud-error-daily-limit-exceeded = You have exceeded your daily limit for { -app-name } Voices.
-reader-read-aloud-retry = Retry
+reader-read-aloud-error-daily-limit-exceeded = You’ve reached your daily limit for { -app-name } Voices. You can continue reading with local voices until the limit resets at { $time }.
+reader-read-aloud-retry = Intentar de novo
 reader-read-aloud-first-run-title = Escolle a túa voz preferida para a lectura en voz alta:
-reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Voices provided by your operating system
-reader-read-aloud-first-run-voice-tier-local-bullet-offline = Available without an internet connection
-reader-read-aloud-first-run-voice-tier-local-bullet-no-account = Available without a { -app-name } account
-reader-read-aloud-first-run-voice-tier-local-bullet-free = Free to use
-reader-read-aloud-first-run-voice-tier-standard-bullet-natural-sounding = Natural-sounding voices
-reader-read-aloud-first-run-voice-tier-standard-bullet-online-only = Only available with an internet connection
-reader-read-aloud-first-run-voice-tier-standard-bullet-account-required = Requires a { -app-name } account
-reader-read-aloud-first-run-voice-tier-standard-bullet-limited-languages = Limited language selection
-reader-read-aloud-first-run-voice-tier-standard-bullet-no-multilingual = No multilingual support
-reader-read-aloud-first-run-voice-tier-standard-bullet-internal-processing = Source text doesn’t leave { -app-name } servers
-reader-read-aloud-first-run-voice-tier-standard-bullet-unlimited-with-subscription = Unlimited use with a { -subscription-name } subscription
-reader-read-aloud-first-run-voice-tier-premium-bullet-highest-quality = Highest-quality voices
-reader-read-aloud-first-run-voice-tier-premium-bullet-online-only = Only available with an internet connection
-reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Requires a { -app-name } account
-reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Broad language selection
-reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Multilingual support
-reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = Source text is processed by external text-to-speech providers
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } plans include monthly Premium Voice minutes
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = Request credits for additional minutes during beta
-reader-read-aloud-sample-text = I am the local voice { $name }
-reader-read-aloud-voices-none-available = No voices available
-reader-read-aloud-first-run-no-voices-for-language = { $tier } Voices do not support { $language }.
-reader-read-aloud-region = Region
+reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Voces provistas polo seu sistema operativo
+reader-read-aloud-first-run-voice-tier-local-bullet-offline = Dispoñíbel sen conexión a internet
+reader-read-aloud-first-run-voice-tier-local-bullet-no-account = Dispoñíbel sen conta en { -app-name }
+reader-read-aloud-first-run-voice-tier-local-bullet-free = Uso libre
+reader-read-aloud-first-run-voice-tier-standard-bullet-natural-sounding = Voces que semellan naturais
+reader-read-aloud-first-run-voice-tier-standard-bullet-online-only = Só dispoñíbel con conexión a internet
+reader-read-aloud-first-run-voice-tier-standard-bullet-account-required = Require unha conta de { -app-name }
+reader-read-aloud-first-run-voice-tier-standard-bullet-limited-languages = Selección de linguas limitada
+reader-read-aloud-first-run-voice-tier-standard-bullet-no-multilingual = Sen soporte multilingüe
+reader-read-aloud-first-run-voice-tier-standard-bullet-internal-processing = O texto fonte non sae dos servidores de { -app-name }
+reader-read-aloud-first-run-voice-tier-standard-bullet-unlimited-with-subscription = Uso ilimitado cunha subscrición { -subscription-name }
+reader-read-aloud-first-run-voice-tier-premium-bullet-highest-quality = Voces de calidade superior
+reader-read-aloud-first-run-voice-tier-premium-bullet-online-only = Só dispoñíbel con conexión a internet
+reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Require unha conta de { -app-name }
+reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Selección ampla de linguas
+reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Soporte multilingüe
+reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = O texto fonte é procesado por provedores externos de texto-a-fala
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } subscriptions include hours of Premium Voice listening each month
+reader-read-aloud-sample-text = Eu son a voz local { $name }
+reader-read-aloud-voices-none-available = Non hai voces dispoñibeis
+reader-read-aloud-first-run-no-voices-for-language = { $tier } voices do not support { $language }.
+reader-read-aloud-region = Rexión
 reader-read-aloud-region-auto = Automático
 reader-read-aloud-annotation-popup-move = Move annotation by sentence
 reader-read-aloud-annotation-popup-extend = Extend annotation by sentence
 reader-read-aloud-annotation-popup-delete = Eliminar
 reader-read-aloud-annotation-popup-done = Feito
-reader-read-aloud-annotation-popup-change-color = Change color
+reader-read-aloud-annotation-popup-change-color = Cambiar a cor
 reader-read-aloud-annotation-popup-highlight = Resaltar
 reader-read-aloud-annotation-popup-underline = Subliñar
 reader-tab-audio-play =

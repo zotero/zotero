@@ -28,7 +28,7 @@ reader-text-annotation-short = Tekst
 reader-image-annotation = Adnotacja obrazem
 reader-image-annotation-short = Obraz
 reader-ink-annotation = Notatka odręczna
-reader-ink-annotation-short = Ink
+reader-ink-annotation-short = Atrament
 reader-search-result-index = Wyniki wyszukiwania
 reader-search-result-total = Całkowite wyniki wyszukiwania
 reader-draw = Rysuj
@@ -119,7 +119,7 @@ reader-theme-black = Czarny
 reader-add-theme = Dodaj styl
 reader-theme-invert-images = Odwróć kolory obrazów
 reader-scroll-mode = Przewijanie
-reader-spread-mode = Spreads
+reader-spread-mode = Dwie strony (rozkładówka)
 reader-flow-mode = Widok stron
 reader-columns = Kolumny
 reader-split-view = Podziel widok
@@ -203,8 +203,8 @@ reader-selected-pages =
        *[other] { $count } wybranych stron
     }
 reader-page-options = Ustawienia strony
-reader-read-aloud = Read Aloud
-reader-read-aloud-from-here = Read Aloud from Here
+reader-read-aloud = Czytaj głośno
+reader-read-aloud-from-here = Czytaj głośno od tego miejsca
 reader-read-aloud-options = Opcje
 reader-read-aloud-skip-back = Przejdź do poprzedniego akapitu
 reader-read-aloud-skip-back-sentence = Przejdź do poprzedniego zdania
@@ -228,13 +228,17 @@ reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = Dodaj więcej czasu
 reader-read-aloud-quota-exceeded-message =
     <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> or continue reading with { $tier ->
-        [standard] Standard Voices
-       *[local] Local Voices
+        [standard] Standard voices
+       *[local] local voices
     }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Wystąpił nieznany błąd.
 reader-read-aloud-error-network = Nie można się połączyć z usługą Read Aloud. Sprawdź swoje połączenie internetowe.
-reader-read-aloud-error-daily-limit-exceeded = Osiągnięto twój dzienny limit dla głosów { -app-name }.
+reader-read-aloud-error-daily-limit-exceeded = You’ve reached your daily limit for { -app-name } Voices. You can continue reading with local voices until the limit resets at { $time }.
 reader-read-aloud-retry = Ponów
 reader-read-aloud-first-run-title = Wybierz swój preferowany głos Read Aloud:
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Głosy dostarczone przez Twój system operacyjny
@@ -254,11 +258,10 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Wymaga 
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Szeroki wybór języka
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Wsparcie wielu języków
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = Source text is processed by external text-to-speech providers
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } plans include monthly Premium Voice minutes
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = Request credits for additional minutes during beta
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } subscriptions include hours of Premium Voice listening each month
 reader-read-aloud-sample-text = Jestem głosem lokalnym { $name }
 reader-read-aloud-voices-none-available = Brak dostępnych głosów
-reader-read-aloud-first-run-no-voices-for-language = { $tier } Głosy nie obsługują { $language }.
+reader-read-aloud-first-run-no-voices-for-language = { $tier } voices do not support { $language }.
 reader-read-aloud-region = Region
 reader-read-aloud-region-auto = Automatycznie
 reader-read-aloud-annotation-popup-move = Move annotation by sentence

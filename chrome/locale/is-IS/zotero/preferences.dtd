@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Sjálfvirkt fjarlægja færslur í ruslinu sem voru settar þar fyrir meira en">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "dögum síðan">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Birta flipa sem">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Höfundur - Ár - Titill">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Titill - Höfundur - Ár">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Skráarheiti">

@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "இதற்கு மேல் குப்பையில் உள்ள பொருட்களை தானாக அகற்றவும்">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "சில நாட்களுக்கு முன்பு">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "என தாவல்களைக் காட்டு">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "உருவாக்கியவர் - ஆண்டு - தலைப்பு">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "தலைப்பு - உருவாக்கியவர் - ஆண்டு">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "கோப்புப்பெயர்">

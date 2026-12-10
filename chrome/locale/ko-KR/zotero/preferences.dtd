@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "휴지통으로 이동 후 ">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "일이 지나면 자동으로 삭제">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "탭 제목 표시">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "저자 - 연도 - 제목">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "제목 - 저자 - 연도">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "파일 이름">

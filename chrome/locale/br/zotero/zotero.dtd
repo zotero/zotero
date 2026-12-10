@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "Ouzhpennañ un notenn elfenn diwar an ennotadurioù">
 <!ENTITY zotero.context.addStandaloneNote "Ouzhpennañ un notenn dizalc'h">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Ouzhpennañ un notenn dizalc'h diwar an ennotadurioù">
-<!ENTITY zotero.context.editInWindow "Aozañ en ur prenestr distag">
 
 <!ENTITY zotero.pdfReader.firstPage "Pajenn gentañ">
 <!ENTITY zotero.pdfReader.lastPage "Pajenn ziwezhañ">

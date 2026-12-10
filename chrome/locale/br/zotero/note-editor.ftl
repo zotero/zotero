@@ -45,7 +45,6 @@ note-editor-show-on-page = Diskouez war ar bajenn
 note-editor-add-citation = Ouzhpennañ un arroudenn
 note-editor-remove-citation = Kuzhat an arroudenn
 note-editor-find-and-replace = Kavout hag erlec'hiañ
-note-editor-edit-in-window = Aozañ en ur prenestr distag
 note-editor-apply-annotation-colors = Diskouez liv an ennotadurioù
 note-editor-remove-annotation-colors = Kuzhat liv an ennotadurioù
 note-editor-add-citations = Diskouez an ennotadurioù arroudennoù

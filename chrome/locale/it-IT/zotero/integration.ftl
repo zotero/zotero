@@ -56,6 +56,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = Mantieni l'ordinamento delle fonti
 integration-citationDialog-preview-error = Anteprima non disponibile
+integration-citationDialog-preview-loading = Loading preview…
 integration-citationDialog-btn-displayPreview =
     .title = Mostra anteprima della citazione
 integration-citationDialog-btn-settings =

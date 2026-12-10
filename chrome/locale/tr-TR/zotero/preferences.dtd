@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Bu kadar zaman önce Çöp Sepetine gönderilmiş eserleri otomatik olarak sil:">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "gün">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Sekmeleri böyle göster:">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Yaratan - Yıl - Başlık">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Başlık - Yaratan - Yıl">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Dosya adı">

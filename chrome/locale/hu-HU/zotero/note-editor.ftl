@@ -45,7 +45,6 @@ note-editor-show-on-page = Megjelenítés az oldalon
 note-editor-add-citation = Hivatkozás hozzáadása
 note-editor-remove-citation = Idézet elrejtése
 note-editor-find-and-replace = Keresés és csere
-note-editor-edit-in-window = Szerkesztés külön ablakban
 note-editor-apply-annotation-colors = Megjegyzések színeinek megjelenítése
 note-editor-remove-annotation-colors = Megjegyzések színeinek elrejtése
 note-editor-add-citations = Mutassa a megjegyzések idézeteit

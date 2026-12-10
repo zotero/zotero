@@ -1,13 +1,13 @@
 <!ENTITY zotero.version "верзија">
 <!ENTITY zotero.whatsNew "Шта је ново">
-<!ENTITY zotero.createdby "Програм направили:">
+<!ENTITY zotero.createdby "Направили:">
 <!ENTITY zotero.director "Директор:">
 <!ENTITY zotero.directors "Директори:">
 <!ENTITY zotero.developers "Програмери:">
-<!ENTITY zotero.alumni "Предходни:">
-<!ENTITY zotero.about.localizations "Преводиоци:">
+<!ENTITY zotero.alumni "Бивши сарадници:">
+<!ENTITY zotero.about.localizations "Локализације:">
 <!ENTITY zotero.about.additionalSoftware "Софтвер треће стране:">
 <!ENTITY zotero.thanks "Посебна захвалност:">
 <!ENTITY zotero.about.close "Затвори">
 <!ENTITY zotero.moreCreditsAndAcknowledgements "Додатне заслуге и захвалнице">
-<!ENTITY zotero.citationProcessing "Цитирање и сређивање библиографије">
+<!ENTITY zotero.citationProcessing "Обрада цитата и библиографије">

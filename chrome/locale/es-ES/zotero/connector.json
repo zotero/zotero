@@ -147,7 +147,7 @@
     "message": "¡Ha instalado el conector $1!"
   },
   "firstRun_text1": {
-    "message": "El conector$1le permite <a href=\"$2\">guardar elementos a $1</a> desde su navegador con un solo clic."
+    "message": "El conector $1 le permite <a href=\"$2\">guardar elementos en $1</a> desde su navegador con un solo clic."
   },
   "firstRun_text2": {
     "message": "Si aún no lo ha hecho, <a href=\"$2\">descargue</a> la aplicación  $1 para la mejor experiencia."

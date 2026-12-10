@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "להסיר אוטומטית פריטים מהאשפה שנמחקו לפני למעלה מ־">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "ימים">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "הצגת לשוניות בתור">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "יוצר/ת - שנה - כותרת">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "כותרת - יוצר/ת - שנה">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "שם קובץ">

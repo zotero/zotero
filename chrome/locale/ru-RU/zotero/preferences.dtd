@@ -26,7 +26,6 @@
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPre "Автоматически удалять элементы из корзины, удалённые более">
 <!ENTITY zotero.preferences.trashAutoEmptyDaysPost "дней назад">
 
-<!ENTITY zotero.preferences.reader.tabsTitle.label "Показать вкладки как">
 <!ENTITY zotero.preferences.reader.tabsTitle.creatorYearTitle "Автор - Год - Название">
 <!ENTITY zotero.preferences.reader.tabsTitle.titleCreatorYear "Название - Автор - Год">
 <!ENTITY zotero.preferences.reader.tabsTitle.filename "Имя файла">

@@ -18,7 +18,7 @@ reader-add-note = Adicionar Nota
 reader-add-text = Adicionar texto
 reader-select-area = Selecionar Área
 reader-highlight-annotation = Destacar anotação
-reader-highlight-annotation-short = Highlight
+reader-highlight-annotation-short = Destaque
 reader-underline-annotation = Sublinhar anotação
 reader-underline-annotation-short = Sublinhado
 reader-note-annotation = Anotação em Nota
@@ -200,8 +200,8 @@ reader-selected-pages =
        *[other] { $count } páginas selecionadas
     }
 reader-page-options = Opções de página
-reader-read-aloud = Read Aloud
-reader-read-aloud-from-here = Read Aloud from Here
+reader-read-aloud = Ler em voz alta
+reader-read-aloud-from-here = Ler em voz alta a partir daqui
 reader-read-aloud-options = Opções
 reader-read-aloud-skip-back = Skip to Previous Paragraph
 reader-read-aloud-skip-back-sentence = Skip to Previous Sentence
@@ -210,7 +210,7 @@ reader-read-aloud-skip-ahead-sentence = Skip to Next Sentence
 reader-read-aloud-add-annotation = Annotate Sentence ({ $key1 }/{ $key2 })
 reader-read-aloud-play = Play
 reader-read-aloud-pause = Pause
-reader-read-aloud-speed = Reading Speed
+reader-read-aloud-speed = Velocidade de leitura
 reader-read-aloud-voice = Voice
 reader-read-aloud-voice-tier = Voice Mode
 reader-read-aloud-voice-tier-local = Local
@@ -218,22 +218,26 @@ reader-read-aloud-voice-tier-standard = Norma
 reader-read-aloud-voice-tier-premium = Premium
 reader-read-aloud-more-voices = More Voices…
 reader-read-aloud-language = Língua
-reader-read-aloud-remaining-time = Remaining reading time
+reader-read-aloud-remaining-time = Tempo restante de leitura
 reader-read-aloud-log-in-link = <log-in>Log in</log-in> to access { -app-name } Voices.
 reader-read-aloud-log-in-button = Logar
 reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = Add more time
 reader-read-aloud-quota-exceeded-message =
     <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> or continue reading with { $tier ->
-        [standard] Standard Voices
-       *[local] Local Voices
+        [standard] Standard voices
+       *[local] local voices
     }.
+reader-read-aloud-premium-available = Premium voice time is available again
+reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
+reader-read-aloud-premium-switch-back = Switch Back
+reader-read-aloud-premium-dismiss = Dismiss
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Ocorreu um erro desconhecido.
 reader-read-aloud-error-network = Unable to connect to the Read Aloud service. Please check your internet connection.
-reader-read-aloud-error-daily-limit-exceeded = You have exceeded your daily limit for { -app-name } Voices.
+reader-read-aloud-error-daily-limit-exceeded = You’ve reached your daily limit for { -app-name } Voices. You can continue reading with local voices until the limit resets at { $time }.
 reader-read-aloud-retry = Retry
-reader-read-aloud-first-run-title = Choose your preferred Read Aloud voice:
+reader-read-aloud-first-run-title = Escolha a voz de leitura em voz alta preferida:
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Voices provided by your operating system
 reader-read-aloud-first-run-voice-tier-local-bullet-offline = Available without an internet connection
 reader-read-aloud-first-run-voice-tier-local-bullet-no-account = Available without a { -app-name } account
@@ -251,19 +255,18 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Require
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Broad language selection
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Multilingual support
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = Source text is processed by external text-to-speech providers
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } plans include monthly Premium Voice minutes
-reader-read-aloud-first-run-voice-tier-premium-bullet-beta-credits = Request credits for additional minutes during beta
-reader-read-aloud-sample-text = I am the local voice { $name }
-reader-read-aloud-voices-none-available = No voices available
-reader-read-aloud-first-run-no-voices-for-language = { $tier } Voices do not support { $language }.
-reader-read-aloud-region = Region
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } subscriptions include hours of Premium Voice listening each month
+reader-read-aloud-sample-text = Eu sou a voz local { $name }
+reader-read-aloud-voices-none-available = Sem vozes disponíveis
+reader-read-aloud-first-run-no-voices-for-language = { $tier } voices do not support { $language }.
+reader-read-aloud-region = Região
 reader-read-aloud-region-auto = Automático
 reader-read-aloud-annotation-popup-move = Move annotation by sentence
 reader-read-aloud-annotation-popup-extend = Extend annotation by sentence
 reader-read-aloud-annotation-popup-delete = Remover
 reader-read-aloud-annotation-popup-done = Feito
 reader-read-aloud-annotation-popup-change-color = Alterar cor
-reader-read-aloud-annotation-popup-highlight = Highlight
+reader-read-aloud-annotation-popup-highlight = Destaque
 reader-read-aloud-annotation-popup-underline = Sublinhado
 reader-tab-audio-play =
     .title = { reader-read-aloud-play }

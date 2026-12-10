@@ -1,7 +1,7 @@
 <!ENTITY preferencesCmdMac.label "Inställningar...">
 <!ENTITY preferencesCmdMac.commandkey ",">
 <!ENTITY servicesMenuMac.label "Tjänster">
-<!ENTITY hideThisAppCmdMac.label "Göm &brandShortName;">
+<!ENTITY hideThisAppCmdMac.label "Dölj &brandShortName;">
 <!ENTITY hideThisAppCmdMac.commandkey "H">
 <!ENTITY hideOtherAppsCmdMac.label "Göm övriga">
 <!ENTITY hideOtherAppsCmdMac.commandkey "H">
@@ -10,59 +10,59 @@
 <!ENTITY quitApplicationCmdMac.key "Q">
 
 <!ENTITY fileMenu.label "Arkiv">
-<!ENTITY fileMenu.accesskey "F">
+<!ENTITY fileMenu.accesskey "A">
 <!ENTITY saveCmd.label "Spara…">
 <!ENTITY saveCmd.key "S">
 <!ENTITY saveCmd.accesskey "A">
 <!ENTITY pageSetupCmd.label "Utskriftsformat…">
-<!ENTITY pageSetupCmd.accesskey "U">
+<!ENTITY pageSetupCmd.accesskey "t">
 <!ENTITY printCmd.label "Skriv ut…">
 <!ENTITY printCmd.key "P">
 <!ENTITY printCmd.accesskey "U">
 <!ENTITY closeCmd.label "Stäng">
 <!ENTITY closeCmd.key "W">
-<!ENTITY closeCmd.accesskey "C">
+<!ENTITY closeCmd.accesskey "g">
 <!ENTITY manageAttachments.label "Hantera bilagor">
-<!ENTITY convertToStored.label "Konvertera Länkade filer till Lagrade filer…">
+<!ENTITY convertToStored.label "Konvertera länkade filer till lagrade filer…">
 <!ENTITY importCmd.label "Importera…">
 <!ENTITY importCmd.key "I">
 <!ENTITY importFromClipboardCmd.label "Importera från urklipp">
 <!ENTITY quitApplicationCmdWin.label "Avsluta">
-<!ENTITY quitApplicationCmdWin.accesskey "x">
+<!ENTITY quitApplicationCmdWin.accesskey "v">
 <!ENTITY quitApplicationCmd.label "Avsluta">
-<!ENTITY quitApplicationCmd.accesskey "Q">
+<!ENTITY quitApplicationCmd.accesskey "v">
 
 <!ENTITY copyCitationCmd.label "Kopiera referens">
 <!ENTITY copyBibliographyCmd.label "Kopiera källförteckning">
 <!ENTITY copyNoteCmd.label "Kopiera anteckning">
 
-<!ENTITY bidiSwitchPageDirectionItem.label "Växla sidans läge">
+<!ENTITY bidiSwitchPageDirectionItem.label "Växla sidriktning">
 <!ENTITY bidiSwitchPageDirectionItem.accesskey "g">
-<!ENTITY bidiSwitchTextDirectionItem.label "Växla textflöde">
-<!ENTITY bidiSwitchTextDirectionItem.accesskey "w">
+<!ENTITY bidiSwitchTextDirectionItem.label "Växla textriktning">
+<!ENTITY bidiSwitchTextDirectionItem.accesskey "t">
 <!ENTITY bidiSwitchTextDirectionItem.commandkey "X">
 
-<!ENTITY goMenu.label "Kör">
+<!ENTITY goMenu.label "Gå">
 <!ENTITY goMenu.accesskey "G">
 
 <!ENTITY viewMenu.label "Visa">
 <!ENTITY viewMenu.accesskey "V">
-<!ENTITY layout.label "Utseende">
+<!ENTITY layout.label "Layout">
 <!ENTITY standardView.label "Standardvy">
 <!ENTITY stackedView.label "Staplad vy">
 <!ENTITY collectionsPane.label "Samlingspanel">
-<!ENTITY itemPane.label "Källpanel">
-<!ENTITY tagSelector.label "Etikett-väljare">
-<!ENTITY recursiveCollections.label "Visa källor från undersamling">
+<!ENTITY itemPane.label "Postpanel">
+<!ENTITY tagSelector.label "Etikettväljare">
+<!ENTITY recursiveCollections.label "Visa poster från undersamlingar">
 <!ENTITY fontSize.label "Teckenstorlek">
-<!ENTITY noteFontSize.label "Teckenstorlek för anteckning">
+<!ENTITY noteFontSize.label "Teckenstorlek för anteckningar">
 <!ENTITY columns.label "Kolumner">
 <!ENTITY sortBy.label "Sortera efter">
 
 <!ENTITY toolsMenu.label "Verktyg">
-<!ENTITY toolsMenu.accesskey "T">
+<!ENTITY toolsMenu.accesskey "e">
 <!ENTITY installConnector.label "Installera webbläsarkoppling…">
-<!ENTITY installConnector.accesskey "C">
+<!ENTITY installConnector.accesskey "k">
 <!ENTITY addons.label "Tillägg">
 <!ENTITY developer.label "Utvecklare">
 
@@ -74,7 +74,7 @@
 <!ENTITY helpMenuWin.accesskey "H">
 <!ENTITY helpMac.commandkey "?">
 <!ENTITY aboutProduct.label "Om &brandShortName;">
-<!ENTITY aboutProduct.accesskey "A">
+<!ENTITY aboutProduct.accesskey "O">
 <!ENTITY productHelp.label "Hjälp och dokumentation">
 <!ENTITY productHelp.accesskey "H">
 <!ENTITY helpTroubleshootingInfo.label "Felsökningsinformation">
@@ -85,12 +85,12 @@
 <!ENTITY helpReportErrors.label "Rapportera fel…">
 <!ENTITY helpReportErrors.accesskey "R">
 
-<!ENTITY debugOutputLogging.label "Logga felsökningsutmatning">
+<!ENTITY debugOutputLogging.label "Loggning av felsökningsutdata">
 <!ENTITY debugOutputLogging.accesskey "L">
-<!ENTITY debugOutputLogging.submit "Skicka utmatning">
-<!ENTITY debugOutputLogging.view "Visa utmatning">
-<!ENTITY debugOutputLogging.clear "Töm utmatning">
+<!ENTITY debugOutputLogging.submit "Skicka utdata">
+<!ENTITY debugOutputLogging.view "Visa utdata">
+<!ENTITY debugOutputLogging.clear "Rensa utdata">
 <!ENTITY debugOutputLogging.restartWithLoggingEnabled "Starta om med loggning aktiverad…">
 
-<!ENTITY helpCheckForUpdates.label "Sök efter uppdateringar...">
+<!ENTITY helpCheckForUpdates.label "Sök efter uppdateringar…">
 <!ENTITY helpCheckForUpdates.accesskey "U">

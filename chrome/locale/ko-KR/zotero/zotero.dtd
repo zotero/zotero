@@ -299,7 +299,6 @@
 <!ENTITY zotero.context.addChildNoteFromAnnotations "주석에서 항목 노트 추가">
 <!ENTITY zotero.context.addStandaloneNote "독립 노트 추가">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "주석에서 독립 노트 추가">
-<!ENTITY zotero.context.editInWindow "새 창에서 편집">
 
 <!ENTITY zotero.pdfReader.firstPage "첫 페이지">
 <!ENTITY zotero.pdfReader.lastPage "마지막 페이지">
