@@ -58,6 +58,7 @@ VIAddVersionKey "OriginalFilename" "helper.exe"
 !insertmacro GetOptions
 !insertmacro GetParameters
 !insertmacro GetPathFromString
+!insertmacro InitHashAppModelId
 !insertmacro IsHandlerForInstallDir
 !insertmacro LogDesktopShortcut
 !insertmacro LogQuickLaunchShortcut
@@ -77,6 +78,7 @@ VIAddVersionKey "OriginalFilename" "helper.exe"
 !insertmacro un.DeleteShortcuts
 !insertmacro un.ElevateUAC
 !insertmacro un.GetSecondInstallPath
+!insertmacro un.InitHashAppModelId
 !insertmacro un.ManualCloseAppPrompt
 !insertmacro un.ParseUninstallLog
 !insertmacro un.RegCleanAppHandler
@@ -206,7 +208,9 @@ Section "Uninstall"
   ${EndIf}
 
   ; Unregister resources associated with Win7 taskbar jump lists.
-  ApplicationID::UninstallJumpLists "${AppUserModelID}"
+  ${If} "$AppUserModelID" != ""
+    ApplicationID::UninstallJumpLists "$AppUserModelID"
+  ${EndIf}
 
   ClearErrors
   ${un.RegCleanMain} "Software\Zotero"
@@ -598,6 +602,8 @@ Function .onInit
     SetRegView 64
   !endif
 
+  ${InitHashAppModelId} "$INSTDIR" "Software\Mozilla\${AppName}\TaskBarIDs"
+
   ${GetParameters} $R0
 
   StrCmp "$R0" "" continue +1
@@ -606,7 +612,9 @@ Function .onInit
   ClearErrors
   ${GetOptions} "$R0" "/UpdateShortcutAppUserModelIds" $R2
   IfErrors postupdate +1
-  ${UpdateShortcutAppModelIDs}  "$INSTDIR\${FileMainEXE}" "${AppUserModelID}" $R2
+  ${If} "$AppUserModelID" != ""
+    ${UpdateShortcutAppModelIDs} "$INSTDIR\${FileMainEXE}" "$AppUserModelID" $R2
+  ${EndIf}
   StrCmp "$R2" "true" finish +1 ; true indicates that shortcuts have been updated
   Quit ; Nothing initialized so no need to call OnEndCommon
 
@@ -700,6 +708,8 @@ Function un.onInit
   !ifdef HAVE_64BIT_BUILD
   SetRegView 64
   !endif
+
+  ${un.InitHashAppModelId} "$INSTDIR" "Software\Mozilla\${AppName}\TaskBarIDs"
 
   ; Prevents breaking apps that don't use SetBrandNameVars
   !ifdef un.SetBrandNameVars

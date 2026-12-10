@@ -5439,6 +5439,7 @@ FunctionEnd
       Push $R4
       Push $R3 ; stack: $R3, $R5, $R6, $R7, $R8, $R9
       Push $R2
+      Push $R1
 
       ; $R9 = main application executable path
       ; $R8 = appid
@@ -5466,7 +5467,7 @@ FunctionEnd
             ${EndIf}
 
             ${If} ${FileExists} "$SMPROGRAMS\$R5"
-              ShellLink::GetShortCutTarget "$SMPROGRAMS\$$R5"
+              ShellLink::GetShortCutTarget "$SMPROGRAMS\$R5"
               Pop $R4
               Push $R4
               Call GetLongPath
@@ -5545,14 +5546,22 @@ FunctionEnd
         ; $R4 = GetShortCutTarget result
 
         ; TaskBar links
+        ; Windows drops a pinned link whose app ID changes but leaves the file
+        ; behind, so a link that Set rewrites is deleted.
         FindFirst $R6 $R5 "$R7\TaskBar\*.lnk"
         ${Do}
           ${If} ${FileExists} "$R7\TaskBar\$R5"
             ShellLink::GetShortCutTarget "$R7\TaskBar\$R5"
             Pop $R4
             ${If} "$R4" == "$R9" ; link path == install path
+              GetFileTime "$R7\TaskBar\$R5" $R4 $R2
+              StrCpy $R2 "$R4 $R2"
               ApplicationID::Set "$R7\TaskBar\$R5" "$R8"
               Pop $R4 ; pop Set result off the stack
+              GetFileTime "$R7\TaskBar\$R5" $R4 $R1
+              ${If} "$R4 $R1" != "$R2"
+                Delete "$R7\TaskBar\$R5"
+              ${EndIf}
               StrCpy $R3 "true"
             ${EndIf}
           ${EndIf}
@@ -5589,6 +5598,7 @@ FunctionEnd
 
       StrCpy $R9 $R3
 
+      Pop $R1
       Pop $R2
       Pop $R3  ; stack: $R4, $R5, $R6, $R7, $R8, $R9
       Pop $R4  ; stack: $R5, $R6, $R7, $R8, $R9
@@ -5612,4 +5622,93 @@ FunctionEnd
   Call UpdateShortcutAppModelIDs
   Pop ${_RESULT}
   !verbose pop
+!macroend
+
+/**
+ * Sets $AppUserModelID to the application user model ID for this install, a
+ * hash of the install path, and stores it as root/_REG_PATH/"_INSTALL_PATH" =
+ * "hash" in HKLM, or HKCU if HKLM isn't writable. The application computes the
+ * same hash and reads this registry value, so shortcuts stamped with
+ * $AppUserModelID group with the application's windows. On failure,
+ * $AppUserModelID is set to an empty string. Requires CityHash.
+ *
+ * @param   _INSTALL_PATH
+ *          The application's install directory
+ * @param   _REG_PATH
+ *          The HKLM/HKCU agnostic registry path where the hash is stored,
+ *          e.g., "Software\Mozilla\Zotero\TaskBarIDs"
+ */
+!macro InitHashAppModelId
+  !ifndef ${_MOZFUNC_UN}InitHashAppModelId
+    !ifndef InitHashAppModelId
+      Var AppUserModelID
+    !endif
+
+    !verbose push
+    !verbose ${_MOZFUNC_VERBOSE}
+    !define ${_MOZFUNC_UN}InitHashAppModelId "!insertmacro ${_MOZFUNC_UN}InitHashAppModelIdCall"
+
+    Function ${_MOZFUNC_UN}InitHashAppModelId
+      ; stack: installpath, regpath
+      Exch $R9 ; stack: $R9, regpath | $R9 = installpath
+      Exch 1   ; stack: regpath, $R9
+      Exch $R8 ; stack: $R8, $R9     | $R8 = regpath
+
+      Push $R9
+      Call ${_MOZFUNC_UN}GetLongPath
+      Pop $R9
+      CityHash::GetCityHash64 "$R9"
+      Pop $AppUserModelID
+      ${If} $AppUserModelID == "error"
+        StrCpy $AppUserModelID ""
+      ${Else}
+        ClearErrors
+        WriteRegStr HKLM "$R8" "$R9" "$AppUserModelID"
+        ${If} ${Errors}
+          ClearErrors
+          WriteRegStr HKCU "$R8" "$R9" "$AppUserModelID"
+        ${EndIf}
+      ${EndIf}
+
+      ClearErrors
+      Exch $R8
+      Exch 1
+      Exch $R9
+    FunctionEnd
+
+    !verbose pop
+  !endif
+!macroend
+
+!macro InitHashAppModelIdCall _INSTALL_PATH _REG_PATH
+  !verbose push
+  !verbose ${_MOZFUNC_VERBOSE}
+  Push "${_REG_PATH}"
+  Push "${_INSTALL_PATH}"
+  Call InitHashAppModelId
+  !verbose pop
+!macroend
+
+!macro un.InitHashAppModelIdCall _INSTALL_PATH _REG_PATH
+  !verbose push
+  !verbose ${_MOZFUNC_VERBOSE}
+  Push "${_REG_PATH}"
+  Push "${_INSTALL_PATH}"
+  Call un.InitHashAppModelId
+  !verbose pop
+!macroend
+
+!macro un.InitHashAppModelId
+  !ifndef un.InitHashAppModelId
+    !verbose push
+    !verbose ${_MOZFUNC_VERBOSE}
+    !undef _MOZFUNC_UN
+    !define _MOZFUNC_UN "un."
+
+    !insertmacro InitHashAppModelId
+
+    !undef _MOZFUNC_UN
+    !define _MOZFUNC_UN
+    !verbose pop
+  !endif
 !macroend

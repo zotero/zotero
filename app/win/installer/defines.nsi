@@ -3,15 +3,14 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-# Win7: AppVendor, AppName, and AppVersion must match the application.ini values
-# of Vendor, Name, and Version. These values are used in registering shortcuts
-# with the taskbar. ExplicitAppUserModelID registration when the app launches is
-# handled in widget/src/windows/WinTaskbar.cpp.
+# AppName must match the application.ini value of Name. The application reads
+# its taskbar application user model ID from
+# Software\Mozilla\${AppName}\TaskBarIDs (see InitHashAppModelId in common.nsh
+# and widget/windows/WinTaskbar.cpp).
 
 !define AppVendor             "Zotero"
 !define AppName               "Zotero"
 !define AppVersion            "{{VERSION}}"
-!define AppUserModelID        "${AppVendor}.${AppName}.${AppVersion}"
 !define GREVersion            2.0
 !define AB_CD                 "en-US"
 

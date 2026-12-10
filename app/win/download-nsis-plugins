@@ -41,9 +41,18 @@ ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
 mkdir -p Plugins
 cd Plugins
-plugins="AccessControl AppAssocReg ApplicationID InvokeShellVerb ShellLink UAC"
-for plugin in $plugins; do
-	curl https://hg.mozilla.org/mozilla-central/raw-file/052d53200cf8/other-licenses/nsis/Plugins/$plugin.dll > $plugin.dll
+plugins="
+8467a031010acb9c489f3f5fe2ec99bc2d832e96 AccessControl
+8467a031010acb9c489f3f5fe2ec99bc2d832e96 AppAssocReg
+8467a031010acb9c489f3f5fe2ec99bc2d832e96 ApplicationID
+b2905ed52ab5be0408e2f012123110abe443aab3 CityHash
+b2905ed52ab5be0408e2f012123110abe443aab3 InvokeShellVerb
+8467a031010acb9c489f3f5fe2ec99bc2d832e96 ShellLink
+8467a031010acb9c489f3f5fe2ec99bc2d832e96 UAC
+"
+echo "$plugins" | while read -r rev plugin; do
+	[ -n "$plugin" ] || continue
+	curl -fsSL -o $plugin.dll https://raw.githubusercontent.com/mozilla-firefox/firefox/$rev/other-licenses/nsis/Plugins/$plugin.dll
 done
 
 # From https://nsis.sourceforge.io/NsProcess_plugin
