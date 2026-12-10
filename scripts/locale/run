@@ -1,4 +1,10 @@
 #!/bin/bash
+#
+# Pull translations from Transifex and update chrome/locale
+#
+# Use --ftl-only to re-pull just the Fluent strings (e.g., after fixing a
+# translation on Transifex that broke .ftl generation)
+#
 set -euo pipefail
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
@@ -6,6 +12,46 @@ ROOT_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")"
 
 WORK_DIR="$SCRIPT_DIR/work"
 LOCALES_DIR="$ROOT_DIR/chrome/locale"
+
+FTL_ONLY=0
+case "${1:-}" in
+	"")
+		;;
+	--ftl-only)
+		FTL_ONLY=1
+		;;
+	*)
+		echo "Usage: $0 [--ftl-only]" >&2
+		exit 1
+		;;
+esac
+
+function pull_ftl {
+	# tx pulls only languages with an existing local file
+	cd "$LOCALES_DIR"
+	for i in `ls -d */`; do
+		if [ $i = 'en-US/' ]; then
+			continue
+		fi
+		touch ${i}zotero/zotero.json
+	done
+	
+	cd "$ROOT_DIR"
+	tx pull -t -f -m sourceastranslation -r zotero.zoterojson
+	
+	npm run localize-ftl
+	
+	find "$LOCALES_DIR" -type f -name 'zotero.json' -not -path '*/en-US/*' -delete
+}
+
+if [ $FTL_ONLY = 1 ]; then
+	pull_ftl
+	$SCRIPT_DIR/generate_sr_latn
+	exit
+fi
+
+cd "$ROOT_DIR"
+tx pull --use-git-timestamps --mode onlytranslated
 
 rm -rf "$WORK_DIR"
 mkdir "$WORK_DIR"
@@ -29,6 +75,8 @@ rsync -a --progress --verbose $WORK_DIR/output/locale/ $LOCALES_DIR/
 rm -rf en-US-new locales content-locales output
 
 $SCRIPT_DIR/filter_connector_json "$LOCALES_DIR"
+
+pull_ftl
 
 $SCRIPT_DIR/generate_sr_latn
 
