@@ -1842,7 +1842,7 @@ Zotero.Item.prototype._saveData = async function (env) {
 			await Zotero.DB.queryAsync(sql, [itemID].concat(del));
 		}
 	}
-	
+
 	//
 	// Creators
 	//
@@ -4338,6 +4338,28 @@ Zotero.Item.prototype.getAttachments = function (includeTrashed) {
 	this._attachments[cacheKey] = ids;
 	return ids;
 }
+
+
+/**
+ * Returns everything beneath this item: a regular item's child attachments
+ * and notes, and the annotations of each file attachment among them -- or of
+ * this item, when it's a file attachment itself
+ *
+ * @param {Boolean} [includeTrashed=false] - Include descendants in trash
+ * @return {Zotero.Item[]}
+ */
+Zotero.Item.prototype.getDescendants = function (includeTrashed) {
+	var children = this.isRegularItem()
+		? Zotero.Items.get([...this.getAttachments(includeTrashed), ...this.getNotes(includeTrashed)])
+		: [];
+	var descendants = [...children];
+	for (let item of [this, ...children]) {
+		if (item.isFileAttachment()) {
+			descendants.push(...item.getAnnotations(includeTrashed));
+		}
+	}
+	return descendants;
+};
 
 
 /**

@@ -304,6 +304,10 @@ Zotero.Sync.Runner_Module = function (options = {}) {
 					attempt++;
 					continue;
 				}
+
+				_stopCheck();
+
+				await _doEmbeddingsSync(client, [...successfulLibraries]);
 				break;
 			}
 		}
@@ -831,6 +835,33 @@ Zotero.Sync.Runner_Module = function (options = {}) {
 		}
 		return resyncLibraries;
 	}.bind(this);
+
+
+	/**
+	 * Sync each library's embeddings: what the server has embedded anew is
+	 * fetched, and what it has declined is left to the client
+	 */
+	var _doEmbeddingsSync = async function (client, libraries) {
+		await Zotero.Embeddings.Sync.beginSync();
+		try {
+			for (let libraryID of libraries) {
+				_stopCheck();
+				try {
+					await Zotero.Embeddings.Sync.syncLibrary(client, libraryID, { stopCheck: _stopCheck });
+				}
+				catch (e) {
+					if (e instanceof Zotero.Sync.UserCancelledException) {
+						throw e;
+					}
+					Zotero.debug("Embeddings sync failed for library " + libraryID);
+					Zotero.logError(e);
+				}
+			}
+		}
+		finally {
+			await Zotero.Embeddings.Sync.endSync();
+		}
+	};
 	
 	
 	/**

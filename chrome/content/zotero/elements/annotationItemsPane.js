@@ -47,6 +47,21 @@
 			this._filter = val;
 		}
 
+		/**
+		 * Words to mark in the annotations' text (see annotation-row's
+		 * highlightTerms), or null for none
+		 */
+		get highlightTerms() {
+			return this._highlightTerms ?? null;
+		}
+
+		set highlightTerms(terms) {
+			this._highlightTerms = terms ?? null;
+			for (let row of this.querySelectorAll('annotation-row')) {
+				row.highlightTerms = this._highlightTerms;
+			}
+		}
+
 		init() {
 			this._body = this.querySelector('.body');
 			this._notifierID = Zotero.Notifier.registerObserver(this, ['item']);
@@ -117,7 +132,9 @@
 					let row = this.querySelector(`annotation-row[annotation-id="${annotation.id}"]`);
 					if (!row) {
 						row = document.createXULElement('annotation-row');
+						row.editable = true;
 						row.annotation = annotation;
+						row.highlightTerms = this.highlightTerms;
 						section.querySelector('.body').append(row);
 					}
 					// Hide annotation rows that are filtered out
@@ -157,7 +174,9 @@
 		// Handle arrowUp/Down navigation between focused annotation rows
 		_handleKeyDown = (event) => {
 			if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-			
+			// The arrows move the caret in a comment being typed
+			if (event.target.closest('editable-text, [contenteditable]')) return;
+
 			let currentRow = event.target.closest('annotation-row');
 			if (!currentRow) return;
 
