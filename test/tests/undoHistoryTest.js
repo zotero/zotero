@@ -21,6 +21,79 @@ describe("Zotero.UndoHistory", function () {
 		});
 	});
 
+	describe("saved search conditions edit", function () {
+		it("should undo and redo a change to a saved search's conditions", async function () {
+			let search = await createDataObject('search');
+			let original = search.toJSON().conditions;
+			search.fromJSON({ conditions: [{ condition: 'title', operator: 'contains', value: 'Modified' }] });
+			await search.saveTx({ undoAction: 'undo-action-edit-metadata', undoActionArgs: { count: 1 } });
+			let modified = search.toJSON().conditions;
+			assert.notDeepEqual(modified, original);
+			
+			await Zotero.UndoHistory.undo();
+			assert.deepEqual(search.toJSON().conditions, original);
+			let reloaded = await Zotero.Searches.getAsync(search.id);
+			await reloaded.reload(null, true);
+			assert.deepEqual(reloaded.toJSON().conditions, original);
+			
+			await Zotero.UndoHistory.redo();
+			assert.deepEqual(search.toJSON().conditions, modified);
+		});
+	});
+	
+	describe("synced setting change", function () {
+		it("should undo and redo a tag's color along with the tag", async function () {
+			let libraryID = Zotero.Libraries.userLibraryID;
+			let oldName = Zotero.Utilities.randomString();
+			let newName = Zotero.Utilities.randomString();
+			let item = await createDataObject('item', { tags: [{ tag: oldName }] });
+			await Zotero.Tags.setColor(libraryID, oldName, '#FF6666');
+			
+			await Zotero.DB.executeTransaction(async () => {
+				Zotero.UndoHistory.stageAction('undo-action-edit-metadata', { count: 1 });
+				item.replaceTag(oldName, newName);
+				await item.save();
+				await Zotero.Tags.setColor(libraryID, oldName, false);
+				await Zotero.Tags.setColor(libraryID, newName, '#FF6666');
+			});
+			assert.isFalse(Zotero.Tags.getColors(libraryID).has(oldName));
+			
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(item.hasTag(oldName));
+			assert.equal(Zotero.Tags.getColor(libraryID, oldName).color, '#FF6666');
+			assert.isFalse(Zotero.Tags.getColors(libraryID).has(newName));
+			
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isTrue(item.hasTag(newName));
+			assert.equal(Zotero.Tags.getColor(libraryID, newName).color, '#FF6666');
+			assert.isFalse(Zotero.Tags.getColors(libraryID).has(oldName));
+			
+			await Zotero.Tags.setColor(libraryID, newName, false);
+		});
+		
+		it("shouldn't undo a tag color change over a later change to tag colors", async function () {
+			let libraryID = Zotero.Libraries.userLibraryID;
+			let name = Zotero.Utilities.randomString();
+			let otherName = Zotero.Utilities.randomString();
+			try {
+				await Zotero.DB.executeTransaction(async () => {
+					Zotero.UndoHistory.stageAction('undo-action-edit-metadata', { count: 1 });
+					await Zotero.Tags.setColor(libraryID, name, '#FF6666');
+				});
+				// Tag colors are one synced setting, so this changes what the entry recorded
+				await Zotero.Tags.setColor(libraryID, otherName, '#0000FF');
+				
+				await Zotero.UndoHistory.undo();
+				assert.equal(Zotero.Tags.getColor(libraryID, otherName).color, '#0000FF');
+				assert.equal(Zotero.Tags.getColor(libraryID, name).color, '#FF6666');
+			}
+			finally {
+				await Zotero.Tags.setColor(libraryID, name, false);
+				await Zotero.Tags.setColor(libraryID, otherName, false);
+			}
+		});
+	});
+	
 	describe("trashing a collection", function () {
 		it("should undo and redo trashing a collection", async function () {
 			let collection = await createDataObject('collection');
@@ -59,6 +132,42 @@ describe("Zotero.UndoHistory", function () {
 			await Zotero.UndoHistory.redo();
 			assert.isTrue(parent.deleted);
 			assert.isTrue(child.deleted);
+		});
+	});
+
+	describe("creating objects", function () {
+		it("should trash new objects on undo and restore them on redo", async function () {
+			let collection = new Zotero.Collection({ name: 'New' });
+			let item = createUnsavedDataObject('item', { title: 'New' });
+			await Zotero.DB.executeTransaction(async () => {
+				await collection.save();
+				item.addToCollection(collection.id);
+				await item.save();
+				Zotero.UndoHistory.stageAction('undo-action-add-to-collection', { count: 1 });
+			});
+
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(collection.deleted);
+			assert.isTrue(item.deleted);
+			// Still there for the user to get back
+			assert.isTrue(collection.hasItem(item.id));
+
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isFalse(collection.deleted);
+			assert.isFalse(item.deleted);
+		});
+
+		it("should record objects saved in earlier transactions with stageCreation()", async function () {
+			let item = await createDataObject('item');
+			await Zotero.DB.executeTransaction(async () => {
+				Zotero.UndoHistory.stageCreation(item);
+				Zotero.UndoHistory.stageAction('undo-action-merge-items', { count: 1 });
+			});
+
+			assert.isTrue(await Zotero.UndoHistory.undo());
+			assert.isTrue(item.deleted);
+			assert.isTrue(await Zotero.UndoHistory.redo());
+			assert.isFalse(item.deleted);
 		});
 	});
 

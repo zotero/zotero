@@ -816,6 +816,9 @@ async function resetDB(options = {}) {
 		options
 	);
 	await Zotero.Schema.schemaUpdatePromise;
+	if (TestOptions.mcpBinDir) {
+		Zotero.MCP.getBinDir = () => TestOptions.mcpBinDir;
+	}
 }
 
 /**
@@ -1487,3 +1490,60 @@ async function startHTTPServer(port = null) {
 	return { httpd, port, baseURL };
 }
 
+/**
+ * POST a JSON-RPC message to /mcp, with the protocol version in a request's _meta and the
+ * request metadata headers, as zotero-mcp-stdio sends them. A header given as null is left out.
+ */
+async function postMCP(body, headers = {}) {
+	if (body.id !== undefined) {
+		body = { ...body, params: { ...body.params } };
+		body.params._meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', ...body.params._meta };
+	}
+	headers = {
+		'Content-Type': 'application/json',
+		'MCP-Protocol-Version': '2026-07-28',
+		'Mcp-Method': body.method,
+		'Mcp-Name': body.method == 'tools/call' ? body.params.name : null,
+		// Requests from here have a browser user agent, which the server otherwise drops
+		'Zotero-Allowed-Request': '1',
+		...headers
+	};
+	let xmlhttp = await Zotero.HTTP.request('POST', `http://127.0.0.1:${Zotero.Server.port}/mcp`, {
+		headers: Object.fromEntries(Object.entries(headers).filter(([, value]) => value !== null)),
+		body: JSON.stringify(body),
+		responseType: 'json',
+		successCodes: false
+	});
+	return { status: xmlhttp.status, body: xmlhttp.response };
+}
+
+async function callMCPTool(name, args, clientInfo = { name: 'test-client', version: '1.0' }) {
+	let _meta = {
+		'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+		'io.modelcontextprotocol/clientCapabilities': {},
+	};
+	if (clientInfo) {
+		_meta['io.modelcontextprotocol/clientInfo'] = clientInfo;
+	}
+	let { status, body } = await postMCP(
+		{ jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name, arguments: args, _meta } }
+	);
+	assert.equal(status, 200);
+	assert.equal(body.id, 7);
+	// Results match the tool's outputSchema, with the same JSON as text for apps that don't
+	// read structured content
+	let tool = (await Zotero.MCP.getTools()).find(tool => tool.name == name);
+	if (body.result && !body.result.isError && tool?.outputSchema) {
+		let { JsonSchema } = ChromeUtils.importESModule('resource://gre/modules/JsonSchema.sys.mjs');
+		// Strictly, so a field the schema doesn't declare fails, unless the schema allows others
+		let strict = JSON.parse(JSON.stringify(tool.outputSchema), (key, value) => (
+			value?.type == 'object' && value.properties && !('additionalProperties' in value)
+				? { ...value, additionalProperties: false }
+				: value
+		));
+		let { valid, errors } = JsonSchema.validate(body.result.structuredContent, strict, { draft: '2020-12' });
+		assert.isTrue(valid, `${name} result doesn't match its outputSchema: ${JSON.stringify(errors)}`);
+		assert.deepEqual(JSON.parse(body.result.content[0].text), body.result.structuredContent);
+	}
+	return body;
+}

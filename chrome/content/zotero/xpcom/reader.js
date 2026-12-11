@@ -2214,6 +2214,10 @@ class ReaderTab extends ReaderInstance {
 		});
 	}
 
+	get window() {
+		return this._window;
+	}
+
 	/**
 	 * Create the reader's <browser> in its tab container
 	 *
@@ -2745,6 +2749,7 @@ class Reader {
 		this._sidebarOpen = false;
 		this._bottomPlaceholderHeight = 0;
 		this._readers = [];
+		this._openingByTabID = new Map();
 		this._notifierID = Zotero.Notifier.registerObserver(this, ['item', 'setting', 'tab', 'api-key'], 'reader');
 		this._registeredListeners = [];
 		this.onChangeSidebarWidth = null;
@@ -3007,7 +3012,20 @@ class Reader {
 		await this.open(item.id, location, options);
 	}
 
-	async open(itemID, location, { title, tabIndex, tabID, openInBackground, openInWindow, allowDuplicate, primaryViewState, secondViewState, preventJumpback, window: ownerWindow } = {}) {
+	open(itemID, location, options = {}) {
+		let promise = this._open(itemID, location, options);
+		if (options.tabID) {
+			this._openingByTabID.set(options.tabID, promise);
+			promise.finally(() => {
+				if (this._openingByTabID.get(options.tabID) === promise) {
+					this._openingByTabID.delete(options.tabID);
+				}
+			}).catch(() => {});
+		}
+		return promise;
+	}
+
+	async _open(itemID, location, { title, tabIndex, tabID, openInBackground, openInWindow, allowDuplicate, primaryViewState, secondViewState, preventJumpback, window: ownerWindow } = {}) {
 		let { libraryID } = Zotero.Items.getLibraryAndKeyFromID(itemID);
 		let library = Zotero.Libraries.get(libraryID);
 		let win = ownerWindow || Zotero.getMainWindow();
@@ -3033,7 +3051,13 @@ class Reader {
 				let existingTabID = win.Zotero_Tabs.getTabIDByItemID(itemID);
 				if (existingTabID) {
 					win.Zotero_Tabs.select(existingTabID, false, { location });
-					return undefined;
+					let opening = this._openingByTabID.get(existingTabID);
+					if (opening) {
+						return opening;
+					}
+					return this._readers.find(
+						r => (r instanceof ReaderTab) && r.tabID === existingTabID && !r._isTabClosed
+					);
 				}
 			}
 		}

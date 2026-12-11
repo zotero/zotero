@@ -114,6 +114,22 @@ describe("Zotero.Attachments", function () {
 			assert.equal(attachment.getField('title'), Zotero.getString('file-type-pdf'));
 			await parent.eraseTx();
 		});
+		
+		it("should rename the file from its parent only with autoRename", async function () {
+			let file = PathUtils.join(getTestDataDirectory().path, 'test.pdf');
+			let parent1 = await createDataObject('item', { title: 'Parent Title' });
+			let parent2 = await createDataObject('item', { title: 'Parent Title' });
+			let kept = await Zotero.Attachments.importFromFile({ file, parentItemID: parent1.id });
+			let renamed = await Zotero.Attachments.importFromFile({
+				file,
+				parentItemID: parent2.id,
+				autoRename: true,
+			});
+			assert.equal(kept.attachmentFilename, 'test.pdf');
+			assert.equal(renamed.attachmentFilename, 'Parent Title.pdf');
+			await parent1.eraseTx();
+			await parent2.eraseTx();
+		});
 	})
 	
 	describe("#linkFromFile()", function () {
@@ -1232,6 +1248,9 @@ describe("Zotero.Attachments", function () {
 			// Make sure both items have attachments
 			assert.equal(item1.numAttachments(), 1);
 			assert.equal(item2.numAttachments(), 1);
+			// And that it returns them by item
+			assert.equal(attachments.get(item1).id, item1.getAttachments()[0]);
+			assert.equal(attachments.get(item2).id, item2.getAttachments()[0]);
 		});
 		
 		it("should wait between requests that resolve to the same domain", async function () {
@@ -1279,6 +1298,7 @@ describe("Zotero.Attachments", function () {
 			assert.equal(item1.numAttachments(), 1);
 			assert.equal(item2.numAttachments(), 0);
 			assert.equal(item3.numAttachments(), 1);
+			assert.isFalse(attachments.get(item2));
 		});
 		
 		it("should wait between requests to the same domain after a 429", async function () {

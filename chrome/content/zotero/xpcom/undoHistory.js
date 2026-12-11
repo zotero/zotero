@@ -27,8 +27,9 @@
  * In-memory undo/redo stack for DataObject field changes.
  *
  * Hooks into DB transaction lifecycle to batch all saves within a single
- * executeTransaction() into one undo step. Only tracks modifications to
- * existing objects.
+ * executeTransaction() into one undo step. Tracks modifications to existing
+ * objects, the creation of new ones, which undo moves to the trash, and
+ * changes to synced settings, such as tag colors.
  *
  * Capture is opt-in via a two-call staging protocol within a transaction:
  *   - stageChange(record) -- append a change record to the pending entry
@@ -36,7 +37,7 @@
  * Both must be called within the same transaction for the entry to land on
  * the undo stack. A transaction that stages changes without an action (or
  * vice versa, with no staged changes) is silently discarded at commit.
- * DataObject.save() calls stageChange unconditionally for non-isNew saves;
+ * DataObject.save() calls stageChange unconditionally;
  * stageAction is opt-in via save({ undoAction, undoActionArgs }) or by an
  * outer caller invoking Zotero.UndoHistory.stageAction() directly inside
  * the transaction.
@@ -472,6 +473,10 @@ Zotero.UndoHistory = {
 					return;
 				}
 				for (let change of entry.changes) {
+					if (change.objectType === 'setting') {
+						await this._applySettingValue(change, change.fields.value[applySide]);
+						continue;
+					}
 					let obj = this._getObject(change);
 					if (!obj) continue;
 					// Apply itemTypeID first so setType() migrates fields before
@@ -699,6 +704,62 @@ Zotero.UndoHistory = {
 	},
 
 	/**
+	 * Stage the creation of an object, which undo moves to the trash, so the
+	 * user can still get it back, and redo restores. Must be called inside a
+	 * transaction, like stageChange(). DataObject.save() calls it for new
+	 * objects; call it directly for objects saved in earlier transactions,
+	 * such as by a translator, to make their creation one undo step.
+	 *
+	 * @param {Zotero.DataObject} object -- In a library with a trash, and not an annotation
+	 */
+	stageCreation(object) {
+		this.stageChange({
+			objectType: object.objectType,
+			id: object.id,
+			libraryID: object.libraryID,
+			key: object.key,
+			fields: {
+				deleted: { old: true, new: false }
+			}
+		});
+	},
+
+	/**
+	 * Stage a change to a synced setting, such as a library's tag colors. Zotero.SyncedSettings
+	 * calls it for local changes made inside a transaction.
+	 *
+	 * @param {Integer} libraryID
+	 * @param {String} setting
+	 * @param {*} oldValue -- null if the setting wasn't set
+	 * @param {*} newValue -- null if the setting is cleared
+	 */
+	stageSettingChange(libraryID, setting, oldValue, newValue) {
+		this.stageChange({
+			objectType: 'setting',
+			id: libraryID + '/' + setting,
+			libraryID,
+			setting,
+			fields: {
+				value: { old: oldValue, new: newValue }
+			}
+		});
+	},
+	
+	async _applySettingValue(change, value) {
+		if (value === null) {
+			await Zotero.SyncedSettings.clear(change.libraryID, change.setting);
+		}
+		else {
+			await Zotero.SyncedSettings.set(change.libraryID, change.setting, value);
+		}
+	},
+	
+	_settingMatches(change, side) {
+		let current = Zotero.SyncedSettings.get(change.libraryID, change.setting);
+		return JSON.stringify(current) === JSON.stringify(change.fields.value[side]);
+	},
+	
+	/**
 	 * Realign in-memory state with the DB after a failed apply. The apply runs
 	 * many saves in one transaction; if a later one throws, the transaction
 	 * rolls back, but objects saved earlier already hold their reverted values
@@ -709,6 +770,15 @@ Zotero.UndoHistory = {
 	 */
 	async _reloadEntryObjects(entry) {
 		for (let change of entry.changes) {
+			if (change.objectType === 'setting') {
+				try {
+					await Zotero.SyncedSettings.loadAll(change.libraryID);
+				}
+				catch (e) {
+					Zotero.debug('UndoHistory: failed to reload synced settings after apply failure: ' + e);
+				}
+				continue;
+			}
 			let obj = this._getObject(change);
 			if (!obj) {
 				continue;
@@ -761,6 +831,9 @@ Zotero.UndoHistory = {
 		else if (field === 'note') {
 			obj.setNote(value);
 		}
+		else if (field === 'conditions') {
+			obj.fromJSON({ conditions: value });
+		}
 		else if (field === 'creators') {
 			// value is an object mapping orderIndex -> creator data (or empty object)
 			let maxIndex = -1;
@@ -807,6 +880,12 @@ Zotero.UndoHistory = {
 	 */
 	_entryIsStale(entry, side) {
 		for (let change of entry.changes) {
+			if (change.objectType === 'setting') {
+				if (!this._settingMatches(change, side)) {
+					return true;
+				}
+				continue;
+			}
 			let obj = this._getObject(change);
 			if (!obj) {
 				continue;
