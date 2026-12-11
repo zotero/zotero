@@ -4044,6 +4044,9 @@ var ZoteroPane = new function () {
 			'relateItems',
 			'unrelateItems',
 			'sep4',
+			'copyCitation',
+			'copyBibliography',
+			'copyExport',
 			'exportItems',
 			'createBib',
 			'loadReport',
@@ -4426,11 +4429,40 @@ var ZoteroPane = new function () {
 			show.delete(m.createBib);
 		}
 		
+		// Offer the same Quick Copy options as the Edit menu wherever Create Bibliography is shown
+		if (show.has(m.createBib)) {
+			let format = Zotero.QuickCopy.getFormatFromURL(Zotero.QuickCopy.lastActiveURL);
+			format = Zotero.QuickCopy.unserializeSetting(format);
+			if (format.mode == 'bibliography') {
+				show.add(m.copyCitation);
+				show.add(m.copyBibliography);
+			}
+			else if (format.mode == 'export') {
+				let translator;
+				try {
+					translator = Zotero.Translators.get(format.id);
+				}
+				// Translators may still be loading right after startup
+				catch (e) {
+					if (!(e instanceof Zotero.Exception.UnloadedDataException)) {
+						throw e;
+					}
+				}
+				if (translator) {
+					menu.childNodes[m.copyExport].setAttribute('label', Zotero.getString('quickCopy.copyAs', translator.label));
+					show.add(m.copyExport);
+				}
+			}
+		}
+		
 		if ((!collectionTreeRows[0].editable || collectionTreeRows[0].isPublications()) && !collectionTreeRows[0].isFeedsOrFeed()) {
 			for (let i in m) {
 				// Still allow some options for non-editable views
 				switch (i) {
 					case 'showInLibrary':
+					case 'copyCitation':
+					case 'copyBibliography':
+					case 'copyExport':
 					case 'exportItems':
 					case 'createBib':
 					case 'loadReport':
