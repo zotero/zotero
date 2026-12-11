@@ -1830,6 +1830,36 @@ describe("Item pane", function () {
 			assert.isTrue(await isPreviewDisplayed(box));
 		});
 
+		it("should not cap the height of table-styled blocks in EPUB preview", async function () {
+			let collection = await createDataObject('collection');
+			await select(win, collection);
+			// The preview size small enough for capped blocks to hang layout
+			let container = doc.createElement('div');
+			container.style.cssText = 'position: fixed; left: 0; top: 0; width: 289px; height: 2000px; display: flex; flex-direction: column;';
+			doc.documentElement.append(container);
+			try {
+				let attachment = await importFileAttachment('recognizeEPUB_test_DOI.epub');
+				let preview = doc.createXULElement('attachment-preview');
+				container.append(preview);
+				preview.disableResize = false;
+				preview.style.setProperty('--width-height-ratio', 1.25);
+				preview.item = attachment;
+				await preview.render();
+				await waitForCallback(() => preview.hasPreview, 100, 10);
+				
+				let viewWin = preview._reader._internalReader._primaryView._iframeWindow;
+				let tableLikes = viewWin.document.querySelectorAll('.table-like:not(table, mtable)');
+				assert.isAbove(tableLikes.length, 0);
+				for (let tableLike of tableLikes) {
+					assert.equal(viewWin.getComputedStyle(tableLike).maxHeight, 'none');
+				}
+			}
+			finally {
+				container.remove();
+				await selectLibrary(win);
+			}
+		});
+		
 		it("should show attachment pane without preview in reader for standalone attachment item", async function () {
 			// Attachment item with parent item: hide
 			let item = new Zotero.Item('book');

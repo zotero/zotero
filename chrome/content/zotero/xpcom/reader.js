@@ -2534,9 +2534,6 @@ class ReaderPreview extends ReaderInstance {
 			max-width: calc(50vw - 16px) !important;
 			max-height: calc(100vh - 16px) !important;
 		}
-		body.flow-mode-paginated replaced-body .table-like {
-			max-height: calc(100vh - 16px);
-		}
 		`,
 		snapshot: `
 		html {
