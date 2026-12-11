@@ -5439,7 +5439,6 @@ FunctionEnd
       Push $R4
       Push $R3 ; stack: $R3, $R5, $R6, $R7, $R8, $R9
       Push $R2
-      Push $R1
 
       ; $R9 = main application executable path
       ; $R8 = appid
@@ -5502,6 +5501,29 @@ FunctionEnd
             ${EndIf}
           ${Loop}
 
+          ; Update the Desktop shortcuts' App ID for this application
+          StrCpy $R2 -1
+          ${Do}
+            IntOp $R2 $R2 + 1 ; Increment the counter
+            ClearErrors
+            ReadINIStr $R5 "$R6" "DESKTOP" "Shortcut$R2"
+            ${If} ${Errors}
+              ${ExitDo}
+            ${EndIf}
+
+            ${If} ${FileExists} "$DESKTOP\$R5"
+              ShellLink::GetShortCutTarget "$DESKTOP\$R5"
+              Pop $R4
+              Push $R4
+              Call GetLongPath
+              Pop $R4
+              ${If} "$R4" == "$R9" ; link path == install path
+                ApplicationID::Set "$DESKTOP\$R5" "$R8"
+                Pop $R4
+              ${EndIf}
+            ${EndIf}
+          ${Loop}
+
           ; Update the Start Menu Programs shortcuts' App ID for this application
           ClearErrors
           ReadINIStr $R7 "$R6" "SMPROGRAMS" "RelativePathToDir"
@@ -5546,22 +5568,14 @@ FunctionEnd
         ; $R4 = GetShortCutTarget result
 
         ; TaskBar links
-        ; Windows drops a pinned link whose app ID changes but leaves the file
-        ; behind, so a link that Set rewrites is deleted.
         FindFirst $R6 $R5 "$R7\TaskBar\*.lnk"
         ${Do}
           ${If} ${FileExists} "$R7\TaskBar\$R5"
             ShellLink::GetShortCutTarget "$R7\TaskBar\$R5"
             Pop $R4
             ${If} "$R4" == "$R9" ; link path == install path
-              GetFileTime "$R7\TaskBar\$R5" $R4 $R2
-              StrCpy $R2 "$R4 $R2"
               ApplicationID::Set "$R7\TaskBar\$R5" "$R8"
               Pop $R4 ; pop Set result off the stack
-              GetFileTime "$R7\TaskBar\$R5" $R4 $R1
-              ${If} "$R4 $R1" != "$R2"
-                Delete "$R7\TaskBar\$R5"
-              ${EndIf}
               StrCpy $R3 "true"
             ${EndIf}
           ${EndIf}
@@ -5598,7 +5612,6 @@ FunctionEnd
 
       StrCpy $R9 $R3
 
-      Pop $R1
       Pop $R2
       Pop $R3  ; stack: $R4, $R5, $R6, $R7, $R8, $R9
       Pop $R4  ; stack: $R5, $R6, $R7, $R8, $R9

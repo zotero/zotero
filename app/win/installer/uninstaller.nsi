@@ -560,6 +560,19 @@ FunctionEnd
 # Initialization Functions
 
 Function .onInit
+  ; The updater runs /PostUpdate with an empty environment, and the shell link
+  ; plugins fail in a process started without SystemRoot, so rerun with it set.
+  ReadEnvStr $0 "SystemRoot"
+  ${If} "$0" == ""
+    System::Call 'kernel32::SetEnvironmentVariable(t "SystemRoot", t "$WINDIR")'
+    ReadEnvStr $0 "SystemRoot"
+    ${If} "$0" != ""
+      ${GetParameters} $0
+      ExecWait '"$EXEPATH" $0'
+      Quit
+    ${EndIf}
+  ${EndIf}
+
   ; Prevents breaking apps that don't use SetBrandNameVars
   !ifdef SetBrandNameVars
     ${SetBrandNameVars} "$EXEDIR\distribution\setup.ini"
