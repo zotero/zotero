@@ -198,6 +198,8 @@
 	<true/>
 	<key>NSSupportsAutomaticGraphicsSwitching</key>
 	<true/>
+	<key>NSIsTouchNative</key>
+	<true/>
 	<key>LSMinimumSystemVersion</key>
 	<string>10.9.0</string>
 </dict>
