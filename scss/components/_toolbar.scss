@@ -116,12 +116,27 @@ $toolbar-padding-inline: 8px;
 }
 
 #zotero-tb-pq-recognize {
-	@include svgicon-menu('pdf-search-spinner', 'universal', '20');
-}
-
-#zotero-tb-pq-recognize .toolbarbutton-icon {
-	width: 18px;
-	margin-top: 1px;
+	@include svgicon-menu('pdf-search-arc', 'universal', '20');
+	// The page and the arrow inside it drawn separately so the arrow can be rotated with less CPU use #6113
+	background-image: url('chrome://zotero/skin/20/universal/pdf-search-page.svg');
+	background-repeat: no-repeat;
+	background-origin: content-box;
+	background-position: center;
+	background-size: 18px;
+	
+	.toolbarbutton-text {
+		display: none;
+	}
+	
+	.toolbarbutton-icon {
+		width: 18px;
+		height: 18px;
+		transform-origin: 52.5% 62.5%;
+	}
+	
+	&[processing] .toolbarbutton-icon {
+		animation: rotating 1s linear infinite;
+	}
 }
 
 :is(#zotero-tb-toggle-item-pane-stacked, .zotero-tb-toggle-item-pane-stacked) {
