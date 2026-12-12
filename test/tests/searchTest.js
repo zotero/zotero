@@ -1216,6 +1216,51 @@ describe("Zotero.Search", function () {
 					matches = await s.search();
 					assert.lengthOf(matches, 0);
 				});
+				
+				it("should compare a date and time without seconds as a full datetime", async function () {
+					// Stored values and full datetimes in conditions are both UTC
+					let item1 = await createDataObject('item', { dateAdded: '2023-03-20 11:59:00' });
+					let item2 = await createDataObject('item', { dateAdded: '2023-03-20 12:30:00' });
+					
+					let s = new Zotero.Search();
+					s.libraryID = userLibraryID;
+					s.addCondition('dateAdded', 'isAfter', '2023-03-20 12:00');
+					let matches = await s.search();
+					assert.include(matches, item2.id);
+					assert.notInclude(matches, item1.id);
+					
+					s = new Zotero.Search();
+					s.libraryID = userLibraryID;
+					s.addCondition('dateAdded', 'isBefore', '2023-03-20 12:00');
+					matches = await s.search();
+					assert.include(matches, item1.id);
+					assert.notInclude(matches, item2.id);
+				});
+			});
+			
+			describe("accessDate", function () {
+				it("should compare a date and time without seconds as a full datetime", async function () {
+					let item1 = createUnsavedDataObject('item');
+					item1.setField('accessDate', '2023-03-20 11:59:00');
+					await item1.saveTx();
+					let item2 = createUnsavedDataObject('item');
+					item2.setField('accessDate', '2023-03-20 12:30:00');
+					await item2.saveTx();
+					
+					let s = new Zotero.Search();
+					s.libraryID = userLibraryID;
+					s.addCondition('accessDate', 'isAfter', '2023-03-20 12:00');
+					let matches = await s.search();
+					assert.include(matches, item2.id);
+					assert.notInclude(matches, item1.id);
+					
+					s = new Zotero.Search();
+					s.libraryID = userLibraryID;
+					s.addCondition('accessDate', 'isBefore', '2023-03-20 12:00');
+					matches = await s.search();
+					assert.include(matches, item1.id);
+					assert.notInclude(matches, item2.id);
+				});
 			});
 			
 			describe("date-type item fields", function () {
