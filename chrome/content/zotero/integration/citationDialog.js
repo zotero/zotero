@@ -70,6 +70,7 @@ async function onLoad() {
 	window.isPristine = true;
 	// set the font-size and density
 	Zotero.UIProperties.set(document.querySelector("body"));
+	document.documentElement.toggleAttribute('show-nbsp', !!Zotero.Prefs.get('showNonBreakingSpaces'));
 
 	Zotero.debug("Citation Dialog: initializing");
 	let timer = new Zotero.Integration.Timer();

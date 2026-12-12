@@ -166,6 +166,10 @@
 			this._prefsObserverID = Zotero.Prefs.registerObserver('fontSize', () => {
 				this._forceRenderAll();
 			});
+			this._nbspPrefObserverID = Zotero.Prefs.registerObserver('showNonBreakingSpaces', () => {
+				this.toggleAttribute('show-nbsp', !!Zotero.Prefs.get('showNonBreakingSpaces'));
+			});
+			this.toggleAttribute('show-nbsp', !!Zotero.Prefs.get('showNonBreakingSpaces'));
 			
 			this.style.setProperty('--comma-character',
 				"'" + Zotero.getString('punctuation.comma') + "'");
@@ -177,6 +181,7 @@
 			Zotero.Notifier.unregisterObserver(this._notifierID);
 
 			Zotero.Prefs.unregisterObserver(this._prefsObserverID);
+			Zotero.Prefs.unregisterObserver(this._nbspPrefObserverID);
 
 			this._id('zotero-creator-transform-menu')?.removeEventListener('popupshowing', this._handleCreatorTransformMenuShowing);
 			this._id('zotero-creator-transform-menu')?.removeEventListener('command', this._handleCreatorTransformMenuCommand);
