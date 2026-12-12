@@ -160,7 +160,7 @@
 	<key>CFBundleExecutable</key>
 	<string>zotero</string>
 	<key>CFBundleGetInfoString</key>
-	<string>Zotero {{VERSION}}, © 2006-2018 Contributors</string>
+	<string>Zotero {{VERSION}}, © 2006-{{YEAR}} Contributors</string>
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
