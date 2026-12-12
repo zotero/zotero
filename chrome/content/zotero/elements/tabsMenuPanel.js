@@ -113,7 +113,8 @@
 			let validTabs = Zotero_Tabs._tabs.filter(
 				(tab) => {
 					// Filter tabs that do not match the filter
-					return tab.title.toLowerCase().includes(this._filterText);
+					return Zotero.Utilities.Internal.normalizeForSearch(tab.title || '')
+						.includes(this._filterText);
 				}
 			);
 			let tabsCount = validTabs.length;
@@ -249,31 +250,79 @@
 		 */
 		createLabel(title) {
 			let desc = document.createElement('label');
-			let regex = new RegExp(`(${Zotero.Utilities.quotemeta(this._filterText)})`, 'gi');
-			let matches = title.matchAll(regex);
-	
 			let lastIndex = 0;
-	
-			for (let match of matches) {
-				if (match.index > lastIndex) {
+			for (let [start, end] of this._getMatchRanges(title)) {
+				if (start > lastIndex) {
 					// Add preceding text
-					desc.appendChild(document.createTextNode(title.substring(lastIndex, match.index)));
+					desc.appendChild(document.createTextNode(title.substring(lastIndex, start)));
 				}
 				// Add matched text wrapped in <b>
-				
-				if (match[0]) {
-					let b = document.createElement('b');
-					b.textContent = match[0];
-					desc.appendChild(b);
-				}
-				lastIndex = match.index + match[0].length;
+				let b = document.createElement('b');
+				b.textContent = title.substring(start, end);
+				desc.appendChild(b);
+				lastIndex = end;
 			}
-	
 			if (lastIndex < title.length) {
 				// Add remaining text
 				desc.appendChild(document.createTextNode(title.substring(lastIndex)));
 			}
 			return desc;
+		}
+
+		/**
+		 * Find the ranges of a title that match the filter, comparing case- and accent-insensitively
+		 *
+		 * The title is normalized one code point at a time, so an offset in the normalized string
+		 * can be mapped back to the code point in the original title that produced it. That keeps
+		 * the bolded range on whole characters even when normalizing changes the length (a
+		 * stripped combining mark, a ligature expanded to several letters).
+		 *
+		 * @param {string} title
+		 * @returns {Array<[number, number]>} Non-overlapping [start, end) ranges in title
+		 */
+		_getMatchRanges(title) {
+			let filter = this._filterText;
+			if (!filter || !title) {
+				return [];
+			}
+			let normalize = Zotero.Utilities.Internal.normalizeForSearch;
+			let normalized = '';
+			// Original-title offset of the code point that produced each normalized UTF-16 unit
+			let offsets = [];
+			let index = 0;
+			for (let char of title) {
+				let normalizedChar = normalize(char);
+				normalized += normalizedChar;
+				for (let i = 0; i < normalizedChar.length; i++) {
+					offsets.push(index);
+				}
+				index += char.length;
+			}
+			offsets.push(title.length);
+			
+			let ranges = [];
+			let matchIndex = normalized.indexOf(filter);
+			while (matchIndex != -1) {
+				let matchEnd = matchIndex + filter.length;
+				let start = offsets[matchIndex];
+				// Extend to the start of the next character that produced output, so trailing
+				// combining marks stripped by normalization are included
+				let end = offsets[matchEnd];
+				// If the match ends partway through a character's expansion, include that character
+				if (matchEnd < normalized.length && offsets[matchEnd - 1] == end) {
+					end = offsets.find((offset, i) => i > matchEnd && offset > end) ?? title.length;
+				}
+				let last = ranges[ranges.length - 1];
+				if (last && start < last[1]) {
+					// Merge matches that fall within the same original character
+					last[1] = Math.max(last[1], end);
+				}
+				else {
+					ranges.push([start, end]);
+				}
+				matchIndex = normalized.indexOf(filter, matchEnd);
+			}
+			return ranges;
 		}
 
 		/**
@@ -525,7 +574,7 @@
 		 * Record the value of the filter
 		 */
 		_handleFilterInput = () => {
-			let currentText = this._filterInput.value.toLowerCase();
+			let currentText = Zotero.Utilities.Internal.normalizeForSearch(this._filterInput.value);
 			if (this._filterText == currentText) {
 				return;
 			}
