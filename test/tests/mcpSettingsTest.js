@@ -119,12 +119,14 @@ describe("MCP settings", function () {
 					await Zotero.Promise.delay(20);
 				}
 				
-				// Every library shows, without scrolling or empty space
+				// Up to 8 libraries show without empty space, and the rest scroll
 				let perms = permWin.Zotero_MCP_Permissions;
 				assert.isAtLeast(perms._rows.length, 2);
 				let body = permWin.document.querySelector('#mcp-permissions-libraries-table .virtualized-table-body');
-				assert.equal(body.scrollHeight, body.clientHeight);
-				assert.isBelow(body.clientHeight, (perms._rows.length + 1) * perms._tree._rowHeight);
+				let visibleRows = Math.min(perms._rows.length, 8);
+				assert.equal(body.scrollHeight > body.clientHeight, perms._rows.length > 8);
+				assert.isAtLeast(body.clientHeight, visibleRows * perms._tree._rowHeight);
+				assert.isBelow(body.clientHeight, (visibleRows + 1) * perms._tree._rowHeight);
 				
 				let index = perms._rows.findIndex(row => row.libraryID == libraryID);
 				assert.isFalse(perms._rows[index].edit);
