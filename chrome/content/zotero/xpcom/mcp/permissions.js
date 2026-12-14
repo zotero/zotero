@@ -42,6 +42,8 @@ Grants are stored per app, permission and library, in the mcp.clients pref as JS
   { apps: { <app ID>: <app> }, clients: { <name>: <app> } }
   <app>: { lastSeen, grants: { <permission>[:<libraryID>]: { until } } }
 
+lastSeen is null for an app that was granted permissions in settings but hasn't called yet.
+
 Apps are identified by their MCP clientInfo name. Apps in Zotero.MCP.Apps are stored under
 their ID, so all the names an app gives share its grants; other apps under their name.
 
@@ -165,11 +167,10 @@ Zotero.MCP.Permissions = new function () {
 	 */
 	this.recordClient = function (clientID) {
 		let data = load();
-		let isNew = !getEntry(data, clientID);
 		let client = getEntry(data, clientID, true);
 		let now = Date.now();
-		// Don't rewrite prefs on every call
-		if (isNew || now - client.lastSeen > 60 * 60 * 1000) {
+		// Don't rewrite prefs on every call. lastSeen is null before the first one.
+		if (now - client.lastSeen > 60 * 60 * 1000) {
 			client.lastSeen = now;
 			save(data);
 		}
@@ -348,7 +349,7 @@ Zotero.MCP.Permissions = new function () {
 	function getEntry(data, clientID, create = false) {
 		let [group, id] = getOwner(clientID);
 		if (!data[group][id] && create) {
-			data[group][id] = { lastSeen: Date.now(), grants: {} };
+			data[group][id] = { lastSeen: null, grants: {} };
 		}
 		return data[group][id];
 	}
