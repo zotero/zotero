@@ -1926,12 +1926,34 @@ Zotero.MCP.Tools = new function () {
 		if (!reader) {
 			throw new Zotero.MCP.ToolError(`Zotero couldn't get an outline for ${attachment.key}.`);
 		}
-		let { outline = [] } = await reader.getCatalog();
-		let toOutline = entries => entries.map((entry) => {
+		let { outline = [], pages = [] } = await reader.getCatalog();
+		// A path into the content sorts before the paths it's a prefix of
+		let comparePaths = (a, b) => {
+			for (let i = 0; i < Math.min(a.length, b.length); i++) {
+				if (a[i] != b[i]) {
+					return a[i] - b[i];
+				}
+			}
+			return a.length - b.length;
+		};
+		// A PDF's detected headings have no target, only the block they're in, so their page
+		// is the one whose content range the block starts in
+		let getPageIndex = (entry) => {
 			let pageIndex = entry.target?.position?.pageIndex;
+			if (Number.isInteger(pageIndex) || !attachment.isPDFAttachment() || !Array.isArray(entry.ref)) {
+				return pageIndex;
+			}
+			return pages.findIndex((page) => {
+				let [start, end] = page?.contentRange || [];
+				return Array.isArray(start) && Array.isArray(end)
+					&& comparePaths(start, entry.ref) <= 0 && comparePaths(entry.ref, end) < 0;
+			});
+		};
+		let toOutline = entries => entries.map((entry) => {
+			let pageIndex = getPageIndex(entry);
 			return {
 				title: entry.title,
-				page: Number.isInteger(pageIndex) ? pageIndex + 1 : undefined,
+				page: Number.isInteger(pageIndex) && pageIndex >= 0 ? pageIndex + 1 : undefined,
 				children: entry.children?.length ? toOutline(entry.children) : undefined,
 			};
 		});

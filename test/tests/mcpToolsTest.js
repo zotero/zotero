@@ -1606,6 +1606,43 @@ describe("MCP tools", function () {
 			assert.deepEqual(result.outline, []);
 		});
 		
+		it("should give a PDF's entries without a target the page their block starts on", async function () {
+			let catalog = {
+				pages: [
+					{ contentRange: [[0], [3]] },
+					{ contentRange: [[3], [5, 1, 40]] },
+					{ contentRange: [[5, 1, 40], [8]] },
+				],
+				outline: [
+					{ title: 'One', ref: [0] },
+					// A block that runs onto the next page is on the page it starts on
+					{ title: 'Two', ref: [3], children: [{ title: 'Split', ref: [5] }] },
+					{ title: 'Three', ref: [6] },
+					{ title: 'Nowhere', ref: [9] },
+					{ title: 'Authored', ref: [0], target: { position: { pageIndex: 2 } } },
+				],
+			};
+			let attachment = await importFileAttachment('test.pdf');
+			let stub = stubStructure(catalog);
+			let result = await call('zotero_get_outline', { itemKey: attachment.key });
+			assert.deepEqual(result.outline, [
+				{ title: 'One', page: 1 },
+				{ title: 'Two', page: 2, children: [{ title: 'Split', page: 2 }] },
+				{ title: 'Three', page: 3 },
+				{ title: 'Nowhere' },
+				{ title: 'Authored', page: 3 },
+			]);
+			// Other files aren't read by page
+			stub.restore();
+			attachment = await importFileAttachment('stub.epub');
+			stubStructure(catalog);
+			result = await call('zotero_get_outline', { itemKey: attachment.key });
+			assert.deepEqual(result.outline.slice(0, 2), [
+				{ title: 'One' },
+				{ title: 'Two', children: [{ title: 'Split' }] },
+			]);
+		});
+
 		it("should throw when the outline isn't ready by the deadline, and have it later", async function () {
 			let attachment = await importFileAttachment('test.pdf');
 			let catalog = { outline: [{ title: 'Two', target: { position: { pageIndex: 1 } } }] };
