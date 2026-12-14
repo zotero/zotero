@@ -329,8 +329,9 @@ describe("MCP tools", function () {
 	});
 	
 	describe("zotero_get_items", function () {
-		it("should return the items' data with their attachments and notes, and the keys it didn't find", async function () {
-			let item = await createArticle({ lastName: 'Smith' });
+		it("should return the items' data with their collections, attachments and notes, and the keys it didn't find", async function () {
+			let collection = await createDataObject('collection', { name: 'Methods' });
+			let item = await createArticle({ lastName: 'Smith', collections: [collection.id] });
 			let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
 			let note = await createDataObject('item', { itemType: 'note', parentID: item.id, note: '<p>My note</p>' });
 			
@@ -340,6 +341,7 @@ describe("MCP tools", function () {
 			assert.equal(items[0].title, item.getField('title'));
 			assert.equal(items[0].creators[0].lastName, 'Smith');
 			assert.notProperty(items[0], 'version');
+			assert.deepEqual(items[0].collections, [{ key: collection.key, name: 'Methods' }]);
 			assert.deepEqual(items[0].attachments, [{
 				key: attachment.key,
 				title: 'test',

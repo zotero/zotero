@@ -271,6 +271,12 @@ Zotero.MCP.Tools = new function () {
 			let { version: _version, annotationPageLabel: _pageLabel, ...json } = item.toJSON();
 			json.link = getSelectLink(item);
 			json.relations = nonEmpty(json.relations);
+			if (item.isTopLevelItem()) {
+				json.collections = nonEmpty(item.getCollections().map((id) => {
+					let collection = Zotero.Collections.get(id);
+					return { key: collection.key, name: collection.name };
+				}));
+			}
 			if (item.isRegularItem()) {
 				json.attachments = nonEmpty(await Promise.all(
 					Zotero.Items.get(item.getAttachments()).map(describeAttachment)

@@ -1,5 +1,5 @@
 {
-	"instructions": "Zotero is the user's reference manager: papers, books and other sources, with PDFs/files, annotations, notes, collections and tags. Tools run against the local Zotero app (started if not running) and target My Library unless given a libraryID from zotero_status. Mutating calls ask for permission in Zotero unless already granted, and each call is one Edit → Undo step (undoing additions moves them to the trash).",
+	"instructions": "Zotero is the user's reference manager: papers, books and other sources, with PDFs/files, annotations, notes, collections and tags. Users often organize topics and projects with collections and tags; when exploring a topic or when keyword/full-text searches return few results, check zotero_list_collections and zotero_list_tags and filter with zotero_search. Tools run against the local Zotero app (started if not running) and target My Library unless given a libraryID from zotero_status. Mutating calls ask for permission in Zotero unless already granted, and each call is one Edit → Undo step (undoing additions moves them to the trash).",
 	"tools": [
 		{
 			"name": "zotero_status",
@@ -217,6 +217,17 @@
 								"key": { "type": "string" },
 								"itemType": { "type": "string" },
 								"link": { "type": "string" },
+								"collections": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"key": { "type": "string" },
+											"name": { "type": "string" }
+										},
+										"required": ["key", "name"]
+									}
+								},
 								"attachments": {
 									"type": "array",
 									"items": {
@@ -698,7 +709,7 @@
 		{
 			"name": "zotero_list_tags",
 			"title": "List Zotero tags",
-			"description": "List tags with item counts, colored tags (number keys) first.",
+			"description": "List tags with item counts, colored tags (number keys) first. Use zotero_search (tag) for a tag's items.",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
