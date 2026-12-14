@@ -93,7 +93,8 @@ var Zotero_MCP_Permissions = { // eslint-disable-line no-unused-vars
 		let body = document.querySelector('#mcp-permissions-libraries-table .virtualized-table-body');
 		let height = Math.min(this._rows.length, MAX_VISIBLE_ROWS) * this._tree._rowHeight + 'px';
 		if (body.style.minHeight != height) {
-			body.style.minHeight = height;
+			// The body grows to fit all its rows unless capped
+			body.style.minHeight = body.style.maxHeight = height;
 			this._tree.rerender();
 			window.sizeToContent();
 		}
