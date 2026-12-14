@@ -1344,7 +1344,7 @@
 		{
 			"name": "zotero_read_text",
 			"title": "Read text from a Zotero file",
-			"description": "Read text from a PDF, EPUB, snapshot or text file. PDFs paginate by page (outline included on page 1); other files by character offset. Returns up to ~maxChars with nextPage/nextOffset.",
+			"description": "Read text from a PDF, EPUB, snapshot or text file. PDFs paginate by page; other files by character offset. Returns up to ~maxChars with nextPage/nextOffset. Use zotero_get_outline to inspect a document's table of contents and jump to specific pages.",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
@@ -1354,6 +1354,54 @@
 					"endPage": { "type": "integer", "minimum": 1, "description": "Last PDF page" },
 					"offset": { "type": "integer", "minimum": 0, "description": "Start char offset (non-PDF)" },
 					"maxChars": { "type": "integer", "minimum": 1000, "maximum": 100000, "default": 20000 }
+				},
+				"required": ["itemKey"],
+				"additionalProperties": false
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"libraryID": { "type": "integer" },
+					"key": { "type": "string" },
+					"parentItem": { "type": "string" },
+					"title": { "type": "string", "description": "Parent item's title" },
+					"contentType": { "type": "string" },
+					"link": { "type": "string" },
+					"totalPages": { "type": "integer" },
+					"pages": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"page": { "type": "integer" },
+								"text": { "type": "string" }
+							},
+							"required": ["page", "text"]
+						}
+					},
+					"nextPage": { "type": "integer" },
+					"totalChars": { "type": "integer" },
+					"offset": { "type": "integer" },
+					"text": { "type": "string" },
+					"nextOffset": { "type": "integer" },
+					"notice": { "type": "string" }
+				},
+				"required": ["libraryID", "key", "title", "link"]
+			},
+			"annotations": {
+				"readOnlyHint": true,
+				"openWorldHint": false
+			}
+		},
+		{
+			"name": "zotero_get_outline",
+			"title": "Get Zotero document outline",
+			"description": "Get the table of contents / section outline of a PDF, EPUB or snapshot, with 1-based page numbers where available. Use with zotero_read_text to jump to specific pages.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"itemKey": { "type": "string", "description": "Attachment key, or item key for its best file" },
+					"libraryID": { "type": "integer" }
 				},
 				"required": ["itemKey"],
 				"additionalProperties": false
@@ -1378,27 +1426,9 @@
 					"title": { "type": "string", "description": "Parent item's title" },
 					"contentType": { "type": "string" },
 					"link": { "type": "string" },
-					"totalPages": { "type": "integer" },
-					"pages": {
-						"type": "array",
-						"items": {
-							"type": "object",
-							"properties": {
-								"page": { "type": "integer" },
-								"text": { "type": "string" }
-							},
-							"required": ["page", "text"]
-						}
-					},
-					"nextPage": { "type": "integer" },
-					"outline": { "type": "array", "items": { "$ref": "#/$defs/outlineEntry" }, "description": "On startPage 1" },
-					"totalChars": { "type": "integer" },
-					"offset": { "type": "integer" },
-					"text": { "type": "string" },
-					"nextOffset": { "type": "integer" },
-					"notice": { "type": "string" }
+					"outline": { "type": "array", "items": { "$ref": "#/$defs/outlineEntry" } }
 				},
-				"required": ["libraryID", "key", "title", "link"]
+				"required": ["libraryID", "key", "title", "link", "outline"]
 			},
 			"annotations": {
 				"readOnlyHint": true,

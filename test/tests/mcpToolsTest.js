@@ -1453,33 +1453,11 @@ describe("MCP tools", function () {
 	});
 	
 	describe("zotero_read_text", function () {
-		let structureWait;
-		
-		before(function () {
-			structureWait = Zotero.MCP.Tools._structureWait;
-		});
-		
-		beforeEach(function () {
-			// No structured document text, as for a password-protected PDF
-			sinon.stub(Zotero.SDT, 'getPack').resolves({ ok: false, reason: 'unavailable' });
-		});
-		
-		afterEach(function () {
-			Zotero.MCP.Tools._structureWait = structureWait;
-		});
-		
-		it("should read a PDF by page, up to about maxChars, with the outline", async function () {
+		it("should read a PDF by page, up to about maxChars", async function () {
 			let item = await createArticle();
 			let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
 			let pages = ['a', 'b', 'c'].map(letter => `${letter} `.repeat(300).trim());
 			await setText(attachment, pages);
-			stubStructure({
-				outline: [{
-					title: 'Chapter',
-					target: { position: { pageIndex: 1 } },
-					children: [{ title: 'Section', target: { position: { pageIndex: 2 } } }],
-				}],
-			});
 			
 			// The parent's key reads its PDF
 			let result = await call('zotero_read_text', { itemKey: item.key, maxChars: 1000 });
@@ -1490,15 +1468,11 @@ describe("MCP tools", function () {
 				{ page: 2, text: pages[1] },
 			]);
 			assert.equal(result.nextPage, 3);
-			assert.deepEqual(result.outline, [
-				{ title: 'Chapter', page: 2, children: [{ title: 'Section', page: 3 }] },
-			]);
 			assert.notProperty(result, 'notice');
 			
 			result = await call('zotero_read_text', { itemKey: attachment.key, startPage: 3 });
 			assert.deepEqual(result.pages, [{ page: 3, text: pages[2] }]);
 			assert.notProperty(result, 'nextPage');
-			assert.notProperty(result, 'outline');
 		});
 		
 		it("should reject offset 0 on a PDF", async function () {
@@ -1524,26 +1498,6 @@ describe("MCP tools", function () {
 				await callForError('zotero_read_text', { itemKey: attachment.key, startPage: 2 }),
 				/isn't on this computer, so pages past 1 can't be read/
 			);
-		});
-		
-		it("should wait for the outline only until the deadline, and have it later", async function () {
-			let attachment = await importFileAttachment('test.pdf');
-			await setText(attachment, ['One', 'Two']);
-			Zotero.MCP.Tools._structureWait = 200;
-			let catalog = { outline: [{ title: 'Two', target: { position: { pageIndex: 1 } } }] };
-			let generated = Zotero.Promise.delay(1000).then(() => ({ getCatalog: async () => catalog }));
-			sinon.stub(Zotero.SDT, 'getReader').returns(generated);
-			
-			let result = await call('zotero_read_text', { itemKey: attachment.key });
-			assert.deepEqual(result.pages, [{ page: 1, text: 'One' }, { page: 2, text: 'Two' }]);
-			assert.notProperty(result, 'outline');
-			assert.match(result.notice, /outline isn't available yet/);
-			
-			// Generation went on, so a later call has the outline
-			await generated;
-			result = await call('zotero_read_text', { itemKey: attachment.key });
-			assert.deepEqual(result.outline, [{ title: 'Two', page: 2 }]);
-			assert.notProperty(result, 'notice');
 		});
 		
 		it("should extract pages past the ones Zotero indexed", async function () {
@@ -1624,6 +1578,62 @@ describe("MCP tools", function () {
 			assert.match(await callForError('zotero_read_text', { itemKey: note.key }), /isn't a file Zotero can get text from/);
 			let item = await createArticle();
 			assert.match(await callForError('zotero_read_text', { itemKey: item.key }), /has no PDF/);
+		});
+	});
+	
+	describe("zotero_get_outline", function () {
+		it("should return a document's nested outline with 1-based page numbers, or an empty list", async function () {
+			let item = await createArticle();
+			let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+			let stub = stubStructure({
+				outline: [{
+					title: 'Chapter',
+					target: { position: { pageIndex: 1 } },
+					children: [{ title: 'Section', target: { position: { pageIndex: 2 } } }],
+				}],
+			});
+			
+			// The parent's key gets its best file's outline
+			let result = await call('zotero_get_outline', { itemKey: item.key });
+			assert.equal(result.key, attachment.key);
+			assert.equal(result.parentItem, item.key);
+			assert.deepEqual(result.outline, [
+				{ title: 'Chapter', page: 2, children: [{ title: 'Section', page: 3 }] },
+			]);
+			
+			stub.resolves({ getCatalog: async () => ({ outline: [] }) });
+			result = await call('zotero_get_outline', { itemKey: attachment.key });
+			assert.deepEqual(result.outline, []);
+		});
+		
+		it("should throw when the outline isn't ready by the deadline, and have it later", async function () {
+			let attachment = await importFileAttachment('test.pdf');
+			let catalog = { outline: [{ title: 'Two', target: { position: { pageIndex: 1 } } }] };
+			let generated = Zotero.Promise.delay(600).then(() => ({ getCatalog: async () => catalog }));
+			sinon.stub(Zotero.SDT, 'getReader').returns(generated);
+			
+			let error = await withBudget(200, () => callForError('zotero_get_outline', { itemKey: attachment.key }));
+			assert.match(error, /still preparing the outline/);
+			
+			// Generation went on, so a later call has the outline
+			await generated;
+			let result = await call('zotero_get_outline', { itemKey: attachment.key });
+			assert.deepEqual(result.outline, [{ title: 'Two', page: 2 }]);
+		});
+		
+		it("should reject missing files and attachments Zotero can't outline", async function () {
+			let attachment = await importFileAttachment('test.pdf');
+			sinon.stub(Zotero.SDT, 'getReader').resolves(null);
+			assert.match(
+				await callForError('zotero_get_outline', { itemKey: attachment.key }),
+				/couldn't get an outline/
+			);
+			
+			await IOUtils.remove(attachment.getFilePath());
+			assert.match(
+				await callForError('zotero_get_outline', { itemKey: attachment.key }),
+				/isn't on this computer/
+			);
 		});
 	});
 	

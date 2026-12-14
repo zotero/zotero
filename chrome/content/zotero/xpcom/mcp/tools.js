@@ -1655,10 +1655,6 @@ Zotero.MCP.Tools = new function () {
 	
 	const CJK_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 	
-	// Longest a call waits for uncached structured document text (see getOutline()) after pages
-	// are read, within its deadline
-	this._structureWait = 3 * 1000;
-	
 	/**
 	 * Where words or phrases occur in the full text of attachments, with the passage around
 	 * each match. Zotero's full-text index only says which attachments match, so the matches
@@ -1889,12 +1885,6 @@ Zotero.MCP.Tools = new function () {
 			chars += pageText.length;
 			pageResults.push({ page, text: pageText });
 		}
-		// Only the first call has the outline, fetched after pages so SDT doesn't block extraction
-		let structure = startPage == 1 && !partialTimeout && !missingFilePastIndexed && Date.now() < deadline
-			&& await getOutline(
-				attachment,
-				Math.min(deadline, Date.now() + Zotero.MCP.Tools._structureWait)
-			);
 		let notice;
 		if (missingFilePastIndexed) {
 			notice = `Stopped at page ${page - 1} because the file of ${attachment.key} isn't on this computer.`;
@@ -1906,18 +1896,54 @@ Zotero.MCP.Tools = new function () {
 		else if (pageResults.every(({ text }) => !text)) {
 			notice = 'These pages have no text. If the PDF is scanned, it may need OCR.';
 		}
-		else if (structure?.pending) {
-			notice = "The PDF's outline isn't available yet. Zotero is preparing it, so a later call "
-				+ 'from startPage 1 may include it.';
-		}
 		Object.assign(result, {
 			totalPages,
 			pages: pageResults,
 			nextPage: !missingFilePastIndexed && page <= endPage ? page : undefined,
-			outline: nonEmpty(structure?.outline),
 			notice,
 		});
 		return Zotero.MCP.jsonResult(result);
+	};
+	
+	/**
+	 * A document's table of contents / outline, from its structured document text (see sdt.js)
+	 *
+	 * Generated if uncached, at the front of the worker's queue, and waited for up to the call's
+	 * deadline. Generation goes on after a timeout so a retry gets the cached outline.
+	 */
+	this.getOutline = async function ({ itemKey, libraryID }, { deadline }) {
+		libraryID = getLibraryID(libraryID);
+		let attachment = await getTextAttachment(libraryID, itemKey);
+		if (!await attachment.fileExists()) {
+			throw new Zotero.MCP.ToolError(`The file of ${attachment.key} isn't on this computer.`);
+		}
+		let reader = await untilDeadline(Zotero.SDT.getReader(attachment.id, { isPriority: true }), deadline);
+		if (reader === TIMED_OUT) {
+			throw new Zotero.MCP.ToolError(
+				`Zotero is still preparing the outline for ${attachment.key}. Call zotero_get_outline again shortly.`
+			);
+		}
+		if (!reader) {
+			throw new Zotero.MCP.ToolError(`Zotero couldn't get an outline for ${attachment.key}.`);
+		}
+		let { outline = [] } = await reader.getCatalog();
+		let toOutline = entries => entries.map((entry) => {
+			let pageIndex = entry.target?.position?.pageIndex;
+			return {
+				title: entry.title,
+				page: Number.isInteger(pageIndex) ? pageIndex + 1 : undefined,
+				children: entry.children?.length ? toOutline(entry.children) : undefined,
+			};
+		});
+		return Zotero.MCP.jsonResult({
+			libraryID,
+			key: attachment.key,
+			parentItem: attachment.parentKey || undefined,
+			title: getTitle(attachment),
+			contentType: attachment.attachmentContentType || undefined,
+			link: getOpenLink(attachment),
+			outline: toOutline(outline),
+		});
 	};
 	
 	/**
@@ -2295,44 +2321,6 @@ Zotero.MCP.Tools = new function () {
 			return result;
 		}
 		return { texts: result.text.split('\f'), totalPages: result.totalPages };
-	}
-	
-	/**
-	 * A PDF's outline, from its structured document text (see sdt.js)
-	 *
-	 * The text itself comes from the full-text index, which works even when only text synced
-	 * from another computer is here; structured document text is only for what the index
-	 * doesn't have. Like Read Aloud, it's generated if it isn't cached, at the front of the PDF
-	 * worker's queue. That takes about 25 ms a page, but the worker runs one job at a time,
-	 * and the call has to finish by its deadline, so it's waited for only until the deadline.
-	 * Generation goes on after that, so a later call has it.
-	 *
-	 * @param {Number} deadline - Date.now() time to stop waiting at
-	 * @return {Promise<Object|null>} { outline }, { pending: true } if it wasn't ready
-	 *     by the deadline, or null if there's none (e.g., a password-protected PDF)
-	 */
-	async function getOutline(attachment, deadline) {
-		let reader = Zotero.SDT.getReader(attachment.id, { isPriority: true });
-		let timeout = Zotero.Promise.delay(Math.max(0, deadline - Date.now())).then(() => 'timeout');
-		let result = await Promise.race([reader, timeout]);
-		if (result == 'timeout') {
-			// getPack() logs its own errors
-			reader.catch(() => {});
-			return { pending: true };
-		}
-		if (!result) {
-			return null;
-		}
-		let { outline = [] } = await result.getCatalog();
-		let toOutline = entries => entries.map((entry) => {
-			let pageIndex = entry.target?.position?.pageIndex;
-			return {
-				title: entry.title,
-				page: Number.isInteger(pageIndex) ? pageIndex + 1 : undefined,
-				children: entry.children?.length ? toOutline(entry.children) : undefined,
-			};
-		});
-		return { outline: toOutline(outline) };
 	}
 	
 	/**
