@@ -404,7 +404,7 @@
 		{
 			"name": "zotero_update_items",
 			"title": "Update Zotero items",
-			"description": "Update items' fields, creators, tags and collections (atomic: one invalid change fails the call). To change itemType, use zotero_change_item_types.",
+			"description": "Update items' fields, creators, tags, collections and related items (atomic: one invalid change fails the call). To change itemType, use zotero_change_item_types.",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
@@ -437,7 +437,9 @@
 								"addTags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
 								"removeTags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
 								"addToCollections": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Collection keys to add to" },
-								"removeFromCollections": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Collection keys to remove from (keeps item in library)" }
+								"removeFromCollections": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Collection keys to remove from (keeps item in library)" },
+								"addRelatedItems": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Item keys to relate, both ways" },
+								"removeRelatedItems": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Item keys to unrelate, both ways" }
 							},
 							"required": ["key"],
 							"additionalProperties": { "type": "string" }

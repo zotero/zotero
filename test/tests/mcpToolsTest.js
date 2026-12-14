@@ -615,6 +615,23 @@ describe("MCP tools", function () {
 			assert.deepEqual(annotation.getTags(), [{ tag: 'figure' }]);
 		});
 		
+		it("should relate and unrelate items both ways", async function () {
+			let a = await createArticle();
+			let b = await createArticle();
+			let c = await createArticle();
+			let reload = () => Promise.all([a, b, c].map(item => item.reload(['relations'], true)));
+			await call('zotero_update_items', { changes: [{ key: a.key, addRelatedItems: [b.key, c.key] }] });
+			await reload();
+			assert.sameMembers(a.relatedItems, [b.key, c.key]);
+			assert.deepEqual(b.relatedItems, [a.key]);
+			assert.deepEqual(c.relatedItems, [a.key]);
+			
+			await call('zotero_update_items', { changes: [{ key: c.key, removeRelatedItems: [a.key] }] });
+			await reload();
+			assert.deepEqual(a.relatedItems, [b.key]);
+			assert.deepEqual(c.relatedItems, []);
+		});
+		
 		it("should refuse to edit a child of a trashed item", async function () {
 			let parent = await createArticle();
 			let note = await createDataObject('item', { itemType: 'note', parentID: parent.id, note: '<p>Hi</p>' });

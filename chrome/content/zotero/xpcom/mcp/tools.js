@@ -462,11 +462,12 @@ Zotero.MCP.Tools = new function () {
 	// What a zotero_update_items change has besides fields
 	const CHANGE_PROPERTIES = new Set([
 		'key', 'creators', 'addTags', 'removeTags', 'addToCollections', 'removeFromCollections',
+		'addRelatedItems', 'removeRelatedItems',
 	]);
 	
 	/**
-	 * Change items' fields, creators, tags and collections, all or none: everything is checked
-	 * before anything changes
+	 * Change items' fields, creators, tags, collections and related items, all or none:
+	 * everything is checked before anything changes
 	 */
 	this.updateItems = async function ({ changes, libraryID }, { clientID }) {
 		libraryID = getLibraryID(libraryID);
@@ -496,12 +497,26 @@ Zotero.MCP.Tools = new function () {
 						+ `${item.parentKey}`
 				);
 			}
-			checked.push({ item, change, fields, addTo, removeFrom });
+			// Relating writes to both items
+			let getRelated = async (keys = []) => Promise.all(keys.map(async (key) => {
+				let other = await getItem(libraryID, key);
+				if (other == item) {
+					throw new Zotero.MCP.ToolError(`${item.key} can't be related to itself`);
+				}
+				if (!other.isEditable()) {
+					throw new Zotero.MCP.ToolError(`${other.key} can't be edited`);
+				}
+				return other;
+			}));
+			let relate = await getRelated(change.addRelatedItems);
+			let unrelate = await getRelated(change.removeRelatedItems);
+			checked.push({ item, change, fields, addTo, removeFrom, relate, unrelate });
 		}
 		
 		let items = [...new Set(checked.map(({ item }) => item))];
+		let others = new Set(checked.flatMap(({ relate, unrelate }) => [...relate, ...unrelate]));
 		await edit(clientID, async () => {
-			for (let { item, change, fields, addTo, removeFrom } of checked) {
+			for (let { item, change, fields, addTo, removeFrom, relate, unrelate } of checked) {
 				for (let [field, value] of fields) {
 					item.setField(field, value);
 				}
@@ -520,9 +535,21 @@ Zotero.MCP.Tools = new function () {
 				for (let collection of removeFrom) {
 					item.removeFromCollection(collection.id);
 				}
+				for (let other of relate) {
+					item.addRelatedItem(other);
+					other.addRelatedItem(item);
+				}
+				for (let other of unrelate) {
+					await item.removeRelatedItem(other);
+					await other.removeRelatedItem(item);
+				}
 				await item.save();
 			}
-		}, items);
+			// As Relate Items does, relating doesn't count as modifying the other item
+			for (let other of others) {
+				await other.save({ skipDateModifiedUpdate: true });
+			}
+		}, [...items, ...others]);
 		return Zotero.MCP.jsonResult({
 			libraryID,
 			items: items.map(item => ({ key: item.key, link: getSelectLink(item) })),
