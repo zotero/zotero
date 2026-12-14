@@ -183,7 +183,9 @@ Zotero_Preferences.MCP = {
 			{
 				dataKey: 'lastSeen',
 				label: 'preferences-mcp-column-last-used',
-				flex: 1,
+				// Wide enough for a short date and time, also next to a scrollbar
+				fixedWidth: true,
+				width: 160,
 				renderCell: (index, lastSeen, column) => renderCell(
 					index,
 					lastSeen
