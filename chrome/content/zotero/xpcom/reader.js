@@ -2470,86 +2470,6 @@ class ReaderTab extends ReaderInstance {
 
 
 class ReaderPreview extends ReaderInstance {
-	// TODO: implement these inside reader after redesign is done there
-	static CSS = {
-		global: `
-		#split-view, .split-view {
-			top: 0 !important;
-			inset-inline-start: 0 !important;
-		}
-		#reader-ui {
-			display: none !important;
-		}`,
-		pdf: `
-		#mainContainer {
-			/* Hide left-side vertical line */
-			margin-inline-start: -1px;
-		}
-		#viewerContainer {
-			overflow: hidden;
-		}
-		.pdfViewer {
-			padding: 6px 0px;
-		}
-		.pdfViewer .page {
-			border-radius: 5px;
-			box-shadow: none;
-		}
-		.pdfViewer .page::before {
-			content: "";
-			position: absolute;
-			height: 100%;
-			width: 100%;
-			border-radius: 5px;
-		}
-		@media (prefers-color-scheme: light) {
-			body #viewerContainer {
-				background-color: #f2f2f2 !important;
-			}
-			.pdfViewer .page::before {
-				box-shadow: inset 0 0 0px 1px #0000001a;
-			}
-		}
-		@media (prefers-color-scheme: dark) {
-			body #viewerContainer {
-				background-color: #303030 !important;
-			}
-			.pdfViewer .page::before {
-				box-shadow: inset 0 0 0px 1px #ffffff1f;
-			}
-		}`,
-		epub: `
-		body.flow-mode-paginated {
-			margin: 8px !important;
-		}
-		body.flow-mode-paginated > .sections {
-			min-height: calc(100vh - 16px);
-			max-height: calc(100vh - 16px);
-		}
-		body.flow-mode-paginated > .sections.spread-mode-odd {
-			column-width: calc(50vw - 16px);
-		}
-		body.flow-mode-paginated replaced-body img, body.flow-mode-paginated replaced-body svg,
-		body.flow-mode-paginated replaced-body audio, body.flow-mode-paginated replaced-body video {
-			max-width: calc(50vw - 16px) !important;
-			max-height: calc(100vh - 16px) !important;
-		}
-		`,
-		snapshot: `
-		html {
-			pointer-events: none !important;
-			user-select: none !important;
-			min-width: 1024px;
-			transform: scale(var(--win-scale));
-			transform-origin: 0 0;
-			overflow-x: hidden;
-		}
-		
-		body {
-			overflow-y: visible;
-		}`
-	};
-
 	constructor(options) {
 		super(options);
 		this._iframe = options.iframe;
@@ -2562,8 +2482,6 @@ class ReaderPreview extends ReaderInstance {
 		let success;
 		try {
 			success = await super._open({ state, location, secondViewState, preview: true });
-
-			this._injectCSS(this._iframeWindow.document, ReaderPreview.CSS.global);
 
 			let ready = await this._waitForInternalReader();
 			if (!ready) {
@@ -2591,11 +2509,6 @@ class ReaderPreview extends ReaderInstance {
 			else if (this._type === "epub") {
 				this.updateEPUBAttr();
 			}
-
-			this._injectCSS(
-				win.document,
-				ReaderPreview.CSS[this._type]
-			);
 
 			return success;
 		}
@@ -2672,15 +2585,6 @@ class ReaderPreview extends ReaderInstance {
 	}
 
 	updateTitle() {}
-
-	_injectCSS(doc, content) {
-		if (!content) {
-			return;
-		}
-		let style = doc.createElement("style");
-		style.textContent = content;
-		doc.head.appendChild(style);
-	}
 
 	updateSnapshotAttr = () => {
 		let win = this._internalReader?._primaryView?._iframeWindow;
