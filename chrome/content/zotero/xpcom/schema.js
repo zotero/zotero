@@ -3878,6 +3878,12 @@ Zotero.Schema = new function () {
 				await Zotero.DB.queryAsync("UPDATE libraries SET clientVersion = clientVersion + 1 WHERE libraryID IN (SELECT libraryID FROM syncedSettings WHERE clientVersion = 0)");
 				await Zotero.DB.queryAsync("UPDATE syncedSettings SET clientVersion = (SELECT clientVersion FROM libraries WHERE libraryID = syncedSettings.libraryID) WHERE clientVersion = 0");
 			}
+			
+			else if (i == 133) {
+				await Zotero.DB.queryAsync("ALTER TABLE groups ADD COLUMN owner INT");
+				// Force all groups to resync so owner is populated from the API
+				await Zotero.DB.queryAsync("UPDATE groups SET version = 0");
+			}
 		}
 		
 		await _updateDBVersion('userdata', toVersion);

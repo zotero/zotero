@@ -30,7 +30,7 @@ Zotero.Group = function (params = {}) {
 	Zotero.Group._super.call(this, params);
 	
 	Zotero.Utilities.Internal.assignProps(this, params, ['groupID', 'name', 'description',
-		'version']);
+		'owner', 'version']);
 	
 	// Return a proxy so that we can disable the object once it's deleted
 	return new Proxy(this, {
@@ -49,7 +49,7 @@ Zotero.Group = function (params = {}) {
  */
 
 Zotero.defineProperty(Zotero.Group, '_dbColumns', {
-	value: Object.freeze(['name', 'description', 'version'])
+	value: Object.freeze(['name', 'description', 'owner', 'version'])
 });
 
 Zotero.Group._colToProp = function (c) {
@@ -92,7 +92,7 @@ Zotero.defineProperty(Zotero.Group.prototype, 'allowsLinkedFiles', {
 
 // Create accessors
 (function () {
-let accessors = ['name', 'description', 'version'];
+let accessors = ['name', 'description', 'owner', 'version'];
 for (let i=0; i<accessors.length; i++) {
 	let name = accessors[i];
 	let prop = Zotero.Group._colToProp(name);
@@ -129,6 +129,7 @@ Zotero.Group.prototype._loadDataFromRow = function (row) {
 	this._groupID = row.groupID;
 	this._groupName = row._groupName;
 	this._groupDescription = row._groupDescription;
+	this._groupOwner = row._groupOwner;
 	this._groupVersion = row._groupVersion;
 }
 
@@ -150,6 +151,11 @@ Zotero.Group.prototype._set = function (prop, val) {
 				throw new Error(prop + ' cannot decrease');
 			}
 			
+			break;
+		case '_groupOwner':
+			if (!Number.isInteger(val)) {
+				throw new Error(prop + ' must be an integer');
+			}
 			break;
 		case '_groupName':
 		case '_groupDescription':
@@ -287,6 +293,7 @@ Zotero.Group.prototype.toResponseJSONAsync = async function (options = {}) {
 Zotero.Group.prototype.fromJSON = function (json, userID) {
 	if (json.name !== undefined) this.name = json.name;
 	if (json.description !== undefined) this.description = json.description;
+	if (json.owner !== undefined) this.owner = json.owner;
 	
 	var editable = false;
 	var filesEditable = false;

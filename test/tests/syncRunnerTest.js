@@ -476,6 +476,8 @@ describe("Zotero.Sync.Runner", function () {
 			assert.equal(group2.name, groupData2.json.data.name);
 			assert.equal(group2.version, groupData2.json.version);
 			assert.isFalse(group2.editable);
+			assert.equal(group1.owner, groupData1.json.data.owner);
+			assert.equal(group2.owner, groupData2.json.data.owner);
 		})
 		
 		it("should update outdated group metadata for group created with classic sync", async function () {
