@@ -88,6 +88,8 @@ Zotero.Sync.Runner_Module = function (options = {}) {
 	var _currentLastSyncLabel;
 	var _currentTooltipMessages;
 	var _errors = [];
+	var _lastIconErrors = [];
+	var _fileSyncedLibraries = new Set();
 	var _tooltipMessages = [];
 	
 	Zotero.addShutdownListener(() => this.stop());
@@ -124,6 +126,7 @@ Zotero.Sync.Runner_Module = function (options = {}) {
 		// Clear message list
 		_errors = [];
 		_tooltipMessages = [];
+		_fileSyncedLibraries = new Set();
 
 		// Shouldn't be possible because of serial()
 		if (_syncInProgress) {
@@ -757,6 +760,7 @@ Zotero.Sync.Runner_Module = function (options = {}) {
 					}
 					break;
 				}
+				_fileSyncedLibraries.add(libraryID);
 			}
 			catch (e) {
 				if (e instanceof Zotero.Sync.UserCancelledException) {
@@ -927,12 +931,15 @@ Zotero.Sync.Runner_Module = function (options = {}) {
 		_backgroundSync = false;
 		await this.checkErrors(_errors, options);
 		if (!options.restartSync) {
+			Zotero.Banners.updateStorageQuota(_errors, [..._fileSyncedLibraries]);
+			
 			let showOnSyncButton = !options.background
 				&& _errors.length
 				&& _errors[0].showOnSyncButton;
 			// Don't show the error icon for errors that will be shown on
 			// the sync button
-			this.updateIcons(showOnSyncButton ? [] : _errors);
+			_lastIconErrors = showOnSyncButton ? [] : _errors;
+			this.updateIcons(_removeBannerErrors(_lastIconErrors));
 
 			if (!options.background && _errors.length) {
 				// Trigger dialog button immediately for some errors
@@ -1114,6 +1121,28 @@ Zotero.Sync.Runner_Module = function (options = {}) {
 	this.getErrorsByLibrary = function (libraryID) {
 		return _errors.filter(e => e.libraryID === libraryID);
 	}
+	
+	
+	/**
+	 * Update the sync error icon for the last sync's errors after the storage quota banner
+	 * is hidden
+	 */
+	this.refreshErrorIcon = function () {
+		if (_syncInProgress) {
+			return;
+		}
+		this.updateIcons(_removeBannerErrors(_lastIconErrors));
+	};
+	
+	
+	/**
+	 * Remove errors shown in the storage quota banner
+	 */
+	var _removeBannerErrors = function (errors) {
+		var libraryIDs = new Set(Zotero.Banners.getStorageQuotaBannerLibraryIDs());
+		return errors.filter(e => !(e.error == Zotero.Error.ERROR_ZFS_OVER_QUOTA
+			&& libraryIDs.has(e.libraryID)));
+	};
 	
 	
 	/**

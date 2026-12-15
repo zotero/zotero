@@ -32,6 +32,46 @@ Zotero.Sync.Storage.Mode.ZFS = function (options) {
 	this.apiClient = options.apiClient;
 	this.retryDelay = options.retryDelay !== undefined ? options.retryDelay : 2000;
 };
+
+/**
+ * Open the zotero.org storage settings page in the default browser
+ *
+ * Since the user might increase their quota, this also clears the last-known remaining storage
+ * for libraries that count against the user's storage and syncs their files again when the user
+ * returns to Zotero
+ */
+Zotero.Sync.Storage.Mode.ZFS.openStorageSettings = function () {
+	let url = ZOTERO_CONFIG.STORAGE_SETTINGS_URL;
+	let userID = Zotero.Users.getCurrentUserID();
+	if (userID) {
+		url += "?clientUserID=" + userID;
+	}
+	let libraryIDs = [Zotero.Libraries.userLibraryID];
+	for (let group of Zotero.Groups.getAll()) {
+		if (userID && group.owner == userID) {
+			libraryIDs.push(group.libraryID);
+		}
+	}
+	for (let libraryID of libraryIDs) {
+		Zotero.Sync.Storage.Local.storageRemainingForLibrary.delete(libraryID);
+	}
+	let win = Services.wm.getMostRecentWindow("navigator:browser");
+	win.addEventListener('activate', () => {
+		// TODO: Remove once the sync runner removes skipped libraries from background syncs
+		let syncLibraryIDs = Zotero.Sync.Data.Local.filterSkippedLibraries(
+			libraryIDs.map(id => Zotero.Libraries.get(id)).filter(Boolean)
+		).map(library => library.libraryID);
+		if (!syncLibraryIDs.length) {
+			return;
+		}
+		Zotero.Sync.Runner.setSyncTimeout(1, false, {
+			libraries: syncLibraryIDs,
+			fileLibraries: syncLibraryIDs
+		});
+	}, { once: true });
+	win.ZoteroPane.loadURI(url, { metaKey: true, ctrlKey: true, shiftKey: true });
+};
+
 Zotero.Sync.Storage.Mode.ZFS.prototype = {
 	mode: "zfs",
 	name: "ZFS",
@@ -1026,11 +1066,7 @@ Zotero.Sync.Storage.Mode.ZFS.prototype = {
 			text = Zotero.getString('sync.storage.error.zfs.personalQuotaReached1') + "\n\n"
 					+ Zotero.getString('sync.storage.error.zfs.personalQuotaReached2');
 			buttonText = Zotero.getString('sync.storage.openAccountSettings');
-			buttonCallback = function () {
-				let url = "https://www.zotero.org/settings/storage";
-				let win = Services.wm.getMostRecentWindow("navigator:browser");
-				win.ZoteroPane.loadURI(url, { metaKey: true, ctrlKey: true, shiftKey: true });
-			}
+			buttonCallback = Zotero.Sync.Storage.Mode.ZFS.openStorageSettings;
 		}
 		
 		var filename = item.attachmentFilename;
@@ -1048,6 +1084,7 @@ Zotero.Sync.Storage.Mode.ZFS.prototype = {
 			}
 		);
 		e.errorType = 'warning';
+		e.libraryID = item.libraryID;
 		return e;
 	}
 }

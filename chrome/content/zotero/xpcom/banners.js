@@ -29,6 +29,7 @@
 Zotero.Banners = {
 	_postUpgradeRemindAfter: 0,
 	_postUpgradeTimer: null,
+	_storageQuotaErrors: new Map(),
 	
 	/**
 	 * Collapse a banner container in every main window
@@ -60,5 +61,49 @@ Zotero.Banners = {
 				win.ZoteroPane?.showPostUpgradeBanner();
 			}
 		}, DELAY);
+	},
+	
+	/**
+	 * Track which libraries are over their Zotero Storage quota after a sync and update the
+	 * storage quota banner in every main window
+	 *
+	 * @param {Error[]} errors - Parsed errors from the sync
+	 * @param {Integer[]} fileSyncedLibraryIDs - Libraries whose file sync finished
+	 */
+	updateStorageQuota(errors, fileSyncedLibraryIDs) {
+		for (let libraryID of fileSyncedLibraryIDs) {
+			this._storageQuotaErrors.delete(libraryID);
+		}
+		for (let e of errors) {
+			if (e.error == Zotero.Error.ERROR_ZFS_OVER_QUOTA && e.libraryID) {
+				this._storageQuotaErrors.set(e.libraryID, e);
+			}
+		}
+		for (let win of Zotero.getMainWindows()) {
+			win.ZoteroPane?.updateStorageQuotaBanner();
+		}
+	},
+	
+	/**
+	 * @return {Integer[]} - IDs of libraries to show in the storage quota banner, or an empty
+	 *     array if the banner shouldn't be shown
+	 */
+	getStorageQuotaBannerLibraryIDs() {
+		const DELAY = 60 * 60 * 24 * 7;
+		let lastDisplayed = Zotero.Prefs.get('sync.reminder.storageQuota.lastDisplayed');
+		if (lastDisplayed > Math.round(Date.now() / 1000) - DELAY) {
+			return [];
+		}
+		return [...this._storageQuotaErrors.keys()].filter(id => Zotero.Libraries.exists(id));
+	},
+	
+	/**
+	 * Hide the storage quota banner in every window for seven days, and show the quota errors in
+	 * the sync error icon instead
+	 */
+	deferStorageQuotaBanner() {
+		this.hide('storage-quota-container');
+		Zotero.Prefs.set('sync.reminder.storageQuota.lastDisplayed', Math.round(Date.now() / 1000));
+		Zotero.Sync.Runner.refreshErrorIcon();
 	}
 };

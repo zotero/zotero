@@ -32,5 +32,6 @@ export var ZOTERO_CONFIG = {
 	PLUGINS_URL: 'https://www.zotero.org/support/plugins',
 	PLUGIN_BLOCKLIST_URL: 'https://plugins.zotero.org/blocked-plugins.json',
 	NEW_FEATURES_URL: 'https://www.zotero.org/blog/zotero-{version}/',
-	READ_ALOUD_URL: 'https://www.zotero.org/settings/readaloud'
+	READ_ALOUD_URL: 'https://www.zotero.org/settings/readaloud',
+	STORAGE_SETTINGS_URL: 'https://www.zotero.org/settings/storage'
 };

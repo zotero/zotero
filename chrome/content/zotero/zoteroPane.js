@@ -898,6 +898,7 @@ var ZoteroPane = new function () {
 			ZoteroPane.showRetractionBanner();
 			ZoteroPane.showArchitectureWarning();
 			ZoteroPane.showFileRenamingBanner();
+			ZoteroPane.updateStorageQuotaBanner();
 			ZoteroPane.initSyncReminders(true);
 
 			if (Zotero.Prefs.get('reopenAccountPrefsOnRestart')
@@ -7142,6 +7143,55 @@ var ZoteroPane = new function () {
 
 	this.hideArchitectureWarning = function () {
 		Zotero.Banners.hide('architecture-warning-container');
+	};
+	
+	
+	/**
+	 * Show or hide the storage quota banner for the libraries that are over their
+	 * Zotero Storage quota
+	 */
+	this.updateStorageQuotaBanner = function () {
+		let container = document.getElementById('storage-quota-container');
+		let libraryIDs = Zotero.Banners.getStorageQuotaBannerLibraryIDs();
+		if (!libraryIDs.length) {
+			container.setAttribute('collapsed', true);
+			return;
+		}
+		
+		// Groups owned by the current user count against the user's storage
+		let userID = Zotero.Users.getCurrentUserID();
+		let ownStorage = false;
+		let otherGroups = [];
+		for (let libraryID of libraryIDs) {
+			let library = Zotero.Libraries.get(libraryID);
+			if (library.libraryType == 'group' && library.owner != userID) {
+				otherGroups.push(library);
+			}
+			else {
+				ownStorage = true;
+			}
+		}
+		
+		document.getElementById('storage-quota-personal-message').hidden = !ownStorage;
+		let manageLink = document.getElementById('storage-quota-manage');
+		manageLink.hidden = !ownStorage;
+		manageLink.onclick = () => Zotero.Sync.Storage.Mode.ZFS.openStorageSettings();
+		
+		let groupMessage = document.getElementById('storage-quota-group-message');
+		groupMessage.hidden = !otherGroups.length;
+		if (otherGroups.length) {
+			document.l10n.setAttributes(groupMessage, 'storage-quota-banner-group-message', {
+				count: otherGroups.length,
+				ownerCount: new Set(otherGroups.map(group => group.owner)).size,
+				group: otherGroups[0].name
+			});
+		}
+		
+		document.getElementById('storage-quota-close').onclick = () => {
+			Zotero.Banners.deferStorageQuotaBanner();
+		};
+		
+		container.removeAttribute('collapsed');
 	};
 
 	

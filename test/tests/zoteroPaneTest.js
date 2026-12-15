@@ -2968,4 +2968,118 @@ describe("ZoteroPane", function () {
 			assert.deepEqual(values['zotero-collections-pane'], { width: '321' });
 		});
 	});
+	
+	describe("Storage quota banner", function () {
+		var container;
+		
+		function makeQuotaError(libraryID) {
+			var e = new Zotero.Error("Over quota", "ZFS_OVER_QUOTA");
+			e.errorType = 'warning';
+			e.libraryID = libraryID;
+			return e;
+		}
+		
+		before(function () {
+			container = doc.getElementById('storage-quota-container');
+		});
+		
+		afterEach(function () {
+			Zotero.Banners._storageQuotaErrors.clear();
+			Zotero.Prefs.clear('sync.reminder.storageQuota.lastDisplayed');
+			zp.updateStorageQuotaBanner();
+			Zotero.Sync.Runner.updateIcons([]);
+		});
+		
+		it("should show a quota error in the banner instead of the sync error icon until dismissed", async function () {
+			var icon = doc.getElementById('zotero-tb-sync-error');
+			Zotero.Sync.Runner.addError(makeQuotaError(userLibraryID));
+			await Zotero.Sync.Runner.end({ background: true });
+			
+			assert.isFalse(container.hasAttribute('collapsed'));
+			assert.isFalse(doc.getElementById('storage-quota-manage').hidden);
+			assert.isTrue(icon.hidden);
+			
+			doc.getElementById('storage-quota-close').click();
+			assert.isTrue(container.hasAttribute('collapsed'));
+			assert.isFalse(icon.hidden);
+		});
+		
+		it("should hide the banner after a file sync without a quota error", function () {
+			Zotero.Banners.updateStorageQuota([makeQuotaError(userLibraryID)], []);
+			assert.isFalse(container.hasAttribute('collapsed'));
+			
+			Zotero.Banners.updateStorageQuota([], [userLibraryID]);
+			assert.isTrue(container.hasAttribute('collapsed'));
+		});
+		
+		it("should only offer to manage storage for groups the user owns", async function () {
+			var ownedGroup = await createGroup();
+			ownedGroup.owner = Zotero.Users.getCurrentUserID();
+			await ownedGroup.saveTx();
+			var otherGroup = await createGroup();
+			otherGroup.owner = Zotero.Users.getCurrentUserID() + 1;
+			await otherGroup.saveTx();
+			
+			var manageLink = doc.getElementById('storage-quota-manage');
+			var groupMessage = doc.getElementById('storage-quota-group-message');
+			
+			Zotero.Banners.updateStorageQuota([makeQuotaError(otherGroup.libraryID)], []);
+			assert.isTrue(manageLink.hidden);
+			assert.isFalse(groupMessage.hidden);
+			
+			Zotero.Banners.updateStorageQuota([makeQuotaError(ownedGroup.libraryID)], [otherGroup.libraryID]);
+			assert.isFalse(manageLink.hidden);
+			assert.isTrue(groupMessage.hidden);
+			
+			await ownedGroup.eraseTx();
+			await otherGroup.eraseTx();
+		});
+		
+		it("should retry uploads to the user's storage after Manage Storage is clicked", async function () {
+			var ownedGroup = await createGroup();
+			ownedGroup.owner = Zotero.Users.getCurrentUserID();
+			await ownedGroup.saveTx();
+			var otherGroup = await createGroup();
+			otherGroup.owner = Zotero.Users.getCurrentUserID() + 1;
+			await otherGroup.saveTx();
+			var skippedGroup = await createGroup();
+			skippedGroup.owner = Zotero.Users.getCurrentUserID();
+			await skippedGroup.saveTx();
+			Zotero.Prefs.set('sync.librariesToSkip', `["G${skippedGroup.id}"]`);
+			
+			var storageRemaining = Zotero.Sync.Storage.Local.storageRemainingForLibrary;
+			var userLibraryID = Zotero.Libraries.userLibraryID;
+			for (let libraryID of [userLibraryID, ownedGroup.libraryID, otherGroup.libraryID]) {
+				storageRemaining.set(libraryID, 0);
+			}
+			var loadURI = sinon.stub(zp, 'loadURI');
+			var setSyncTimeout = sinon.stub(Zotero.Sync.Runner, 'setSyncTimeout');
+			
+			try {
+				Zotero.Banners.updateStorageQuota([makeQuotaError(userLibraryID)], []);
+				doc.getElementById('storage-quota-manage').click();
+				assert.ok(loadURI.calledOnce);
+				assert.isFalse(storageRemaining.has(userLibraryID));
+				assert.isFalse(storageRemaining.has(ownedGroup.libraryID));
+				assert.isTrue(storageRemaining.has(otherGroup.libraryID));
+				assert.isFalse(setSyncTimeout.called);
+				
+				win.dispatchEvent(new Event('activate'));
+				assert.ok(setSyncTimeout.calledOnce);
+				assert.sameMembers(
+					setSyncTimeout.firstCall.args[2].fileLibraries,
+					[userLibraryID, ownedGroup.libraryID]
+				);
+			}
+			finally {
+				loadURI.restore();
+				setSyncTimeout.restore();
+				storageRemaining.delete(otherGroup.libraryID);
+				Zotero.Prefs.clear('sync.librariesToSkip');
+				await ownedGroup.eraseTx();
+				await otherGroup.eraseTx();
+				await skippedGroup.eraseTx();
+			}
+		});
+	});
 })
