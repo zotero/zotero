@@ -1592,6 +1592,15 @@
 	"file-renaming-banner-message": {
 		"string": "{ app-name } now automatically keeps attachment filenames in sync as you make changes to items."
 	},
+	"storage-quota-banner-personal-message": {
+		"string": "Your { app-name } Storage is full, so some files aren’t being uploaded."
+	},
+	"storage-quota-banner-group-message": {
+		"string": "{count, plural, one {Files can’t be uploaded to the group “{ group }” because the owner’s { app-name } Storage is full.} other {{ownerCount, plural, one {Files can’t be uploaded to { count } groups because the owner’s { app-name } Storage is full.} other {Files can’t be uploaded to { count } groups because the owners’ { app-name } Storage is full.}}}}"
+	},
+	"storage-quota-banner-manage-storage": {
+		"string": "Manage Storage"
+	},
 	"connector-version-warning": {
 		"string": "The { app-name } Connector must be updated to work with this version of { app-name }."
 	},
