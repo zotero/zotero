@@ -440,6 +440,59 @@ describe("ZoteroPane", function () {
 	})
 
 
+	describe("#viewItems()", function () {
+		var openInViewerStub;
+		var launchFileStub;
+		var launchURLStub;
+		
+		beforeEach(function () {
+			openInViewerStub = sinon.stub(Zotero, 'openInViewer');
+			launchFileStub = sinon.stub(Zotero, 'launchFile');
+			launchURLStub = sinon.stub(Zotero, 'launchURL');
+		});
+		
+		afterEach(function () {
+			openInViewerStub.restore();
+			launchFileStub.restore();
+			launchURLStub.restore();
+		});
+		
+		it("shouldn't open a chrome: URL from an item's URL field", async function () {
+			var item = createUnsavedDataObject('item');
+			item.setField('url', 'chrome://zotero/content/debugViewer.html');
+			await item.saveTx();
+			await zp.viewItems([item]);
+			assert.isFalse(openInViewerStub.called);
+			assert.isFalse(launchURLStub.called);
+		});
+		
+		it("shouldn't open a resource: URL from a linked URL attachment", async function () {
+			var item = new Zotero.Item('attachment');
+			item.attachmentLinkMode = Zotero.Attachments.LINK_MODE_LINKED_URL;
+			item.setField('url', 'resource://zotero/reader/reader.html');
+			await item.saveTx();
+			await zp.viewItems([item]);
+			assert.isFalse(openInViewerStub.called);
+			assert.isFalse(launchURLStub.called);
+		});
+		
+		it("should ask before opening a file: URL from a group item's URL field", async function () {
+			var group = await getGroup();
+			var path = PathUtils.join(await getTempDirectory(), 'test.txt');
+			await Zotero.File.putContentsAsync(path, 'Test');
+			var item = createUnsavedDataObject('item', { libraryID: group.libraryID });
+			item.setField('url', Zotero.File.pathToFileURI(path));
+			await item.saveTx();
+			
+			var promise = waitForDialog(null, 'cancel');
+			await zp.viewItems([item]);
+			await promise;
+			assert.isFalse(launchFileStub.called);
+			assert.isFalse(launchURLStub.called);
+		});
+	});
+
+
 	describe("#loadLinkURI()", function () {
 		it("shouldn't open chrome: or resource: URLs in the viewer", function () {
 			var stub = sinon.stub(Zotero, 'openInViewer');

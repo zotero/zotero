@@ -131,7 +131,10 @@
 			this.bibEntryContent.addEventListener('click', (event) => {
 				event.preventDefault();
 				if (event.target.matches('a[href]')) {
-					Zotero.launchURL(event.target.href);
+					Zotero.getMainWindow()?.ZoteroPane.loadLinkURI(
+						event.target.href,
+						{ libraryID: this._item?.libraryID }
+					);
 				}
 			});
 			this.bibEntryContent.addEventListener('contextmenu', (event) => {
