@@ -246,6 +246,8 @@ Zotero.FileHandlers = {
 	},
 	
 	_handlersMac: {
+		// Scripts get file paths and page numbers as arguments of an `on run argv`
+		// handler, and the app path as a quoted string literal
 		pdf: [
 			{
 				name: /Preview/,
@@ -255,10 +257,13 @@ Zotero.FileHandlers = {
 					if (page !== undefined) {
 						// Go to page using AppleScript
 						let args = [
+							'-e', 'on run argv',
 							'-e', 'tell app "Preview" to activate',
 							'-e', 'tell app "System Events" to keystroke "g" using {option down, command down}',
-							'-e', `tell app "System Events" to keystroke "${page}"`,
-							'-e', 'tell app "System Events" to keystroke return'
+							'-e', 'tell app "System Events" to keystroke (item 1 of argv)',
+							'-e', 'tell app "System Events" to keystroke return',
+							'-e', 'end run',
+							String(page)
 						];
 						await Zotero.Utilities.Internal.exec('/usr/bin/osascript', args);
 					}
@@ -270,11 +275,15 @@ Zotero.FileHandlers = {
 					await Zotero.Utilities.Internal.exec('/usr/bin/open', ['-a', appPath, filePath]);
 					if (page !== undefined) {
 						// Go to page using AppleScript
+						let app = Zotero.FileHandlers._quoteAppleScriptString(appPath);
 						let args = [
-							'-e', `tell app "${appPath}" to activate`,
+							'-e', 'on run argv',
+							'-e', `tell app ${app} to activate`,
 							'-e', 'tell app "System Events" to keystroke "n" using {command down, shift down}',
-							'-e', `tell app "System Events" to keystroke "${page}"`,
-							'-e', 'tell app "System Events" to keystroke return'
+							'-e', 'tell app "System Events" to keystroke (item 1 of argv)',
+							'-e', 'tell app "System Events" to keystroke return',
+							'-e', 'end run',
+							String(page)
 						];
 						await Zotero.Utilities.Internal.exec('/usr/bin/osascript', args);
 					}
@@ -283,18 +292,19 @@ Zotero.FileHandlers = {
 			{
 				name: /Skim/,
 				async open(appPath, { filePath, page }) {
-					// Escape double-quotes in path
-					var quoteRE = /"/g;
-					filePath = filePath.replace(quoteRE, '\\"');
-					let args = [
-						'-e', `tell app "${appPath}" to activate`,
-						'-e', `tell app "${appPath}" to open "${filePath}"`
+					let app = Zotero.FileHandlers._quoteAppleScriptString(appPath);
+					let script = [
+						'on run argv',
+						`tell app ${app} to activate`,
+						`tell app ${app} to open (item 1 of argv)`
 					];
+					let argv = [filePath];
 					if (page !== undefined) {
-						let filename = PathUtils.filename(filePath)
-							.replace(quoteRE, '\\"');
-						args.push('-e', `tell document "${filename}" of application "${appPath}" to go to page ${page}`);
+						script.push(`tell document (item 2 of argv) of application ${app} to go to page ((item 3 of argv) as integer)`);
+						argv.push(PathUtils.filename(filePath), String(page));
 					}
+					script.push('end run');
+					let args = script.flatMap(line => ['-e', line]).concat(argv);
 					await Zotero.Utilities.Internal.exec('/usr/bin/osascript', args);
 				}
 			},
@@ -303,15 +313,21 @@ Zotero.FileHandlers = {
 				async open(appPath, { filePath, page }) {
 					await Zotero.Utilities.Internal.exec('/usr/bin/open', ['-a', appPath, filePath]);
 					// Go to page using AppleScript (same as Preview)
+					let app = Zotero.FileHandlers._quoteAppleScriptString(appPath);
 					let args = [
-						'-e', `tell app "${appPath}" to activate`
+						'-e', 'on run argv',
+						'-e', `tell app ${app} to activate`
 					];
 					if (page !== undefined) {
 						args.push(
 							'-e', 'tell app "System Events" to keystroke "g" using {option down, command down}',
-							'-e', `tell app "System Events" to keystroke "${page}"`,
+							'-e', 'tell app "System Events" to keystroke (item 1 of argv)',
 							'-e', 'tell app "System Events" to keystroke return'
 						);
+					}
+					args.push('-e', 'end run');
+					if (page !== undefined) {
+						args.push(String(page));
 					}
 					await Zotero.Utilities.Internal.exec('/usr/bin/osascript', args);
 				}
@@ -496,6 +512,14 @@ Zotero.FileHandlers = {
 			return handler.defaultDescription;
 		}
 		return false;
+	},
+
+	/**
+	 * @param {String} str
+	 * @return {String} - AppleScript string literal, including quotes
+	 */
+	_quoteAppleScriptString(str) {
+		return '"' + str.replace(/[\\"]/g, '\\$&') + '"';
 	},
 
 	/**
