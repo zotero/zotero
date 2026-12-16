@@ -1828,6 +1828,39 @@ describe("Connector Server", function () {
 			assert.sameDeepMembers(item.getTags(), [{ tag: 'A', type: 1 }, { tag: 'B', type: 1 }]);
 		});
 		
+		it('should not import local files as attachments', async function () {
+			const sessionID = Zotero.Utilities.randomString();
+			var file = getTestDataDirectory();
+			file.append('test.pdf');
+			var resource = "TY  - JOUR\n"
+				+ "TI  - Test\n"
+				+ `L1  - ${file.path}\n`
+				+ `L1  - ${Zotero.File.pathToFileURI(file.path)}\n`
+				+ "L1  - http://example.com/test.pdf\n"
+				+ "ER  - \n";
+			
+			var addedItemIDsPromise = waitForItemEvent('add');
+			var req = await httpRequest(
+				'POST',
+				endpoint + `?session=${sessionID}`,
+				{
+					headers: {
+						"Content-Type": "application/x-research-info-systems",
+						"X-Zotero-Connector-API-Version": "2"
+					},
+					body: resource
+				}
+			);
+			assert.equal(req.status, 201);
+			
+			let itemIDs = await addedItemIDsPromise;
+			var item = Zotero.Items.get(itemIDs[0]);
+			var attachments = Zotero.Items.get(item.getAttachments());
+			assert.sameDeepMembers(
+				attachments.map(x => [x.attachmentLinkMode, x.getField('url')]),
+				[[Zotero.Attachments.LINK_MODE_LINKED_URL, 'http://example.com/test.pdf']]
+			);
+		});
 		
 		it('should switch to My Library if read-only library is selected', async function () {
 			const sessionID = Zotero.Utilities.randomString();
