@@ -4910,14 +4910,16 @@ var ZoteroPane = new function () {
 	}
 	
 	/**
-	 * Load a URL from a link in a note or document, which can't open internal pages
+	 * Load a URL from item data or from a link in a note, document, or feed, which can't open
+	 * internal pages
 	 *
 	 * @param {String} uri
 	 * @param {Object} [options]
-	 * @param {Number} [options.libraryID] - Library of the note the link is in, if any.
-	 *     Without one, opening a local file asks first.
+	 * @param {Number} [options.libraryID] - Library of the item or note the URL comes from,
+	 *     if any. Without one, opening a local file asks first.
+	 * @param {Event} [options.event] - Event to pass to loadURI() for modifier-key behavior
 	 */
-	this.loadLinkURI = function (uri, { libraryID } = {}) {
+	this.loadLinkURI = function (uri, { libraryID, event } = {}) {
 		if (/^\s*(chrome|resource):/i.test(uri)) {
 			Zotero.warn(`Not opening internal URL '${uri}' from link`);
 			return;
@@ -4926,7 +4928,7 @@ var ZoteroPane = new function () {
 			this._loadFileLinkURI(uri.trim(), libraryID);
 			return;
 		}
-		this.loadURI(uri);
+		this.loadURI(uri, event);
 	};
 	
 	/**
@@ -5465,7 +5467,7 @@ var ZoteroPane = new function () {
 				}
 				
 				if (uri) {
-					this.loadURI(uri, event);
+					this.loadLinkURI(uri, { libraryID: item.libraryID, event });
 				}
 			}
 			else if (item.isNote()) {
@@ -5540,7 +5542,7 @@ var ZoteroPane = new function () {
 			Zotero.debug("Viewing attachment " + item.libraryKey);
 			
 			if (item.attachmentLinkMode == Zotero.Attachments.LINK_MODE_LINKED_URL) {
-				this.loadURI(item.getField('url'), event);
+				this.loadLinkURI(item.getField('url'), { libraryID: item.libraryID, event });
 				continue;
 			}
 			

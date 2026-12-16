@@ -514,7 +514,11 @@ var Zotero_LocateMenu = new function () {
 		}
 		this.handleItems = async function (items, event) {
 			var urls = await Promise.all(items.map(item => _getURL(item)));
-			ZoteroPane_Local.loadURI(urls.filter(url => !!url), event);
+			for (let i = 0; i < items.length; i++) {
+				if (urls[i]) {
+					ZoteroPane_Local.loadLinkURI(urls[i], { libraryID: items[i].libraryID, event });
+				}
+			}
 		};
 		
 		var _getURL = async function (item) {
