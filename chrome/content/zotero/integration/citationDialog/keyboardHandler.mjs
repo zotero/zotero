@@ -161,6 +161,12 @@ export class CitationDialogKeyboardHandler {
 			handled = true;
 			this._id("bubble-input").focus();
 		}
+		// Cmd/Ctrl-Shift-L (the "library" shortcut, as in the main window) focuses the collections tree
+		else if ((Zotero.isMac ? event.metaKey : event.ctrlKey) && event.shiftKey && !event.altKey
+				&& Zotero.Keys.getCommand(event.key) == "library") {
+			handled = true;
+			this.doc.dispatchEvent(new CustomEvent("focus-collection-tree", { bubbles: true }));
+		}
 		if (handled) {
 			event.preventDefault();
 			event.stopPropagation();

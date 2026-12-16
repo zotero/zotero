@@ -1294,6 +1294,8 @@ const IOManager = {
 		doc.addEventListener("select-items", ({ detail: { startNode, endNode } }) => this.selectItemNodesRange(startNode, endNode));
 		// focus the item tree from citation dialog keyboard navigation
 		doc.addEventListener("focus-item-tree", ({ detail }) => this.focusItemTree(detail));
+		// focus the collection tree on Cmd/Ctrl-Shift-L
+		doc.addEventListener("focus-collection-tree", () => this.focusCollectionTree());
 		// update bubbles after citation item is updated by itemDetails popup
 		doc.addEventListener("item-details-updated", () => this.updateBubbleInput());
 		// add the page suggested from an opened reader tab as a locator
@@ -1538,6 +1540,23 @@ const IOManager = {
 			let selection = libraryLayout.itemsView.selection;
 			selection.select(selection.focused);
 		}
+		return true;
+	},
+
+	// Focus the collection tree, switching to library mode first if needed,
+	// since there is no collection tree in list mode
+	async focusCollectionTree() {
+		if (currentLayout?.type != "library") {
+			// The mode can't be switched while a search is running (such as one started
+			// by the input receiving focus), so wait for it to finish first
+			while (SearchHandler.searching) {
+				await Zotero.Promise.delay(10);
+			}
+			await this.toggleDialogMode("library");
+		}
+		let focusable = _id("zotero-collections-tree").querySelector("[tabindex]");
+		if (!focusable || _id("library-layout").hidden) return false;
+		focusable.focus();
 		return true;
 	},
 
