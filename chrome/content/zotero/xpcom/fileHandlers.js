@@ -208,8 +208,8 @@ Zotero.FileHandlers = {
 	/**
 	 * Check whether a file can be launched, asking first if necessary
 	 *
-	 * - Executables: refused
-	 * - Other files: confirmed when opened from a link outside My Library
+	 * - Executables, including macOS app bundles: refused
+	 * - Other files and folders: confirmed when opened from a link outside My Library
 	 *
 	 * @param {String} path
 	 * @param {Object} options
@@ -222,7 +222,9 @@ Zotero.FileHandlers = {
 		win = win || Zotero.getMainWindow();
 		let filename = PathUtils.filename(path);
 		let title = Zotero.ftl.formatValueSync('attachment-open-from-link-title');
-		if (Zotero.File.pathToFile(path).isExecutable()) {
+		let file = Zotero.File.pathToFile(path);
+		// Folders have the execute bit on macOS and Linux
+		if (file.isExecutable() && !this._isFolder(file)) {
 			Zotero.warn(`Not opening executable file '${path}'`);
 			Services.prompt.alert(
 				win,
@@ -244,6 +246,20 @@ Zotero.FileHandlers = {
 			buttonDelay: true
 		});
 		return index == 0;
+	},
+	
+	/**
+	 * @param {nsIFile} file
+	 * @return {Boolean} - Whether the file is a directory other than a macOS package
+	 */
+	_isFolder(file) {
+		if (!file.isDirectory()) {
+			return false;
+		}
+		if (Zotero.isMac) {
+			return !file.QueryInterface(Ci.nsILocalFileMac).isPackage();
+		}
+		return true;
 	},
 	
 	_handlersMac: {

@@ -622,6 +622,32 @@ describe("ZoteroPane", function () {
 				assert.isFalse(launchURLStub.called);
 			});
 
+			it("should open a folder", async function () {
+				let path = PathUtils.join(await getTempDirectory(), 'Folder');
+				await IOUtils.makeDirectory(path);
+				zp.loadLinkURI(
+					Zotero.File.pathToFileURI(path),
+					{ libraryID: Zotero.Libraries.userLibraryID }
+				);
+				assert.isTrue(launchFileStub.calledOnceWith(path));
+			});
+			
+			it("shouldn't open a macOS app bundle", async function () {
+				if (!Zotero.isMac) {
+					this.skip();
+				}
+				let path = PathUtils.join(await getTempDirectory(), 'Test.app');
+				await IOUtils.makeDirectory(path);
+				
+				let promise = waitForDialog();
+				zp.loadLinkURI(
+					Zotero.File.pathToFileURI(path),
+					{ libraryID: Zotero.Libraries.userLibraryID }
+				);
+				await promise;
+				assert.isFalse(launchFileStub.called);
+			});
+			
 			it("shouldn't open a file on another host", function () {
 				zp.loadLinkURI('file://example.com/share/test.txt');
 				zp.loadLinkURI('file:////example.com/share/test.txt');
