@@ -822,6 +822,19 @@ Zotero.Server.Connector.Import.prototype = {
 		}
 		await session.update(collection ? collection.treeViewID : library.treeViewID);
 		
+		// The data comes from a web page, so treat attachment paths as URLs, which are saved
+		// only if they're HTTP(S) URLs
+		translate.setHandler("itemSaving", (_translate, item) => {
+			for (let attachment of item.attachments || []) {
+				if (attachment.path) {
+					if (!attachment.url) {
+						attachment.url = attachment.path;
+					}
+					delete attachment.path;
+				}
+			}
+		});
+		
 		let items = await translate.translate({
 			libraryID,
 			collections: collection ? [collection.id] : null,
