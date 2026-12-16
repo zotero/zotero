@@ -78,16 +78,61 @@ class PDFWorker {
 		});
 	}
 
+	/**
+	 * @param {String} action
+	 * @param {Object} data
+	 * @param {Transferable[]} transfer
+	 * @param {Object} [options]
+	 * @param {Function} [options.onProgress]
+	 * @param {Integer} [options.timeout] - Terminate the worker and reject after this many ms
+	 */
 	async _query(action, data, transfer, options = {}) {
 		return new Promise((resolve, reject) => {
 			this._lastPromiseID++;
+			let timeoutID = null;
+			if (options.timeout) {
+				timeoutID = setTimeout(() => {
+					Zotero.debug(`Worker action '${action}' timed out after ${options.timeout} ms -- restarting worker`);
+					this._terminate({
+						name: 'TimeoutError',
+						message: `Worker action '${action}' timed out after ${options.timeout} ms`
+					});
+				}, options.timeout);
+			}
 			this._waitingPromises[this._lastPromiseID] = {
-				resolve,
-				reject,
+				resolve: (value) => {
+					clearTimeout(timeoutID);
+					resolve(value);
+				},
+				reject: (e) => {
+					clearTimeout(timeoutID);
+					reject(e);
+				},
 				onProgress: typeof options.onProgress === 'function' ? options.onProgress : null,
 			};
+			// Start a new worker if the last one was terminated
+			this._init();
 			this._worker.postMessage({ id: this._lastPromiseID, action, data }, transfer);
 		});
+	}
+
+	/**
+	 * Terminate the worker and reject any requests waiting on it. The next request starts a new
+	 * worker. Each request sends the whole file, so nothing is lost.
+	 *
+	 * @param {Object} error - Error JSON ({ name, message }), as the worker sends it
+	 */
+	_terminate(error) {
+		if (!this._worker) {
+			return;
+		}
+		this._worker.terminate();
+		this._worker = null;
+		let waitingPromises = this._waitingPromises;
+		this._waitingPromises = {};
+		for (let { reject } of Object.values(waitingPromises)) {
+			reject(new Error(JSON.stringify(error)));
+		}
 	}
 
 	/**
@@ -109,8 +154,13 @@ class PDFWorker {
 
 	_init() {
 		if (this._worker) return;
-		this._worker = new Worker(WORKER_URL);
-		this._worker.addEventListener('message', async (event) => {
+		let worker = new Worker(WORKER_URL);
+		this._worker = worker;
+		worker.addEventListener('message', async (event) => {
+			// Ignore anything from a worker that's since been terminated
+			if (worker !== this._worker) {
+				return;
+			}
 			let message = event.data;
 			if ('progressID' in message) {
 				let promise = this._waitingPromises[message.progressID];
@@ -171,13 +221,17 @@ class PDFWorker {
 					Zotero.debug('Failed to save rendered annotation:');
 					Zotero.logError(e);
 				}
-				this._worker.postMessage(
+				// The worker may have been terminated while this was being handled
+				if (worker !== this._worker) {
+					return;
+				}
+				worker.postMessage(
 					{ responseID: event.data.id, data: respData },
 					respData instanceof Uint8Array ? [respData.buffer] : []
 				);
 			}
 		});
-		this._worker.addEventListener('error', (event) => {
+		worker.addEventListener('error', (event) => {
 			Zotero.logError(`Document worker error (${event.filename}:${event.lineno}): ${event.message}`);
 		});
 	}
@@ -607,9 +661,11 @@ class PDFWorker {
 	 * @param {Integer|null} maxPages Pages count to extract, or all pages if 'null'
 	 * @param {Boolean} [isPriority]
 	 * @param {String} [password]
+	 * @param {Object} [options]
+	 * @param {Integer} [options.timeout] - Restart the worker and fail after this many ms
 	 * @returns {Promise}
 	 */
-	async getFullText(itemID, maxPages, isPriority, password) {
+	async getFullText(itemID, maxPages, isPriority, password, { timeout } = {}) {
 		return this._enqueue(async () => {
 			let attachment = await Zotero.Items.getAsync(itemID);
 
@@ -627,7 +683,7 @@ class PDFWorker {
 			try {
 				var result = await this._query('pdf.getFulltext', {
 					buf, maxPages, password
-				}, [buf]);
+				}, [buf], { timeout });
 			}
 			catch (e) {
 				this._throwWorkerError('pdf.getFulltext', e);
