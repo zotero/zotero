@@ -648,6 +648,46 @@ describe("ZoteroPane", function () {
 				assert.isFalse(launchFileStub.called);
 			});
 			
+			it("should ask before accessing a network path on Windows", async function () {
+				if (!Zotero.isWin) {
+					this.skip();
+				}
+				let promise = waitForDialog(function (dialogWin) {
+					assert.include(
+						dialogWin.document.getElementById('infoBody').textContent,
+						'\\\\example.invalid\\share\\test.txt'
+					);
+				}, 'cancel');
+				zp.loadLinkURI(
+					'file://///example.invalid/share/test.txt',
+					{ libraryID: Zotero.Libraries.userLibraryID }
+				);
+				await promise;
+				assert.isFalse(launchFileStub.called);
+				assert.isFalse(launchURLStub.called);
+			});
+			
+			it("shouldn't open an executable file from a network path on Windows", async function () {
+				if (!Zotero.isWin) {
+					this.skip();
+				}
+				let path = PathUtils.join(await getTempDirectory(), 'test.bat');
+				await Zotero.File.putContentsAsync(path, 'echo Test');
+				// Administrative share for the local drive
+				let uri = 'file://///localhost/' + path.replace(':', '$').replace(/\\/g, '/');
+				
+				let promise = waitForDialog().then(() => waitForDialog(function (dialogWin) {
+					assert.equal(
+						dialogWin.document.getElementById('infoBody').textContent,
+						Zotero.ftl.formatValueSync('attachment-open-executable', { filename: 'test.bat' })
+					);
+				}));
+				zp.loadLinkURI(uri, { libraryID: Zotero.Libraries.userLibraryID });
+				await promise;
+				assert.isFalse(launchFileStub.called);
+				assert.isFalse(launchURLStub.called);
+			});
+			
 			it("shouldn't open a file on another host", function () {
 				zp.loadLinkURI('file://example.com/share/test.txt');
 				zp.loadLinkURI('file:////example.com/share/test.txt');
