@@ -1,12 +1,60 @@
 #edit-bibliography-dialog {
 	min-width: 800px;
 	min-height: 450px;
-	
+
 	.virtualized-table-container {
 		min-height: 100%;
 	}
-	
+
 	#zotero-collections-tree-container {
 		min-width: 150px;
+		background: var(--material-sidepane);
+		border-inline-end: var(--material-panedivider);
+	}
+
+	#zotero-collections-tree {
+		background: var(--material-sidepane);
+	}
+
+	#citation-buttons > toolbarbutton {
+		@include focus-ring;
+		appearance: none;
+		margin: 2px 4px;
+		padding: 2px;
+		border-radius: 5px;
+		color: var(--fill-secondary);
+
+		&:not([disabled]):hover {
+			background-color: var(--fill-quinary);
+		}
+
+		&:not([disabled]):hover:active {
+			background-color: var(--fill-quarternary);
+		}
+
+		&[disabled] {
+			opacity: 0.5;
+		}
+
+		> .toolbarbutton-icon {
+			width: 20px;
+			height: 20px;
+		}
+
+		> .toolbarbutton-text {
+			display: none;
+		}
+
+		&:-moz-locale-dir(rtl) {
+			transform: scaleX(-1);
+		}
+	}
+
+	#add {
+		@include svgicon-menu("arrow-right", "universal", "20");
+	}
+
+	#remove {
+		@include svgicon-menu("arrow-left", "universal", "20");
 	}
 }
