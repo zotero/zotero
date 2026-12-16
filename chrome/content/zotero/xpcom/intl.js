@@ -67,6 +67,12 @@ Zotero.Intl = new function () {
 			Services.locale.requestedLocale,
 			Services.locale.availableLocales
 		);
+		
+		let acceptLanguages = Zotero.Prefs.get('intl.accept_languages', true);
+		let localeAcceptLanguages = this.getAcceptLanguagesForLocale(Zotero.locale, acceptLanguages);
+		if (localeAcceptLanguages != acceptLanguages) {
+			Zotero.Prefs.set('intl.accept_languages', localeAcceptLanguages, true);
+		}
 
 		// Also load the brand as appName
 		Zotero.appName = Services.strings
@@ -221,6 +227,39 @@ Zotero.Intl = new function () {
 			return collation;
 		}
 	});
+
+
+	/**
+	 * Put the app locale first in an intl.accept_languages value when the value starts with
+	 * another region of the same language
+	 *
+	 * en-AU, en-CA, and en-NZ don't have their own chrome locale, so they get en-US's
+	 * mozilla/intl.properties ("en-US, en"), which would otherwise make navigator.language
+	 * en-US (#5933)
+	 *
+	 * @param {String} locale
+	 * @param {String} acceptLanguages
+	 * @return {String}
+	 */
+	this.getAcceptLanguagesForLocale = function (locale, acceptLanguages) {
+		if (!locale || !acceptLanguages) {
+			return acceptLanguages;
+		}
+		let first, app;
+		try {
+			first = new Intl.Locale(acceptLanguages.split(',')[0].trim());
+			app = new Intl.Locale(locale);
+		}
+		catch (e) {
+			return acceptLanguages;
+		}
+		if (first.region && app.region
+				&& first.language == app.language
+				&& first.region != app.region) {
+			return `${locale}, ${acceptLanguages}`;
+		}
+		return acceptLanguages;
+	};
 
 
 	function getIntlProp(name, fallback = null) {
