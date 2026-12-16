@@ -2877,9 +2877,10 @@ Zotero.Item.prototype.getFile = function () {
 
 /**
  * Check whether a stored file's filename contains a directory path -- a forward slash (never
- * valid in a filename) or a Windows absolute path (drive-letter or UNC prefix). Bare
- * backslashes are technically valid on Linux/macOS and present in existing filenames (e.g.,
- * LaTeX in titles), so they're allowed here.
+ * valid in a filename), a Windows absolute path (drive-letter or UNC prefix), or a '.' or '..'
+ * segment between backslashes (including one that Windows would produce by trimming trailing
+ * dots and spaces). Other backslashes are technically valid on Linux/macOS and present in
+ * existing filenames (e.g., LaTeX in titles), so they're allowed here.
  *
  * @param {String} filename
  * @return {Boolean}
@@ -2887,7 +2888,8 @@ Zotero.Item.prototype.getFile = function () {
 function filenameContainsPath(filename) {
 	return filename.includes('/')
 		|| /^[a-zA-Z]:[\\/]/.test(filename)
-		|| filename.startsWith('\\\\');
+		|| filename.startsWith('\\\\')
+		|| filename.split('\\').some(part => /^\.[. ]*$/.test(part));
 }
 
 
