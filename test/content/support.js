@@ -1279,6 +1279,55 @@ async function getImageBlob() {
 
 
 /**
+ * Build a plugin XPI
+ *
+ * @param {Object} [options]
+ * @param {String} [options.id]
+ * @param {String} [options.name]
+ * @param {String} [options.version]
+ * @param {String} [options.strictMaxVersion]
+ * @param {String} [options.bootstrap] - Contents of bootstrap.js
+ * @param {Object<String, String>} [options.files] - Additional files, keyed by relative path
+ * @return {Promise<String>} - Path of the XPI
+ */
+async function createTestPluginXPI(options = {}) {
+	/* eslint-disable camelcase */
+	var manifest = {
+		manifest_version: 2,
+		name: options.name || 'Test Plugin',
+		version: options.version || '1.0',
+		applications: {
+			zotero: {
+				id: options.id || 'test-' + Zotero.Utilities.randomString(6).toLowerCase() + '@zotero.org',
+				update_url: 'https://www.zotero.org/tests/update.json',
+				strict_min_version: '6.999',
+				strict_max_version: options.strictMaxVersion || '999.*'
+			}
+		}
+	};
+	/* eslint-enable camelcase */
+	var dir = await getTempDirectory();
+	await IOUtils.writeUTF8(PathUtils.join(dir, 'manifest.json'), JSON.stringify(manifest));
+	await IOUtils.writeUTF8(
+		PathUtils.join(dir, 'bootstrap.js'),
+		options.bootstrap
+			|| 'function install() {}\n'
+				+ 'function startup() {}\n'
+				+ 'function shutdown() {}\n'
+				+ 'function uninstall() {}\n'
+	);
+	for (let [name, contents] of Object.entries(options.files || {})) {
+		let path = PathUtils.join(dir, ...name.split('/'));
+		await IOUtils.makeDirectory(PathUtils.parent(path), { createAncestors: true });
+		await IOUtils.writeUTF8(path, contents);
+	}
+	var xpiPath = dir + '.xpi';
+	await Zotero.File.zipDirectory(dir, xpiPath);
+	return xpiPath;
+}
+
+
+/**
  * Sets the fake XHR server to response to a given response
  *
  * @param {Object} server - Sinon FakeXMLHttpRequest server
