@@ -4932,8 +4932,8 @@ var ZoteroPane = new function () {
 	};
 	
 	/**
-	 * Open a local file from a file: link, without running applications or scripts, and ask
-	 * before opening a file from a link outside My Library
+	 * Open a local or network file from a file: link, without running applications or scripts,
+	 * and ask before opening a network file or a file from a link outside My Library
 	 */
 	this._loadFileLinkURI = function (uri, libraryID) {
 		let file;
@@ -4949,16 +4949,34 @@ var ZoteroPane = new function () {
 			Zotero.logError(e);
 			return;
 		}
-		// file:////host/share/ is a UNC path on Windows
-		if (Zotero.isWin && file.path.startsWith('\\\\')) {
-			Zotero.warn(`Not opening remote file URL '${uri}' from link`);
-			return;
+		// Ask before accessing a UNC path (file://///host/share/) on Windows, which connects to
+		// the server
+		let isNetworkPath = Zotero.isWin && file.path.startsWith('\\\\');
+		if (isNetworkPath) {
+			let index = Zotero.Prompt.confirm({
+				window,
+				title: Zotero.ftl.formatValueSync('attachment-open-from-link-title'),
+				text: Zotero.ftl.formatValueSync(
+					'attachment-open-network-file-confirm',
+					{ path: file.path }
+				),
+				button0: Zotero.ftl.formatValueSync('attachment-open-from-link-button'),
+				button1: Zotero.Prompt.BUTTON_TITLE_CANCEL,
+				defaultButton: 1,
+				buttonDelay: true
+			});
+			if (index != 0) {
+				return;
+			}
 		}
 		if (!file.exists()) {
 			Zotero.warn(`File '${file.path}' not found`);
 			return;
 		}
-		if (!Zotero.FileHandlers.canLaunch(file.path, { libraryID, fromLink: true, window })) {
+		if (!Zotero.FileHandlers.canLaunch(
+			file.path,
+			{ libraryID, fromLink: true, skipConfirm: isNetworkPath, window }
+		)) {
 			return;
 		}
 		Zotero.launchFile(file.path);
