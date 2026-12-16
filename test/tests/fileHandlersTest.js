@@ -128,6 +128,31 @@ describe("Zotero.FileHandlers", () => {
 			readerOpenSpy.restore();
 		});
 
+		it("should not pass a non-integer annotation pageIndex to an external handler", async function () {
+			let pdf = await importFileAttachment('wonderland_short.pdf');
+			let annotation = await createAnnotation('highlight', pdf);
+			let position = JSON.parse(annotation.annotationPosition);
+			position.pageIndex = '1" & (do shell script "true") & "';
+			annotation.annotationPosition = JSON.stringify(position);
+			await annotation.saveTx();
+			let wasRun = false;
+			Zotero.FileHandlers._mockHandlers = {
+				pdf: [
+					{
+						name: /mock/,
+						async open(path, { page }) {
+							assert.isUndefined(page);
+							wasRun = true;
+						}
+					}
+				]
+			};
+			Zotero.Prefs.set('fileHandler.pdf', 'mock');
+
+			await Zotero.FileHandlers.open(pdf, { location: { annotationID: annotation.key } });
+			assert.isTrue(wasRun);
+		});
+
 		it("should fall back to fallback handler when location is passed", async function () {
 			let pdf = await importFileAttachment('wonderland_short.pdf');
 			let wasRun = false;
