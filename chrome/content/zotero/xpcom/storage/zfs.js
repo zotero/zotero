@@ -41,10 +41,15 @@ Zotero.Sync.Storage.Mode.ZFS = function (options) {
  * returns to Zotero
  */
 Zotero.Sync.Storage.Mode.ZFS.openStorageSettings = function () {
-	let url = ZOTERO_CONFIG.STORAGE_SETTINGS_URL;
+	let url = new URL(ZOTERO_CONFIG.STORAGE_SETTINGS_URL);
 	let userID = Zotero.Users.getCurrentUserID();
+	let username = Zotero.Users.getCurrentUsername();
 	if (userID) {
-		url += "?clientUserID=" + userID;
+		url.searchParams.set('clientUserID', userID);
+	}
+	// Lets the login page prefill the username if the user isn't logged in
+	if (username) {
+		url.searchParams.set('clientUsername', username);
 	}
 	let libraryIDs = [Zotero.Libraries.userLibraryID];
 	for (let group of Zotero.Groups.getAll()) {
@@ -69,7 +74,7 @@ Zotero.Sync.Storage.Mode.ZFS.openStorageSettings = function () {
 			fileLibraries: syncLibraryIDs
 		});
 	}, { once: true });
-	win.ZoteroPane.loadURI(url, { metaKey: true, ctrlKey: true, shiftKey: true });
+	win.ZoteroPane.loadURI(url.href, { metaKey: true, ctrlKey: true, shiftKey: true });
 };
 
 Zotero.Sync.Storage.Mode.ZFS.prototype = {

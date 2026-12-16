@@ -3036,6 +3036,7 @@ describe("ZoteroPane", function () {
 		});
 		
 		it("should retry uploads to the user's storage after Manage Storage is clicked", async function () {
+			await Zotero.Users.setCurrentUsername('testuser');
 			var ownedGroup = await createGroup();
 			ownedGroup.owner = Zotero.Users.getCurrentUserID();
 			await ownedGroup.saveTx();
@@ -3059,6 +3060,9 @@ describe("ZoteroPane", function () {
 				Zotero.Banners.updateStorageQuota([makeQuotaError(userLibraryID)], []);
 				doc.getElementById('storage-quota-manage').click();
 				assert.ok(loadURI.calledOnce);
+				var params = new URL(loadURI.firstCall.args[0]).searchParams;
+				assert.equal(params.get('clientUserID'), Zotero.Users.getCurrentUserID());
+				assert.equal(params.get('clientUsername'), 'testuser');
 				assert.isFalse(storageRemaining.has(userLibraryID));
 				assert.isFalse(storageRemaining.has(ownedGroup.libraryID));
 				assert.isTrue(storageRemaining.has(otherGroup.libraryID));
