@@ -1111,8 +1111,17 @@ describe("Zotero.Item", function () {
 		
 		it("should return false for a stored file with a directory path instead of a filename", async function () {
 			var item = await importTextAttachment();
-			// Corrupt paths from a third-party tool that bypassed the setter
-			for (let path of ["storage:/", "storage:D:\\foo\\bar\\", "storage:foo/bar.pdf"]) {
+			// Corrupt paths that bypassed the setter
+			for (let path of [
+				"storage:/",
+				"storage:D:\\foo\\bar\\",
+				"storage:foo/bar.pdf",
+				"storage:..\\..\\..\\Documents\\x.docx",
+				"storage:foo\\..\\..\\x.txt",
+				"storage:..",
+				"storage:foo\\.. ",
+				"storage:foo\\.\\x.txt",
+			]) {
 				item._attachmentPath = path;
 				assert.isFalse(item.getFilePath(), path);
 				assert.isFalse(await item.getFilePathAsync(), path);
