@@ -233,9 +233,23 @@ Zotero.FeedItem.prototype.translate = async function (libraryID, collectionID) {
 		progressWindow.Translation.scrapingTo(libraryID, collection);
 	}
 	
+	// Load only web pages, and otherwise just clone the item
+	let url = this.getField('url');
+	if (!Zotero.Utilities.isHTTPURL(url)) {
+		Zotero.debug(`Not loading non-HTTP URL ${url} for feed item ${this.id}`, 2);
+		translate.dispose();
+		if (!libraryID) {
+			return null;
+		}
+		let item = await this.clone(libraryID, collectionID);
+		progressWindow.Translation.itemDoneHandler()(null, null, item);
+		progressWindow.Translation.doneHandler(null, true);
+		return;
+	}
+	
 	// Load document in hidden browser and point the RemoteTranslate to it
 	let browser = new HiddenBrowser();
-	await browser.load(this.getField('url'));
+	await browser.load(url);
 	try {
 		await translate.setBrowser(browser);
 		
