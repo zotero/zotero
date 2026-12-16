@@ -1368,6 +1368,22 @@ async function getImageBlob() {
  */
 async function installTestPlugin(options = {}) {
 	var { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+	var xpiPath = await createTestPluginXPI(options);
+	var install = await AddonManager.getInstallForFile(
+		Zotero.File.pathToFile(xpiPath),
+		'application/x-xpinstall'
+	);
+	return install.install();
+}
+
+
+/**
+ * Build a plugin XPI
+ *
+ * @param {Object} [options] - See installTestPlugin()
+ * @return {Promise<String>} - Path of the XPI
+ */
+async function createTestPluginXPI(options = {}) {
 	/* eslint-disable camelcase */
 	var manifest = {
 		manifest_version: 2,
@@ -1400,11 +1416,7 @@ async function installTestPlugin(options = {}) {
 	}
 	var xpiPath = dir + '.xpi';
 	await Zotero.File.zipDirectory(dir, xpiPath);
-	var install = await AddonManager.getInstallForFile(
-		Zotero.File.pathToFile(xpiPath),
-		'application/x-xpinstall'
-	);
-	return install.install();
+	return xpiPath;
 }
 
 

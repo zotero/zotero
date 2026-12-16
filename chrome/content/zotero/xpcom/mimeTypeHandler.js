@@ -56,6 +56,7 @@ Zotero.MIMETypeHandler = new function () {
 			getService(Components.interfaces.nsIObserverService).
 			addObserver(_Observer, "http-on-examine-response", false);
 		this.initializeHandlers();
+		_registerXPInstallContentHandler();
 		Zotero.addShutdownListener(function () {
 			Components.classes["@mozilla.org/observer-service;1"].
 				getService(Components.interfaces.nsIObserverService).
@@ -146,6 +147,44 @@ Zotero.MIMETypeHandler = new function () {
 	this.addObserver = function (fn) {
 		_observers.push(fn);
 	}
+	
+	
+	/**
+	 * Replace the toolkit handler for documents served as application/x-xpinstall, so that a
+	 * document load never installs a plugin. Plugins are installed from the Plugins window,
+	 * which doesn't use this handler.
+	 */
+	function _registerXPInstallContentHandler() {
+		let registrar = Components.manager.QueryInterface(Ci.nsIComponentRegistrar);
+		if (registrar.isCIDRegistered(_XPInstallContentHandler.classID)) {
+			return;
+		}
+		registrar.registerFactory(
+			_XPInstallContentHandler.classID,
+			"Zotero XPI content handler",
+			_XPInstallContentHandler.contractID,
+			_XPInstallContentHandler
+		);
+	}
+	
+	
+	var _XPInstallContentHandler = {
+		classID: Components.ID("{94abeca9-f0bb-4cdc-9832-c17d53ec646a}"),
+		contractID: "@mozilla.org/uriloader/content-handler;1?type=application/x-xpinstall",
+		QueryInterface: ChromeUtils.generateQI(["nsIContentHandler", "nsIFactory"]),
+		
+		createInstance(iid) {
+			return this.QueryInterface(iid);
+		},
+		
+		handleContent(mimeType, context, request) {
+			if (mimeType != 'application/x-xpinstall' || !(request instanceof Ci.nsIChannel)) {
+				throw Components.Exception("", Cr.NS_ERROR_WONT_HANDLE_CONTENT);
+			}
+			request.cancel(Cr.NS_BINDING_ABORTED);
+			Zotero.logError(`Blocked plugin install from ${request.URI.spec}`);
+		}
+	};
 	
 	
 	/**
