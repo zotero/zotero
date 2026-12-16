@@ -86,21 +86,28 @@ Zotero.FileHandlers = {
 		
 		let page;
 		if (location) {
+			let pageIndex;
 			if (location.pageIndex) {
-				page = location.pageIndex;
+				pageIndex = location.pageIndex;
 			}
 			// If caller didn't pass a pageIndex but passed an annotation,
 			// look up its pageIndex so we can pass that to external readers
 			else if (location.annotationID) {
 				let annotation = Zotero.Items.getByLibraryAndKey(item.libraryID, location.annotationID);
 				if (annotation && annotation.isAnnotation() && annotation.parentItemID === item.id) {
-					page = JSON.parse(annotation.annotationPosition).pageIndex;
+					pageIndex = JSON.parse(annotation.annotationPosition).pageIndex;
 				}
 			}
 			
+			if (typeof pageIndex == 'string' && /^\d+$/.test(pageIndex)) {
+				pageIndex = parseInt(pageIndex);
+			}
 			// Add 1 to page index for external readers
-			if (page !== undefined && parseInt(page) == page) {
-				page = parseInt(page) + 1;
+			if (Number.isSafeInteger(pageIndex) && pageIndex >= 0) {
+				page = pageIndex + 1;
+			}
+			else if (pageIndex !== undefined) {
+				Zotero.debug(`Ignoring invalid page index ${JSON.stringify(pageIndex)}`, 2);
 			}
 		}
 		
