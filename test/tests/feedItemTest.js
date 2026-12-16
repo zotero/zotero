@@ -228,23 +228,29 @@ describe("Zotero.FeedItem", function () {
 	
 	describe('#translate()', function () {
 		var win;
+		var httpd;
+		var baseURL;
 		
-		before(function* () {
+		before(async function () {
 			// TEMP: Fix for slow translator initialization on Linux/Travis
 			this.timeout(20000);
-			yield Zotero.Translators.init();
+			await Zotero.Translators.init();
 			
 			// Needs an open window to be able to create a progress window
-			win = yield loadZoteroWindow();
+			win = await loadZoteroWindow();
+			
+			({ httpd, baseURL } = await startHTTPServer());
+			httpd.registerDirectory("/", getTestDataDirectory());
 		});
 		
-		after(function () {
-			win.close()
+		after(async function () {
+			win.close();
+			await new Promise(resolve => httpd.stop(resolve));
 		});
 		
 		it('should translate and save items', async function () {
 			var feedItem = await createDataObject('feedItem', {libraryID});
-			var url = getTestDataUrl('metadata/journalArticle-single.html');
+			var url = baseURL + 'metadata/journalArticle-single.html';
 			feedItem.setField('url', url);
 			await feedItem.saveTx();
 			
@@ -257,7 +263,7 @@ describe("Zotero.FeedItem", function () {
 			let collection = await createDataObject('collection', {libraryID: group.libraryID});
 			
 			var feedItem = await createDataObject('feedItem', {libraryID});
-			var url = getTestDataUrl('metadata/journalArticle-single.html');
+			var url = baseURL + 'metadata/journalArticle-single.html';
 			feedItem.setField('url', url);
 			await feedItem.saveTx();
 			
@@ -272,7 +278,7 @@ describe("Zotero.FeedItem", function () {
 			let collection = await createDataObject('collection', {libraryID: group.libraryID});
 			
 			var feedItem = await createDataObject('feedItem', {libraryID, title: 'test'});
-			var url = getTestDataUrl('test.html');
+			var url = baseURL + 'test.html';
 			feedItem.setField('url', url);
 			await feedItem.saveTx();
 			
@@ -281,6 +287,23 @@ describe("Zotero.FeedItem", function () {
 			let item = collection.getChildItems(false, false)[0];
 						
 			assert.equal(item.getField('title'), 'test');
+		});
+		
+		it('should clone the item without loading a non-HTTP URL', async function () {
+			let file = getTestDataDirectory();
+			file.append('test.html');
+			for (let url of [Zotero.File.pathToFileURI(file.path), file.path]) {
+				let collection = await createDataObject('collection');
+				let feedItem = await createDataObject('feedItem', { libraryID, title: 'test' });
+				feedItem.setField('url', url);
+				await feedItem.saveTx();
+				
+				await feedItem.translate(Zotero.Libraries.userLibraryID, collection.id);
+				
+				let item = collection.getChildItems(false, false)[0];
+				assert.equal(item.getField('title'), 'test');
+				assert.lengthOf(item.getAttachments(), 0);
+			}
 		});
 	});
 });
