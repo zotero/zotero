@@ -284,7 +284,9 @@ class PDFWorker {
 		for (let id of ids) {
 			let attachment = Zotero.Items.get(id);
 			if (attachment.isPDFAttachment()) {
-				let path = OS.Path.join(directory, attachment.attachmentFilename);
+				let path = OS.Path.join(
+					directory, Zotero.File.getValidFileName(attachment.attachmentFilename)
+				);
 				promises.push(this.export(id, path, isPriority));
 			}
 		}

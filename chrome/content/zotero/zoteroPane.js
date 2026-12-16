@@ -6522,7 +6522,7 @@ var ZoteroPane = new function () {
 		if (!item || !item.isPDFAttachment()) {
 			throw new Error('Item ' + itemID + ' is not a PDF attachment');
 		}
-		let filename = item.attachmentFilename;
+		let filename = Zotero.File.getValidFileName(item.attachmentFilename);
 		
 		var fp = new FilePicker();
 		// TODO: Localize
@@ -6569,7 +6569,9 @@ var ZoteroPane = new function () {
 		if (rv === fp.returnOK || rv === fp.returnReplace) {
 			let folder = fp.file;
 			for (let item of items) {
-				let outputFile = PathUtils.join(folder, item.attachmentFilename);
+				let outputFile = PathUtils.join(
+					folder, Zotero.File.getValidFileName(item.attachmentFilename)
+				);
 				if (await IOUtils.exists(outputFile)) {
 					let newNSIFile = Zotero.File.pathToFile(outputFile);
 					newNSIFile.createUnique(Components.interfaces.nsIFile.NORMAL_FILE_TYPE, 0o644);
