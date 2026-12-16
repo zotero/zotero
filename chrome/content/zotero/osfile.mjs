@@ -324,7 +324,7 @@ export let OS = {
 			catch (e) {
 				if (e.message.includes('NS_ERROR_FILE_UNRECOGNIZED_PATH')) {
 					Cu.reportError("WARNING: " + e.message + " -- update for IOUtils");
-					return [path, ...args].join(platformSlash);
+					return this.normalize([path, ...args].join(platformSlash));
 				}
 				throw e;
 			}
