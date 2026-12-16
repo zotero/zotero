@@ -60,6 +60,7 @@ describe("Zotero.BrowserRequest", function () {
 			// Force downloadPDF() to time out with a hidden browser, which simulates running into a captcha
 			Zotero.Prefs.set('browserRequest.timeout', 10);
 			let downloadPDFStub = sinon.stub(Zotero.BrowserRequest, "downloadPDFViaViewer");
+			sinon.stub(Zotero.BrowserRequest, 'getEntryForURL').returns({ captchaLocator: 'html' });
 
 			let promise = Zotero.BrowserRequest.downloadPDF('https://zotero-static.s3.amazonaws.com/test-pdf-redirect.html', tmpFile.path,
 				{ shouldDisplayCaptcha: true });
@@ -73,6 +74,7 @@ describe("Zotero.BrowserRequest", function () {
 
 			assert.isTrue(downloadPDFStub.calledOnce);
 			downloadPDFStub.restore();
+			Zotero.BrowserRequest.getEntryForURL.restore();
 		});
 	});
 
@@ -81,14 +83,27 @@ describe("Zotero.BrowserRequest", function () {
 			assert.isNull(Zotero.BrowserRequest.getEntryForURL('https://example.com/foo'));
 		});
 
-		it("matches registered substrings", function () {
+		it("matches registered hostnames", function () {
 			let entry = Zotero.BrowserRequest.getEntryForURL(
 				'https://search.worldcat.org/api/search?q=bn%3A123'
 			);
 			assert.isNotNull(entry);
-			assert.equal(entry.match, '://search.worldcat.org');
+			assert.equal(entry.match, 'search.worldcat.org');
 		});
 
+		it("doesn't match a registered hostname elsewhere in the URL", function () {
+			assert.isNull(Zotero.BrowserRequest.getEntryForURL(
+				'https://example.com/?u=https://www.sciencedirect.com/'
+			));
+		});
+		
+		it("matches a registered hostname behind a proxy", function () {
+			let entry = Zotero.BrowserRequest.getEntryForURL(
+				'https://www-sciencedirect-com.proxy.example.edu/science/article/pii/S0'
+			);
+			assert.equal(entry?.match, 'www.sciencedirect.com');
+		});
+		
 		it("sniffs response bodies via detectBlock", function () {
 			let entry = Zotero.BrowserRequest.getEntryForURL(
 				'https://search.worldcat.org/api/search?q=bn%3A123'
@@ -163,7 +178,7 @@ describe("Zotero.BrowserRequest", function () {
 			let settleStub = sinon.stub(Zotero.BrowserRequest, "_loadAndSettle").resolves();
 			try {
 				await Zotero.BrowserRequest.clearChallenge('https://www.mdpi.com/2073-4433/16/2/169', {
-					entry: { match: '://www.mdpi.com', captchaLocator: null }
+					entry: { match: 'www.mdpi.com', captchaLocator: null }
 				});
 				assert.isTrue(settleStub.calledOnce);
 			}
@@ -177,7 +192,7 @@ describe("Zotero.BrowserRequest", function () {
 			let err;
 			try {
 				await Zotero.BrowserRequest.clearChallenge('https://www.sciencedirect.com/science/article/pii/S0000000000000000', {
-					entry: { match: '://www.sciencedirect.com', captchaLocator: '#captcha-box' }
+					entry: { match: 'www.sciencedirect.com', captchaLocator: '#captcha-box' }
 				});
 			}
 			catch (e) {
@@ -195,7 +210,7 @@ describe("Zotero.BrowserRequest", function () {
 			let err;
 			try {
 				await Zotero.BrowserRequest.clearChallenge('https://www.mdpi.com/2073-4433/16/2/169', {
-					entry: { match: '://www.mdpi.com', captchaLocator: null }
+					entry: { match: 'www.mdpi.com', captchaLocator: null }
 				});
 			}
 			catch (e) {

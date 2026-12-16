@@ -26,18 +26,14 @@
 const { HiddenBrowser } = ChromeUtils.importESModule("chrome://zotero/content/HiddenBrowser.mjs");
 
 Zotero.BrowserRequest = {
-	// Registry of URL patterns that need browser-mediated handling
+	// Registry of hosts that need browser-mediated handling, keyed by hostname in `match`
 	CHALLENGE_URLS: [
 		{
-			match: 'https://zotero-static.s3.amazonaws.com/test-pdf-redirect.html',
-			captchaLocator: 'html'
-		},
-		{
-			match: '://www.sciencedirect.com',
+			match: 'www.sciencedirect.com',
 			captchaLocator: '#captcha-box'
 		},
 		{
-			match: '://search.worldcat.org',
+			match: 'search.worldcat.org',
 			// When /api/search returns 403 with turnstile_required, the user-
 			// facing /search?q= page runs the matching invisible Turnstile
 			// widget, POSTs the token to /api/turnstile-verify, and gets back
@@ -52,7 +48,7 @@ Zotero.BrowserRequest = {
 		},
 		{
 			// Proof-of-work challenge, so nothing for the user to solve
-			match: '://pmc.ncbi.nlm.nih.gov',
+			match: 'pmc.ncbi.nlm.nih.gov',
 			captchaLocator: null
 		},
 		{
@@ -63,7 +59,7 @@ Zotero.BrowserRequest = {
 			// user -- it's a fully automatic JS handshake -- so a hidden browser
 			// runs it to completion and banks the resulting cookies, with no
 			// success cookie or viewer escalation.
-			match: '://www.mdpi.com',
+			match: 'www.mdpi.com',
 			captchaLocator: null,
 		},
 	],
@@ -84,10 +80,16 @@ Zotero.BrowserRequest = {
 	getEntryForURL(url) {
 		const unproxiedUrls = Object.keys(Zotero.Proxies.getPotentialProxies(url));
 		for (let unproxiedUrl of unproxiedUrls) {
-			for (let entry of this.CHALLENGE_URLS) {
-				if (unproxiedUrl.includes(entry.match)) {
-					return entry;
-				}
+			let hostname;
+			try {
+				hostname = new URL(unproxiedUrl).hostname;
+			}
+			catch {
+				continue;
+			}
+			let entry = this.CHALLENGE_URLS.find(x => x.match == hostname);
+			if (entry) {
+				return entry;
 			}
 		}
 		return null;
