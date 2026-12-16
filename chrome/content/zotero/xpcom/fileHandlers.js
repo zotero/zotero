@@ -214,10 +214,11 @@ Zotero.FileHandlers = {
 	 * @param {Object} options
 	 * @param {Number} [options.libraryID] - Library the file is opened from
 	 * @param {Boolean} [options.fromLink]
+	 * @param {Boolean} [options.skipConfirm] - Don't ask, because the caller already asked
 	 * @param {Window} [options.window]
 	 * @return {Boolean}
 	 */
-	canLaunch(path, { libraryID, fromLink, window: win }) {
+	canLaunch(path, { libraryID, fromLink, skipConfirm, window: win }) {
 		win = win || Zotero.getMainWindow();
 		let filename = PathUtils.filename(path);
 		let title = Zotero.ftl.formatValueSync('attachment-open-from-link-title');
@@ -232,7 +233,7 @@ Zotero.FileHandlers = {
 			);
 			return false;
 		}
-		if (!fromLink || libraryID == Zotero.Libraries.userLibraryID) {
+		if (!fromLink || skipConfirm || libraryID == Zotero.Libraries.userLibraryID) {
 			return true;
 		}
 		let index = Zotero.Prompt.confirm({
