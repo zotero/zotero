@@ -147,9 +147,20 @@ Zotero.Sync.Storage.Mode.ZFS.prototype = {
 
 				if (apiReq.status == 404) {
 					Zotero.debug("Remote file not found for item " + item.libraryKey);
+					request.skipProgressBarUpdate = true;
+					// If the file exists locally (e.g., because it was relinked), upload it
+					// instead, since there's nothing on the server to download
+					// (https://github.com/zotero/zotero/issues/5310)
+					if (Zotero.Libraries.get(item.libraryID).filesEditable
+							&& await IOUtils.exists(path)) {
+						Zotero.debug("Local file exists -- marking for upload");
+						item.attachmentSyncState = "to_upload";
+						await item.saveTx({ skipAll: true });
+						resolve(new Zotero.Sync.Storage.Result({ fileSyncRequired: true }));
+						return;
+					}
 					item.attachmentSyncState = "in_sync";
 					await item.saveTx({ skipAll: true });
-					request.skipProgressBarUpdate = true;
 					resolve(new Zotero.Sync.Storage.Result);
 					return;
 				}

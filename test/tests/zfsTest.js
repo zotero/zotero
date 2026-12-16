@@ -224,7 +224,7 @@ describe("Zotero.Sync.Storage.Mode.ZFS", function () {
 			);
 			assert.equal(item.attachmentSyncedModificationTime, mtime);
 			assert.equal(item.attachmentSyncedHash, hash);
-		})
+		});
 		
 		it("shouldn't update storageVersion if stopped", async function () {
 			var { engine, client, caller } = await setup();
