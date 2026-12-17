@@ -2627,6 +2627,19 @@ Zotero.MCP.Tools = new function () {
 			if (item.isAnnotation()) {
 				throw new Zotero.MCP.ToolError(`${key} is an annotation, which can't be moved to the trash`);
 			}
+			// Merging moves an item's children to the item it's merged into, and doesn't record
+			// what it moved, so restoring the item would bring back an empty copy
+			if (inTrash) {
+				let [mergedInto] = await Zotero.Relations.getByPredicateAndObject(
+					'item', Zotero.Relations.replacedItemPredicate, Zotero.URI.getItemURI(item)
+				);
+				if (mergedInto) {
+					throw new Zotero.MCP.ToolError(
+						`${key} was merged into ${mergedInto.key}, which now has its notes, files and `
+							+ `annotations. Restoring ${key} would bring back a copy without them.`
+					);
+				}
+			}
 			items.push(item);
 		}
 		let collections = [...new Set(collectionKeys)]

@@ -403,6 +403,12 @@ describe("MCP tools", function () {
 			assert.isTrue(newer.deleted);
 			assert.equal(note.parentID, older.id);
 			assert.isTrue(older.hasTag('copied'));
+			// Restoring it wouldn't undo the merge
+			assert.include(
+				await callForError('zotero_restore_from_trash', { itemKeys: [newer.key] }),
+				`${newer.key} was merged into ${older.key}`
+			);
+			assert.isTrue(newer.deleted);
 			
 			assert.isTrue(await Zotero.UndoHistory.undo());
 			assert.isFalse(newer.deleted);
