@@ -3244,7 +3244,7 @@ Zotero.MCP.Tools = new function () {
 			);
 			result.noteStyle = noteStyle;
 			result.citations = formatted.map(([, , output]) => output);
-			result.bibliography = nonEmpty((Zotero.Cite.makeFormattedBibliography(engine, outputFormat) || '').trim());
+			result.bibliography = nonEmpty((Zotero.Cite.makeFormattedBibliography(engine, outputFormat, { includeCOinS: false }) || '').trim());
 		}
 		else if (format == 'citation') {
 			engine.updateItems(items.map(item => item.id));
@@ -3252,7 +3252,9 @@ Zotero.MCP.Tools = new function () {
 			result.output = engine.previewCitationCluster(citation, [], [], outputFormat).trim();
 		}
 		else {
-			result.output = Zotero.Cite.makeFormattedBibliographyOrCitationList(engine, items, outputFormat).trim();
+			result.output = Zotero.Cite.makeFormattedBibliographyOrCitationList(
+				engine, items, outputFormat, false, { includeCOinS: false }
+			).trim();
 		}
 		return Zotero.MCP.jsonResult(result);
 	};

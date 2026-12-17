@@ -2274,6 +2274,8 @@ describe("MCP tools", function () {
 			assert.match(output, /^Quuxly, A\. \(2020\)\. A study of things\.$/);
 			({ output } = await call('zotero_generate_citations', { items: [{ key: item.key }], format: 'bibliography', style: 'apa', html: true }));
 			assert.include(output, 'csl-entry');
+			// Without COinS, which repeat each item's metadata, abstract included
+			assert.notInclude(output, 'Z3988');
 		});
 		
 		it("should format a document's citations together", async function () {
