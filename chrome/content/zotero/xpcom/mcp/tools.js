@@ -1113,11 +1113,24 @@ Zotero.MCP.Tools = new function () {
 		}
 		await edit(clientID, () => Zotero.Tags.setColor(libraryID, tag, color || false, position && position - 1));
 		let set = Zotero.Tags.getColor(libraryID, tag);
+		// A colored tag no items have is allowed, but usually a typo, and takes one of the slots
+		let notice;
+		let tagID = Zotero.Tags.getID(tag);
+		if (set && !(tagID && (await Zotero.Tags.getTagItems(libraryID, tagID)).length)) {
+			let similar = await Zotero.DB.columnQueryAsync(
+				'SELECT DISTINCT name FROM tags JOIN itemTags USING (tagID) JOIN items USING (itemID) '
+					+ 'WHERE libraryID = ? AND LOWER(name) = LOWER(?) AND name != ?',
+				[libraryID, tag, tag]
+			);
+			notice = `No items have the tag ${tag}, but it's colored anyway.`
+				+ (similar.length ? ` Tags are case-sensitive: did you mean ${similar.join(' or ')}?` : '');
+		}
 		return Zotero.MCP.jsonResult({
 			libraryID,
 			tag,
 			color: getTagColorName(set?.color),
 			position: set ? set.position + 1 : undefined,
+			notice,
 		});
 	};
 	

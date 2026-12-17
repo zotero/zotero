@@ -831,7 +831,8 @@
 					"libraryID": { "type": "integer" },
 					"tag": { "type": "string" },
 					"color": { "type": "string", "description": "Color name or #rrggbb; absent if removed" },
-					"position": { "type": "integer" }
+					"position": { "type": "integer" },
+					"notice": { "type": "string" }
 				},
 				"required": ["libraryID", "tag"]
 			},

@@ -987,17 +987,26 @@ describe("MCP tools", function () {
 		});
 		
 		it("should delete tags and set colors", async function () {
-			let tag = Zotero.Utilities.randomString();
+			let tag = 'a' + Zotero.Utilities.randomString();
 			let first = Zotero.Utilities.randomString();
+			let typo = tag.toUpperCase();
 			let item = await createDataObject('item', { tags: [{ tag }, { tag: 'kept' }] });
 			let libraryID = Zotero.Libraries.userLibraryID;
 			try {
 				let result = await call('zotero_set_tag_color', { tag, color: 'green' });
 				assert.equal(result.color, 'green');
+				assert.notProperty(result, 'notice');
 				assert.equal(Zotero.Tags.getColor(libraryID, tag).color, '#5FB236');
 				assert.isAbove(result.position, 0);
 				assert.isTrue(await Zotero.UndoHistory.undo());
 				assert.isFalse(Zotero.Tags.getColor(libraryID, tag));
+				
+				// A tag no items have is colored, but said so, with a tag it may have meant
+				result = await call('zotero_set_tag_color', { tag: typo, color: 'red' });
+				assert.equal(result.color, 'red');
+				assert.include(result.notice, `No items have the tag ${typo}`);
+				assert.include(result.notice, `did you mean ${tag}?`);
+				await call('zotero_set_tag_color', { tag: typo, color: null });
 				
 				// A position alone moves the color to another number key and keeps it
 				await call('zotero_set_tag_color', { tag: first, color: 'blue' });
@@ -1021,6 +1030,7 @@ describe("MCP tools", function () {
 			finally {
 				await Zotero.Tags.setColor(libraryID, tag, false);
 				await Zotero.Tags.setColor(libraryID, first, false);
+				await Zotero.Tags.setColor(libraryID, typo, false);
 			}
 		});
 		
