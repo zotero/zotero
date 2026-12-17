@@ -466,20 +466,53 @@ describe("MCP tools", function () {
 				collectionKey: collection.key,
 				findFiles: false,
 			});
-			assert.deepEqual(results.map(result => result.status), ['added', 'added', 'failed', 'failed']);
+			assert.deepEqual(results.map(result => result.status), ['added', 'exists', 'failed', 'failed']);
 			assert.match(results[2].error, /couldn't find DOI 10\.9999\/missing/);
 			assert.match(results[3].error, /Zotero Connector/);
-			// An item already in the library is added again, as when the user adds it
-			assert.notEqual(results[1].key, existing.key);
+			// An item already in the library isn't looked up or added again, only to the collection
+			assert.equal(results[1].key, existing.key);
+			assert.notDeepInclude(lookups, { DOI: doi });
 			
-			let added = results.slice(0, 2).map(result => Zotero.Items.getByLibraryAndKey(Zotero.Libraries.userLibraryID, result.key));
-			assert.deepEqual(added.map(item => item.getField('DOI')), [newDOI, doi]);
-			assert.isTrue(added.every(item => collection.hasItem(item.id)));
-			assert.isFalse(collection.hasItem(existing.id));
+			let added = Zotero.Items.getByLibraryAndKey(Zotero.Libraries.userLibraryID, results[0].key);
+			assert.equal(added.getField('DOI'), newDOI);
+			assert.isTrue(collection.hasItem(added.id));
+			assert.isTrue(collection.hasItem(existing.id));
 			
 			assert.isTrue(await Zotero.UndoHistory.undo());
-			assert.isTrue(added.every(item => item.deleted));
+			assert.isTrue(added.deleted);
 			assert.isFalse(existing.deleted);
+			assert.isFalse(collection.hasItem(existing.id));
+		});
+		
+		it("should match items already in the library however their identifiers are written", async function () {
+			let arXivID = `2101.${Zotero.Utilities.randomString(5, '0123456789')}`;
+			let preprint = await createDataObject('item', { itemType: 'preprint' });
+			preprint.setField('archiveID', `arXiv:${arXivID}`);
+			await preprint.saveTx();
+			let book = await createDataObject('item', { itemType: 'book' });
+			book.setField('ISBN', '0-262-03384-4');
+			await book.saveTx();
+			
+			let { results } = await call('zotero_add_items', {
+				items: [
+					{ itemType: 'preprint', title: 'Same', DOI: `https://doi.org/10.48550/ARXIV.${arXivID}` },
+					{ itemType: 'book', title: 'Same', ISBN: '978-0262033848' },
+				],
+				findFiles: false,
+			});
+			assert.deepEqual(results.map(result => [result.status, result.key]), [
+				['exists', preprint.key],
+				['exists', book.key],
+			]);
+			
+			// Unless copies are asked for
+			({ results } = await call('zotero_add_items', {
+				items: [{ itemType: 'book', title: 'Copy', ISBN: '9780262033848' }],
+				allowDuplicates: true,
+				findFiles: false,
+			}));
+			assert.equal(results[0].status, 'added');
+			assert.notEqual(results[0].key, book.key);
 		});
 		
 		it("should return lookups still running as pending, and add their items later as another undo step", async function () {

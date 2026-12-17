@@ -131,6 +131,10 @@ Zotero.MCP.Tools = new function () {
 		+ 'keys, search for them later with zotero_search, by anyField contains the identifier. If one '
 		+ "doesn't turn up, Zotero couldn't find it: give its metadata as items.";
 	
+	const ITEMS_EXIST = 'Items with status exists were already in the library with the same DOI, '
+		+ "ISBN, arXiv ID or PubMed ID, so they weren't added again, only to collectionKey if given. "
+		+ 'Give allowDuplicates to add copies.';
+	
 	// Identifiers zotero_add_items looks up at a time, and max per call
 	const LOOKUP_CONCURRENCY = 3;
 	const MAX_IDENTIFIERS = 10;
@@ -337,7 +341,7 @@ Zotero.MCP.Tools = new function () {
 	 */
 	this.addItems = async function ({
 		identifiers = [], items: json = [], collectionKey,
-		findFiles = true, libraryID,
+		findFiles = true, allowDuplicates = false, libraryID,
 	}, { clientID, deadline }) {
 		libraryID = getLibraryID(libraryID);
 		if (!identifiers.length && !json.length) {
@@ -347,6 +351,16 @@ Zotero.MCP.Tools = new function () {
 		
 		// Checked before anything is added
 		let jsonItems = json.map((data, i) => itemFromJSON(libraryID, data, `items[${i}]`));
+		// Items already in the library aren't added again, only to the collection
+		let findExisting = async keys => (allowDuplicates ? null : findExistingItem(libraryID, keys));
+		let jsonResults = [];
+		for (let [i, item] of jsonItems.entries()) {
+			let existing = await findExisting(getItemIdentifierKeys(item));
+			jsonResults.push(existing
+				? { input: `items[${i}]`, status: 'exists', item: existing }
+				: { input: `items[${i}]`, status: 'added', item });
+		}
+		jsonItems = jsonResults.filter(result => result.status == 'added').map(result => result.item);
 		
 		// { input, status, item, error }, or { lookup } in place of a lookup's results
 		let results = [];
@@ -364,6 +378,11 @@ Zotero.MCP.Tools = new function () {
 				continue;
 			}
 			for (let identifier of found) {
+				let existing = await findExisting(getIdentifierKeys(identifier));
+				if (existing) {
+					results.push({ input, status: 'exists', item: existing });
+					continue;
+				}
 				let lookup = { input, identifier, results: null };
 				lookups.push(lookup);
 				results.push({ lookup });
@@ -406,16 +425,20 @@ Zotero.MCP.Tools = new function () {
 		});
 		// Saved by translators
 		let translated = results.filter(result => result.status == 'added').map(result => result.item);
-		for (let [i, item] of jsonItems.entries()) {
-			results.push({ input: `items[${i}]`, status: 'added', item });
-		}
+		results.push(...jsonResults);
+		let existing = [...new Set(results.filter(result => result.status == 'exists').map(result => result.item))];
+		let toCollect = collections ? existing.filter(item => !item.inCollection(collections[0])) : [];
 		
-		if (translated.length || jsonItems.length) {
+		if (translated.length || jsonItems.length || toCollect.length) {
 			await edit(clientID, async () => {
 				for (let item of [...translated, ...jsonItems]) {
 					Zotero.UndoHistory.stageCreation(item);
 				}
-			});
+				for (let item of toCollect) {
+					item.addToCollection(collections[0]);
+					await item.save();
+				}
+			}, toCollect);
 		}
 		let canFindFiles = findFiles && Zotero.Libraries.get(libraryID).filesEditable;
 		if (pending.length) {
@@ -437,6 +460,9 @@ Zotero.MCP.Tools = new function () {
 		let notices = new Set();
 		if (pending.length) {
 			notices.add(LOOKUPS_PENDING);
+		}
+		if (existing.length) {
+			notices.add(ITEMS_EXIST);
 		}
 		let output = [];
 		for (let { input, status, item, error } of results) {
@@ -752,6 +778,98 @@ Zotero.MCP.Tools = new function () {
 	function extractIdentifiers(text) {
 		text = text.replace(/^https?:\/\/(?:pubmed\.ncbi\.nlm\.nih\.gov|www\.ncbi\.nlm\.nih\.gov\/pubmed)\/(\d+)\/?$/i, '$1');
 		return Zotero.Utilities.extractIdentifiers(text);
+	}
+	
+	/**
+	 * Keys for the identifiers that make two items the same work, as "doi:…", "isbn:…",
+	 * "arxiv:…" and "pmid:…", which match however the identifier is written: an ISBN-10 and
+	 * its ISBN-13, an arXiv ID with and without its version or as an arXiv DOI
+	 *
+	 * @param {Object} identifiers - { DOI, ISBN, arXiv, PMID }, each a string or strings
+	 * @return {String[]}
+	 */
+	function getIdentifierKeys({ DOI = [], ISBN = [], arXiv = [], PMID = [] }) {
+		let keys = [];
+		let addArXiv = id => keys.push('arxiv:' + id.replace(/^arxiv:/i, '').replace(/v\d+$/, '').toLowerCase());
+		for (let value of [DOI].flat()) {
+			let doi = Zotero.Utilities.cleanDOI(value);
+			if (doi) {
+				doi = doi.toLowerCase();
+				keys.push('doi:' + doi);
+				let arXivID = doi.match(/^10\.48550\/arxiv\.(.+)$/)?.[1];
+				if (arXivID) {
+					addArXiv(arXivID);
+				}
+			}
+		}
+		// A field can have several ISBNs
+		for (let isbn of [ISBN].flat().flatMap(value => value.split(/[\s,;]+/))) {
+			if (Zotero.Utilities.cleanISBN(isbn)) {
+				keys.push('isbn:' + Zotero.Utilities.toISBN13(isbn));
+			}
+		}
+		[arXiv].flat().filter(Boolean).forEach(addArXiv);
+		for (let pmid of [PMID].flat()) {
+			if (/^\d+$/.test(pmid)) {
+				keys.push('pmid:' + pmid);
+			}
+		}
+		return keys;
+	}
+	
+	// Fields an item's identifiers are in
+	const IDENTIFIER_FIELDS = ['DOI', 'ISBN', 'extra', 'archiveID', 'url'];
+	
+	/**
+	 * @return {String[]} getIdentifierKeys() of an item, from its fields, Extra and arXiv URL
+	 */
+	function getItemIdentifierKeys(item) {
+		let extra = item.getField('extra');
+		let fromExtra = name => [...extra.matchAll(new RegExp(`^${name}:\\s*(\\S+)`, 'gim'))].map(m => m[1]);
+		let archiveID = item.getField('archiveID');
+		let arXivURL = item.getField('url').match(/arxiv\.org\/(?:abs|pdf)\/([^?#]+?)(?:\.pdf)?$/i);
+		return getIdentifierKeys({
+			DOI: [item.getField('DOI'), ...fromExtra('DOI')],
+			ISBN: item.getField('ISBN'),
+			arXiv: [
+				...fromExtra('arXiv'),
+				/^arxiv:/i.test(archiveID) ? archiveID : '',
+				arXivURL?.[1] ?? '',
+			],
+			PMID: fromExtra('PMID'),
+		});
+	}
+	
+	/**
+	 * The oldest regular item outside the trash with any of the identifier keys
+	 *
+	 * @param {String[]} keys - From getIdentifierKeys()
+	 * @return {Promise<Zotero.Item|null>}
+	 */
+	async function findExistingItem(libraryID, keys) {
+		if (!keys.length) {
+			return null;
+		}
+		let escape = value => value.replace(/[\\%_]/g, '\\$&');
+		// ISBNs are written with and without hyphens, so every ISBN field is a candidate
+		let isbnFieldID = Zotero.ItemFields.getID('ISBN');
+		let needles = keys.filter(key => !key.startsWith('isbn:')).map(key => key.slice(key.indexOf(':') + 1));
+		let conditions = needles.map(() => "value LIKE ? ESCAPE '\\'");
+		if (keys.some(key => key.startsWith('isbn:'))) {
+			conditions.push('fieldID = ' + isbnFieldID);
+		}
+		let fieldIDs = IDENTIFIER_FIELDS.map(field => Zotero.ItemFields.getID(field));
+		let ids = await Zotero.DB.columnQueryAsync(
+			'SELECT DISTINCT itemID FROM items JOIN itemData USING (itemID) JOIN itemDataValues USING (valueID) '
+				+ `WHERE libraryID = ? AND fieldID IN (${fieldIDs.join(', ')}) `
+				+ 'AND itemID NOT IN (SELECT itemID FROM deletedItems) '
+				+ `AND (${conditions.join(' OR ')})`,
+			[libraryID, ...needles.map(needle => `%${escape(needle)}%`)]
+		);
+		let matches = (await Zotero.Items.getAsync(ids))
+			.filter(item => item.isRegularItem() && getItemIdentifierKeys(item).some(key => keys.includes(key)))
+			.sort((a, b) => (a.dateAdded < b.dateAdded ? -1 : 1));
+		return matches[0] ?? null;
 	}
 	
 	function sortItems(items, sort, direction) {

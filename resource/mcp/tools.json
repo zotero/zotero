@@ -354,6 +354,7 @@
 					},
 					"collectionKey": { "type": "string", "minLength": 1, "description": "Collection to add items to" },
 					"findFiles": { "type": "boolean", "default": true, "description": "Look for PDFs and EPUBs" },
+					"allowDuplicates": { "type": "boolean", "default": false, "description": "Add items even if the library has one with the same DOI, ISBN, arXiv ID or PubMed ID" },
 					"libraryID": { "type": "integer" }
 				},
 				"additionalProperties": false
@@ -369,7 +370,7 @@
 							"type": "object",
 							"properties": {
 								"input": { "type": "string", "description": "Identifier or items[i]" },
-								"status": { "enum": ["added", "failed", "pending"] },
+								"status": { "enum": ["added", "exists", "failed", "pending"], "description": "exists: already in the library, not added again" },
 								"error": { "type": "string" },
 								"key": { "type": "string" },
 								"itemType": { "type": "string" },
