@@ -723,6 +723,33 @@ describe("Reader", function () {
 			}
 		});
 		
+		it('should go to the location of the last of parallel opens of an unloaded tab', async function () {
+			let reader, unloadedTabID;
+			try {
+				let attachment = await importFileAttachment('wonderland_short.pdf');
+				({ id: unloadedTabID } = win.Zotero_Tabs.add({
+					type: 'reader-unloaded',
+					data: { itemID: attachment.id },
+				}));
+				let [first, second] = await Promise.all([
+					Zotero.Reader.open(attachment.id, { pageIndex: 1 }),
+					Zotero.Reader.open(attachment.id, { pageIndex: 4 }),
+				]);
+				reader = second;
+				assert.strictEqual(first, second);
+				await reader._initPromise;
+				await waitForCallback(
+					() => reader._internalReader.getCurrentPosition()?.pageIndex == 4, 50, 5
+				);
+			}
+			finally {
+				if (win.Zotero_Tabs._getTab(unloadedTabID).tab) {
+					win.Zotero_Tabs.close(unloadedTabID);
+				}
+				await cleanupReaders(reader);
+			}
+		});
+		
 		it('should open a reader window while a closed tab reader is pending', async function () {
 			let reader, windowReader, unloadedTabID;
 			let transactionOpen = false;

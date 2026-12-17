@@ -3053,7 +3053,16 @@ class Reader {
 					win.Zotero_Tabs.select(existingTabID, false, { location });
 					let opening = this._openingByTabID.get(existingTabID);
 					if (opening) {
-						return opening;
+						if (!location) {
+							return opening;
+						}
+						// The tab is loading at the location of the call that started it, so go
+						// to this one once it's loaded
+						return opening.then(async (reader) => {
+							await reader._initPromise;
+							reader.navigate(location);
+							return reader;
+						});
 					}
 					return this._readers.find(
 						r => (r instanceof ReaderTab) && r.tabID === existingTabID && !r._isTabClosed
