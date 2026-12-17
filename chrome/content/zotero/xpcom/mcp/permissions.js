@@ -47,7 +47,7 @@ lastSeen is null for an app that was granted permissions in settings but hasn't 
 Apps are identified by their MCP clientInfo name. Apps in Zotero.MCP.Apps are stored under
 their ID, so all the names an app gives share its grants; other apps under their name.
 
-A permission with no grant is asked for: a dialog offers Allow (this time only), Always Allow
+A permission with no grant is asked for: a dialog offers Allow Once, Always Allow
 (Allow for 1 Hour for DELETE, READ_FILES and WRITE_FILES) and Deny. File prompts name the
 target path, and parallel calls for different paths ask separately. The dialog closes, as no
 answer, when MCP is turned off, or at the call's deadline (see Zotero.MCP.CALL_BUDGET) if
@@ -245,7 +245,7 @@ Zotero.MCP.Permissions = new function () {
 				app: Zotero.MCP.Apps.getDisplayName(clientID),
 				action: describe(permission, libraryID, { path, replace, rename }),
 			}),
-			button0Label: Zotero.ftl.formatValueSync('general-allow'),
+			button0Label: Zotero.ftl.formatValueSync('mcp-consent-allow-once'),
 			button1Label: Zotero.ftl.formatValueSync('general-deny'),
 			button2Label: Zotero.ftl.formatValueSync(
 				this.isTemporary(permission) ? 'mcp-consent-allow-hour' : 'general-always-allow'

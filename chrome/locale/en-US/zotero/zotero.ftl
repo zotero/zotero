@@ -1430,6 +1430,7 @@ local-api-authorize-text = “{ $appName }”, an application running on your co
 mcp-consent-title = AI App Permission
 # $app is the AI app's name, e.g. "Claude Code". $action completes "wants to …", e.g. "edit items in My Library".
 mcp-consent-text = “{ $app }”, an AI app connected to { -app-name }, wants to { $action }.
+mcp-consent-allow-once = Allow Once
 mcp-consent-allow-hour = Allow for 1 Hour
 mcp-permission-edit-library = edit items, collections, tags and notes in “{ $library }”
 mcp-permission-delete = move items and collections in “{ $library }” to the trash
