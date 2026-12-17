@@ -1900,6 +1900,11 @@ describe("MCP tools", function () {
 			let { collections } = await call('zotero_list_collections', { inTrash: true });
 			assert.includeMembers(collections.map(each => each.key), [parent.key, child.key]);
 			
+			// Not without its collection, which would leave it out of the trash and the tree
+			let error = await callForError('zotero_restore_from_trash', { collectionKeys: [child.key] });
+			assert.include(error, `Restore ${parent.key} instead`);
+			assert.isTrue(child.deleted);
+			
 			({ collectionKeys } = await call('zotero_restore_from_trash', { collectionKeys: [parent.key] }));
 			assert.deepEqual(collectionKeys, [parent.key, child.key]);
 			assert.isFalse(parent.deleted);

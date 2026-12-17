@@ -2513,6 +2513,25 @@ Zotero.MCP.Tools = new function () {
 		}
 		let collections = [...new Set(collectionKeys)]
 			.map(key => check(Zotero.Collections.getByLibraryAndKey(libraryID, key), 'collection', key));
+		// The trash shows a subcollection only with its collection, so it's restored with it,
+		// rather than left out of the trash with no collection to be in
+		if (inTrash) {
+			for (let collection of collections) {
+				let trashedAncestor;
+				for (let parent = collection; parent.parentID;) {
+					parent = Zotero.Collections.get(parent.parentID);
+					if (parent.deleted) {
+						trashedAncestor = parent;
+					}
+				}
+				if (trashedAncestor && !collections.includes(trashedAncestor)) {
+					throw new Zotero.MCP.ToolError(
+						`${collection.key} is in ${trashedAncestor.key}, which is in the trash. `
+							+ `Restore ${trashedAncestor.key} instead, which restores its subcollections.`
+					);
+				}
+			}
+		}
 		let searches = [...new Set(savedSearchKeys)]
 			.map(key => check(Zotero.Searches.getByLibraryAndKey(libraryID, key), 'saved search', key));
 		return { libraryID, items, collections, searches };
