@@ -877,7 +877,7 @@ Zotero.MCP.Tools = new function () {
 			dateModified: item => item.dateModified,
 			dateAdded: item => item.dateAdded,
 			title: item => item.getDisplayTitle(),
-			creator: item => (item.isRegularItem() ? item.getField('firstCreator') : ''),
+			creator: item => (item.isRegularItem() ? item.getField('firstCreator', true) : ''),
 			// Multipart dates ("2020-05-00 May 2020") sort by their first part
 			date: item => (item.isRegularItem() ? item.getField('date', true, true).slice(0, 10) : ''),
 		}[sort];
@@ -3789,7 +3789,7 @@ Zotero.MCP.Tools = new function () {
 		}
 		summary.title = item.getDisplayTitle();
 		if (item.isRegularItem()) {
-			summary.creatorSummary = item.getField('firstCreator') || undefined;
+			summary.creatorSummary = item.getField('firstCreator', true) || undefined;
 			summary.date = item.getField('date', false, true) || undefined;
 			let attachment = await item.getBestAttachment();
 			if (attachment) {

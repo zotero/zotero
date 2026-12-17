@@ -151,6 +151,12 @@ describe("MCP tools", function () {
 			let tag = Zotero.Utilities.randomString();
 			let annotationTag = Zotero.Utilities.randomString();
 			let annotated = await createArticle({ lastName: 'Smith' });
+			// Two creators, which Zotero writes with bidi isolates in the item list
+			annotated.setCreators([
+				{ creatorType: 'author', lastName: 'Smith' },
+				{ creatorType: 'author', lastName: 'Jones' },
+			]);
+			await annotated.saveTx();
 			let pdf = await importFileAttachment('test.pdf', { parentID: annotated.id });
 			let highlight = await createAnnotation('highlight', pdf);
 			highlight.addTag(annotationTag);
@@ -173,7 +179,7 @@ describe("MCP tools", function () {
 				],
 			}] });
 			assert.sameMembers(items.map(item => item.key), [annotated.key, unattached.key]);
-			assert.equal(items.find(item => item.key == annotated.key).creatorSummary, 'Smith');
+			assert.equal(items.find(item => item.key == annotated.key).creatorSummary, 'Smith and Jones');
 			
 			({ items } = await call('zotero_search', { conditions: [{ ...tagged, value: annotationTag, level: 'annotation' }] }));
 			assert.deepEqual(items.map(item => item.key), [annotated.key]);
