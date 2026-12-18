@@ -334,17 +334,54 @@ Zotero.File = new function () {
 	};
 	
 	
+	// Schemes read with a synchronous channel. As of Firefox 153, a synchronous XHR for a local
+	// URL can be many times slower.
+	const LOCAL_URL_SCHEMES = new Set(['chrome', 'resource', 'jar', 'file', 'moz-extension']);
+	
 	/*
 	 * Return the contents of a URL as a string
 	 *
 	 * Runs synchronously, so should only be run on local (e.g. chrome) URLs
 	 */
 	function getContentsFromURL(url) {
+		let scheme = url.slice(0, url.indexOf(':')).toLowerCase();
+		if (LOCAL_URL_SCHEMES.has(scheme)) {
+			return getContentsFromLocalURL(url);
+		}
 		var xmlhttp = new XMLHttpRequest();
 		xmlhttp.open('GET', url, false);
 		xmlhttp.overrideMimeType("text/plain");
 		xmlhttp.send(null);
 		return xmlhttp.responseText;
+	}
+	
+	
+	function getContentsFromLocalURL(url) {
+		let channel = NetUtil.newChannel({
+			uri: url,
+			loadUsingSystemPrincipal: true,
+			securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+			contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
+		});
+		let stream = channel.open();
+		let is = Cc["@mozilla.org/intl/converter-input-stream;1"]
+			.createInstance(Ci.nsIConverterInputStream);
+		is.init(stream, "UTF-8", 0, Ci.nsIConverterInputStream.DEFAULT_REPLACEMENT_CHARACTER);
+		try {
+			let contents = "";
+			let str = {};
+			while (is.readString(524288, str) !== 0) {
+				contents += str.value;
+			}
+			// Match XHR, which drops a leading byte order mark
+			if (contents.startsWith("\uFEFF")) {
+				contents = contents.slice(1);
+			}
+			return contents;
+		}
+		finally {
+			is.close();
+		}
 	}
 
 	/**

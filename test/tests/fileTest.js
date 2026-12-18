@@ -57,6 +57,32 @@ describe("Zotero.File", function () {
 		});
 	})
 	
+	describe("#getContentsFromURL()", function () {
+		it("should match getContentsFromURLAsync() for a resource: URL", async function () {
+			var url = 'resource://zotero/schema/abbreviations.json';
+			assert.equal(
+				Zotero.File.getContentsFromURL(url),
+				await Zotero.File.getContentsFromURLAsync(url)
+			);
+		});
+		
+		it("should decode UTF-8 and drop a leading byte order mark", async function () {
+			var tmpDir = await getTempDirectory();
+			var path = OS.Path.join(tmpDir, 'bom.txt');
+			await Zotero.File.putContentsAsync(path, '\uFEFFZotero é 中');
+			assert.equal(
+				Zotero.File.getContentsFromURL(OS.Path.toFileURI(path)),
+				'Zotero é 中'
+			);
+		});
+		
+		it("should throw for a missing file", async function () {
+			var tmpDir = await getTempDirectory();
+			var url = OS.Path.toFileURI(OS.Path.join(tmpDir, 'missing.txt'));
+			assert.throws(() => Zotero.File.getContentsFromURL(url));
+		});
+	});
+	
 	describe("#getBinaryContentsAsync()", function () {
 		var magicPNG = ["89", "50", "4e", "47", "0d", "0a", "1a", "0a"].map(x => parseInt(x, 16));
 		
