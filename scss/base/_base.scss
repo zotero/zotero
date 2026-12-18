@@ -27,3 +27,26 @@
 	// Only used on Windows
 	--color-form-element-base-background: var(--color-background);
 }
+
+// Windows contrast themes replace system colours such as CanvasText and
+// ButtonText with the theme's own palette, whatever Zotero's colour scheme is.
+// With a dark contrast theme and the Light colour scheme, that drew white text
+// on Zotero's white backgrounds. Use solid text colours that match Zotero's
+// colour scheme instead.
+@media (-moz-platform: windows) and (prefers-contrast) {
+	:root {
+		@include light-dark(color, #000, #fff);
+	}
+
+	button, menulist, input, textarea, richlistbox {
+		color: inherit;
+	}
+
+	// LinkText is the theme's link colour, which is too light on Zotero's
+	// Light backgrounds
+	@media (prefers-color-scheme: light) {
+		:root .zotero-text-link {
+			color: #0033cc;
+		}
+	}
+}
