@@ -344,6 +344,67 @@ Zotero.Annotations = new function () {
 	};
 
 	/**
+	 * Annotate content ranges of an attachment's structured text: a
+	 * highlight or underline over them, saved as annotation items of the
+	 * attachment, one per position the reader stores the selection as --
+	 * per page of a PDF, per section of an EPUB, one for a snapshot.
+	 * A range is [start, end], points [...ref, offset] in the structure
+	 * made from a chunk's `segments`, one per segment selected, so that
+	 * only text shown as selected is annotated.
+	 * An EPUB's or snapshot's annotations carry a provisional
+	 * sort index that places them at the top of their section or document.
+	 *
+	 * @param {Integer} itemID
+	 * @param {Array[]} ranges - In text order
+	 * @param {Object} [options]
+	 * @param {String} [options.type='highlight'] - 'highlight' or 'underline'
+	 * @param {String} [options.color] - Hex color, the reader's default when omitted
+	 * @returns {Promise<Object>} - { ok: true, items } with the saved
+	 *     annotation items, or { ok: false, reason }: Zotero.SDT.getPack()'s
+	 *     reasons, 'unsupported' for an attachment not annotated this way,
+	 *     'unresolved' when the ranges aren't found in the document, or
+	 *     'failed' when the worker couldn't annotate them
+	 */
+	this.createFromRanges = async function (itemID, ranges, { type = 'highlight', color } = {}) {
+		let item = await Zotero.Items.getAsync(itemID);
+		if (!item || !(item.isPDFAttachment() || item.isEPUBAttachment() || item.isSnapshotAttachment())) {
+			return { ok: false, reason: 'unsupported' };
+		}
+		let result = await Zotero.SDT.getPack(itemID, { isPriority: true });
+		if (!result.ok) {
+			return { ok: false, reason: result.reason };
+		}
+		let made;
+		try {
+			made = await Zotero.PDFWorker.createAnnotations(itemID, result.bytes, {
+				ranges,
+				type,
+				color: color || this.DEFAULT_COLOR,
+				isPriority: true,
+			});
+		}
+		catch {
+			// Logged by the worker manager
+			return { ok: false, reason: 'failed' };
+		}
+		if (!made?.annotations.length) {
+			return { ok: false, reason: 'unresolved' };
+		}
+		let items = [];
+		let notifierQueue = new Zotero.Notifier.Queue();
+		try {
+			for (let annotation of made.annotations) {
+				annotation.key = Zotero.DataObjectUtilities.generateKey();
+				items.push(await this.saveFromJSON(item, annotation, { notifierQueue }));
+			}
+		}
+		finally {
+			await Zotero.Notifier.commit(notifierQueue);
+		}
+		return { ok: true, items };
+	};
+
+	/**
 	 * Return the distinct authors of annotations in a library, for the Annotation Author
 	 * search condition's value menu
 	 *

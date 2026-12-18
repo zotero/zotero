@@ -267,6 +267,10 @@
 				this._searchElem.scopeLibraryIDs = [this._search.libraryID];
 			}
 			this._searchElem.search = this._search;
+			// A selected saved search's own best-match query ranks in place of this one
+			this._searchElem.rootGroup.lockBestMatch(
+				this.type === 'temporary' ? this._libraryView.getSavedBestMatchQuery() : null
+			);
 			this._saveButton.disabled = this.type === 'temporary' && !this._canSaveInSelection();
 		}
 
@@ -357,7 +361,7 @@
 			// position-independent and stay at the top level, and the rest, which may get
 			// wrapped in a group below. The search always comes from updateSearch(), so
 			// these are the only markers/flags that can appear at the top level.
-			const FLAGS = ['resultLevel', 'recursive', 'includeParentsAndChildren'];
+			const FLAGS = ['resultLevel', 'bestMatch', 'recursive', 'includeParentsAndChildren'];
 			let joinMode = 'all';
 			let flags = [];
 			let rest = [];

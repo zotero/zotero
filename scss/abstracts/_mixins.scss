@@ -287,6 +287,13 @@
 	}
 }
 
+// A search's words where they match in shown text
+@mixin search-match-highlight {
+	background: var(--accent-highlight);
+	color: var(--fill-primary);
+	border-radius: 2px;
+}
+
 /*
 	This mixin replaces the default focus-rings - those are platform-specific, do not show up on some
 	components (e.g. toolbarbutton) and sometimes are too wide (e.g. around textfield on macOS).

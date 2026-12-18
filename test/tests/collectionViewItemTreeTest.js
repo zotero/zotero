@@ -63,7 +63,50 @@ describe("CollectionViewItemTree", function () {
 			await itemsView._refreshPromise;
 			Zotero.Prefs.set("hideContextAnnotationRows", false);
 		});
-		
+
+		it("should wait for three characters before a Best Match search as they're typed", async function () {
+			let row = () => itemsView.collectionTreeRows[0];
+			Zotero.Prefs.set('search.quicksearch-mode', 'bestMatch');
+			quicksearch.value = "zq";
+			await win.ZoteroPane.search();
+			assert.isNotOk(row().searchText);
+
+			quicksearch.value = "zqs";
+			await win.ZoteroPane.search();
+			assert.equal(row().searchText, "zqs");
+
+			// Going back below the minimum clears the search
+			quicksearch.value = "zq";
+			await win.ZoteroPane.search();
+			assert.isNotOk(row().searchText);
+
+			// Enter searches for whatever is there
+			await win.ZoteroPane.search(true);
+			assert.equal(row().searchText, "zq");
+			// The other modes search from the first character
+			Zotero.Prefs.set('search.quicksearch-mode', 'fields');
+			quicksearch.value = "z";
+			await win.ZoteroPane.search();
+			assert.equal(row().searchText, "z");
+			Zotero.Prefs.clear('search.quicksearch-mode');
+			quicksearch.value = "";
+			await win.ZoteroPane.search();
+		});
+
+		it("should keep the spinner going until the latest of overlapping searches is done", async function () {
+			let spinner = win.document.getElementById('zotero-tb-search-spinner');
+			quicksearch.value = "zqs";
+			let first = win.ZoteroPane.search();
+			quicksearch.value = "zqsx";
+			let second = win.ZoteroPane.search();
+			await first;
+			assert.equal(spinner.getAttribute('status'), 'animate');
+			await second;
+			assert.isFalse(spinner.hasAttribute('status'));
+			quicksearch.value = "";
+			await win.ZoteroPane.search();
+		});
+
 		describe("when issuing a Select All command", function () {
 			let parentItem, match;
 			let selectAllEvent = { key: 'a' };
@@ -189,17 +232,1562 @@ describe("CollectionViewItemTree", function () {
 			let col = await createDataObject('collection');
 			let item = await createDataObject('item', { title: "test", collections: [col.id] });
 			await zp.collectionsView.selectCollection(col.id);
-			
+
 			quicksearch.value = "test";
 			quicksearch.doCommand();
 			await itemsView._refreshPromise;
-			
+
 			await zp.itemsView.selectItems([item.id]);
 			item.removeFromCollection(col.id);
 			await item.saveTx();
 
 			await itemsView._refreshPromise;
 			assert.equal(quicksearch.value, "test");
+		});
+
+		describe("in best-match mode without embeddings", function () {
+			var stubs = [];
+
+			beforeEach(function () {
+				stubs.push(sinon.stub(Zotero.Embeddings, 'isEnabled').returns(false));
+				Zotero.Prefs.set('search.quicksearch-mode', 'bestMatch');
+			});
+
+			afterEach(async function () {
+				Zotero.Prefs.set('search.quicksearch-mode', 'fields');
+				await zp.itemsView.setFilter('search', '');
+				await selectLibrary(win);
+				stubs.forEach(stub => stub.restore());
+				stubs = [];
+			});
+
+			it("should rank items lexically", async function () {
+				// Ranking is under test, not membership: keep the two-word
+				// match that the result margin would otherwise cut
+				Zotero.Prefs.set('search.bestMatchMargin', 100);
+				try {
+					let col = await createDataObject('collection');
+					// Unrelated items, so the query words the matches share still
+					// separate documents in this corpus -- in a corpus of nothing
+					// but matches, FTS5 floors their idf as separating nothing
+					// and no match earns a score
+					for (let i = 0; i < 6; i++) {
+						await createDataObject('item', { title: `unrelated filler number ${i}` });
+					}
+					let full = await createDataObject('item',
+						{ title: 'Lexint owl migration patterns', collections: [col.id] });
+					// Three of the query's four terms, ranked below the full match
+					let partial = await createDataObject('item',
+						{ title: 'Lexint owl migration handbook', collections: [col.id] });
+					// Two of four, ranked below both
+					let sparse = await createDataObject('item',
+						{ title: 'Lexint owl guidebook', collections: [col.id] });
+
+					await select(win, col);
+					let itemsView = zp.itemsView;
+					await itemsView.setFilter('search', 'lexint owl migration patterns');
+
+					// Scored items only, ranked by coverage, most relevant first
+					assert.deepEqual(itemsView._rows.map(row => row.id),
+						[full.id, partial.id, sparse.id]);
+					assert.equal(itemsView.getSortField(), 'relevance');
+					// The title cells mark where the query's words occur, as
+					// the item pane does; other cells carry no marks. Row
+					// painting is async, so poll (the test times out on failure).
+					let marks = () => [...itemsView.tree._jsWindow.getElementByIndex(0)
+						?.querySelectorAll('.cell.title .search-match-highlight') ?? []];
+					while (!marks().length) {
+						await Zotero.Promise.delay(10);
+					}
+					assert.deepEqual(marks().map(mark => mark.textContent), ['Lexint', 'owl', 'migration', 'patterns']);
+					let row0 = itemsView.tree._jsWindow.getElementByIndex(0);
+					assert.equal(row0.querySelector('.cell.title .cell-text').textContent, 'Lexint owl migration patterns');
+					assert.notOk(row0.querySelector('.cell.relevance .search-match-highlight'));
+					// The words track carries the lexical scores directly; the
+					// meaning track is empty without a model
+					let fractions = itemsView.bestMatch.barFractions;
+					assert.isAbove(fractions.get(full.id).lexical, fractions.get(partial.id).lexical);
+					assert.isAbove(fractions.get(partial.id).lexical, fractions.get(sparse.id).lexical);
+					assert.isAtMost(fractions.get(full.id).lexical, 1);
+					assert.isAbove(fractions.get(sparse.id).lexical, 0);
+					assert.equal(fractions.get(full.id).semantic, 0);
+
+					// With one engine ranking there's one measure to sort by,
+					// named for that engine on the header: a header click and
+					// the sort menu leave the order alone
+					assert.deepEqual(itemsView.bestMatch.sortEngines, ['lexical']);
+					let header = win.document.querySelector('.virtualized-table-header .cell.relevance');
+					assert.isTrue(header.classList.contains('relevance-lexical'));
+					assert.equal(header.querySelector('.label').getAttribute('title'), 'Relevance: Words');
+					let relevanceIndex = itemsView._getColumns().findIndex(c => c.dataKey == 'relevance');
+					await itemsView.tree._columns.toggleSort(relevanceIndex);
+					assert.deepEqual(itemsView._rows.map(row => row.id),
+						[full.id, partial.id, sparse.id]);
+					let menupopup = win.document.createXULElement('menupopup');
+					itemsView.buildSortMenu(menupopup);
+					let relevance = [...menupopup.children].filter(el => el.getAttribute('label').startsWith('Relevance'));
+					assert.lengthOf(relevance, 1);
+					assert.equal(relevance[0].localName, 'menuitem');
+					assert.equal(relevance[0].getAttribute('label'), 'Relevance: Words');
+				}
+				finally {
+					Zotero.Prefs.clear('search.bestMatchMargin');
+				}
+			});
+		});
+
+		describe("in best-match mode", function () {
+			var stubs = [];
+
+			// Embeddings scoreItemIDs fakes below supply a score Map, or a
+			// function returning one
+			function semanticFake(fake) {
+				return async (...args) => (typeof fake == 'function' ? fake(...args) : fake);
+			}
+
+			// The same for Lexical scoreItemIDs fakes, whose envelope is
+			// { scores, matches } with a match record for every scored item
+			function lexicalEnvelope(fake) {
+				return async (...args) => {
+					let scores = await (typeof fake == 'function' ? fake(...args) : fake);
+					return { scores, matches: new Map([...scores.keys()].map(id => [id, {}])) };
+				};
+			}
+
+			beforeEach(function () {
+				stubs.push(sinon.stub(Zotero.Embeddings, 'isEnabled').returns(true));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'getScoreFraction').callsFake(score => score));
+				// No lexical matches, so the fused ranking and the bars carry
+				// the semantic scores these tests control
+				stubs.push(sinon.stub(Zotero.Lexical, 'scoreItemIDs')
+					.callsFake(lexicalEnvelope(new Map())));
+				// A fully built index by default, so no indexing banner appears
+				stubs.push(sinon.stub(Zotero.Embeddings.Indexing, 'getStatus').returns({
+					enabled: true,
+					indexing: false,
+					paused: false,
+					items: { done: 1, total: 1 },
+					attachments: { done: 0, total: 0, awaiting: 0 }
+				}));
+				Zotero.Prefs.set('search.quicksearch-mode', 'bestMatch');
+			});
+
+			afterEach(async function () {
+				Zotero.Prefs.set('search.quicksearch-mode', 'fields');
+				await zp.itemsView.setFilter('search', '');
+				// Deselect any semantic saved search created by the test before
+				// its scoring stubs are restored
+				await selectLibrary(win);
+				stubs.forEach(stub => stub.restore());
+				stubs = [];
+			});
+
+			it("should show scored items ordered by a forced Relevance sort and restore the sort when cleared", async function () {
+				let col = await createDataObject('collection');
+				let itemA = await createDataObject('item', { title: "A", collections: [col.id] });
+				let itemB = await createDataObject('item', { title: "B", collections: [col.id] });
+				let itemC = await createDataObject('item', { title: "C", collections: [col.id] });
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(async (query, itemIDs) => {
+					let scores = new Map();
+					if (itemIDs.includes(itemA.id)) {
+						scores.set(itemA.id, 0.5);
+					}
+					if (itemIDs.includes(itemB.id)) {
+						scores.set(itemB.id, 0.9);
+					}
+					return scores;
+				})));
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				let defaultSortField = itemsView.getSortField();
+
+				await itemsView.setFilter('search', 'some query');
+
+				// Only the scored items, most similar first, despite title order
+				assert.deepEqual(itemsView._rows.map(row => row.id), [itemB.id, itemA.id]);
+				assert.equal(itemsView.getSortField(), 'relevance');
+				// Descending, so the fullest bars read as first
+				assert.equal(itemsView.getSortDirection(), -1);
+				// The Relevance cells show the ranks
+				assert.equal(itemsView.getCellText(0, 'relevance'), 1);
+				assert.equal(itemsView.getCellText(1, 'relevance'), 2);
+				// The bars carry what each engine found: the semantic
+				// fractions, and nothing on the words track
+				let barFractions = itemsView.bestMatch.barFractions;
+				assert.deepEqual(barFractions.get(itemB.id), { lexical: 0, semantic: 0.9 });
+				assert.deepEqual(barFractions.get(itemA.id), { lexical: 0, semantic: 0.5 });
+				assert.isFalse(itemsView._getColumns().find(c => c.dataKey == 'relevance').hidden);
+				// The rendered header shows the column
+				assert.ok(win.document.querySelector('.virtualized-table-header .cell.relevance'));
+				// The rows' bars are styled (a selector regression would leave
+				// collapsed inline spans) and filled. Row painting is async, so poll
+				// (the test times out on failure).
+				let bar;
+				for (let i = 0; i < 50 && !bar; i++) {
+					bar = itemsView.tree._jsWindow.getElementByIndex(0)
+						?.querySelector('.cell.relevance .relevance-bar');
+					if (!bar) {
+						await Zotero.Promise.delay(10);
+					}
+				}
+				if (!bar) {
+					let row0 = itemsView.tree._jsWindow.getElementByIndex(0);
+					dump('\nDIAG-BAR cells=' + [...row0.querySelectorAll('.cell')].map(c => c.className.split(' ')[1]).join(',')
+						+ ' visibleCols=' + itemsView.tree._columns.getAsArray().filter(c => !c.hidden).map(c => c.dataKey).join(',')
+						+ '\n');
+				}
+				// Two tracks, the words above the meaning; the meaning track is
+				// the one filled here
+				assert.equal(win.getComputedStyle(bar).height, '10px');
+				assert.equal(bar.querySelector('.lexical .relevance-bar-fill').style.width, '0%');
+				assert.notEqual(bar.querySelector('.semantic .relevance-bar-fill').style.width, '0%');
+
+				// Clearing the search restores the previous sort and columns
+				await itemsView.setFilter('search', '');
+				assert.equal(itemsView.getSortField(), defaultSortField);
+				assert.isTrue(itemsView._getColumns().find(c => c.dataKey == 'relevance').hidden);
+				assert.notOk(win.document.querySelector('.virtualized-table-header .cell.relevance'));
+				assert.deepEqual(
+					itemsView._rows.map(row => row.id),
+					[itemA.id, itemB.id, itemC.id]
+				);
+			});
+
+			it("should rank a row by the best match beneath it, with the bar reporting only its own score", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "liftrank paper", collections: [col.id] });
+				let attachment = await importPDFAttachment(item);
+				let annotation = await createAnnotation('highlight', attachment,
+					{ comment: 'lift comment' });
+				let other = await createDataObject('item', { title: "liftrank other", collections: [col.id] });
+				// Only the annotation and the unrelated peer match on their own
+				// text -- the paper's own abstract says nothing about the query
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(async (query, itemIDs) => {
+					let scores = new Map();
+					if (itemIDs.includes(annotation.id)) {
+						scores.set(annotation.id, 0.9);
+					}
+					if (itemIDs.includes(other.id)) {
+						scores.set(other.id, 0.5);
+					}
+					return scores;
+				})));
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				// The annotation lifts its paper above the peer that matched
+				// on its own text
+				assert.deepEqual(
+					itemsView._rows.filter(row => row.level == 0).map(row => row.id),
+					[item.id, other.id]
+				);
+				// The whole chain under the annotation carries its rank
+				let ranks = itemsView.bestMatch.ranksBy(itemsView.bestMatch.sortEngine);
+				assert.equal(ranks.get(annotation.id), 1);
+				assert.equal(ranks.get(attachment.id), 1);
+				assert.equal(ranks.get(item.id), 1);
+				assert.equal(ranks.get(other.id), 2);
+				// The bars report only what each engine found in the row
+				// itself: the annotation gets its semantic match, the rows
+				// ranked by it get empty bars
+				let fractions = itemsView.bestMatch.barFractions;
+				assert.deepEqual(fractions.get(annotation.id), { lexical: 0, semantic: 0.9 });
+				assert.deepEqual(fractions.get(attachment.id), { lexical: 0, semantic: 0 });
+				assert.deepEqual(fractions.get(item.id), { lexical: 0, semantic: 0 });
+				assert.deepEqual(fractions.get(other.id), { lexical: 0, semantic: 0.5 });
+
+				// The matched annotation's ancestors auto-expand, and its row
+				// renders a relevance bar of its own. Row painting is async, so
+				// poll (the test times out on failure).
+				let annotationRow = itemsView.getRowIndexByID(annotation.id);
+				assert.notEqual(annotationRow, false);
+				let bar;
+				while (!bar) {
+					bar = itemsView.tree._jsWindow.getElementByIndex(annotationRow)
+						?.querySelector('.cell.relevance .relevance-bar');
+					if (!bar) {
+						await Zotero.Promise.delay(10);
+					}
+				}
+				assert.equal(bar.querySelector('.semantic .relevance-bar-fill').style.width, '90%');
+				assert.equal(bar.querySelector('.lexical .relevance-bar-fill').style.width, '0%');
+
+				// An annotation row's bar has to be the same width as every
+				// other row's. The tight annotation layout drops cell padding,
+				// and the bar fills its cell's content box, so without an
+				// exception for this cell the bar would render wider.
+				let peerRow = itemsView.getRowIndexByID(other.id);
+				let peerBar = itemsView.tree._jsWindow.getElementByIndex(peerRow)
+					.querySelector('.cell.relevance .relevance-bar');
+				assert.isTrue(bar.closest('.row').classList.contains('tight'),
+					"annotation row should use the tight layout for this to be meaningful");
+				assert.equal(
+					bar.getBoundingClientRect().width,
+					peerBar.getBoundingClientRect().width
+				);
+			});
+
+			it("should move the Relevance column to the far right and restore it when cleared", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "farright A", collections: [col.id] });
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(
+					async (query, itemIDs) => new Map(itemIDs.map(id => [id, 0.5]))
+				)));
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				let visibleBefore = itemsView._getColumns()
+					.filter(column => !column.hidden).map(column => column.dataKey);
+
+				await itemsView.setFilter('search', 'some query');
+				let visible = itemsView._getColumns().filter(column => !column.hidden);
+				assert.equal(visible[visible.length - 1].dataKey, 'relevance');
+				// The rendered header agrees
+				let headerCells = [...win.document.querySelectorAll('.virtualized-table-header .cell')];
+				assert.isTrue(headerCells[headerCells.length - 1].classList.contains('relevance'));
+
+				// Clearing the search puts the columns back
+				await itemsView.setFilter('search', '');
+				assert.deepEqual(
+					itemsView._getColumns().filter(column => !column.hidden).map(column => column.dataKey),
+					visibleBefore
+				);
+			});
+
+			it("should override a persisted column sort while a best-match search is active", async function () {
+				let col = await createDataObject('collection');
+				let itemA = await createDataObject('item', { title: "persistsort A", collections: [col.id] });
+				let itemB = await createDataObject('item', { title: "persistsort B", collections: [col.id] });
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(
+					async (query, itemIDs) => new Map(itemIDs.map(id => [id, id == itemB.id ? 0.9 : 0.5]))
+				)));
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				// Sort by Date Modified via the header, as a real profile would have
+				let cols = itemsView._getColumns();
+				let dmIndex = cols.findIndex(c => c.dataKey == 'dateModified');
+				if (cols[dmIndex].hidden) {
+					itemsView.tree._columns.toggleHidden(dmIndex);
+				}
+				itemsView.tree._columns.toggleSort(dmIndex);
+				await itemsView.waitForLoad();
+				assert.equal(itemsView.getSortField(), 'dateModified');
+
+				try {
+					await itemsView.setFilter('search', 'some query');
+
+					assert.equal(itemsView.getSortField(), 'relevance');
+					assert.deepEqual(itemsView._rows.map(row => row.id), [itemB.id, itemA.id]);
+					assert.ok(win.document.querySelector('.virtualized-table-header .cell.relevance'));
+					// The replaced sort's column doesn't keep its indicator
+					assert.notOk(win.document.querySelector('.virtualized-table-header .cell.dateModified .sort-indicator'));
+
+					// Clearing restores the persisted sort
+					await itemsView.setFilter('search', '');
+					assert.equal(itemsView.getSortField(), 'dateModified');
+					assert.notOk(win.document.querySelector('.virtualized-table-header .cell.relevance'));
+				}
+				finally {
+					// Restore the profile's column state
+					delete itemsView._columnPrefs.dateModified;
+					itemsView._columnsId = null;
+					itemsView._sortedColumn = null;
+				}
+			});
+
+			it("should sort the Relevance column by either engine alone from a header click or the sort menu", async function () {
+				// Ranking is under test, not membership: keep every match
+				Zotero.Prefs.set('search.bestMatchMargin', 100);
+				try {
+					let col = await createDataObject('collection');
+					let itemA = await createDataObject('item', { title: "enginesort A", collections: [col.id] });
+					let itemB = await createDataObject('item', { title: "enginesort B", collections: [col.id] });
+					let itemC = await createDataObject('item', { title: "enginesort C", collections: [col.id] });
+					// The words find B and C, the meaning A and B, so each
+					// measure orders the three differently
+					Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+						[[itemB.id, 1], [itemC.id, 0.6]].filter(([id]) => itemIDs.includes(id)))));
+					stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(
+						async (query, itemIDs) => new Map(
+							[[itemA.id, 0.9], [itemB.id, 0.5]].filter(([id]) => itemIDs.includes(id)))
+					)));
+
+					await select(win, col);
+					itemsView = zp.itemsView;
+					// The measure outlives queries, so start from the default
+					// whatever an earlier test left
+					itemsView.rowProvider.askedSortEngine = 'hybrid';
+					await itemsView.setFilter('search', 'some query');
+					let order = () => itemsView._rows.map(row => row.id);
+					let engine = () => itemsView.bestMatch.sortEngine;
+					let relevanceIndex = () => itemsView._getColumns().findIndex(c => c.dataKey == 'relevance');
+					let header = () => win.document.querySelector('.virtualized-table-header .cell.relevance');
+					// Row painting and the header render are async, so poll
+					// (the test times out on failure)
+					let until = async (test) => {
+						while (!test()) {
+							await Zotero.Promise.delay(10);
+						}
+					};
+
+					// Hybrid by default: B, found by both, leads
+					assert.deepEqual(order(), [itemB.id, itemA.id, itemC.id]);
+					assert.deepEqual(itemsView.bestMatch.sortEngines, ['hybrid', 'lexical', 'semantic']);
+					assert.equal(header().querySelector('.label').getAttribute('title'), 'Relevance: Words + Meaning');
+
+					// A header click sorts by the words alone; the item the words
+					// found nothing in ranks last. The header says and shows which.
+					await itemsView.tree._columns.toggleSort(relevanceIndex());
+					assert.equal(engine(), 'lexical');
+					assert.equal(itemsView.getSortField(), 'relevance');
+					assert.deepEqual(order(), [itemB.id, itemC.id, itemA.id]);
+					assert.equal(itemsView.getCellText(2, 'relevance'), 3);
+					await until(() => header()?.classList.contains('relevance-lexical'));
+					assert.equal(header().querySelector('.label').getAttribute('title'), 'Relevance: Words');
+
+					// The next click sorts by the meaning alone
+					await itemsView.tree._columns.toggleSort(relevanceIndex());
+					assert.equal(engine(), 'semantic');
+					assert.deepEqual(order(), [itemA.id, itemB.id, itemC.id]);
+					await until(() => header()?.classList.contains('relevance-semantic'));
+
+					// And the next returns to the hybrid order
+					await itemsView.tree._columns.toggleSort(relevanceIndex());
+					assert.equal(engine(), 'hybrid');
+					assert.deepEqual(order(), [itemB.id, itemA.id, itemC.id]);
+					await until(() => header() && !header().classList.contains('relevance-semantic'));
+
+					// The sort menu's Relevance entry is a menu of the measures,
+					// the current one checked, and picks one directly
+					let relevanceEntries = () => {
+						let menupopup = win.document.createXULElement('menupopup');
+						itemsView.buildSortMenu(menupopup);
+						let menu = [...menupopup.children].find(el => el.getAttribute('label') == 'Relevance');
+						assert.equal(menu.localName, 'menu');
+						return [...menu.querySelector('menupopup').children];
+					};
+					let entries = relevanceEntries();
+					assert.deepEqual(
+						entries.map(item => item.getAttribute('label')),
+						['Words', 'Meaning', 'Words + Meaning']
+					);
+					assert.deepEqual(
+						entries.filter(item => item.hasAttribute('checked')).map(item => item.getAttribute('label')),
+						['Words + Meaning']
+					);
+					entries.find(item => item.getAttribute('label') == 'Meaning')
+						.dispatchEvent(new Event('command'));
+					await until(() => engine() == 'semantic' && order()[0] == itemA.id);
+					assert.deepEqual(
+						relevanceEntries().filter(item => item.hasAttribute('checked')).map(item => item.getAttribute('label')),
+						['Meaning']
+					);
+
+					// An edited query keeps the measure it was read by
+					await itemsView.setFilter('search', 'some query edited');
+					assert.equal(engine(), 'semantic');
+					assert.deepEqual(order(), [itemA.id, itemB.id, itemC.id]);
+
+					// Sorting by another column greys the Relevance header, which
+					// keeps naming the measure; coming back returns to it
+					assert.isTrue(header().classList.contains('sorted'));
+					let titleIndex = itemsView._getColumns().findIndex(c => c.dataKey == 'title');
+					await itemsView.tree._columns.toggleSort(titleIndex);
+					assert.equal(itemsView.getSortField(), 'title');
+					// A column rebuild keeps the chosen sort rather than forcing
+					// the Relevance sort back
+					itemsView._columnsId = null;
+					assert.equal(itemsView.getSortField(), 'title');
+					await until(() => header() && !header().classList.contains('sorted'));
+					assert.isTrue(header().classList.contains('relevance-semantic'));
+					await itemsView.tree._columns.toggleSort(relevanceIndex());
+					assert.equal(itemsView.getSortField(), 'relevance');
+					assert.equal(engine(), 'semantic');
+					assert.deepEqual(order(), [itemA.id, itemB.id, itemC.id]);
+					await until(() => header()?.classList.contains('sorted'));
+
+					// Clearing the search drops the measures with the ranking
+					await itemsView.setFilter('search', '');
+					assert.deepEqual(itemsView.bestMatch.sortEngines, ['hybrid']);
+				}
+				finally {
+					Zotero.Prefs.clear('search.bestMatchMargin');
+				}
+			});
+
+			it("should show match rows under matched attachments, derived before the rows appear", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "matchrow A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ source: 'title', text: 'matchrow owls', ranges: [[9, 13]], strength: 1 },
+					{ source: 'abstract', text: 'about owls', ranges: [[6, 10]], strength: 0.5 }
+				]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				// One row per derived entry, already in place when the search
+				// resolves
+				let matchRow = itemsView.getRowIndexByID('SM' + attachment.id + '-0');
+				assert.notStrictEqual(matchRow, false);
+				assert.notStrictEqual(itemsView.getRowIndexByID('SM' + attachment.id + '-1'), false);
+				assert.equal(itemsView.getRow(matchRow).ref.entry.text, 'matchrow owls');
+				// The parent and the matched attachment both auto-expanded
+				assert.isTrue(itemsView.isContainerOpen(itemsView.getRowIndexByID(item.id)));
+				assert.isTrue(itemsView.isContainerOpen(itemsView.getRowIndexByID(attachment.id)));
+				assert.equal(itemsView.getLevel(matchRow), 2);
+
+				// Clearing the search removes the match rows
+				await itemsView.setFilter('search', '');
+				assert.isFalse(itemsView.getRowIndexByID('SM' + attachment.id + '-0'));
+			});
+
+			it("should show an item's passages by the measure the Relevance column sorts by", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "measurerows A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(
+					async (query, itemIDs) => new Map(itemIDs.includes(attachment.id) ? [[attachment.id, 0.9]] : [])
+				)));
+				// One passage the words found, one the meaning did
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ text: 'says the owls', ranges: [], strength: 1,
+						fractions: { lexical: 1, semantic: 0 }, snippet: { start: 0, end: 13 } },
+					{ text: 'means the owls', ranges: [], strength: 0.5,
+						fractions: { lexical: 0, semantic: 0.9 }, snippet: { start: 0, end: 14 } }
+				]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				itemsView.rowProvider.askedSortEngine = 'hybrid';
+				await itemsView.setFilter('search', 'some query');
+				let shown = () => [0, 1].filter(
+					key => itemsView.getRowIndexByID('SM' + attachment.id + '-' + key) !== false);
+				assert.deepEqual(shown(), [0, 1]);
+				await itemsView.setRelevanceSort('lexical');
+				assert.deepEqual(shown(), [0]);
+				await itemsView.setRelevanceSort('semantic');
+				assert.deepEqual(shown(), [1]);
+				// A passage row's bars are each engine's own
+				let row = itemsView.getRow(itemsView.getRowIndexByID('SM' + attachment.id + '-1'));
+				assert.deepEqual(row.getRelevanceFraction(), { lexical: 0, semantic: 0.9 });
+				await itemsView.setRelevanceSort('hybrid');
+				assert.deepEqual(shown(), [0, 1]);
+				await itemsView.setFilter('search', '');
+			});
+
+			it("should place a semantic match's rows under its attachment", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "chunkcount A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(
+					async (query, itemIDs) => new Map(itemIDs.includes(attachment.id)
+						? [[attachment.id, 0.9]] : [])
+				));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ source: 'content', text: 'chunkcount owls', ranges: [], strength: 1 }
+				]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				let matchRow = itemsView.getRowIndexByID('SM' + attachment.id + '-0');
+				assert.notStrictEqual(matchRow, false);
+				// Under the attachment, which auto-expanded to show it
+				let attachmentRow = itemsView.getRowIndexByID(attachment.id);
+				assert.equal(itemsView.getParentIndex(matchRow), attachmentRow);
+			});
+
+			it("should drop a non-matching annotation row when a search starts", async function () {
+				Zotero.Prefs.set("hideContextAnnotationRows", true);
+				try {
+					let col = await createDataObject('collection');
+					let item = await createDataObject('item',
+						{ title: "annstale A", collections: [col.id] });
+					let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+					// One annotation the search matches and one it doesn't --
+					// with a match among them, the non-matching one is context
+					let matching = await createAnnotation('highlight', attachment);
+					let context = await createAnnotation('highlight', attachment);
+					Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+						[attachment.id, matching.id]
+							.filter(id => itemIDs.includes(id))
+							.map(id => [id, 0.8]))));
+					stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+						.callsFake(semanticFake(new Map())));
+					stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype,
+						'getMatchingExcerpts').resolves([]));
+
+					await select(win, col);
+					itemsView = zp.itemsView;
+					// Open the container before searching, so its children are
+					// built while no search is filtering them
+					itemsView.expandAllRows(true);
+					assert.notStrictEqual(itemsView.getRowIndexByID(context.id), false,
+						'the annotation is a row to begin with');
+
+					await itemsView.setFilter('search', 'some query');
+
+					// The search excludes it and the pref hides non-matching
+					// annotations, so its row shouldn't have survived
+					assert.isFalse(itemsView.getRowIndexByID(context.id));
+					// ...while the one it matched stays
+					assert.notStrictEqual(itemsView.getRowIndexByID(matching.id), false);
+				}
+				finally {
+					Zotero.Prefs.set("hideContextAnnotationRows", false);
+				}
+			});
+
+			it("should show an annotation added under an open attachment during a search", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "annadd A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				let existing = await createAnnotation('highlight', attachment);
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					[attachment.id, existing.id].filter(id => itemIDs.includes(id)).map(id => [id, 0.8]))));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype,
+					'getMatchingExcerpts').resolves([]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+				itemsView.expandAllRows(true);
+				assert.notStrictEqual(itemsView.getRowIndexByID(existing.id), false);
+
+				// With context rows shown, the new annotation appears under
+				// its attachment without reopening it
+				Zotero.Prefs.set("hideContextAnnotationRows", false);
+				let added = await createAnnotation('highlight', attachment);
+				let row = itemsView.getRowIndexByID(added.id);
+				assert.notStrictEqual(row, false);
+				assert.equal(itemsView.getParentIndex(row), itemsView.getRowIndexByID(attachment.id));
+
+				// With them hidden, one no search has matched stays out
+				Zotero.Prefs.set("hideContextAnnotationRows", true);
+				try {
+					let hidden = await createAnnotation('highlight', attachment);
+					assert.isFalse(itemsView.getRowIndexByID(hidden.id));
+					assert.notStrictEqual(itemsView.getRowIndexByID(existing.id), false);
+				}
+				finally {
+					Zotero.Prefs.set("hideContextAnnotationRows", false);
+				}
+			});
+
+			it("should show no match rows for a matched note", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "notematch A", collections: [col.id] });
+				let note = new Zotero.Item('note');
+				note.parentID = item.id;
+				note.setNote('<p>notematch text</p>');
+				await note.saveTx();
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(note.id) ? [[note.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				// Only file attachments show match rows, so a matched note
+				// stays a plain, childless row
+				let noteRow = itemsView.getRowIndexByID(note.id);
+				assert.notStrictEqual(noteRow, false);
+				assert.isFalse(itemsView.isContainer(noteRow));
+				assert.isFalse(itemsView.getRowIndexByID('SM' + note.id + '-0'));
+			});
+
+			it("should show selected match rows as passages in the item pane", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "matchselect A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ key: 0, text: 'matchselect owls', ranges: [], strength: 1,
+						snippet: { start: 0, end: 16 } },
+					{ key: 1, text: 'more about owls', ranges: [], strength: 0.5,
+						snippet: { start: 0, end: 15 } }
+				]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				let first = itemsView.getRowIndexByID('SM' + attachment.id + '-0');
+				let second = itemsView.getRowIndexByID('SM' + attachment.id + '-1');
+				itemsView.selection.select(second);
+				// A passage isn't an item, so no item is selected
+				assert.lengthOf(itemsView.getSelectedItems(), 0);
+				let matches = itemsView.getSelectedSearchMatches();
+				assert.lengthOf(matches, 1);
+				assert.equal(matches[0].itemID, attachment.id);
+				assert.equal(matches[0].entry.key, 1);
+				// and nothing to delete, so Backspace prompts for nothing
+				assert.isFalse(zp.canDeleteSelectedItems());
+
+				await zp.itemSelected();
+				// The passage is shown on its own, not the attachment's fields
+				assert.equal(zp.itemPane.mode, 'search-results');
+				let pane = zp.itemPane.querySelector('#zotero-search-results-pane');
+				assert.lengthOf(pane.querySelectorAll('search-result-row'), 1);
+
+				// Every selected passage gets a card, under its attachment
+				itemsView.selection.clearSelection();
+				itemsView.selection.rangedSelect(first, second, true);
+				await zp.itemSelected();
+				assert.lengthOf(itemsView.getSelectedSearchMatches(), 2);
+				assert.equal(zp.itemPane.mode, 'search-results');
+				assert.lengthOf(pane.querySelectorAll('search-result-row'), 2);
+				assert.lengthOf(pane.querySelectorAll('search-results-box'), 1);
+				// The first whole, the rest collapsed until asked
+				assert.deepEqual([...pane.querySelectorAll('search-result-row')].map(row => row.full),
+					[true, false]);
+
+				// A selection holding anything that isn't a passage names none
+				itemsView.selection.clearSelection();
+				itemsView.selection.rangedSelect(
+					itemsView.getRowIndexByID(attachment.id), second, true);
+				assert.isEmpty(itemsView.getSelectedSearchMatches());
+			});
+
+			it("should mark a cut in a match row's line, but not a line opening on a sentence", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "matchcut A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				let text = 'First part. Second sentence here, and more text follows.';
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ key: 0, text, ranges: [], strength: 1,
+						snippet: { start: 12, end: 32, startsSentence: true } },
+					{ key: 1, text, ranges: [], strength: 0.5,
+						snippet: { start: 34, end: 56 } }
+				]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				let line = id => itemsView.getRow(itemsView.getRowIndexByID(id)).getQuotedLine().text;
+				assert.equal(line('SM' + attachment.id + '-0'), 'Second sentence here…');
+				assert.equal(line('SM' + attachment.id + '-1'), '…and more text follows.');
+			});
+
+			it("should show a match row at the ordinary height when its passage has no place to name", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "matchplace A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					// From structured text: a page to name
+					{ key: 0, text: 'matchplace owls on a page', ranges: [], strength: 1,
+						snippet: { start: 0, end: 25 }, pageLabel: '3' },
+					// From flat text, as a snapshot gives: no heading, no page
+					{ key: 1, text: 'matchplace owls nowhere', ranges: [], strength: 0.5,
+						snippet: { start: 0, end: 23 } }
+				]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				let placed = itemsView.getRowIndexByID('SM' + attachment.id + '-0');
+				let unplaced = itemsView.getRowIndexByID('SM' + attachment.id + '-1');
+				// The placed row shows its page above the quote, a line taller
+				// than the rows around it; the unplaced one shows the quote
+				// alone at the ordinary height
+				let tall = itemsView.tree._jsWindow.customRowHeights.map(([index]) => index);
+				assert.include(tall, placed);
+				assert.notInclude(tall, unplaced);
+				let location = index => itemsView.tree._jsWindow.getElementByIndex(index)
+					.querySelector('.search-match-location');
+				assert.equal(location(placed).textContent, 'p. 3');
+				assert.isNull(location(unplaced));
+			});
+
+			it("should keep match rows a line taller across a density change", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "matchdense A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ key: 0, text: 'matchdense owls', ranges: [], strength: 1,
+						snippet: { start: 0, end: 15 }, pageLabel: '3' },
+					{ key: 1, text: 'matchdense owls again', ranges: [], strength: 0.5,
+						snippet: { start: 0, end: 21 }, pageLabel: '5' }
+				]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				let matchRow = itemsView.getRowIndexByID('SM' + attachment.id + '-0');
+				let jsWindow = itemsView.tree._jsWindow;
+				let tallRows = () => new Map(jsWindow.customRowHeights);
+				let before = tallRows().get(matchRow);
+				assert.isAbove(before, itemsView.tree._rowHeight);
+				// The rows as drawn: the match row at its height, and the row
+				// after it placed below it rather than over it
+				let drawn = (index) => {
+					let elem = jsWindow.getElementByIndex(index);
+					return { height: elem.style.height, top: elem.style.top };
+				};
+				let assertDrawnRight = () => {
+					assert.equal(drawn(matchRow).height, tallRows().get(matchRow) + 'px');
+					assert.equal(drawn(matchRow).top, jsWindow._getItemPosition(matchRow) + 'px');
+					assert.equal(drawn(matchRow + 1).top, jsWindow._getItemPosition(matchRow + 1) + 'px');
+				};
+				assertDrawnRight();
+
+				let density = Zotero.Prefs.get('uiDensity');
+				try {
+					// The table's own update drops the custom heights it was
+					// given and draws the rows without them; the tree sets
+					// them again, at the new density's height, and redraws
+					Zotero.Prefs.set('uiDensity', density == 'compact' ? 'comfortable' : 'compact');
+					itemsView.updateFontSize();
+					let changed = tallRows().get(matchRow);
+					assert.isAbove(changed, itemsView.tree._rowHeight);
+					assert.notEqual(changed, before);
+					assertDrawnRight();
+
+					// And back, to the height it started with
+					Zotero.Prefs.set('uiDensity', density);
+					itemsView.updateFontSize();
+					assert.equal(tallRows().get(matchRow), before);
+					assertDrawnRight();
+				}
+				finally {
+					Zotero.Prefs.set('uiDensity', density);
+					itemsView.updateFontSize();
+				}
+			});
+
+			it("should drop the selection and show the top on a sort measure change or a new query", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "matchreset A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ key: 0, text: 'matchreset owls', ranges: [], strength: 1,
+						snippet: { start: 0, end: 15 } }
+				]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				let matchRow = () => itemsView.getRowIndexByID('SM' + attachment.id + '-0');
+				itemsView.selection.select(matchRow());
+				assert.isTrue(itemsView.selection.isSelected(matchRow()));
+
+				// The same chunk would be reselected and scrolled to after a
+				// re-sort; instead nothing is
+				await itemsView.setRelevanceSort('lexical');
+				assert.equal(itemsView.selection.count, 0);
+				assert.equal(itemsView.tree._jsWindow.scrollOffset, 0);
+
+				// Nor after a new query, however late its previews arrive
+				itemsView.selection.select(matchRow());
+				await itemsView.setFilter('search', 'another query');
+				assert.equal(itemsView.selection.count, 0);
+				assert.isEmpty(itemsView._cachedSelection);
+				assert.isNull(itemsView._cachedScrollPosition);
+				assert.equal(itemsView.tree._jsWindow.scrollOffset, 0);
+			});
+
+			it("should mark the quoted line in a selected match row's passage", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "matchmark A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				let text = 'An opening sentence. The owl sentence is quoted. A closing one.';
+				let start = text.indexOf('The owl');
+				let end = text.indexOf(' A closing');
+				let owl = text.indexOf('owl');
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ key: 0, text, ranges: [[owl, owl + 3]], strength: 1,
+						snippet: { start, end, startsSentence: true } }
+				]));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'owl');
+
+				itemsView.selection.select(itemsView.getRowIndexByID('SM' + attachment.id + '-0'));
+				await zp.itemSelected();
+				let quote = zp.itemPane.querySelector('#zotero-search-results-pane search-result-row .quote');
+				// The whole passage, with the tree's line marked -- in pieces
+				// around the match, which is bold inside it
+				assert.equal(quote.textContent, text);
+				let marked = [...quote.querySelectorAll('.snippet')];
+				assert.equal(marked.map(span => span.textContent).join(''), 'The owl sentence is quoted.');
+				assert.equal(quote.querySelector('.snippet .match').textContent, 'owl');
+			});
+
+			it("should hide non-matching annotations when the attachment has match rows", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "annhide A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				// Random text, so it never matches the query
+				await createAnnotation('highlight', attachment);
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ key: 0, text: 'annhide owls', ranges: [], strength: 1,
+						snippet: { start: 0, end: 12 } }
+				]));
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				let attachmentRow = itemsView.getRowIndexByID(attachment.id);
+				let childrenFor = () => itemsView.getRow(attachmentRow).getChildItems({
+					searchMode: true,
+					searchItemIDs: new Set([attachment.id]),
+					getMatchPreviews: itemsView.bestMatch.getPreviews
+				});
+
+				Zotero.Prefs.set("hideContextAnnotationRows", true);
+				try {
+					// The annotation didn't match, and the match rows are what
+					// the attachment expands to instead
+					let children = childrenFor();
+					assert.isFalse(children.some(ref => ref.isAnnotation?.()));
+					assert.isAbove(children.length, 0);
+				}
+				finally {
+					Zotero.Prefs.set("hideContextAnnotationRows", false);
+				}
+				// With the pref off it stays alongside the match rows
+				assert.isTrue(childrenFor().some(ref => ref.isAnnotation?.()));
+			});
+
+			it("should open a match at its passage from the tree and the item pane", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "openmatch A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				let position = { pageIndex: 3, rects: [[1, 2, 3, 4]] };
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ key: 0, text: 'openmatch owls', ranges: [], strength: 1,
+						snippet: { start: 0, end: 14 }, position },
+					// A passage with no geometry to navigate to
+					{ key: 1, text: 'openmatch more owls', ranges: [], strength: 0.5,
+						snippet: { start: 0, end: 19 } }
+				]));
+				let viewAttachment = sinon.stub(zp, 'viewAttachment').resolves();
+				stubs.push(viewAttachment);
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+				let withPosition = itemsView.getRowIndexByID('SM' + attachment.id + '-0');
+
+				// From the tree: the attachment, at the passage's geometry
+				await itemsView.handleActivate({}, [withPosition]);
+				assert.isTrue(viewAttachment.calledOnce);
+				assert.equal(viewAttachment.firstCall.args[0], attachment.id);
+				assert.deepEqual(viewAttachment.firstCall.args[3], { location: { position } });
+
+				// A passage with no geometry opens the attachment as it stands
+				viewAttachment.resetHistory();
+				await itemsView.handleActivate(
+					{}, [itemsView.getRowIndexByID('SM' + attachment.id + '-1')]);
+				assert.isTrue(viewAttachment.calledOnce);
+				assert.isUndefined(viewAttachment.firstCall.args[3]);
+
+				// From the item pane: selecting the row shows its card, and
+				// a click on the card's head opens the same place
+				viewAttachment.resetHistory();
+				itemsView.selection.select(withPosition);
+				await zp.itemSelected();
+				let card = zp.itemPane
+					.querySelector('#zotero-search-results-pane search-result-row');
+				assert.ok(card);
+				card.querySelector(':scope > .head')
+					.dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+				await Zotero.Promise.delay(50);
+				assert.isTrue(viewAttachment.calledOnce);
+				assert.equal(viewAttachment.firstCall.args[0], attachment.id);
+				assert.deepEqual(viewAttachment.firstCall.args[3], { location: { position } });
+			});
+
+			it("should show an item's strongest passages, and the rest when the row under them is asked", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "quotedrows A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				let entries = Array.from({ length: 15 }, (_, i) => ({
+					key: i,
+					text: `quotedrows passage ${i}`,
+					ranges: [],
+					strength: 1 - i / 20,
+					snippet: { start: 0, end: 10 }
+				}));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts')
+					.resolves(entries));
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+				let rowOf = i => itemsView.getRowIndexByID('SM' + attachment.id + '-' + i);
+				let more = () => itemsView.getRowIndexByID('SMM' + attachment.id);
+
+				// The quoted passages, then a row standing for the rest
+				assert.notStrictEqual(rowOf(2), false);
+				assert.isFalse(rowOf(3));
+				assert.equal(more(), rowOf(2) + 1);
+				assert.equal(itemsView.getCellText(more(), 'title'), 'Display 12 more results');
+				assert.equal(itemsView.bestMatch.getPreviews(attachment.id).hidden, 12);
+
+				// Clicked, the row shows them and is gone; the selection stays
+				itemsView.selection.select(rowOf(1));
+				let cell;
+				while (!(cell = itemsView.domEl.querySelector('.search-match-more-row .cell'))) {
+					await Zotero.Promise.delay(10);
+				}
+				for (let type of ['mousedown', 'mouseup', 'click']) {
+					cell.dispatchEvent(new win.MouseEvent(type, { button: 0, bubbles: true }));
+				}
+				while (more() !== false) {
+					await Zotero.Promise.delay(10);
+				}
+				assert.notStrictEqual(rowOf(14), false);
+				assert.deepEqual([...itemsView.selection.selected], [rowOf(1)]);
+
+				// Derived again, the attachment is back to the quoted ones
+				await Zotero.Notifier.trigger('refresh', 'item', [attachment.id]);
+				while (more() === false) {
+					await Zotero.Promise.delay(10);
+				}
+				assert.isFalse(rowOf(3));
+
+				// Activated, the row's selection moves to the first shown
+				itemsView.selection.select(more());
+				itemsView.handleActivate({ type: 'keydown' }, [more()]);
+				while (more() !== false || !itemsView.selection.count) {
+					await Zotero.Promise.delay(10);
+				}
+				assert.deepEqual([...itemsView.selection.selected], [rowOf(3)]);
+
+				// Read by a measure again, they all stay shown
+				await itemsView.setRelevanceSort('hybrid');
+				assert.isFalse(more());
+				assert.notStrictEqual(rowOf(14), false);
+			});
+
+			it("should keep Select All among the passages of the selected ones' items", async function () {
+				let col = await createDataObject('collection');
+				let attachments = [];
+				for (let title of ['siblings A', 'siblings B']) {
+					let item = await createDataObject('item', { title, collections: [col.id] });
+					attachments.push(await importFileAttachment('test.pdf', { parentID: item.id }));
+				}
+				let ids = attachments.map(attachment => attachment.id);
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					ids.filter(id => itemIDs.includes(id)).map(id => [id, 0.8]))));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts')
+					.resolves([0, 1, 2, 3, 4].map(i => ({
+						key: i,
+						text: `siblings passage ${i}`,
+						ranges: [],
+						strength: 1 - i / 10,
+						snippet: { start: 0, end: 8 }
+					}))));
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+				let rowOf = (id, i) => itemsView.getRowIndexByID('SM' + id + '-' + i);
+				let selectedIDs = () => [...itemsView.selection.selected].sort((a, b) => a - b)
+					.map(index => itemsView.getRow(index).id);
+				let passagesOf = id => [0, 1, 2].map(i => 'SM' + id + '-' + i);
+
+				// From one passage: its attachment's, without the "more" row
+				itemsView.selection.select(rowOf(ids[0], 1));
+				let selectAll = { key: 'a', metaKey: Zotero.isMac, ctrlKey: !Zotero.isMac };
+				assert.isFalse(itemsView.handleKeyDown(selectAll));
+				assert.sameMembers(selectedIDs(), passagesOf(ids[0]));
+
+				// From passages of two attachments: both attachments' passages
+				itemsView.selection.rangedSelect(rowOf(ids[1], 2), rowOf(ids[1], 2), true);
+				itemsView.selectAll();
+				assert.sameMembers(selectedIDs(), [...passagesOf(ids[0]), ...passagesOf(ids[1])]);
+
+				// From an item: the matched items, and no passages
+				itemsView.selection.select(itemsView.getRowIndexByID(ids[0]));
+				assert.isTrue(itemsView.handleKeyDown(selectAll));
+				itemsView.selectAll();
+				assert.includeMembers(selectedIDs(), ids);
+				assert.isTrue(selectedIDs().every(id => Number.isInteger(id)));
+			});
+
+			it("should show match rows for previews derived after the search resolves", async function () {
+				this.timeout(60000);
+				// One more attachment than score() derives before resolving,
+				// so the last preview arrives after the results are on screen
+				let preloaded = Zotero.BestMatch.PRELOADED_MATCH_PREVIEWS;
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "backfill A", collections: [col.id] });
+				let attachments = [];
+				for (let i = 0; i <= preloaded; i++) {
+					attachments.push(await importFileAttachment('test.pdf', { parentID: item.id }));
+				}
+				// Descending, so the extra attachment is the one left over
+				let ids = attachments.map(att => att.id);
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					ids.filter(id => itemIDs.includes(id)).map((id, i) => [id, 0.9 - i / 100]))));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				// Held open, so the search has to resolve without it
+				let release;
+				let held = new Promise(resolve => release = resolve);
+				let derived = 0;
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts')
+					.callsFake(async () => {
+						if (++derived > preloaded) {
+							await held;
+						}
+						return [{ source: 'content', text: 'backfill owls', ranges: [], strength: 1 }];
+					}));
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				let last = attachments[attachments.length - 1];
+				// The preloaded ones are on screen with the results...
+				assert.notStrictEqual(itemsView.getRowIndexByID('SM' + attachments[0].id + '-0'), false);
+				// ...while the leftover is still deriving, so it has no rows
+				assert.isFalse(itemsView.getRowIndexByID('SM' + last.id + '-0'));
+
+				release();
+				await itemsView.bestMatch.previewsSettled;
+				// Filling expanded the attachment and added the match row
+				let matchRow = itemsView.getRowIndexByID('SM' + last.id + '-0');
+				assert.notStrictEqual(matchRow, false);
+				assert.equal(itemsView.getParentIndex(matchRow),
+					itemsView.getRowIndexByID(last.id));
+			});
+
+			it("should derive previews for the rows in view and the ones below, then as they're scrolled to", async function () {
+				this.timeout(180000);
+				let col = await createDataObject('collection');
+				// More matched attachments than the view and the lookahead hold
+				let attachments = [];
+				for (let i = 0; i < 70; i++) {
+					attachments.push(await importFileAttachment('test.pdf', { collections: [col.id] }));
+				}
+				let ids = attachments.map(att => att.id);
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					ids.filter(id => itemIDs.includes(id)).map((id, i) => [id, 0.9 - i / 1000]))));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				let excerptsStub = sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts')
+					.resolves([{ source: 'content', text: 'lookahead owls', ranges: [], strength: 1 }]);
+				stubs.push(excerptsStub);
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+				await itemsView.bestMatch.previewsSettled;
+				let derivedIDs = () => new Set(excerptsStub.args.map(args => args[0]));
+
+				// The rows in view and the lookahead below them, and nothing
+				// further down
+				let list = itemsView.tree._jsWindow;
+				let lastVisible = itemsView.getRow(list.getLastVisibleRow()).ref;
+				assert.isTrue(derivedIDs().has(lastVisible.itemID ?? lastVisible.id));
+				let last = attachments[attachments.length - 1];
+				assert.isFalse(derivedIDs().has(last.id));
+				assert.equal(itemsView.bestMatch.getPreviews(last.id).state, 'pending');
+
+				// Scrolled to, the rest are asked for
+				list.scrollTo(list.targetElement.scrollHeight);
+				while (itemsView.bestMatch.getPreviews(last.id).state == 'pending') {
+					await Zotero.Promise.delay(50);
+				}
+				await itemsView.bestMatch.previewsSettled;
+				assert.isTrue(derivedIDs().has(last.id));
+				assert.notStrictEqual(itemsView.getRowIndexByID('SM' + last.id + '-0'), false);
+			});
+
+			it("should show no match rows when derivation finds nothing to show", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "emptyfill A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map())));
+				stubs.push(sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([]));
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				assert.isFalse(itemsView.getRowIndexByID('SM' + attachment.id + '-0'));
+				// The item stays -- it's still a scored result
+				assert.notStrictEqual(itemsView.getRowIndexByID(item.id), false);
+			});
+
+			it("should show an indexing-progress banner while the index is incomplete", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "A", collections: [col.id] });
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map([[item.id, 0.7]]))));
+				// The counts are split between the item and attachment pairs, so
+				// the banner's totals prove the two are summed
+				Zotero.Embeddings.Indexing.getStatus.returns({
+					enabled: true,
+					indexing: true,
+					paused: false,
+					items: { done: 700, total: 9000 },
+					attachments: { done: 52, total: 553, awaiting: 0 }
+				});
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+
+				// Localization is async, so poll for the translated counts (the
+				// test times out on failure)
+				let banner = win.document.querySelector('.best-match-index-banner');
+				assert.ok(banner);
+				while (!/752 of 9,553/.test(banner.textContent)) {
+					await Zotero.Promise.delay(10);
+				}
+
+				// The paused wording requires the explicit paused flag -- the
+				// indexer merely not running at the moment (startup, the pre-run
+				// debounce) still reports indexing
+				Zotero.Embeddings.Indexing.getStatus.returns({
+					enabled: true,
+					indexing: false,
+					paused: false,
+					items: { done: 700, total: 9000 },
+					attachments: { done: 52, total: 553, awaiting: 0 }
+				});
+				await itemsView.setFilter('search', 'between runs query');
+				banner = win.document.querySelector('.best-match-index-banner');
+				assert.equal(banner.getAttribute('data-l10n-id'), 'items-best-match-indexing');
+				Zotero.Embeddings.Indexing.getStatus.returns({
+					enabled: true,
+					indexing: false,
+					paused: true,
+					items: { done: 700, total: 9000 },
+					attachments: { done: 52, total: 553, awaiting: 0 }
+				});
+				await itemsView.setFilter('search', 'paused query');
+				banner = win.document.querySelector('.best-match-index-banner');
+				assert.equal(banner.getAttribute('data-l10n-id'), 'items-best-match-paused');
+
+				// With the server embedding, the rows come by sync, whatever
+				// the pause flag says
+				Zotero.Embeddings.Indexing.getStatus.returns({
+					enabled: true,
+					indexing: false,
+					paused: true,
+					server: true,
+					items: { done: 700, total: 9000 },
+					attachments: { done: 52, total: 553, awaiting: 0 }
+				});
+				await itemsView.setFilter('search', 'synced query');
+				banner = win.document.querySelector('.best-match-index-banner');
+				assert.equal(banner.getAttribute('data-l10n-id'), 'items-best-match-synced');
+
+				// A complete index shows no banner
+				Zotero.Embeddings.Indexing.getStatus.returns({
+					enabled: true,
+					indexing: false,
+					paused: false,
+					items: { done: 9000, total: 9000 },
+					attachments: { done: 553, total: 553, awaiting: 0 }
+				});
+				await itemsView.setFilter('search', 'another query');
+				assert.notOk(win.document.querySelector('.best-match-index-banner'));
+			});
+
+			it("should score once across a multi-collection selection", async function () {
+				let col1 = await createDataObject('collection');
+				let col2 = await createDataObject('collection');
+				let shared = await createDataObject('item', { collections: [col1.id, col2.id] });
+				let other = await createDataObject('item', { collections: [col2.id] });
+				let scoreStub = sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(
+					async (query, itemIDs) => new Map(itemIDs.map(id => [id, id == shared.id ? 0.9 : 0.5]))
+				));
+				stubs.push(scoreStub);
+
+				await cv.selectByID("C" + col1.id);
+				await waitForItemsLoad(win);
+				cv.selection.toggleSelect(cv.getRowIndexByID("C" + col2.id));
+				await zp.onCollectionSelected();
+				await zp.itemsView.waitForLoad();
+				itemsView = zp.itemsView;
+
+				await itemsView.setFilter('search', 'some query');
+
+				// One scoring call for the whole selection, with the shared item deduplicated
+				assert.equal(scoreStub.callCount, 1);
+				assert.sameMembers(scoreStub.firstCall.args[1], [shared.id, other.id]);
+				assert.deepEqual(
+					itemsView._rows.filter(row => row.type == 'item').map(row => row.id),
+					[shared.id, other.id]
+				);
+			});
+
+			it("should rank a saved search by its own bestMatch condition and disable the other best-match fields", async function () {
+				let itemA = await createDataObject('item', { title: "savedsimtest A" });
+				let itemB = await createDataObject('item', { title: "savedsimtest B" });
+				// Install the stub first: creating the saved search auto-selects
+				// it, which already runs a best-match refresh
+				let stub = sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(
+					async (query, itemIDs) => new Map(itemIDs.map((id) => {
+						let best = query == 'saved query' ? itemA.id : itemB.id;
+						return [id, id == best ? 0.9 : 0.5];
+					})))
+				);
+				stubs.push(stub);
+				let search = new Zotero.Search();
+				search.name = "Saved best-match test";
+				search.libraryID = itemA.libraryID;
+				search.addCondition('resultLevel', 'item');
+				search.addCondition('title', 'contains', 'savedsimtest');
+				search.addCondition('bestMatch', 'hybrid', 'saved query');
+				await search.saveTx();
+
+				// Selecting the saved search activates ranking from its own marker
+				await select(win, search);
+				itemsView = zp.itemsView;
+				assert.equal(itemsView.getSortField(), 'relevance');
+				assert.deepEqual(itemsView._rows.map(row => row.id), [itemA.id, itemB.id]);
+
+				// The quick search is disabled and shows the saved query
+				let searchBox = win.document.getElementById('zotero-tb-search');
+				let input = searchBox.searchTextbox.inputField;
+				assert.isTrue(searchBox.searchTextbox.disabled);
+				assert.equal(win.document.l10n.getAttributes(input).args.placeholder, 'saved query');
+				// A typed best-match query wouldn't replace it
+				await itemsView.setFilter('search', 'typed query');
+				assert.deepEqual(itemsView._rows.map(row => row.id), [itemA.id, itemB.id]);
+				await itemsView.setFilter('search', '');
+				// The Advanced Search's field is disabled too, and the saved query still ranks
+				let deck = win.document.getElementById('zotero-advanced-search-pane-deck');
+				await zp.setAdvancedSearchState('open');
+				let field = deck.pane.querySelector('zoterosearch').rootGroup.bestMatchInput;
+				assert.isTrue(field.disabled);
+				assert.equal(field.placeholder, 'saved query');
+				await deck.pane.submit();
+				assert.deepEqual(zp.itemsView._rows.map(row => row.id), [itemA.id, itemB.id]);
+				// Both are given back with the saved search no longer selected
+				await selectLibrary(win);
+				assert.isFalse(field.disabled);
+				await zp.setAdvancedSearchState('closed');
+				assert.isFalse(searchBox.searchTextbox.disabled);
+			});
+
+			it("should show a saved search with its own bestMatch condition alone", async function () {
+				let col = await createDataObject('collection');
+				let search = new Zotero.Search();
+				search.name = "Shown alone";
+				search.libraryID = col.libraryID;
+				search.addCondition('resultLevel', 'item');
+				search.addCondition('title', 'contains', 'alonetest');
+				search.addCondition('bestMatch', 'hybrid', 'saved query');
+				await search.saveTx({ skipSelect: true });
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(new Map())));
+				await cv.selectByID("C" + col.id);
+				await waitForItemsLoad(win);
+				// Adding it to a selection leaves one row selected
+				cv.selection.toggleSelect(cv.getRowIndexByID("S" + search.id));
+				await zp.onCollectionSelected();
+				assert.equal(cv.selection.count, 1);
+				await zp.onCollectionSelected();
+				await zp.itemsView.waitForLoad();
+			});
+
+			it("should score a search's results with what's beneath them and not what's above", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "beneathtest paper", collections: [col.id] });
+				let other = await createDataObject('item', { title: "beneathtest other", collections: [col.id] });
+				let note = new Zotero.Item('note');
+				note.parentID = item.id;
+				note.setNote('beneathnote text');
+				await note.saveTx();
+				// Only the note matches the query
+				let scored;
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(
+					async (query, itemIDs) => {
+						scored = itemIDs;
+						return new Map(itemIDs.includes(note.id) ? [[note.id, 0.9]] : []);
+					})));
+				let s = new Zotero.Search();
+				s.libraryID = col.libraryID;
+				s.addCondition('resultLevel', 'item');
+				s.addCondition('title', 'contains', 'beneathtest');
+				s.addCondition('bestMatch', 'hybrid', 'some query');
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('advanced-search', s);
+				// The note is scored with the item it's under, keeps that item
+				// in the results, and shows beneath it
+				assert.sameMembers(scored, [item.id, other.id, note.id]);
+				assert.isNumber(itemsView.getRowIndexByID(item.id));
+				assert.isNumber(itemsView.getRowIndexByID(note.id));
+				assert.isFalse(itemsView.getRowIndexByID(other.id));
+
+				// A search for notes scores the notes alone
+				let notes = new Zotero.Search();
+				notes.libraryID = col.libraryID;
+				notes.addCondition('resultLevel', 'note');
+				notes.addCondition('note', 'contains', 'beneathnote');
+				notes.addCondition('bestMatch', 'hybrid', 'some query');
+				await itemsView.setFilter('advanced-search', notes);
+				assert.sameMembers(scored, [note.id]);
+				await itemsView.setFilter('advanced-search', null);
+			});
+
+			it("should rank an advanced search's results lexically when the index isn't ready", async function () {
+				let col = await createDataObject('collection');
+				let itemA = await createDataObject('item', { title: "notready alpha", collections: [col.id] });
+				await createDataObject('item', { title: "notready beta", collections: [col.id] });
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(async () => {
+					throw new Zotero.Embeddings.IndexNotReadyError('test');
+				}));
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(itemA.id) ? [[itemA.id, 0.8]] : [])));
+				let s = new Zotero.Search();
+				s.libraryID = col.libraryID;
+				s.addCondition('resultLevel', 'item');
+				s.addCondition('title', 'contains', 'notready');
+				s.addCondition('bestMatch', 'hybrid', 'alpha');
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('advanced-search', s);
+
+				// The conditions define the scope, the ranking what's shown of
+				// it: the item the words don't match is left out, as in a
+				// quick search
+				assert.deepEqual(itemsView._rows.map(row => row.id), [itemA.id]);
+				assert.equal(itemsView.getCellText(0, 'relevance'), '1');
+				await itemsView.setFilter('advanced-search', null);
+			});
+
+			it("should rerun the search for a changed top-level item but not for a changed child", async function () {
+				let col = await createDataObject('collection');
+				let item = await createDataObject('item', { title: "inplace A", collections: [col.id] });
+				let attachment = await importFileAttachment('test.pdf', { parentID: item.id });
+				Zotero.Lexical.scoreItemIDs.callsFake(lexicalEnvelope(async (query, itemIDs) => new Map(
+					itemIDs.includes(attachment.id) ? [[attachment.id, 0.8]] : [])));
+				let scoreStub = sinon.stub(Zotero.Embeddings, 'scoreItemIDs')
+					.callsFake(semanticFake(new Map()));
+				stubs.push(scoreStub);
+				let excerptsStub = sinon.stub(Zotero.BestMatch.Session.prototype, 'getMatchingExcerpts').resolves([
+					{ text: 'first owls', ranges: [], strength: 1, snippet: { start: 0, end: 10 } },
+					{ text: 'second owls', ranges: [], strength: 0.5, snippet: { start: 0, end: 11 } }
+				]);
+				stubs.push(excerptsStub);
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+				let rows = itemsView._rows.map(row => row.id);
+				itemsView.selection.select(itemsView.getRowIndexByID('SM' + attachment.id + '-1'));
+				scoreStub.resetHistory();
+
+				// An added child, such as an annotation made from a passage,
+				// leaves the results as they are. Saved as annotations are,
+				// without selecting the new item, which would clear the search
+				// to show it
+				let annotation = new Zotero.Item('annotation');
+				annotation.libraryID = attachment.libraryID;
+				annotation.parentID = attachment.id;
+				annotation.annotationType = 'highlight';
+				annotation.annotationText = 'owls';
+				annotation.annotationColor = '#ffd400';
+				annotation.annotationSortIndex = '00001|000001|00000';
+				annotation.annotationPosition = JSON.stringify({ pageIndex: 0, rects: [[0, 0, 10, 10]] });
+				await annotation.saveTx({ skipSelect: true });
+				await itemsView._refreshPromise;
+				assert.isFalse(scoreStub.called);
+				assert.deepEqual(itemsView._rows.map(row => row.id), rows);
+				assert.equal(itemsView.getSelectedSearchMatches()[0]?.entry.text, 'second owls');
+				// So does a changed child, as when its tags are edited
+				await Zotero.Notifier.trigger('modify', 'item', [annotation.id]);
+				assert.isFalse(scoreStub.called);
+				assert.deepEqual(itemsView._rows.map(row => row.id), rows);
+
+				// A modified top-level item reruns the search as in any other
+				// search mode, with its preview derived again
+				excerptsStub.resolves([
+					{ text: 'first owls, edited', ranges: [], strength: 1, snippet: { start: 0, end: 18 } },
+					{ text: 'second owls', ranges: [], strength: 0.5, snippet: { start: 0, end: 11 } }
+				]);
+				scoreStub.resetHistory();
+				await Zotero.Notifier.trigger('modify', 'item', [attachment.id, item.id]);
+				await itemsView._refreshPromise;
+				assert.isTrue(scoreStub.called);
+				assert.deepEqual(itemsView._rows.map(row => row.id), rows);
+				let first = itemsView.getRowIndexByID('SM' + attachment.id + '-0');
+				assert.equal(itemsView.getRow(first).ref.entry.text, 'first owls, edited');
+				assert.equal(itemsView.getSelectedSearchMatches()[0]?.entry.text, 'second owls');
+			});
+
+			it("shouldn't rerank on a refresh", async function () {
+				let col = await createDataObject('collection');
+				let itemA = await createDataObject('item', { title: "norerank A", collections: [col.id] });
+				let itemB = await createDataObject('item', { title: "norerank B", collections: [col.id] });
+				let best = itemA.id;
+				stubs.push(sinon.stub(Zotero.Embeddings, 'scoreItemIDs').callsFake(semanticFake(
+					async (query, itemIDs) => new Map(itemIDs.map(id => [id, id == best ? 0.9 : 0.5]))
+				)));
+
+				await select(win, col);
+				itemsView = zp.itemsView;
+				await itemsView.setFilter('search', 'some query');
+				assert.deepEqual(itemsView._rows.map(row => row.id), [itemA.id, itemB.id]);
+
+				// A refresh (e.g. a field change) leaves the ranking alone
+				best = itemB.id;
+				await Zotero.Notifier.trigger('refresh', 'item', [itemA.id, itemB.id]);
+				await itemsView._refreshPromise;
+				assert.deepEqual(itemsView._rows.map(row => row.id), [itemA.id, itemB.id]);
+			});
+
 		});
 
 		it("should expand parent item and attachment for an annotation match", async function () {
