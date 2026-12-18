@@ -925,6 +925,51 @@ describe("Citation Dialog", function () {
 		});
 	});
 
+	describe("Window focus", function () {
+		// Dispatch the window events that come with focus moving away and back, then wait
+		// past the focus handler's 100ms delay, and return whether it reran the search
+		async function didRerunSearch(eventsWhileUnfocused) {
+			let spy = sinon.spy(SearchHandler, "clearNonLibraryItemsCache");
+			try {
+				dialog.dispatchEvent(new dialog.Event("blur"));
+				eventsWhileUnfocused();
+				dialog.dispatchEvent(new dialog.Event("focus"));
+				await Zotero.Promise.delay(150);
+				while (SearchHandler.searching) {
+					await Zotero.Promise.delay(10);
+				}
+				return spy.called;
+			}
+			finally {
+				spy.restore();
+			}
+		}
+
+		it("should rerun the search when the dialog is refocused", async function () {
+			assert.isTrue(await didRerunSearch(() => {}));
+		});
+
+		it("shouldn't rerun the search when the dialog was only resized while unfocused", async function () {
+			assert.isFalse(await didRerunSearch(() => {
+				dialog.dispatchEvent(new dialog.Event("resize"));
+			}));
+		});
+
+		it("should rerun the search when another Zotero window was activated while the dialog was resized", async function () {
+			assert.isTrue(await didRerunSearch(() => {
+				dialog.dispatchEvent(new dialog.Event("resize"));
+				win.dispatchEvent(new win.Event("activate"));
+			}));
+		});
+
+		it("should rerun the search on the next refocus after skipping one", async function () {
+			assert.isFalse(await didRerunSearch(() => {
+				dialog.dispatchEvent(new dialog.Event("resize"));
+			}));
+			assert.isTrue(await didRerunSearch(() => {}));
+		});
+	});
+
 	describe("Search", function () {
 		let selectedOne, selectedTwo, openOne, openTwo, selectedAndOpenOne, citedOne, citedAndOpenOne, libraryOne, libraryTwo;
 
