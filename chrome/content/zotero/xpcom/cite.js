@@ -188,14 +188,15 @@ Zotero.Cite = {
 	 * @param {Zotero.Item[]} items An array of items
 	 * @param {String} format The format of the output (html, text, or rtf)
 	 * @param {boolean} [asCitationList]
+	 * @param {Object} [options] - As for makeFormattedBibliography()
 	 * @return {String} Bibliography or citation list in specified format
 	 */
-	"makeFormattedBibliographyOrCitationList":function (cslEngine, items, format, asCitationList) {
+	"makeFormattedBibliographyOrCitationList":function (cslEngine, items, format, asCitationList, options) {
 		cslEngine.setOutputFormat(format);
 		cslEngine.updateItems(items.map(item => item.id));
 		 		
 		if(!asCitationList) {
-			var bibliography = Zotero.Cite.makeFormattedBibliography(cslEngine, format);
+			var bibliography = Zotero.Cite.makeFormattedBibliography(cslEngine, format, options);
 			if(bibliography) return bibliography;
 		}
 		
@@ -249,9 +250,12 @@ Zotero.Cite = {
 	 * Makes a formatted bibliography
 	 * @param {Zotero.Style} style The style
 	 * @param {String} format The format of the output (html, text, or rtf)
+	 * @param {Object} [options]
+	 * @param {Boolean} [options.includeCOinS=true] - For HTML, add each item's metadata as COinS,
+	 *     which reference managers find in web pages
 	 * @return {String} Bibliography in specified format
 	 */
-	"makeFormattedBibliography":function makeFormattedBibliography(cslEngine, format) {
+	"makeFormattedBibliography":function makeFormattedBibliography(cslEngine, format, { includeCOinS = true } = {}) {
 		var bib = cslEngine.makeBibliography();
 		if(!bib) return false;
 		
@@ -259,6 +263,8 @@ Zotero.Cite = {
 			var output = [bib[0].bibstart];
 			for(var i in bib[1]) {
 				output.push(bib[1][i]);
+				
+				if (!includeCOinS) continue;
 				
 				// add COinS
 				for (let itemID of bib[0].entry_ids[i]) {

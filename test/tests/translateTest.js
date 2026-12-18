@@ -1582,6 +1582,46 @@ describe("Zotero.Translate", function () {
 				assert.isNumber(translation.newItems[0].id);
 				assert.ok(collection.hasItem(translation.newItems[0].id));
 			});
+			
+			it("should save standalone linked URL attachments into the target group library", async function () {
+				let group = await createGroup();
+				// One saved by _saveAttachmentFile() and one by _saveAttachmentLink()
+				let items = [
+					{ itemType: "attachment", title: "Test 1", mimeType: "text/html", url: "http://example.com/1" },
+					{
+						itemType: "attachment",
+						title: "Test 2",
+						mimeType: "text/html",
+						url: "http://example.com/2",
+						linkMode: Zotero.Attachments.LINK_MODE_LINKED_URL
+					}
+				];
+				let translation = new Zotero.Translate.Import();
+				translation.setString("");
+				translation.setTranslator(buildDummyTranslator(
+					"import",
+					"function detectImport() {}\n"
+					+ "function doImport() {\n"
+					+ "	var json = JSON.parse('" + JSON.stringify(items).replace(/['\\]/g, "\\$&") + "');\n"
+					+ "	for (var i=0; i<json.length; i++) {"
+					+ "		var item = new Zotero.Item;\n"
+					+ "		for (var field in json[i]) { item[field] = json[i][field]; }\n"
+					+ "		item.complete();\n"
+					+ "	}\n"
+					+ "}"
+				));
+				try {
+					let newItems = await translation.translate({ libraryID: group.libraryID });
+					assert.lengthOf(newItems, 2);
+					for (let item of newItems) {
+						assert.equal(item.libraryID, group.libraryID);
+						assert.equal(item.attachmentLinkMode, Zotero.Attachments.LINK_MODE_LINKED_URL);
+					}
+				}
+				finally {
+					await group.eraseTx();
+				}
+			});
 
 		});
 		describe("#_getURLObjectsFromResolvers()", function () {
