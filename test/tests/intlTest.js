@@ -14,6 +14,42 @@ describe("Zotero.Intl", function () {
 		});
 	});
 
+	describe("#getAcceptLanguagesForLocale()", function () {
+		it("should put an English locale without its own intl.properties first", function () {
+			for (let locale of ['en-AU', 'en-CA', 'en-NZ']) {
+				assert.equal(
+					Zotero.Intl.getAcceptLanguagesForLocale(locale, 'en-US, en'),
+					`${locale}, en-US, en`
+				);
+			}
+		});
+		
+		it("shouldn't change a value that already starts with the locale", function () {
+			assert.equal(Zotero.Intl.getAcceptLanguagesForLocale('en-US', 'en-US, en'), 'en-US, en');
+			assert.equal(Zotero.Intl.getAcceptLanguagesForLocale('en-GB', 'en-GB, en'), 'en-GB, en');
+			assert.equal(Zotero.Intl.getAcceptLanguagesForLocale('hu-HU', 'hu-hu, hu, en-US, en'), 'hu-hu, hu, en-US, en');
+		});
+		
+		it("shouldn't change a value that starts with a language without a region", function () {
+			assert.equal(Zotero.Intl.getAcceptLanguagesForLocale('ja-JP', 'ja, en-US, en'), 'ja, en-US, en');
+			assert.equal(Zotero.Intl.getAcceptLanguagesForLocale('fr-FR', 'fr, fr-fr, en-us, en'), 'fr, fr-fr, en-us, en');
+		});
+		
+		it("shouldn't change a value for another language", function () {
+			assert.equal(Zotero.Intl.getAcceptLanguagesForLocale('de', 'de, en-US, en'), 'de, en-US, en');
+			assert.equal(Zotero.Intl.getAcceptLanguagesForLocale('sr-Latn-RS', 'en-US, en'), 'en-US, en');
+		});
+		
+		it("should start intl.accept_languages with the app locale's region", function () {
+			let first = new Intl.Locale(Zotero.Prefs.get('intl.accept_languages', true).split(',')[0].trim());
+			let app = new Intl.Locale(Zotero.locale);
+			if (first.language != app.language || !first.region || !app.region) {
+				this.skip();
+			}
+			assert.equal(first.region, app.region);
+		});
+	});
+	
 	describe("#localeCompare", function () {
 		it("shouldn't ignore whitespace", function () {
 			assert.equal(Zotero.localeCompare("Chang", "Chan H"), 1);
