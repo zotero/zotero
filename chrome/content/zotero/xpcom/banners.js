@@ -90,6 +90,9 @@ Zotero.Banners = {
 	 */
 	getStorageQuotaBannerLibraryIDs() {
 		const DELAY = 60 * 60 * 24 * 7;
+		if (!Zotero.Sync.Storage.Local.storageQuotaBanner) {
+			return [];
+		}
 		let lastDisplayed = Zotero.Prefs.get('sync.reminder.storageQuota.lastDisplayed');
 		if (lastDisplayed > Math.round(Date.now() / 1000) - DELAY) {
 			return [];

@@ -1470,6 +1470,56 @@ describe("Zotero.Sync.Storage.Mode.ZFS", function () {
 			// Shouldn't have been another request. A manual sync resets the flag, but we're not
 			// testing that here.
 			assert.equal(responses, 1);
+			assert.isFalse(Zotero.Sync.Storage.Local.storageQuotaBanner);
+		})
+		
+		it("should enable the storage quota banner only while the server requests it", async function () {
+			var { client } = await setup();
+			var zfs = new Zotero.Sync.Storage.Mode.ZFS({
+				apiClient: client
+			});
+			
+			var file = getTestDataDirectory();
+			file.append('test.png');
+			var item = await Zotero.Attachments.importFromFile({ file });
+			item.version = 5;
+			item.synced = true;
+			await item.saveTx();
+			
+			var banner = true;
+			server.respond(function (req) {
+				if (req.method == "POST" && req.url == `${baseURL}users/1/items/${item.key}/file`) {
+					let headers = {
+						"Content-Type": "application/json",
+						"Last-Modified-Version": 10,
+						"Zotero-Storage-Usage": "300",
+						"Zotero-Storage-Quota": "300",
+						"Zotero-Storage-UserID": "1"
+					};
+					if (banner) {
+						headers["Zotero-Storage-Banner"] = "1";
+					}
+					req.respond(413, headers, "File would exceed quota (299.7 + 0.5 > 300)");
+				}
+			});
+			
+			try {
+				var e = await getPromiseError(zfs._processUploadFile({
+					name: item.libraryKey
+				}));
+				assert.equal(e.error, Zotero.Error.ERROR_ZFS_OVER_QUOTA);
+				assert.isTrue(Zotero.Sync.Storage.Local.storageQuotaBanner);
+				
+				banner = false;
+				e = await getPromiseError(zfs._processUploadFile({
+					name: item.libraryKey
+				}));
+				assert.equal(e.error, Zotero.Error.ERROR_ZFS_OVER_QUOTA);
+				assert.isFalse(Zotero.Sync.Storage.Local.storageQuotaBanner);
+			}
+			finally {
+				Zotero.Sync.Storage.Local.storageQuotaBanner = false;
+			}
 		})
 	})
 })

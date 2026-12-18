@@ -2979,11 +2979,27 @@ describe("ZoteroPane", function () {
 			return e;
 		}
 		
+		async function clickManageStorage() {
+			var openStorageSettings = sinon.spy(Zotero.Sync.Storage.Mode.ZFS, 'openStorageSettings');
+			try {
+				doc.getElementById('storage-quota-manage').click();
+				await openStorageSettings.firstCall.returnValue;
+			}
+			finally {
+				openStorageSettings.restore();
+			}
+		}
+		
 		before(function () {
 			container = doc.getElementById('storage-quota-container');
 		});
 		
+		beforeEach(function () {
+			Zotero.Sync.Storage.Local.storageQuotaBanner = true;
+		});
+		
 		afterEach(function () {
+			Zotero.Sync.Storage.Local.storageQuotaBanner = false;
 			Zotero.Banners._storageQuotaErrors.clear();
 			Zotero.Prefs.clear('sync.reminder.storageQuota.lastDisplayed');
 			zp.updateStorageQuotaBanner();
@@ -3000,6 +3016,16 @@ describe("ZoteroPane", function () {
 			assert.isTrue(icon.hidden);
 			
 			doc.getElementById('storage-quota-close').click();
+			assert.isTrue(container.hasAttribute('collapsed'));
+			assert.isFalse(icon.hidden);
+		});
+		
+		it("should show a quota error in the sync error icon if the server doesn't enable the banner", async function () {
+			Zotero.Sync.Storage.Local.storageQuotaBanner = false;
+			var icon = doc.getElementById('zotero-tb-sync-error');
+			Zotero.Sync.Runner.addError(makeQuotaError(userLibraryID));
+			await Zotero.Sync.Runner.end({ background: true });
+			
 			assert.isTrue(container.hasAttribute('collapsed'));
 			assert.isFalse(icon.hidden);
 		});
@@ -3055,12 +3081,16 @@ describe("ZoteroPane", function () {
 			}
 			var loadURI = sinon.stub(zp, 'loadURI');
 			var setSyncTimeout = sinon.stub(Zotero.Sync.Runner, 'setSyncTimeout');
+			var getAPIKey = sinon.stub(Zotero.Sync.Data.Local, 'getAPIKey').resolves('key');
+			var createWebSession = sinon.stub(Zotero.Sync.APIClient.prototype, 'createWebSession')
+				.resolves(null);
 			
 			try {
 				Zotero.Banners.updateStorageQuota([makeQuotaError(userLibraryID)], []);
-				doc.getElementById('storage-quota-manage').click();
+				await clickManageStorage();
 				assert.ok(loadURI.calledOnce);
 				var params = new URL(loadURI.firstCall.args[0]).searchParams;
+				assert.isFalse(params.has('token'));
 				assert.equal(params.get('clientUserID'), Zotero.Users.getCurrentUserID());
 				assert.equal(params.get('clientUsername'), 'testuser');
 				assert.isFalse(storageRemaining.has(userLibraryID));
@@ -3078,11 +3108,86 @@ describe("ZoteroPane", function () {
 			finally {
 				loadURI.restore();
 				setSyncTimeout.restore();
+				getAPIKey.restore();
+				createWebSession.restore();
 				storageRemaining.delete(otherGroup.libraryID);
 				Zotero.Prefs.clear('sync.librariesToSkip');
 				await ownedGroup.eraseTx();
 				await otherGroup.eraseTx();
 				await skippedGroup.eraseTx();
+			}
+		});
+		
+		it("should include a web session token in the Manage Storage link", async function () {
+			await Zotero.Users.setCurrentUsername('testuser');
+			var loadURI = sinon.stub(zp, 'loadURI');
+			var getAPIKey = sinon.stub(Zotero.Sync.Data.Local, 'getAPIKey').resolves('key');
+			var createWebSession = sinon.stub(Zotero.Sync.APIClient.prototype, 'createWebSession')
+				.resolves('abc/123');
+			
+			try {
+				Zotero.Banners.updateStorageQuota([makeQuotaError(userLibraryID)], []);
+				await clickManageStorage();
+				assert.ok(createWebSession.calledOnceWith(Zotero.Users.getCurrentUserID(), 'storage'));
+				var url = new URL(loadURI.firstCall.args[0]);
+				assert.equal(url.origin + url.pathname, ZOTERO_CONFIG.STORAGE_SETTINGS_URL);
+				assert.deepEqual(
+					[...url.searchParams],
+					[
+						['token', 'abc/123'],
+						['clientUserID', Zotero.Users.getCurrentUserID().toString()],
+						['clientUsername', 'testuser']
+					]
+				);
+			}
+			finally {
+				loadURI.restore();
+				getAPIKey.restore();
+				createWebSession.restore();
+			}
+		});
+		
+		it("should open the plain Manage Storage link if the API key can't be read", async function () {
+			var loadURI = sinon.stub(zp, 'loadURI');
+			var getAPIKey = sinon.stub(Zotero.Sync.Data.Local, 'getAPIKey').rejects(new Error("Locked"));
+			
+			try {
+				Zotero.Banners.updateStorageQuota([makeQuotaError(userLibraryID)], []);
+				await clickManageStorage();
+				assert.ok(loadURI.calledOnce);
+				var params = new URL(loadURI.firstCall.args[0]).searchParams;
+				assert.isFalse(params.has('token'));
+				assert.equal(params.get('clientUserID'), Zotero.Users.getCurrentUserID());
+			}
+			finally {
+				loadURI.restore();
+				getAPIKey.restore();
+			}
+		});
+		
+		it("should ignore repeated Manage Storage clicks while waiting for a token", async function () {
+			var loadURI = sinon.stub(zp, 'loadURI');
+			var getAPIKey = sinon.stub(Zotero.Sync.Data.Local, 'getAPIKey').resolves('key');
+			var deferred = Zotero.Promise.defer();
+			var createWebSession = sinon.stub(Zotero.Sync.APIClient.prototype, 'createWebSession')
+				.returns(deferred.promise);
+			var openStorageSettings = sinon.spy(Zotero.Sync.Storage.Mode.ZFS, 'openStorageSettings');
+			
+			try {
+				Zotero.Banners.updateStorageQuota([makeQuotaError(userLibraryID)], []);
+				var manageLink = doc.getElementById('storage-quota-manage');
+				manageLink.click();
+				manageLink.click();
+				deferred.resolve('abc');
+				await Promise.all(openStorageSettings.returnValues);
+				assert.ok(createWebSession.calledOnce);
+				assert.ok(loadURI.calledOnce);
+			}
+			finally {
+				loadURI.restore();
+				getAPIKey.restore();
+				createWebSession.restore();
+				openStorageSettings.restore();
 			}
 		});
 	});

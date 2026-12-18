@@ -621,6 +621,39 @@ Zotero.Sync.APIClient.prototype = {
 	},
 
 
+	/**
+	 * Get a short-lived, single-use token for a zotero.org web session with the given scope
+	 *
+	 * The user is waiting on the result, so this bypasses the sync request queue and doesn't retry
+	 *
+	 * @param {Integer} userID - Must be the owner of the current API key
+	 * @param {String} scope - What the token grants on zotero.org (e.g., 'storage')
+	 * @return {Promise<String|null>} - The token, or null if the server didn't provide one
+	 */
+	async createWebSession(userID, scope) {
+		let uri = this.baseURL + "users/" + userID + "/websession";
+		try {
+			let xmlhttp = await Zotero.HTTP.request("POST", uri, {
+				headers: this.getHeaders({ "Content-Type": "application/json" }),
+				body: JSON.stringify({ scope }),
+				successCodes: [201],
+				responseType: 'json',
+				noCache: true,
+				anon: true,
+				timeout: 5000,
+				errorDelayMax: 0,
+				noRetryOnThrottle: true
+			});
+			let token = xmlhttp.response?.token;
+			return (typeof token == 'string' && token) ? token : null;
+		}
+		catch (e) {
+			Zotero.logError(e);
+			return null;
+		}
+	},
+
+
 	async getReadAloudVoices() {
 		let url = this.baseURL + "tts/voices";
 		let params = new URLSearchParams();

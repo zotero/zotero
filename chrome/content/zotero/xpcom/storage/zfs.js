@@ -40,10 +40,33 @@ Zotero.Sync.Storage.Mode.ZFS = function (options) {
  * for libraries that count against the user's storage and syncs their files again when the user
  * returns to Zotero
  */
-Zotero.Sync.Storage.Mode.ZFS.openStorageSettings = function () {
+Zotero.Sync.Storage.Mode.ZFS.openStorageSettings = async function () {
+	let ZFS = Zotero.Sync.Storage.Mode.ZFS;
+	// Ignore repeated clicks while waiting for a token
+	if (ZFS._openingStorageSettings) {
+		return;
+	}
+	ZFS._openingStorageSettings = true;
 	let url = new URL(ZOTERO_CONFIG.STORAGE_SETTINGS_URL);
 	let userID = Zotero.Users.getCurrentUserID();
 	let username = Zotero.Users.getCurrentUsername();
+	// Include a single-use web session token from the API, if available
+	try {
+		let apiKey = userID && await Zotero.Sync.Data.Local.getAPIKey();
+		if (apiKey) {
+			let client = Zotero.Sync.Runner.getAPIClient({ apiKey });
+			let token = await client.createWebSession(userID, 'storage');
+			if (token) {
+				url.searchParams.set('token', token);
+			}
+		}
+	}
+	catch (e) {
+		Zotero.logError(e);
+	}
+	finally {
+		ZFS._openingStorageSettings = false;
+	}
 	if (userID) {
 		url.searchParams.set('clientUserID', userID);
 	}
@@ -652,6 +675,10 @@ Zotero.Sync.Storage.Mode.ZFS.prototype = {
 			let usage = req.getResponseHeader('Zotero-Storage-Usage');
 			let quota = req.getResponseHeader('Zotero-Storage-Quota');
 			Zotero.Sync.Storage.Local.storageRemainingForLibrary.set(item.libraryID, quota - usage);
+			
+			// The server decides whether quota errors appear in the banner or the sync error icon
+			Zotero.Sync.Storage.Local.storageQuotaBanner
+				= req.getResponseHeader('Zotero-Storage-Banner') == '1';
 			
 			throw await this._getQuotaError(item);
 		}

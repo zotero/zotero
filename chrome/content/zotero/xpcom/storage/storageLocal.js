@@ -16,6 +16,8 @@ Zotero.Sync.Storage.Local = {
 	lastFullFileCheck: {},
 	uploadCheckFiles: [],
 	storageRemainingForLibrary: new Map(),
+	// Whether the server asked to show quota errors in the storage quota banner
+	storageQuotaBanner: false,
 	
 	init: function () {
 		Zotero.Notifier.registerObserver(this, ['group'], 'storageLocal');

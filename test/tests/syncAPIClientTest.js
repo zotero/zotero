@@ -135,6 +135,32 @@ describe("Zotero.Sync.APIClient", function () {
 	});
 	
 	
+	describe("#createWebSession()", function () {
+		it("should return a token from the API", async function () {
+			server.respond(function (req) {
+				if (req.method == "POST" && req.url == baseURL + "users/1/websession") {
+					assert.equal(req.requestHeaders["Zotero-API-Key"], apiKey);
+					assert.deepEqual(JSON.parse(req.requestBody), { scope: "storage" });
+					req.respond(201, { "Content-Type": "application/json" }, '{"token": "abc"}');
+				}
+			});
+			assert.equal(await client.createWebSession(1, 'storage'), "abc");
+		});
+		
+		it("should return null without retrying if the server doesn't provide a token", async function () {
+			var requests = 0;
+			server.respond(function (req) {
+				if (req.method == "POST" && req.url == baseURL + "users/1/websession") {
+					requests++;
+					req.respond(500, {}, "");
+				}
+			});
+			assert.isNull(await client.createWebSession(1, 'storage'));
+			assert.equal(requests, 1);
+		});
+	});
+	
+	
 	describe("Retries", function () {
 		var spy;
 		var delayStub;
