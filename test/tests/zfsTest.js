@@ -162,6 +162,70 @@ describe("Zotero.Sync.Storage.Mode.ZFS", function () {
 			);
 		})
 		
+		it("should upload a local file marked for download that's missing remotely", async function () {
+			// File added on another computer with file syncing off, then relinked locally
+			// (https://github.com/zotero/zotero/issues/5310)
+			var library = Zotero.Libraries.userLibrary;
+			library.libraryVersion = 5;
+			await library.saveTx();
+			library.storageDownloadNeeded = true;
+			
+			var file = getTestDataDirectory();
+			file.append('test.png');
+			var item = await Zotero.Attachments.importFromFile({ file });
+			item.version = 5;
+			item.attachmentSyncState = "to_download";
+			await item.saveTx();
+			var json = item.toJSON();
+			await Zotero.Sync.Data.Local.saveCacheObject('item', item.libraryID, json);
+			
+			var mtime = await item.attachmentModificationTime;
+			var hash = await item.attachmentHash;
+			
+			server.respond(function (req) {
+				if (req.method == "GET"
+						&& req.url == `${baseURL}users/1/items/${item.key}/file`) {
+					req.respond(404, {}, "");
+				}
+				// Get upload authorization
+				else if (req.method == "POST"
+						&& req.url == `${baseURL}users/1/items/${item.key}/file`
+						&& req.requestBody.indexOf('upload=') == -1) {
+					assert.equal(req.requestHeaders["If-None-Match"], "*");
+					req.respond(
+						200,
+						{
+							"Content-Type": "application/json",
+							"Last-Modified-Version": 10
+						},
+						JSON.stringify({
+							exists: 1,
+						})
+					);
+				}
+			});
+			
+			// The download finds no remote file, so the local file should be marked for upload
+			// and another file sync requested
+			var { engine } = await setup();
+			var result = await engine.start();
+			assert.isTrue(result.fileSyncRequired);
+			assert.equal(
+				item.attachmentSyncState,
+				Zotero.Sync.Storage.Local.SYNC_STATE_TO_UPLOAD
+			);
+			
+			// The next file sync uploads it
+			({ engine } = await setup());
+			result = await engine.start();
+			assert.equal(
+				item.attachmentSyncState,
+				Zotero.Sync.Storage.Local.SYNC_STATE_IN_SYNC
+			);
+			assert.equal(item.attachmentSyncedModificationTime, mtime);
+			assert.equal(item.attachmentSyncedHash, hash);
+		});
+		
 		it("shouldn't update storageVersion if stopped", async function () {
 			var { engine, client, caller } = await setup();
 			
