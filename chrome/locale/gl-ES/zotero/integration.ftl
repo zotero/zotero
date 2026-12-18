@@ -56,7 +56,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = Manter as fontes ordenadas
 integration-citationDialog-preview-error = Vista previa non dispoñíbel
-integration-citationDialog-preview-loading = Loading preview…
+integration-citationDialog-preview-loading = Cargando vista previa...
 integration-citationDialog-btn-displayPreview =
     .title = Mostrar vista previa da cita
 integration-citationDialog-btn-settings =
@@ -77,7 +77,7 @@ integration-citationDialog-general-instructions = Empregue as teclas de frecha e
 integration-citationDialog-enter-to-add-item = Prema { return-or-enter } para engadir este elemento á cita.
 integration-citationDialog-search-for-items = Busque elementos para engadir á cita
 integration-citationDialog-aria-bubble =
-    .aria-description = This item is included in the citation. Press space bar to customize the item. { integration-citationDialog-general-instructions }
+    .aria-description = Este elemento está incluído na cita. Prema a barra de espazo para personaliza-lo elemento. { integration-citationDialog-general-instructions }
 integration-citationDialog-single-input-citation =
     .placeholder = { integration-citationDialog-search-for-items }
     .aria-description = Prema Tab para escoller elementos que engadir a esta cita. Prema Esc para descarta-los cambios e pecha-lo diálogo.
@@ -94,9 +94,9 @@ integration-citationDialog-single-input-add-note =
 integration-citationDialog-single-input-annotations =
     .placeholder = Busque anotacións para insertalas no documento
 integration-citationDialog-aria-item-list =
-    .aria-description = Use Up/Down Arrow to change item selection. { integration-citationDialog-enter-to-add-item }
+    .aria-description = Empregue as frechas arriba/abaixo para cambia-la escolla de elementos. { integration-citationDialog-enter-to-add-item }
 integration-citationDialog-aria-item-library =
-    .aria-description = Use Right/Left Arrow to change item selection. { integration-citationDialog-enter-to-add-item }
+    .aria-description = Empregue as frechas dereita/esquerda para cambia-la escolla de elementos. { integration-citationDialog-enter-to-add-item }
 integration-citationDialog-collections-table =
     .aria-label = Coleccións.
     .aria-description = Escolla unha colección e prema Tab para navegar polos seus elementos.
@@ -105,7 +105,7 @@ integration-citationDialog-items-table =
     .aria-label = { integration-citationDialog-enter-to-add-item }
 integration-citationDialog-items-table-added =
     .title = { integration-citationDialog-add-to-citation-tooltip }
-    .aria-label = This item has been added to the citation. Press { return-or-enter } to add it again or { delete-or-backspace } to remove it.
+    .aria-label = Este elemento foi engadido á cita. Prema { return-or-enter } para engadilo de novo ou { delete-or-backspace } para eliminalo.
 integration-citationDialog-add-to-citation-tooltip =
     { $count ->
         [one] Engadir á cita
@@ -141,13 +141,13 @@ integration-prefs-automaticJournalAbbeviations =
 integration-prefs-automaticJournalAbbeviations-description = O campo «Abrv. Xornal» hase ignorar.
 integration-prefs-exportDocument =
     .label = Mudar a outro editor de textos...
-integration-error-unable-to-find-winword = { -app-name } could not find a running Word instance.
-integration-warning-citation-changes-will-be-lost = You have made changes to a citation that will be lost if you continue.
-integration-warning-bibliography-changes-will-be-lost = You have made changes to the bibliography that will be lost if you continue.
+integration-error-unable-to-find-winword = { -app-name } non puido atopar un Microsoft Word en execución.
+integration-warning-citation-changes-will-be-lost = Fixo cambios nunha cita que se van perder se continúa.
+integration-warning-bibliography-changes-will-be-lost = Fixo cambios na bibliografía que se van perder se continúa.
 integration-warning-documentPreferences-changes-will-be-lost = Fixo cambios nas preferencias do documento que se perderán se continúa.
 integration-warning-discard-changes = Descartar os cambios
-integration-warning-command-is-running = A word processor integration command is already running.
+integration-warning-command-is-running = Xa está sendo executado un proceso de integración con Microsoft Word.
 first-run-guidance-citationDialog =
-    Click the bubble or use the ← and ↓ keys to view the citation details and customize options such as page number, prefix, and suffix.
+    Prema na burbulla ou empregue as teclas frecha esquerda (←) e abaixo (↓) para ver os detalles da cita e personalizar opcións tales como o número de páxina, prefixo, e sufixo.
     
-    You can also add a page number or other locator by including it with your search terms (e.g., “history { $locator }”) or by typing it after the bubble and pressing { return-or-enter }.
+    Tamén pode engadir un número de páxina ou outro localizador incluíndoo cos seus termos de busca (e.g., "historia { $locator }") ou escribíndoo despois da burbulla e premendo { return-or-enter }.

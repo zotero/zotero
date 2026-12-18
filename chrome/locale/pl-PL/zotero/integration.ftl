@@ -29,7 +29,7 @@ integration-citationDialog-section-cited =
 integration-citationDialog-details-suffix = Przyrostek
 integration-citationDialog-details-prefix = Przedrostek
 integration-citationDialog-details-suppressAuthor = Pomiń autora
-integration-citationDialog-details-locator-info = Tip: You can also type page numbers and other locators directly into the main field. <a data-l10n-name="docs-link">Learn more</a>
+integration-citationDialog-details-locator-info = Wskazówka: Możesz także wpisać bezpośrednio w główne pole numery stron i inne lokalizatory. <a data-l10n-name="docs-link">Dowiedz się więcej</a>
 integration-citationDialog-details-includeComments = Dołącz komentarze
 integration-citationDialog-details-remove = { general-remove }
 integration-citationDialog-details-done =
@@ -53,7 +53,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = Utrzymaj źródła posortowane
 integration-citationDialog-preview-error = Podgląd nie jest dostępny
-integration-citationDialog-preview-loading = Loading preview…
+integration-citationDialog-preview-loading = Wczytywanie podglądu...
 integration-citationDialog-btn-displayPreview =
     .title = Wyświetl podgląd cytowania
 integration-citationDialog-btn-settings =
@@ -105,8 +105,10 @@ integration-citationDialog-items-table-added =
     .aria-label = Ten element został dodany do cytowania. Wciśnij { return-or-enter }, aby dodać go ponownie lub { delete-or-backspace }, aby go usunąć.
 integration-citationDialog-add-to-citation-tooltip =
     { $count ->
-        [one] Add to Citation
-       *[other] Add { $count } Items to Citation
+        [one] Dodaj { $count } element do cytowania
+        [few] Dodaj { $count } elementy do cytowania
+        [many] Dodaj { $count } elementów do cytowania
+       *[other] Dodaj { $count } elementów do cytowania
     }
 integration-citationDialog-add-all = Dodaj wszystko
 integration-citationDialog-collapse-section =

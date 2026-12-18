@@ -1057,6 +1057,17 @@ integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } synchronisiert nun automatisch die Dateinamen von angehängten Dateien mit den Einträgen, wenn diese geändert werden.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+       *[other]
+            { $ownerCount ->
+                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
+               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+            }
+    }
+storage-quota-banner-manage-storage = Manage Storage
 connector-version-warning = Der { -app-name } Connector muss aktualisiert werden um mit dieser Version von { -app-name } zu funktionieren.
 userjs-pref-warning = Einige Einstellungen von { -app-name } wurden mit einer nicht unterstützten Methode überschrieben. { -app-name } wird diese zurücksetzen und neu starten.
 migrate-extra-fields-progress-headline = Einträge aktualisieren…

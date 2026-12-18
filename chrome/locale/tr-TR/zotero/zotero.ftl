@@ -49,8 +49,8 @@ general-cancel = İptal Et
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Kitaplıkta Göster
-general-open-in-new-tab = Open in New Tab
-general-open-in-new-window = Open in New Window
+general-open-in-new-tab = Yeni sekmede aç
+general-open-in-new-window = Yeni Pencerede Aç
 general-restartApp = { -app-name } Uygulamasını Yeniden Başlat
 general-restartInTroubleshootingMode = Sorun Giderme Modunda Yeniden Başlat
 general-save = Kaydet
@@ -152,7 +152,7 @@ menu-show-tabs-menu =
 menu-new-library-tab =
     .label = New Library Tab
 menu-new-window =
-    .label = New Window
+    .label = Yeni Pencere
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -228,12 +228,12 @@ collections-menu-open-in-new-tab =
            *[other] Open in New Tabs
         }
 collections-menu-open-in-new-window =
-    .label = Open in New Window
+    .label = Yeni Pencerede Aç
 collections-menu-rename =
-    .label = Rename
+    .label = Yeniden Adlandır
 edit-saved-search = Kaydedilen Aramayı Düzenle
 collections-menu-edit-search =
-    .label = Edit Search
+    .label = Aramayı Düzenle
 collections-menu-duplicate-search =
     .label = Duplicate Search
 collections-menu-move-collection =
@@ -987,7 +987,7 @@ search-conditions-short-lastRead = Last Read
 search-conditions-short-annotationText = Text
 search-conditions-short-annotationComment = Comment
 search-conditions-short-annotationType = Tür
-search-conditions-short-annotationColor = Color
+search-conditions-short-annotationColor = Renk
 search-conditions-short-annotationAuthor = Yazar
 find-pdf-files-added =
     { $count ->
@@ -1023,7 +1023,7 @@ file-type-ebook = E-kitap
 attachment-storage-type-storedFile = Stored File
 attachment-storage-type-linkedFile = Bağlantılı Dosya
 attachment-storage-type-webLink = Web bağlantısı
-attachment-open-from-link-title = Open File
+attachment-open-from-link-title = Dosya Aç
 attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
 attachment-open-from-link-button = Open
 attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
@@ -1057,6 +1057,17 @@ integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } artık eserlerde değişiklik yaptığınızda ek dosya adlarını otomatik olarak uyumlu tutmaktadır.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+       *[other]
+            { $ownerCount ->
+                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
+               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+            }
+    }
+storage-quota-banner-manage-storage = Manage Storage
 connector-version-warning = { -app-name } Bağlayıcısı, { -app-name } uygulamasının bu sürümüyle çalışabilmesi için güncellenmelidir.
 userjs-pref-warning = Bazı { -app-name } ayarları desteklenmeyen bir yöntem kullanılarak geçersiz kılındı. { -app-name } bu ayarları geri döndürecek ve kendisini yeniden başlatacak.
 migrate-extra-fields-progress-headline = Updating Items…

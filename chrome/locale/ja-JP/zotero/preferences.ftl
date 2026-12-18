@@ -4,7 +4,7 @@ preferences-appearance-title = 外観と言語
 preferences-auto-recognize-files =
     .label = PDF と電子書籍のメタデータを自動的に取得する
 preferences-file-renaming-title = ファイル名の変更
-preferences-file-renaming-intro = { -app-name } は、親項目の詳細（タイトル、著者など）に基づいてファイル名を自動的に変更し、変更を加えてもファイル名の同期を維持します。ダウンロードされたファイルは常に親項目に基づいて初期名前が付けられます。
+preferences-file-renaming-intro = { -app-name } は、親項目の詳細 (タイトル、著者など) に基づいてファイル名を自動的に変更し、変更を加えてもファイル名の同期を維持します。ダウンロードされたファイルは常に親項目に基づいて初期名前が付けられます。
 preferences-file-renaming-configure-button =
     .label = ファイル名変更の設定…
 preferences-attachment-titles-title = 添付ファイルのタイトル
@@ -18,9 +18,9 @@ preferences-reader-open-in-new-window =
     .label = タブではなく新しいウィンドウでファイルを開く
 preferences-reader-auto-disable-tool =
     .label = 使用後はメモ、テキスト、画像の注釈ツールをオフにする
-preferences-ebooks-reading-mode-title = Ebooks and Reading Mode
-preferences-ebooks-reading-mode-note = Additional appearance options can be set for each document within the reader.
-preferences-ebooks-reading-mode-font = Font:
+preferences-ebooks-reading-mode-title = 電子書籍と読み取りモード
+preferences-ebooks-reading-mode-note = 追加の表示オプションは、リーダー内で文書ごとに設定できます。
+preferences-ebooks-reading-mode-font = フォント :
 preferences-reader-ebook-hyphenate =
     .label = 自動ハイフネーションを有効にする
 preferences-read-aloud-title = 読み上げ
@@ -44,11 +44,11 @@ preferences-item-pane-header = 項目パネルのヘッダ :
 preferences-item-pane-header-style = ヘッダの引用スタイル :
 preferences-item-pane-header-locale = ヘッダの言語 :
 preferences-item-pane-header-missing-style = スタイルが見つかりません : <{ $shortName }>
-preferences-tabs-and-windows-title = Tabs and Windows
-preferences-new-library-tab-target = Open new library tabs to
+preferences-tabs-and-windows-title = タブとウィンドウ
+preferences-new-library-tab-target = 新しいライブラリタブの表示先
 preferences-new-library-tab-target-last =
-    .label = last opened collection
-preferences-show-reader-tabs-as = Show reader tabs as
+    .label = 最後に開いたコレクション
+preferences-show-reader-tabs-as = リーダータブの表示形式
 preferences-locate-library-lookup-intro = 「所在を確認」では、あなたがアクセスできる機関の OpenURL リゾルバを使用してオンラインでリソースを検索できます。
 preferences-locate-resolver = リゾルバ :
 preferences-locate-base-url = ベース URL :
@@ -77,7 +77,7 @@ preferences-citation-dialog-mode-library =
     .label = ライブラリモード
 preferences-advanced-enable-local-api =
     .label = このコンピュータ上の他のアプリケーションが { -app-name } と通信できるようにする
-preferences-advanced-local-api-available = <code data-l10n-name="url">{ $url }</span>で入手可能
+preferences-advanced-local-api-available = <code data-l10n-name="url">{ $url }</code>で入手可能
 preferences-advanced-local-api-clear-authorizations =
     .label = 書き込み権限のクリア
 preferences-advanced-server-disabled = { -app-name } HTTP サーバーは無効です。
@@ -112,9 +112,8 @@ preferences-account-log-out =
 preferences-sync-reset-restore-to-server-body = { -app-name } は、このコンピュータのデータを使用して、{ $domain } 上の “{ $libraryName }” を置き換えます。
 preferences-sync-reset-restore-to-server-deleted-items-text =
     { $remoteItemsDeletedCount } { $remoteItemsDeletedCount ->
-        [one] item
-       *[other] items
-    } がオンラインライブラリから完全に削除されます。
+       *[other] 個の項目
+    }がオンラインライブラリから完全に削除されます。
 preferences-sync-reset-restore-to-server-remaining-items-text =
     { general-sentence-separator }{ $localItemsCount ->
         [0] このコンピューター上のライブラリとオンラインライブラリは空になります。
@@ -136,13 +135,13 @@ preferences-account-cancel-button =
 preferences-account-logged-out-status =
     .value = (ログアウト)
 preferences-account-email-label =
-    .value = Email :
+    .value = メール :
 preferences-account-switch-accounts =
     .label = アカウントの切り替え…
 preferences-account-switch-text = 別のアカウントに切り替えると、このコンピューター上の { -app-name } のデータがすべて削除されます。続行する前に、保存したいデータやファイルがすべて "{ $username }" アカウントと同期されているか、または { -app-name } のデータディレクトリのバックアップが作成されていることを確認してください。
 preferences-account-switch-confirmation-text = ローカルデータの削除
 preferences-account-switch-accept = データを削除して再起動
-fulltext-index-status-indexing = { $indexed } /{ $total } 件をインデックス化…
+fulltext-index-status-indexing = { $indexed } / { $total } 件をインデックス化…
 fulltext-index-status-complete = 検索インデックスは最新の状態です
 fulltext-stats-attachments-indexed = インデックス化された添付ファイル :
 fulltext-stats-partially-indexed = 部分的にインデックス化 :

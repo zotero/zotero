@@ -1057,6 +1057,17 @@ integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } pitää nyt automaattisesti tiedostonnimet ajan tasalla kun teet muutoksia nimikkeisiin.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+       *[other]
+            { $ownerCount ->
+                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
+               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+            }
+    }
+storage-quota-banner-manage-storage = Manage Storage
 connector-version-warning = { -app-name } Connector jotta se toimii tämän { -app-name }n version kanssa.
 userjs-pref-warning = Jotkus { -app-name }n asetukset on ohitettu käyttämällä ei-tuettua menetelmää. { -app-name } palauttaa ne ja käynnistyy uudelleen.
 migrate-extra-fields-progress-headline = Updating Items…

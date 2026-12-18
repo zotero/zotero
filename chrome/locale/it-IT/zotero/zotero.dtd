@@ -229,7 +229,7 @@
 
 <!ENTITY zotero.integration.references.label "Riferimenti in bibliografia">
 
-<!ENTITY zotero.sync.stop "Blocca la sincronizzazione">
+<!ENTITY zotero.sync.stop "Ferma la sincronizzazione">
 <!ENTITY zotero.sync.error "Errore di sincronizzazione">
 <!ENTITY zotero.sync.storage.progress "Avanzamento:">
 <!ENTITY zotero.sync.storage.downloads "Scaricamenti:">

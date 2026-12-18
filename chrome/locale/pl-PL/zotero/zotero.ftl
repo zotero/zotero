@@ -49,8 +49,8 @@ general-cancel = Anuluj
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Pokaż w Bibliotece
-general-open-in-new-tab = Open in New Tab
-general-open-in-new-window = Open in New Window
+general-open-in-new-tab = Otwórz w nowej karcie
+general-open-in-new-window = Otwórz w nowym oknie
 general-restartApp = Uruchom ponownie { -app-name }
 general-restartInTroubleshootingMode = Uruchom ponownie w trybie rozwiązywania problemów
 general-save = Zapisz
@@ -150,9 +150,9 @@ menu-view-note-tab-font-size =
 menu-show-tabs-menu =
     .label = Pokaż menu zakładek
 menu-new-library-tab =
-    .label = New Library Tab
+    .label = Karta nowej biblioteki
 menu-new-window =
-    .label = New Window
+    .label = Nowe okno
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -190,7 +190,7 @@ item-menu-remove-from-recently-read =
 collections-menu-clear-all-last-read =
     .label = Clear All Last Read Dates…
 recently-read-clear-all-confirm = All Last Read dates in this library will be erased.
-items-list-load-error-plugin = Error loading items list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
+items-list-load-error-plugin = Błąd wczytywania listy elementów. Wyłączenie wtyczki “{ $plugin }” i ponowne uruchomienie { -app-name } może pomóc.
 items-section-collections-selected =
     { $count ->
         [one] { $count } wybrana kolekcja
@@ -234,11 +234,13 @@ items-section-library = { $library }
 collections-menu-open-in-new-tab =
     .label =
         { $count ->
-            [one] Open in New Tab
-           *[other] Open in New Tabs
+            [one] Otwórz w nowej karcie
+            [few] Otwórz w nowych kartach
+            [many] Otwórz w nowych kartach
+           *[other] Otwórz w nowych kartach
         }
 collections-menu-open-in-new-window =
-    .label = Open in New Window
+    .label = Otwórz w nowym oknie
 collections-menu-rename =
     .label = Zmień nazwę
 edit-saved-search = Edytuj wynik wyszukiwania
@@ -314,8 +316,10 @@ collections-delete-with-items-title =
     }
 collections-delete-with-items-message =
     { $count ->
-        [one] Are you sure you want to delete this collection and move all items within it to the Trash?
-       *[other] Are you sure you want to delete { $count } collections and move all items within them to the Trash?
+        [one] Czy na pewno chcesz usunąć { $count } kolekcję i przenieść wszystkie elementy w niej zawarte do kosza?
+        [few] Czy na pewno chcesz usunąć { $count } kolekcje i przenieść wszystkie elementy w nich zawarte do kosza?
+        [many] Czy na pewno chcesz usunąć { $count } kolekcji i przenieść wszystkie elementy w nich zawarte do kosza?
+       *[other] Czy na pewno chcesz usunąć { $count } kolekcji i przenieść wszystkie elementy w nich zawarte do kosza?
     }
 collections-delete-search-title =
     { $count ->
@@ -379,7 +383,7 @@ item-menu-option-view-online =
 item-button-view-online =
     .tooltiptext = { view-online }
 locate-view-on-service =
-    .label = View on { $service }
+    .label = Przeglądaj na { $service }
 file-renaming-file-renamed-to = Zmieniono nazwę pliku na { $filename }
 file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
 itembox-button-options =
@@ -452,11 +456,11 @@ import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } nie może się połączyć z  { $targetApp }. Proszę, sprawdź swoje połączenie internetowe i spróbuj ponownie.
 tab-title-multiple-collections = Multiple
 tabs-reopen-closed-window =
-    .label = Reopen Closed Window
+    .label = Przywróć zamknięte okno
 tabs-pin =
-    .label = Pin Tab
+    .label = Przypnij kartę
 tabs-unpin =
-    .label = Unpin Tab
+    .label = Odepnij kartę
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -762,7 +766,7 @@ show-publications-menuitem =
 attachment-info-title = Tytuł
 attachment-info-filename = Nazwa pliku
 attachment-info-accessed = Dostęp
-attachment-info-page-count = Page Count
+attachment-info-page-count = Liczba stron
 attachment-info-modified = Zmodyfikowany
 attachment-info-index = Zindeksowane
 attachment-info-convert-note =
@@ -1077,9 +1081,9 @@ file-type-ebook = Ebook
 attachment-storage-type-storedFile = Zapisany plik
 attachment-storage-type-linkedFile = Odnośnik do pliku
 attachment-storage-type-webLink = Odnośnik do zasobu internetowego
-attachment-open-from-link-title = Open File
+attachment-open-from-link-title = Otwórz plik
 attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
-attachment-open-from-link-button = Open
+attachment-open-from-link-button = Otwórz
 attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
 post-upgrade-message = <span data-l10n-name="post-upgrade-appver">{ -app-name } został zaktualizowany do wersji { $version }</span>! Dowiedz się <a data-l10n-name="new-features-link">co nowego?</a>.
 post-upgrade-remind-me-later =
@@ -1104,13 +1108,24 @@ mac-word-plugin-install-folder-missing =
         [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
        *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
     }
-integration-upgrade-template-title = Plugin Update Available
+integration-upgrade-template-title = Dostępna jest aktualizacja wtyczki
 integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
-integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
-integration-upgrade-template-update-button = Update Plugin
+integration-upgrade-template-outdated = Wtyczka { -app-name } dla { $client } jest przestarzała.
+integration-upgrade-template-update-button = Aktualizuj wtyczkę
 file-renaming-banner-message = { -app-name } teraz automatycznie synchronizuje nazwy plików załączników podczas dokonywania zmian w elementach.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+       *[other]
+            { $ownerCount ->
+                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
+               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+            }
+    }
+storage-quota-banner-manage-storage = Manage Storage
 connector-version-warning = Łącznik { -app-name } musi zostać zaktualizowany, aby działać z tą wersją { -app-name }.
 userjs-pref-warning = Some { -app-name } settings have been overridden using an unsupported method. { -app-name } will revert them and restart.
 migrate-extra-fields-progress-headline = Aktualizowanie elementów...
@@ -1130,16 +1145,16 @@ banner-close-button =
 plugins-blocked-plugin =
     .message = Ta wtyczka została wyłączona przez { -app-name }.
 plugins-blocked-plugin-reason =
-    .message = This plugin has been disabled by { -app-name }: { $reason }
+    .message = Ta wtyczka została wyłączona przez { -app-name }: { $reason }
 data-dir-unsupported-storage = This can happen if the { -app-name } data directory is in a cloud storage folder (OneDrive, Dropbox, etc.) or on a network share.
-data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-not-writable = { -app-name } nie może zapisać do { $path }.
 data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
 data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
-data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
+data-dir-in-installation-dir-selected = Katalog danych nie może znajdować się w katalogu instalacyjnym { -app-name }.
 data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
 startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
 login-manager-reset = { -app-name } was unable to read your saved login information, so it has been reset. Please log in again in the { preferences-pane-account } pane of the { -app-name } settings.
-login-manager-open-profile-directory = Open Profile Directory
+login-manager-open-profile-directory = Otwórz katalog profilu
 os-keystore-save-failed =
     { PLATFORM() ->
         [macos] { -app-name } couldn’t access the { -os-name } Keychain to securely save your credentials. Make sure your Keychain is accessible and try again.
@@ -1202,8 +1217,10 @@ undo-action-edit-field =
 undo-action-normalize-attachment-titles = Normalize Attachment Title
 undo-action-trash =
     { $count ->
-        [one] Trash Item
-       *[other] Trash { $count } Items
+        [one] Przenieś do kosza { $count } element
+        [few] Przenieś do kosza { $count } elementy
+        [many] Przenieś do kosza { $count } elementów
+       *[other] Przenieś do kosza { $count } elementów
     }
 undo-action-restore-items =
     { $count ->
@@ -1212,8 +1229,10 @@ undo-action-restore-items =
     }
 undo-action-trash-collection =
     { $count ->
-        [one] Trash Collection
-       *[other] Trash { $count } Collections
+        [one] Przenieś do kosza { $count } kolekcję
+        [few] Przenieś do kosza { $count } kolekcje
+        [many] Przenieś do kosza { $count } kolekcji
+       *[other] Przenieś do kosza { $count } kolekcji
     }
 undo-action-trash-search =
     { $count ->
@@ -1255,8 +1274,10 @@ undo-action-rename-collection = Zmień nazwę kolekcji
 undo-action-move-collection = Przenieś kolekcję
 undo-action-add-tag =
     { $count ->
-        [one] Add Tag
-       *[other] Add Tag to { $count } Items
+        [one] Dodaj etykietę do { $count } elementu
+        [few] Dodaj etykietę do { $count } elementów
+        [many] Dodaj etykietę do { $count } elementów
+       *[other] Dodaj etykietę do { $count } elementów
     }
 undo-action-change-tag = Zmień etykietę
 undo-action-split-tag = Podziel etykietę
@@ -1330,8 +1351,10 @@ undo-action-convert-annotation =
     }
 undo-action-merge-annotations =
     { $count ->
-        [one] Merge { $count } Annotation
-       *[other] Merge { $count } Annotations
+        [one] Złącz { $count } adnotację
+        [few] Złącz { $count } adnotacje
+        [many] Złącz { $count } adnotacji
+       *[other] Złącz { $count } adnotacji
     }
 menu-edit-undo-action = Cofnij { $action }
 menu-edit-redo-action = Ponów { $action }

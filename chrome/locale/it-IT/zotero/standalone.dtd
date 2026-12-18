@@ -50,8 +50,8 @@
 <!ENTITY layout.label "Layout">
 <!ENTITY standardView.label "Vista standard">
 <!ENTITY stackedView.label "Vista impilata">
-<!ENTITY collectionsPane.label "Riquadro delle collezioni">
-<!ENTITY itemPane.label "Riquadro degli elementi">
+<!ENTITY collectionsPane.label "Pannello delle collezioni">
+<!ENTITY itemPane.label "Pannello degli elementi">
 <!ENTITY tagSelector.label "Riquadro dei tag">
 <!ENTITY recursiveCollections.label "Mostra gli elementi dalle sottocollezioni">
 <!ENTITY fontSize.label "Dimensione del font">

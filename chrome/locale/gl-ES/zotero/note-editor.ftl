@@ -6,8 +6,8 @@ note-editor-unlink = Retirar ligazón
 note-editor-right-to-left = De dereita a esquerda
 note-editor-left-to-right = De esquerda a dereita
 note-editor-update-notice =
-    This note was edited with a newer version of { -app-name }.
-    Please update { -app-name } to make changes.
+    Esta nota foi editada cunha versión máis recente de { -app-name }.
+    Actualice { -app-name } para facer cambios.
 note-editor-enter-link = Introduce ligazón
 note-editor-heading-1 = Cabeceira 1
 note-editor-heading-2 = Cabeceira 2

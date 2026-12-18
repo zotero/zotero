@@ -49,8 +49,8 @@ general-cancel = Annulla
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Mostra nella biblioteca
-general-open-in-new-tab = Open in New Tab
-general-open-in-new-window = Open in New Window
+general-open-in-new-tab = Apri in una nuova scheda
+general-open-in-new-window = Apri in una nuova finestra
 general-restartApp = Riavvia { -app-name }
 general-restartInTroubleshootingMode = Riavvia in Modalità Provvisoria
 general-save = Salva
@@ -150,9 +150,9 @@ menu-view-note-tab-font-size =
 menu-show-tabs-menu =
     .label = Mostra menù delle schede
 menu-new-library-tab =
-    .label = New Library Tab
+    .label = Nuova scheda biblioteca
 menu-new-window =
-    .label = New Window
+    .label = Nuova finestra
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -231,11 +231,12 @@ items-section-library = { $library }
 collections-menu-open-in-new-tab =
     .label =
         { $count ->
-            [one] Open in New Tab
-           *[other] Open in New Tabs
+            [one] Apri in una nuova scheda
+            [many] Apri in nuove schede
+           *[other] Apri in nuove schede
         }
 collections-menu-open-in-new-window =
-    .label = Open in New Window
+    .label = Apri in una nuova finestra
 collections-menu-rename =
     .label = Rinomina
 edit-saved-search = Modifica ricerca salvata
@@ -368,7 +369,7 @@ item-menu-option-view-online =
 item-button-view-online =
     .tooltiptext = { view-online }
 locate-view-on-service =
-    .label = View on { $service }
+    .label = Vedi in { $service }
 file-renaming-file-renamed-to = Il file è stato rinominato in { $filename }
 file-access-error-fs-corrupted = { -os-name } ha riportato che il file o il disco è danneggiato. Eseguire un controllo del disco sull'unità che contiene il file.
 itembox-button-options =
@@ -441,11 +442,11 @@ import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } non è riuscito a connettersi a { $targetApp }. Si prega di verificare la connessione a Internet e riprovare.
 tab-title-multiple-collections = Multiple
 tabs-reopen-closed-window =
-    .label = Reopen Closed Window
+    .label = Riapri finestra chiusa
 tabs-pin =
-    .label = Pin Tab
+    .label = Blocca scheda
 tabs-unpin =
-    .label = Unpin Tab
+    .label = Sblocca scheda
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -705,9 +706,9 @@ sidenav-reorder-down =
 sidenav-reorder-reset =
     .label = Ripristina l'ordine delle sezioni
 toggle-item-pane =
-    .tooltiptext = Apri/Chiudi riquadro degli elementi
+    .tooltiptext = Apri/Chiudi Pannello degli elementi
 toggle-context-pane =
-    .tooltiptext = Apri/Chiudi riquadro contestuale
+    .tooltiptext = Apri/Chiudi Pannello Contestuale
 pin-section =
     .label = Fissa sezione
 unpin-section =
@@ -745,7 +746,7 @@ show-publications-menuitem =
 attachment-info-title = Titolo
 attachment-info-filename = Nome File
 attachment-info-accessed = Consultato
-attachment-info-page-count = Page Count
+attachment-info-page-count = Numero di pagine
 attachment-info-modified = Data ultima modifica
 attachment-info-index = Indicizzato
 attachment-info-convert-note =
@@ -863,7 +864,7 @@ item-pane-duplicates-merge-items =
             [many] Unisci { $count } elementi
            *[other] Unisci { $count } elementi
         }
-locate-library-lookup-no-resolver = È necessario selezionare un resolver dal pannello { $pane } delle impostazioni di { -app-name }.
+locate-library-lookup-no-resolver = È necessario selezionare un resolver dalla scheda { $pane } delle impostazioni di { -app-name }.
 architecture-win32-warning-message = Passa alla versione a 64-bit di { -app-name } per ottenere prestazioni migliori. I tuoi dati non subiranno modifiche.
 architecture-warning-action = Scarica { -app-name } a 64-bit
 architecture-x64-on-arm64-message = { -app-name } è in esecuzione in modalità emulata. Una versione nativa di { -app-name } sarà più efficiente.
@@ -1053,10 +1054,10 @@ file-type-ebook = Ebook
 attachment-storage-type-storedFile = File archiviato
 attachment-storage-type-linkedFile = File collegato
 attachment-storage-type-webLink = Link web
-attachment-open-from-link-title = Open File
-attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
-attachment-open-from-link-button = Open
-attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
+attachment-open-from-link-title = Apri file
+attachment-open-from-link-confirm = “{ $filename }” verrà aperto in un'altra applicazione. Apri solo file provenienti da fonti sicure.
+attachment-open-from-link-button = Apri
+attachment-open-executable = “{ $filename }” non può essere aperto da { -app-name } poiché è un'applicazione o uno script.
 post-upgrade-message = È stato effettuato l'aggiornamento a <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Scopri le <a data-l10n-name="new-features-link">novità</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1077,16 +1078,32 @@ mac-word-plugin-install-folder-dialog-button = Installa
 mac-word-plugin-install-wrong-folder-selected = È necessario selezionare la cartella suggerita. Si prega di riprovare senza scegliere una cartella diversa.
 mac-word-plugin-install-folder-missing =
     { $source ->
-        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
-       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+        [settings] Word non ha ancora completato la configurazione della propria cartella di avvio. Apri Word una volta e riprova.
+       *[other] Word non ha ancora completato la configurazione della propria cartella di avvio. Apri Word una volta e poi installa il plugin di Word dalla scheda Citazioni delle impostazioni di { -app-name }.
     }
-integration-upgrade-template-title = Plugin Update Available
-integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
-integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
-integration-upgrade-template-update-button = Update Plugin
+integration-upgrade-template-title = Aggiornamento del plugin disponibile
+integration-upgrade-template-faster = Un aggiornamento del plugin per Word di { -app-name } rende più veloce la modifica delle citazioni, soprattutto in documenti lunghi. È necessario riavviare Word dopo l'aggiornamento.
+integration-upgrade-template-outdated = Il plugin di { -app-name } per { $client } è obsoleto.
+integration-upgrade-template-update-button = Aggiorna plugin
 file-renaming-banner-message = { -app-name } ora mantiene automaticamente sincronizzati i nomi degli allegati mentre vengono modificati gli elementi.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Il tuo spazio di archivizione online di { -app-name } è pieno, per cui alcuni file non possono essere caricati.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Impossibile caricare file nel gruppo “{ $group }” perché lo spazio di archiviazione online di { -app-name } del proprietario è esaurito.
+        [many]
+            { $ownerCount ->
+                [one] Impossibile caricare file in { $count } gruppi perché lo spazio di archiviazione online di { -app-name } del proprietario è esaurito.
+               *[other] Impossibile caricare file in { $count } gruppi perché lo spazio di archiviazione online di { -app-name } dei proprietari è esaurito.
+            }
+       *[other]
+            { $ownerCount ->
+                [one] Impossibile caricare file in { $count } gruppi perché lo spazio di archiviazione online di { -app-name } del proprietario è esaurito.
+               *[other] Impossibile caricare file in { $count } gruppi perché lo spazio di archiviazione online di { -app-name } dei proprietari è esaurito.
+            }
+    }
+storage-quota-banner-manage-storage = Gestisci spazio di archiviazione
 connector-version-warning = È necessario aggiornare { -app-name } Connector per poter funzionare con questa versione di { -app-name }.
 userjs-pref-warning = Alcune impostazioni di { -app-name } sono state sovrascritte con un metodo sconosciuto. { -app-name } le riprisitinerà e si riavvierà.
 migrate-extra-fields-progress-headline = Aggiornamento degli elementi in corso...
@@ -1100,21 +1117,26 @@ long-tag-fixer-button-dont-split =
 menu-normalize-attachment-titles =
     .label = Normalizza i titoli degli allegati...
 normalize-attachment-titles-title = Normalizza i titoli degli allegati
-normalize-attachment-titles-text = { -app-name } rinomina automaticamente i file sul disco usando i metadati dell'elemento genitore; tuttavia, usa dei titoli semplificati come “Full Text PDF”, “Preprint PDF”, o “PDF” per gli allegati principali per mantenere una lista degli allegati più pulita, senza duplicare le informazioni. Nelle vecchie versioni di { -app-name }, o tramite l'uso di certi plugin, era possibile cambiare i titoli degli allegati così da renderli uguali ai nomi dei file.Vuoi aggiornare i titoli degli allegati selezionati usando il nuovo schema semplificato? Verranno modificati solo gli allegati principali il cui titolo corrisponde al nome del file.
+normalize-attachment-titles-text =
+    { -app-name } rinomina automaticamente i file sul disco usando i metadati dell'elemento genitore; tuttavia, usa dei titoli semplificati come “Full Text PDF”, “Preprint PDF”, o “PDF” per gli allegati principali per mantenere una lista degli allegati più pulita, senza duplicare le informazioni.
+    
+    Nelle vecchie versioni di { -app-name } o tramite l'uso di certi plugin era possibile cambiare i titoli degli allegati così da renderli uguali ai nomi dei file.
+    
+    Vuoi aggiornare i titoli degli allegati selezionati usando il nuovo schema semplificato? Verranno modificati solo gli allegati principali il cui titolo corrisponde al nome del file.
 banner-close-button =
     .aria-label = Chiudi notifica
 plugins-blocked-plugin =
     .message = Questo plugin è stato disabilitato da { -app-name }.
 plugins-blocked-plugin-reason =
-    .message = This plugin has been disabled by { -app-name }: { $reason }
+    .message = Questo plugin è stato disabilitato da { -app-name }: { $reason }
 data-dir-unsupported-storage = Questo può succedere se la cartella dei dati di { -app-name } si trova in un servizio di storage cloud (OneDrive, Dropbox, ecc.) o su una rete condivisa.
-data-dir-not-writable = { -app-name } can’t write to { $path }.
-data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-not-writable = { -app-name } non può scrivere in { $path }.
+data-dir-use-default-location = Potresti risolvere il problema utilizzando invece il percorso predefinito nella cartella utente. Se i dati di { -app-name } si trovano nel percorso attuale, spostali nel percorso consigliato prima di selezionare “{ $button }”.
 data-dir-check-parent-write-access = Assicurati di disporre dei permessi di scrittura per { $path } e che il software di sicurezza non impedisca a { -app-name } di scrivere sul disco.
-data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
-data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
-startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
-login-manager-reset = { -app-name } non è riuscito a leggere i dati di accesso salvati, che sono stati quindi azzerati. Accedi nuovamente nel pannello { preferences-pane-account } delle impostazioni di { -app-name }.
+data-dir-in-installation-dir-selected = La cartella dei dati non può essere all'interno della cartella di installazione di { -app-name }.
+data-dir-in-installation-dir-existing = La tua cartella di dati di { -app-name } si trova all'interno della cartella di installazione di { -app-name }, dove potrebbe andare perduta se { -app-name } viene aggiornato o disinstallato.
+startup-error-incomplete-update = Un aggiornamento di { -app-name } non è stato installato correttamente. Scarica e installa { -app-name } da { $domain }.
+login-manager-reset = { -app-name } non è riuscito a leggere i dati di accesso salvati, che sono stati quindi azzerati. Accedi nuovamente nella scheda { preferences-pane-account } delle impostazioni di { -app-name }.
 login-manager-open-profile-directory = Apri la cartella del profilo
 os-keystore-save-failed =
     { PLATFORM() ->
@@ -1286,32 +1308,33 @@ undo-action-merge-items =
     }
 undo-action-add-annotation =
     { $count ->
-        [1] Add Annotation
-        [one] Add { $count } Annotation
-       *[other] Add { $count } Annotations
+        [1] Aggiungi annotazione
+        [one] Aggiungi { $count } annotazione
+       *[other] Aggiungi { $count } annotazioni
     }
 undo-action-edit-annotation =
     { $count ->
-        [1] Edit Annotation
-        [one] Edit { $count } Annotation
-       *[other] Edit { $count } Annotations
+        [1] Modifica annotazione
+        [one] Modifica { $count } annotazione
+       *[other] Modifica { $count } annotazioni
     }
 undo-action-delete-annotation =
     { $count ->
-        [1] Delete Annotation
-        [one] Delete { $count } Annotation
-       *[other] Delete { $count } Annotations
+        [1] Elimina annotazione
+        [one] Elimina { $count } annotazione
+       *[other] Elimina { $count } annotazioni
     }
 undo-action-convert-annotation =
     { $count ->
-        [1] Convert Annotation
-        [one] Convert { $count } Annotation
-       *[other] Convert { $count } Annotations
+        [1] Converti annotazione
+        [one] Converti { $count } annotazione
+       *[other] Converti { $count } annotazioni
     }
 undo-action-merge-annotations =
     { $count ->
-        [one] Merge { $count } Annotation
-       *[other] Merge { $count } Annotations
+        [one] Unisci { $count } annotazione
+        [many] Unisci { $count } annotazioni
+       *[other] Unisci { $count } annotazioni
     }
 menu-edit-undo-action = Annulla { $action }
 menu-edit-redo-action = Ripeti { $action }

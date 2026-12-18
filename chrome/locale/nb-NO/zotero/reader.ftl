@@ -225,10 +225,10 @@ reader-read-aloud-quota-exceeded-message =
         [standard] standardstemmer
        *[local] lokale stemmer
     }.
-reader-read-aloud-premium-available = Premium voice time is available again
-reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
-reader-read-aloud-premium-switch-back = Switch Back
-reader-read-aloud-premium-dismiss = Dismiss
+reader-read-aloud-premium-available = Premiumstemme tid er tilgjengelig igjen
+reader-read-aloud-premium-resumed = Premiumstemme tid er tilgjengelig igjen — du er automatisk blitt satt tilbake til denne ordningen
+reader-read-aloud-premium-switch-back = Bytt tilbake
+reader-read-aloud-premium-dismiss = Avvis
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = En ukjent feil har oppstått.
 reader-read-aloud-error-network = Kan ikke koble til høytlesingstjenesten. Sjekk internettforbindelsen din.

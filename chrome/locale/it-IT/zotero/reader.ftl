@@ -90,7 +90,7 @@ reader-find-previous = Trova l'espressione nella posizione precedente
 reader-find-next = Trova l'espressione nella posizione successiva
 reader-toggle-sidebar = Apri/Chiudi Barra Laterale
 reader-find-in-document = Trova nel documento
-reader-toggle-context-pane = Apri/Chiudi riquadro contestuale
+reader-toggle-context-pane = Apri/Chiudi Pannello Contestuale
 reader-highlight-all = Evidenzia tutto
 reader-match-case = Maiuscole/minuscole
 reader-whole-words = Parole intere
@@ -214,7 +214,7 @@ reader-read-aloud-speed = Velocità di lettura
 reader-read-aloud-voice = Voce
 reader-read-aloud-voice-tier = Modalità voce
 reader-read-aloud-voice-tier-local = Locale
-reader-read-aloud-voice-tier-standard = Base
+reader-read-aloud-voice-tier-standard = Standard
 reader-read-aloud-voice-tier-premium = Premium
 reader-read-aloud-more-voices = Altre voci...
 reader-read-aloud-language = Lingua
@@ -225,13 +225,13 @@ reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = Aggiungi minuti
 reader-read-aloud-quota-exceeded-message =
     <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> o continua la lettura con  { $tier ->
-        [standard] Standard voices
-       *[local] local voices
+        [standard] Voci standard
+       *[local] voci locali
     }.
-reader-read-aloud-premium-available = Premium voice time is available again
-reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
-reader-read-aloud-premium-switch-back = Switch Back
-reader-read-aloud-premium-dismiss = Dismiss
+reader-read-aloud-premium-available = È di nuovo disponibile del tempo di lettura con voci premium
+reader-read-aloud-premium-resumed = È di nuovo disponibile del tempo di lettura con voci premium — è stato ripristinato automaticamente l'uso di queste voci
+reader-read-aloud-premium-switch-back = Ripristina
+reader-read-aloud-premium-dismiss = Ignora
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Si è verificato un errrore sconosciuto.
 reader-read-aloud-error-network = Impossibile connetersi al servizio di lettura. Si prega di verificare la connessione a Internet.

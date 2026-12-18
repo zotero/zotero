@@ -228,10 +228,10 @@ reader-read-aloud-quota-exceeded-message =
         [standard] voces estándar
        *[local] voces locales
     }.
-reader-read-aloud-premium-available = Premium voice time is available again
-reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
-reader-read-aloud-premium-switch-back = Switch Back
-reader-read-aloud-premium-dismiss = Dismiss
+reader-read-aloud-premium-available = El tiempo de uso de la voz Premium vuelve a estar disponible
+reader-read-aloud-premium-resumed = El tiempo de uso de la voz Premium vuelve a estar disponible: se te ha vuelto a aplicar automáticamente.
+reader-read-aloud-premium-switch-back = Volver atrás
+reader-read-aloud-premium-dismiss = Descartar
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Ha ocurrido un error desconocido.
 reader-read-aloud-error-network = No se puede conectar al servicio «Leer en voz alta». Compruebe su conexión a Internet.

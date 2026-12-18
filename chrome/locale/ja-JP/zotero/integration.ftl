@@ -56,7 +56,7 @@ integration-citationDialog-lib-message-annotations =
     }
 integration-citationDialog-settings-keepSorted = 出典の並び順を保持する
 integration-citationDialog-preview-error = プレビューは利用できません
-integration-citationDialog-preview-loading = Loading preview…
+integration-citationDialog-preview-loading = プレビューを読み込み中…
 integration-citationDialog-btn-displayPreview =
     .title = 引用文献のプレビューを表示
 integration-citationDialog-btn-settings =
@@ -77,7 +77,7 @@ integration-citationDialog-general-instructions = この引用文献内の項目
 integration-citationDialog-enter-to-add-item = この項目を引用文献に追加するには、{ return-or-enter } を押します。
 integration-citationDialog-search-for-items = 引用文献に追加する項目の検索
 integration-citationDialog-aria-bubble =
-    .aria-description = この項目は引用文献に含まれています。項目をカスタマイズするには、スペースバーを押してください { integration-citationDialog-general-instructions }
+    .aria-description = この項目は引用文献に含まれています。項目をカスタマイズするには、スペースバーを押してください。{ integration-citationDialog-general-instructions }
 integration-citationDialog-single-input-citation =
     .placeholder = { integration-citationDialog-search-for-items }
     .aria-description = この引用文献に追加する項目を選択するには、Tab キーを押してください。変更を破棄してダイアログを閉じるには、Esc キーを押してください。
@@ -108,7 +108,7 @@ integration-citationDialog-items-table-added =
     .aria-label = この項目は引用文献に追加されました。再度追加するには{ return-or-enter }キーを、削除するには{ delete-or-backspace }キーを押してください。
 integration-citationDialog-add-to-citation-tooltip =
     { $count ->
-       *[other] { $count } 項目を引用文献に追加
+       *[other] { $count } 個の項目を引用文献に追加
     }
 integration-citationDialog-add-all = すべて追加
 integration-citationDialog-collapse-section =
@@ -149,4 +149,4 @@ integration-warning-command-is-running = ワードプロセッサ統合コマン
 first-run-guidance-citationDialog =
     吹き出しをクリックするか、←キーや↓キーを使って引用の詳細を表示し、ページ番号、接頭辞、接尾辞などのオプションをカスタマイズします。
     
-    検索語句にページ番号やその他の位置情報を含める (例 :“history { $locator }”)、またはバブルの後にそれを入力して { return-or-enter } キーを押すことで、ページ番号などを追加することもできます。
+    検索語句にページ番号やその他の位置情報を含める (例 : “history { $locator }”)、または吹き出しの後にそれを入力して { return-or-enter } キーを押すことで、ページ番号などを追加することもできます。

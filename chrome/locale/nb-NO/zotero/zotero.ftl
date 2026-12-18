@@ -49,8 +49,8 @@ general-cancel = Avbryt
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Vis i bibliotek
-general-open-in-new-tab = Open in New Tab
-general-open-in-new-window = Open in New Window
+general-open-in-new-tab = Åpne i ny fane
+general-open-in-new-window = Åpne i nytt vindu
 general-restartApp = Start { -app-name } på nytt
 general-restartInTroubleshootingMode = Start på nytt i feilsøkingsmodus
 general-save = Lagre
@@ -150,9 +150,9 @@ menu-view-note-tab-font-size =
 menu-show-tabs-menu =
     .label = Vis meny for faner
 menu-new-library-tab =
-    .label = New Library Tab
+    .label = Ny biblioteksfane
 menu-new-window =
-    .label = New Window
+    .label = Nytt vindu
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -224,11 +224,11 @@ items-section-library = { $library }
 collections-menu-open-in-new-tab =
     .label =
         { $count ->
-            [one] Open in New Tab
-           *[other] Open in New Tabs
+            [one] Åpne i ny fane
+           *[other] Åpne i nye faner
         }
 collections-menu-open-in-new-window =
-    .label = Open in New Window
+    .label = Åpne i nytt vindu
 collections-menu-rename =
     .label = Endre navn
 edit-saved-search = Rediger lagret søk
@@ -351,7 +351,7 @@ item-menu-option-view-online =
 item-button-view-online =
     .tooltiptext = { view-online }
 locate-view-on-service =
-    .label = View on { $service }
+    .label = Vis på { $service }
 file-renaming-file-renamed-to = Fil endret navn til { $filename }
 file-access-error-fs-corrupted = { -os-name } meldte at filen eller disken er skadet. Kjør en diskkontroll på stasjonen der filen ligger.
 itembox-button-options =
@@ -424,11 +424,11 @@ import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } kunne ikke koble til { $targetApp }. Kontroller Internett-tilkoblingen din og prøv igjen.
 tab-title-multiple-collections = Flere
 tabs-reopen-closed-window =
-    .label = Reopen Closed Window
+    .label = Åpne lukket vindu på nytt
 tabs-pin =
-    .label = Pin Tab
+    .label = Fest fane
 tabs-unpin =
-    .label = Unpin Tab
+    .label = Fjern festing av fane
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -722,7 +722,7 @@ show-publications-menuitem =
 attachment-info-title = Tittel
 attachment-info-filename = Filnavn
 attachment-info-accessed = Lest
-attachment-info-page-count = Page Count
+attachment-info-page-count = Antall sider
 attachment-info-modified = Endret
 attachment-info-index = Indeksert
 attachment-info-convert-note =
@@ -1023,10 +1023,10 @@ file-type-ebook = E-bok
 attachment-storage-type-storedFile = Lagret fil
 attachment-storage-type-linkedFile = Lenket fil
 attachment-storage-type-webLink = Nettlenke
-attachment-open-from-link-title = Open File
-attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
-attachment-open-from-link-button = Open
-attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
+attachment-open-from-link-title = Åpne fil
+attachment-open-from-link-confirm = «{ $filename }» åpnes i et annet program. Åpne kun filer fra personer du stoler på.
+attachment-open-from-link-button = Åpne
+attachment-open-executable = «{ $filename }» kan ikke åpnes fra { -app-name }, fordi det er et program eller et skript.
 post-upgrade-message = Du har blitt oppgradert til <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Lær om <a data-l10n-name="new-features-link">hva som er nytt </a>
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1047,16 +1047,27 @@ mac-word-plugin-install-folder-dialog-button = Installer
 mac-word-plugin-install-wrong-folder-selected = Den foreslåtte mappen må velges. Prøv på nytt uten å velge en annen mappe.
 mac-word-plugin-install-folder-missing =
     { $source ->
-        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
-       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+        [settings] Word har ikke fullført konfigurasjonen av oppstartsmappen. Åpne Word én gang, og prøv deretter på nytt.
+       *[annet] Word har ikke fullført konfigurasjonen av oppstartsmappen. Åpne Word én gang, og installer deretter Word-tillegget fra-panelet i innstillingene for { -app-name }.
     }
-integration-upgrade-template-title = Plugin Update Available
-integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
-integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
-integration-upgrade-template-update-button = Update Plugin
+integration-upgrade-template-title = Oppdatering for tillegg er tilgjengelig
+integration-upgrade-template-faster = En oppdatering av { -app-name }-tillegget for Word gjør det mye raskere å oppdatere referanser, spesielt i lange dokumenter. Du må starte Word på nytt etter oppdateringen.
+integration-upgrade-template-outdated = { -app-name } tillegget for { $client } er utdatert.
+integration-upgrade-template-update-button = Oppdater tillegg
 file-renaming-banner-message = { -app-name } synkroniserer nå automatisk filnavnene på vedlegg når du gjør endringer i elementene.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Din { -app-name } lagringsplass er full, derfor vil noen filer ikke bli lastet opp.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Filer kan ikke lastes opp til gruppen «{ $group }», fordi eierens { -app-name }-lagringsplass er full.
+       *[other]
+            { $ownerCount ->
+                [one] Filer kan ikke lastes opp til { $count } grupper fordi eierens { -app-name }-lagringsplass er full.
+               *[other] Filer kan ikke lastes opp til { $count } grupper fordi eiernes { -app-name }-lagringsplass er full.
+            }
+    }
+storage-quota-banner-manage-storage = Behandle lagring
 connector-version-warning = { -app-name } Tilknytter må oppdateres for å fungere med denne versjonen av { -app-name }.
 userjs-pref-warning = Noen { -app-name }-innstillinger er blitt overskrevet ved hjelp av en metode som ikke støttes. { -app-name } vil tilbakestille dem og starte på nytt.
 migrate-extra-fields-progress-headline = Oppdaterer element…
@@ -1081,14 +1092,14 @@ banner-close-button =
 plugins-blocked-plugin =
     .message = Dette programtillegget har blitt deaktivert av { -app-name }.
 plugins-blocked-plugin-reason =
-    .message = This plugin has been disabled by { -app-name }: { $reason }
+    .message = Dette tillegget har blit deaktiver av { -app-name }: { $reason }
 data-dir-unsupported-storage = Dette kan skje hvis datamappen til { -app-name } ligger i en mappe i skylagring (OneDrive, Dropbox osv.) eller på en nettverksressurs.
-data-dir-not-writable = { -app-name } can’t write to { $path }.
-data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-not-writable = { -app-name } kan ikke skrive til { $path }.
+data-dir-use-default-location = Du kan kanskje løse dette ved å bruke standardplasseringen i hjemmemappen din i stedet. Hvis dataene for { -app-name } ligger på den nåværende plasseringen, må du flytte dem til den anbefalte plasseringen før du velger «{ $button }».
 data-dir-check-parent-write-access = Sørg for at du har skrivetilgang til { $path } og at sikkerhetsprogramvaren ikke hindrer { -app-name } i å skrive til disken.
-data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
-data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
-startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
+data-dir-in-installation-dir-selected = Datamappen kan ikke ligge inne i installasjonsmappen { -app-name }.
+data-dir-in-installation-dir-existing = Datakatalogen til { -app-name } ligger i installasjonsmappen til { -app-name }, hvor den kan gå tapt når { -app-name } oppdateres eller avinstalleres.
+startup-error-incomplete-update = En oppdatering av { -app-name } ble ikke installert fullstendig. Last ned og installer { -app-name } på nytt fra { $domain }.
 login-manager-reset = { -app-name } klarte ikke å lese de lagrede påloggingsopplysningene dine, så de er blitt tilbakestilt. Vennligst logg inn på nytt i { preferences-pane-account }-panelet i innstillingene for { -app-name }.
 login-manager-open-profile-directory = Åpne proflimappe
 os-keystore-save-failed =
@@ -1243,32 +1254,32 @@ undo-action-merge-items =
     }
 undo-action-add-annotation =
     { $count ->
-        [1] Add Annotation
-        [one] Add { $count } Annotation
-       *[other] Add { $count } Annotations
+        [1] Legg til kommentar
+        [one] Legg til { $count } kommentar
+       *[other] Legg til { $count } kommentarer
     }
 undo-action-edit-annotation =
     { $count ->
-        [1] Edit Annotation
-        [one] Edit { $count } Annotation
-       *[other] Edit { $count } Annotations
+        [1] Rediger kommentar
+        [one] Rediger { $count } kommentar
+       *[other] Rediger { $count } kommentarer
     }
 undo-action-delete-annotation =
     { $count ->
-        [1] Delete Annotation
-        [one] Delete { $count } Annotation
-       *[other] Delete { $count } Annotations
+        [1] Slett kommentar
+        [one] Slett { $count } kommentar
+       *[other] Slett { $count } kommentarer
     }
 undo-action-convert-annotation =
     { $count ->
-        [1] Convert Annotation
-        [one] Convert { $count } Annotation
-       *[other] Convert { $count } Annotations
+        [1] Konverter kommentar
+        [one] Konverter { $count } kommentar
+       *[other] Konverter { $count } kommentarer
     }
 undo-action-merge-annotations =
     { $count ->
-        [one] Merge { $count } Annotation
-       *[other] Merge { $count } Annotations
+        [one] Flett  { $count } kommentar
+       *[other] Flett  { $count } kommentarer
     }
 menu-edit-undo-action = Angre { $action }
 menu-edit-redo-action = Gjør om { $action }

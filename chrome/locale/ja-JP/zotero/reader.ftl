@@ -54,12 +54,12 @@ reader-prompt-password-protected = この操作はパスワード保護された
 reader-prompt-delete-pages-title = ページを削除
 reader-prompt-delete-pages-text =
     { $count ->
-       *[other] PDF ファイルから { $count } ページを削除しますか？
+       *[other] PDF ファイルから { $count } ページを削除しますか?
     }
 reader-prompt-delete-annotations-title = 注釈を削除
 reader-prompt-delete-annotations-text =
     { $count ->
-       *[other] 選択された注釈を削除しますか？
+       *[other] 選択された注釈を削除しますか?
     }
 reader-rotate-left = 左に回転
 reader-rotate-right = 右に回転
@@ -103,7 +103,7 @@ reader-epub-appearance-page-width-revert = デフォルトのページ幅を使�
 reader-convert-to-highlight = 強調表示に変換
 reader-convert-to-underline = 下線に変換
 reader-size = サイズ
-reader-merge = 結合
+reader-merge = 統合
 reader-copy-link = リンクをコピー
 reader-theme-original = オリジナル
 reader-theme-snow = 雪
@@ -141,7 +141,7 @@ reader-move-annotation-start-key =
        *[other] { general-key-alt }
     }
 reader-a11y-move-annotation = 矢印キーを使用して注釈を移動します。
-reader-a11y-edit-text-annotation = テキスト注釈の末尾を移動するには、 { general-key-shift } キーを押しながら左右の矢印キーを使用します。注釈の先頭を移動するには、{ general-key-shift }-{ reader-move-annotation-start-key } キーを押しながら矢印キーを使用します。
+reader-a11y-edit-text-annotation = テキスト注釈の末尾を移動するには、{ general-key-shift } キーを押しながら左右の矢印キーを使用します。注釈の先頭を移動するには、{ general-key-shift }-{ reader-move-annotation-start-key } キーを押しながら矢印キーを使用します。
 reader-a11y-resize-annotation = 注釈のサイズを変更するには、{ general-key-shift } キーを押しながら矢印キーを使用します。
 reader-a11y-annotation-popup-appeared = Tab キーを使用して注釈ポップアップを移動します。
 reader-a11y-annotation-created = { $type } が作成されました。
@@ -174,10 +174,9 @@ reader-import-from-epub =
     .label = 電子書籍の注釈をインポート…
 reader-import-from-epub-prompt-title = 電子書籍の注釈をインポート
 reader-import-from-epub-prompt-text =
-    { -app-name } 見つかった { $count ->
-        [one] { $count } { $tool } 注釈
-       *[other] { $count } { $tool } 注釈
-    }, 最終更新日は { $lastModifiedRelative } です。
+    { -app-name } は、{ $count ->
+       *[other] { $count } 個の { $tool } 注釈
+    }を検出しました (最終更新 : { $lastModifiedRelative })。
     
     この電子書籍から以前にインポートされた { -app-name } の注釈はすべて更新されます。
 reader-import-from-epub-no-annotations-current-file =
@@ -185,9 +184,9 @@ reader-import-from-epub-no-annotations-current-file =
     
     { -app-name } は Calibre および KOReader で作成された電子書籍の注釈をインポートできます。
 reader-import-from-epub-no-annotations-other-file =
-    “{ $filename }” には Calibre また はKOReader の注釈が含まれていないようです。.
+    “{ $filename }” には Calibre または KOReader の注釈が含まれていないようです。
     
-    この電子書籍に KOReader で注釈が付けられている場合は、 “metadata.epub.lua” ファイルを直接選択してみてください。
+    この電子書籍に KOReader で注釈が付けられている場合は、“metadata.epub.lua” ファイルを直接選択してみてください。
 reader-import-from-epub-select-other = その他のファイルを選択…
 reader-selected-pages =
     { $count ->
@@ -222,10 +221,10 @@ reader-read-aloud-quota-exceeded-message =
         [standard] 標準音声
        *[local] ローカル音声
     } で読み続けます。
-reader-read-aloud-premium-available = Premium voice time is available again
-reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
-reader-read-aloud-premium-switch-back = Switch Back
-reader-read-aloud-premium-dismiss = Dismiss
+reader-read-aloud-premium-available = プレミアム音声の利用時間が再び利用可能になりました
+reader-read-aloud-premium-resumed = プレミアム音声の利用時間が再び利用可能になりました。自動的にプレミアム音声へ戻しました。
+reader-read-aloud-premium-switch-back = 元に戻す
+reader-read-aloud-premium-dismiss = 閉じる
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = 不明なエラーが発生しました。
 reader-read-aloud-error-network = 読み上げサービスに接続できません。インターネット接続を確認してください。
@@ -249,7 +248,7 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = { -app-
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = 幅広い言語に対応
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = 多言語サポートあり
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = ソーステキストは外部のテキスト読み上げプロバイダーによって処理される
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } のサブスクリプションには、毎月数時間のプレミアム・ボイス聴取時間が含まれています
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } のサブスクリプションには、毎月数時間のプレミアム音声の利用時間が含まれています
 reader-read-aloud-sample-text = 私はローカル音声 { $name } です
 reader-read-aloud-voices-none-available = 利用可能な音声がありません
 reader-read-aloud-first-run-no-voices-for-language = { $tier } の音声は { $language } に対応していません。

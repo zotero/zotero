@@ -49,8 +49,8 @@ general-cancel = キャンセル
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = ライブラリに表示
-general-open-in-new-tab = Open in New Tab
-general-open-in-new-window = Open in New Window
+general-open-in-new-tab = 新しいタブで開く
+general-open-in-new-window = 新しいウィンドウで開く
 general-restartApp = { -app-name } を再起動する
 general-restartInTroubleshootingMode = トラブルシューティングモードで再起動する
 general-save = 保存
@@ -68,14 +68,14 @@ general-find = 検索
 general-delete = 削除
 general-hide = 隠す
 general-insert = 挿入
-general-and = and
-general-et-al = et al.
+general-and = と
+general-et-al = ほか
 general-previous = 前へ
 general-next = 次へ
 general-learn-more = 詳細
 general-more-information = 詳細情報
 general-warning = 警告
-general-type-to-continue = 続行するには、 “{ $text }” と入力してください。
+general-type-to-continue = 続行するには、“{ $text }” と入力してください。
 general-continue = 続行
 general-allow = 許可
 general-always-allow = 常に許可
@@ -150,9 +150,9 @@ menu-view-note-tab-font-size =
 menu-show-tabs-menu =
     .label = タブメニューを表示
 menu-new-library-tab =
-    .label = New Library Tab
+    .label = 新しいライブラリタブ
 menu-new-window =
-    .label = New Window
+    .label = 新しいウィンドウ
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -181,13 +181,13 @@ toolbar-add-attachment =
     .tooltiptext = { add-attachment }
 recently-read = 最近読んだ項目
 collections-menu-show-recently-read =
-    .label = 表示 { recently-read }
+    .label = { recently-read } を表示
 item-menu-remove-from-recently-read =
     .label = { recently-read } から削除…
 collections-menu-clear-all-last-read =
     .label = 最終閲覧日をすべて消去…
 recently-read-clear-all-confirm = このライブラリ内の最終閲覧日はすべて消去されます。
-items-list-load-error-plugin = 項目リストの読み込み中にエラーが発生しました。 “{ $plugin }”  プラグインを無効にして { -app-name } を再起動すると、解決する可能性があります。
+items-list-load-error-plugin = 項目リストの読み込み中にエラーが発生しました。“{ $plugin }” プラグインを無効にして { -app-name } を再起動すると、解決する可能性があります。
 items-section-collections-selected =
     { $count ->
        *[other] { $count } 件のコレクションが選択済み
@@ -217,11 +217,10 @@ items-section-library = { $library }
 collections-menu-open-in-new-tab =
     .label =
         { $count ->
-            [one] Open in New Tab
-           *[other] Open in New Tabs
+           *[other] 新しいタブで開く
         }
 collections-menu-open-in-new-window =
-    .label = Open in New Window
+    .label = 新しいウィンドウで開く
 collections-menu-rename =
     .label = 名前の変更
 edit-saved-search = 保存済み検索条件の編集
@@ -264,7 +263,7 @@ collections-delete-title =
     }
 collections-delete-message =
     { $count ->
-       *[other] { $count } 件のコレクションを削除しますか？
+       *[other] { $count } 件のコレクションを削除しますか?
     }
 collections-delete-keep-items =
     { $count ->
@@ -276,7 +275,7 @@ collections-delete-with-items-title =
     }
 collections-delete-with-items-message =
     { $count ->
-       *[other] { $count } 件のコレクションを削除し、その中のすべての項目をごみ箱に移動しますか？
+       *[other] { $count } 件のコレクションを削除し、その中のすべての項目をごみ箱に移動しますか?
     }
 collections-delete-search-title =
     { $count ->
@@ -284,7 +283,7 @@ collections-delete-search-title =
     }
 collections-delete-search-message =
     { $count ->
-       *[other] { $count } 件の検索条件を削除しますか？
+       *[other] { $count } 件の検索条件を削除しますか?
     }
 item-creator-moveDown =
     .label = 下へ移動
@@ -295,14 +294,6 @@ item-creator-moveUp =
 item-menu-viewAttachment =
     .label =
         { $numAttachments ->
-            [one]
-                { $attachmentType ->
-                    [pdf] PDF を
-                    [epub] EPUB を
-                    [snapshot] スナップショットを
-                    [note] メモを
-                   *[other] 添付ファイルを
-                }
            *[other]
                 { $attachmentType ->
                     [pdf] PDF を
@@ -310,12 +301,12 @@ item-menu-viewAttachment =
                     [snapshot] スナップショットを
                     [note] メモを
                    *[other] 添付ファイルを
-                }
-        }{ $openIn ->
-            [tab] 新しいタブで
-            [window] 新しいウィンドウで
-           *[other] { "" }
-        }開く
+                }{ $openIn ->
+                    [tab] 新しいタブで
+                    [window] 新しいウィンドウで
+                   *[other] { "" }
+                }開く
+        }
 item-menu-add-file =
     .label = ファイル
 item-menu-add-linked-file =
@@ -334,8 +325,8 @@ item-menu-option-view-online =
 item-button-view-online =
     .tooltiptext = { view-online }
 locate-view-on-service =
-    .label = View on { $service }
-file-renaming-file-renamed-to = ファイル名が変更されました { $filename }
+    .label = { $service } で表示
+file-renaming-file-renamed-to = ファイル名を { $filename } に変更しました
 file-access-error-fs-corrupted = { -os-name } から、ファイルまたはディスクが破損しているとの報告がありました。そのファイルが保存されているドライブでディスクチェックを実行してください。
 itembox-button-options =
     .tooltiptext = コンテキストメニューを開く
@@ -348,10 +339,10 @@ update-updates-found-intro-minor = { -app-name } の更新が利用可能です 
 update-updates-found-desc = この更新をできるだけ早く適用することをお勧めします。
 import-window =
     .title = インポート
-import-where-from = どこからインポートしますか？
+import-where-from = どこからインポートしますか?
 import-online-intro-title = 案内
 import-source-file =
-    .label = 単一ファイル (BibTeX, RIS, Zotero RDF, など.)
+    .label = 単一ファイル (BibTeX, RIS, Zotero RDF など)
 import-source-folder =
     .label = PDF やその他のファイルのフォルダー
 import-source-online =
@@ -366,7 +357,7 @@ import-fileTypes-header = インポートするファイルの種類 :
 import-fileTypes-pdf =
     .label = PDF
 import-fileTypes-other =
-    .placeholder = パターン別のその他のファイル、カンマ区切り (例 ：*.jpg、*.png)
+    .placeholder = パターン別のその他のファイル、カンマ区切り (例 : *.jpg, *.png)
 import-file-handling = ファイル処理
 import-file-handling-store =
     .label = ファイルを { -app-name } ストレージフォルダーにコピー
@@ -396,9 +387,9 @@ import-mendeley-cannot-decrypt = 選択した Mendeley データベースを復�
 import-mendeley-unsupported = 選択されたファイルは、Mendeley データベースではないようです。詳細については、 <a data-l10n-name="mendeley-import-kb">Mendeley ライブラリを Zotero にインポートするにはどうすればよいですか?</a> を参照してください。
 import-mendeley-db-in-use = 選択された Mendeley データベースは現在使用中です。Mendeley Desktop を終了してから、再度試してください。
 file-interface-import-error-translator = “{ $translator }” で選択したファイルのインポート中にエラーが発生しました。ファイルが有効であることを確認して、もう一度試してください。
-import-online-intro = 次のステップでは、 { $targetAppOnline } にログインし、 { -app-name } にアクセスを許可するよう求められます。これは、 { $targetApp } ライブラリを { -app-name } にインポートするために必要です。
+import-online-intro = 次のステップでは、{ $targetAppOnline } にログインし、{ -app-name } にアクセスを許可するよう求められます。これは、{ $targetApp } ライブラリを { -app-name } にインポートするために必要です。
 import-online-intro2 = { -app-name } は { $targetApp } のパスワードを表示したり保存したりすることはありません。
-import-online-form-intro = { $targetAppOnline } にログインするには、認証情報を入力してください。これは、 { $targetApp } ライブラリを { -app-name } にインポートするために必要です。
+import-online-form-intro = { $targetAppOnline } にログインするには、認証情報を入力してください。これは、{ $targetApp } ライブラリを { -app-name } にインポートするために必要です。
 import-online-wrong-credentials = { $targetApp } へのログインに失敗しました。資格情報を再入力して、もう一度試してください。
 import-online-blocked-by-plugin = { $plugin } がインストールされているため、インポートを続行できません。このプラグインを無効にして、もう一度試してください。
 import-online-relink-only =
@@ -407,11 +398,11 @@ import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } は { $targetApp } に接続できませんでした。インターネット接続を確認して、もう一度試してください。
 tab-title-multiple-collections = 複数
 tabs-reopen-closed-window =
-    .label = Reopen Closed Window
+    .label = 閉じたウィンドウを開き直す
 tabs-pin =
-    .label = Pin Tab
+    .label = タブをピン留め
 tabs-unpin =
-    .label = Unpin Tab
+    .label = タブのピン留めを解除
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -513,7 +504,7 @@ publications-sharing-keep-rights-field =
 publications-sharing-keep-rights-field-where-available =
     .label = 可能なときは既存の権利フィールドを維持する
 publications-sharing-text = 著作物のすべての権利を留保することも、クリエイティブ・コモンズ・ライセンスの下でライセンスすることも、パブリック ドメインに捧げることも可能です。いずれの場合も、あなたの著作物は zotero.org を通じて公開されます。
-publications-sharing-prompt = あなたの著作物を他の人と共有できるようにしますか？
+publications-sharing-prompt = あなたの著作物を他の人と共有できるようにしますか?
 publications-sharing-reserved =
     .label = いいえ、私の著作物は zotero.org でのみ公開してください
 publications-sharing-cc =
@@ -522,7 +513,7 @@ publications-sharing-cc0 =
     .label = はい、私の著作物をパブリックドメインにします
 publications-license-page = クリエイティブ・コモンズ・ライセンスを選択する
 publications-choose-license-text = クリエイティブ・コモンズ・ライセンスは、適切なクレジット表示とライセンスへのリンクを提供し、変更が加えられたかどうかを示す限り、他の人があなたの著作物をコピーして再配布することを許可するものです。以下に追加条件を指定することができます。
-publications-choose-license-adaptations-prompt = あなたの著作物の翻案が共有されることを許可しますか？
+publications-choose-license-adaptations-prompt = あなたの著作物の翻案が共有されることを許可しますか?
 publications-choose-license-yes =
     .label = はい
     .accesskey = Y
@@ -532,20 +523,20 @@ publications-choose-license-no =
 publications-choose-license-sharealike =
     .label = はい、他の人が同じように共有している限り
     .accesskey = S
-publications-choose-license-commercial-prompt = あなたの著作物の商用利用を許可しますか？
+publications-choose-license-commercial-prompt = あなたの著作物の商用利用を許可しますか?
 publications-buttons-add-to-my-publications =
     .label = 「私の出版物」へ追加
 publications-buttons-next-sharing =
     .label = 次へ : 共有
 publications-buttons-next-choose-license =
     .label = ライセンスの選択
-licenses-cc-0 = CC0 1.0 Universal Public Domain Dedication
-licenses-cc-by = Creative Commons Attribution 4.0 International License
-licenses-cc-by-nd = Creative Commons Attribution-NoDerivatives 4.0 International License
-licenses-cc-by-sa = Creative Commons Attribution-ShareAlike 4.0 International License
-licenses-cc-by-nc = Creative Commons Attribution-NonCommercial 4.0 International License
-licenses-cc-by-nc-nd = Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License
-licenses-cc-by-nc-sa = Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License
+licenses-cc-0 = CC0 1.0 全世界 (パブリック・ドメイン提供)
+licenses-cc-by = クリエイティブ・コモンズ 表示 4.0 国際 ライセンス
+licenses-cc-by-nd = クリエイティブ・コモンズ 表示-改変禁止 4.0 国際 ライセンス
+licenses-cc-by-sa = クリエイティブ・コモンズ 表示-継承 4.0 国際 ライセンス
+licenses-cc-by-nc = クリエイティブ・コモンズ 表示-非営利 4.0 国際 ライセンス
+licenses-cc-by-nc-nd = クリエイティブ・コモンズ 表示-非営利-改変禁止 4.0 国際 ライセンス
+licenses-cc-by-nc-sa = クリエイティブ・コモンズ 表示-非営利-継承 4.0 国際 ライセンス
 licenses-cc-more-info = CCライセンスを適用する前に、クリエイティブ・コモンズの <a data-l10n-name="license-considerations">ライセンサーへの考慮事項</a> を必ずお読みください。適用したライセンスは、後から別の条件を選択したり、作品の公開を中止したりした場合でも、取り消すことはできませんのでご注意ください。
 licenses-cc0-more-info = 作品に CC0 を適用する前に、クリエイティブ・コモンズの <a data-l10n-name="license-considerations">CC0 FAQ</a> を必ずお読みください。作品をパブリックドメインに寄贈した場合、後から別の条件を選択したり、作品の公開を中止したりした場合でも、元に戻すことはできませんのでご注意ください。
 debug-output-logging-restart-in-troubleshooting-mode-checkbox = { general-restartInTroubleshootingMode }
@@ -592,7 +583,7 @@ section-attachments-annotations =
         { $count ->
            *[other] { $count } 個の注釈
         }
-section-attachments-move-to-trash-message = “{ $title }” をごみ箱に移動しますか？
+section-attachments-move-to-trash-message = “{ $title }” をごみ箱に移動しますか?
 section-notes =
     .label =
         { $count ->
@@ -606,7 +597,7 @@ section-tags =
            *[other] { $count } 個のタグ
         }
 section-related =
-    .label = { $count } 個の関連文献
+    .label = { $count } 個の関連項目
 section-attachment-info =
     .label = { pane-attachment-info }
 section-button-remove =
@@ -699,7 +690,7 @@ show-publications-menuitem =
 attachment-info-title = タイトル
 attachment-info-filename = ファイル名
 attachment-info-accessed = アクセス日時
-attachment-info-page-count = Page Count
+attachment-info-page-count = ページ数
 attachment-info-modified = 更新日時
 attachment-info-index = 索引済の項目
 attachment-info-convert-note =
@@ -739,10 +730,10 @@ account-error-login-session-expired = ログインセッションの有効期限
 toggle-preview =
     .label =
         { $type ->
-            [open] 隠す
-            [collapsed] 表示
-           *[unknown] 切り替え
-        } 添付ファイルのプレビュー
+            [open] 添付ファイルのプレビューを隠す
+            [collapsed] 添付ファイルのプレビューを表示
+           *[unknown] 添付ファイルのプレビューを切り替え
+        }
 annotation-image-not-available = [画像はありません]
 quicksearch-mode =
     .aria-label = クイック検索モード
@@ -782,15 +773,15 @@ item-pane-message-items-selected =
     }
 item-pane-message-collections-selected =
     { $count ->
-       *[other] { $count }  個のコレクションが選択済み
+       *[other] { $count } 個のコレクションが選択済み
     }
 item-pane-message-searches-selected =
     { $count ->
-       *[other] { $count } 個の検索条件が選択されました
+       *[other] { $count } 個の検索条件が選択済み
     }
 item-pane-message-objects-selected =
     { $count ->
-       *[other] { $count } 個のオブジェクトが選択されました
+       *[other] { $count } 個のオブジェクトが選択済み
     }
 item-pane-message-unselected =
     { $count ->
@@ -807,13 +798,13 @@ item-pane-message-objects-unselected =
 item-pane-duplicates-merge-items =
     .label =
         { $count ->
-           *[other] { $count } 個の項目を結合
+           *[other] { $count } 個の項目を統合
         }
-locate-library-lookup-no-resolver = { -app-name } 設定の { $pane } パネルからリゾルバを選択する必要があります。
+locate-library-lookup-no-resolver = { -app-name } 設定の { $pane } ペインからリゾルバを選択する必要があります。
 architecture-win32-warning-message = 最高のパフォーマンスを得るには、64ビット版の { -app-name } に切り替えてください。データに影響はありません。
-architecture-warning-action = 64ビット版をダウンロード { -app-name }
+architecture-warning-action = 64ビット版の { -app-name } をダウンロード
 architecture-x64-on-arm64-message = { -app-name } はエミュレートモードで実行されています。{ -app-name } のネイティブバージョンの方が効率的に動作します。
-architecture-x64-on-arm64-action = { -app-name } ARM64用をダウンロード
+architecture-x64-on-arm64-action = ARM64 用の { -app-name } をダウンロード
 first-run-guidance-authorMenu = { -app-name } では編集者と翻訳者も指定できます。このメニューから選択することで、著者を編集者または翻訳者にすることができます。
 first-run-guidance-readAloud = { -app-name } は、自然な音声でドキュメントを読み上げることができるようになりました。
 advanced-search-remove-btn =
@@ -890,7 +881,7 @@ search-conditions-tooltip-fields = フィールド :
 search-conditions-collection = コレクション
 search-conditions-savedSearch = 保存済み検索条件
 search-conditions-itemTypeID = 項目の種類
-search-query-keyword-creator = by
+search-query-keyword-creator = 作成者
 search-query-keyword-publication = 出版物, 雑誌略語
 search-query-keyword-item-type = 種類
 search-query-keyword-language = 言語
@@ -909,7 +900,7 @@ search-query-keyword-no-tags = タグなし
 search-query-keyword-has-tags = タグあり
 search-query-keyword-no-attachments = 添付ファイルなし
 search-query-keyword-has-attachments = 添付ファイルあり
-search-query-keyword-and = and
+search-query-keyword-and = かつ
 search-query-keyword-or = または
 search-query-keyword-no = なし
 search-query-keyword-has = あり
@@ -993,11 +984,11 @@ file-type-ebook = 電子書籍
 attachment-storage-type-storedFile = 保存ファイル
 attachment-storage-type-linkedFile = リンクされたファイル
 attachment-storage-type-webLink = ウェブリンク
-attachment-open-from-link-title = Open File
-attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
-attachment-open-from-link-button = Open
-attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
-post-upgrade-message = <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>にアップグレードされました！ <a data-l10n-name="new-features-link">新機能</a>について詳しくはこちら。
+attachment-open-from-link-title = ファイルを開く
+attachment-open-from-link-confirm = “{ $filename }” は別のアプリケーションで開かれます。信頼できる相手からのファイルのみ開いてください。
+attachment-open-from-link-button = 開く
+attachment-open-executable = “{ $filename }” はアプリケーションまたはスクリプトであるため、{ -app-name } から開くことはできません。
+post-upgrade-message = <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>にアップグレードされました! <a data-l10n-name="new-features-link">新機能</a>について詳しくはこちら。
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
 post-upgrade-done =
@@ -1017,16 +1008,30 @@ mac-word-plugin-install-folder-dialog-button = インストール
 mac-word-plugin-install-wrong-folder-selected = 提案されたフォルダーを選択する必要があります。別のフォルダーを選択せずに、もう一度試してください。
 mac-word-plugin-install-folder-missing =
     { $source ->
-        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
-       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+        [settings] Word のスタートアップフォルダーの設定がまだ完了していません。Word を一度起動してから、もう一度試してください。
+       *[other] Word のスタートアップフォルダーの設定がまだ完了していません。Word を一度起動してから、{ -app-name } 設定の引用ペインで Word プラグインをインストールしてください。
     }
-integration-upgrade-template-title = Plugin Update Available
-integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
-integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
-integration-upgrade-template-update-button = Update Plugin
-file-renaming-banner-message = { -app-name }は、項目に変更を加えると、添付ファイル名を自動的に同期するようになりました。
+integration-upgrade-template-title = プラグインの更新があります
+integration-upgrade-template-faster = { -app-name } の Word 用プラグインを更新すると、特に長い文書で引用の更新が大幅に高速化されます。更新後は Word の再起動が必要です。
+integration-upgrade-template-outdated = { $client } 用の { -app-name } プラグインが古くなっています。
+integration-upgrade-template-update-button = プラグインを更新
+file-renaming-banner-message = { -app-name } は、項目に変更を加えると、添付ファイル名を自動的に同期するようになりました。
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = { -app-name } ストレージがいっぱいであるため、一部のファイルがアップロードされていません。
+storage-quota-banner-group-message =
+    { $count ->
+       *[other]
+            { $count ->
+                [1] オーナーの { -app-name } ストレージが満杯のため、グループ「{ $group }」にファイルをアップロードできません。
+               *[other]
+                    { $ownerCount ->
+                        [one] オーナーの { -app-name } ストレージが満杯のため、{ $count } 個のグループにファイルをアップロードできません。
+                       *[other] オーナーの { -app-name } ストレージが満杯のため、{ $count } 個のグループにファイルをアップロードできません。
+                    }
+            }
+    }
+storage-quota-banner-manage-storage = ストレージの管理
 connector-version-warning = このバージョンの { -app-name } で動作させるには、{ -app-name } コネクタを更新する必要があります。
 userjs-pref-warning = 一部の { -app-name } 設定がサポートされていない方法で上書きされました。{ -app-name } はそれらを元に戻して再起動します。
 migrate-extra-fields-progress-headline = 項目を更新中…
@@ -1045,20 +1050,20 @@ normalize-attachment-titles-text =
     
     以前のバージョンの { -app-name } や特定のプラグインを使用している場合、添付ファイルのタイトルが不必要にファイル名と一致するように変更される可能性がありました。
     
-    選択した添付ファイルのタイトルをよりシンプルなものに更新しますか？ファイル名と一致するタイトルの主要な添付ファイルのみが変更されます。
+    選択した添付ファイルのタイトルをよりシンプルなものに更新しますか?ファイル名と一致するタイトルの主要な添付ファイルのみが変更されます。
 banner-close-button =
     .aria-label = 通知を閉じる
 plugins-blocked-plugin =
     .message = このプラグインは { -app-name } によって無効化されました。
 plugins-blocked-plugin-reason =
-    .message = This plugin has been disabled by { -app-name }: { $reason }
+    .message = このプラグインは { -app-name } によって無効化されました : { $reason }
 data-dir-unsupported-storage = これは、{ -app-name } データディレクトリがクラウドストレージフォルダー (OneDrive、Dropboxなど) またはネットワーク共有上にある場合に発生する可能性があります。
-data-dir-not-writable = { -app-name } can’t write to { $path }.
-data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-not-writable = { -app-name } は { $path } に書き込めません。
+data-dir-use-default-location = 代わりにホームフォルダー内の既定の場所を使用すると、解決できる可能性があります。{ -app-name } のデータが現在の場所にある場合は、“{ $button }” を選択する前に、推奨の場所へ移動してください。
 data-dir-check-parent-write-access = { $path } への書き込みアクセス権があり、セキュリティソフトウェアによって { -app-name } のディスクへの書き込みが妨げられていないことを確認してください。
-data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
-data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
-startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
+data-dir-in-installation-dir-selected = データディレクトリを { -app-name } のインストールフォルダー内にすることはできません。
+data-dir-in-installation-dir-existing = { -app-name } のデータディレクトリが { -app-name } のインストールフォルダー内にあります。{ -app-name } の更新やアンインストールの際に、データが失われる可能性があります。
+startup-error-incomplete-update = { -app-name } の更新が完全にはインストールされませんでした。{ $domain } から { -app-name } をダウンロードして再インストールしてください。
 login-manager-reset = { -app-name } は保存されたログイン情報を読み取れなかったため、リセットされました。{ -app-name } 設定の { preferences-pane-account } ペインで再度ログインしてください。
 login-manager-open-profile-directory = プロファイルディレクトリを開く
 os-keystore-save-failed =
@@ -1075,10 +1080,10 @@ os-keystore-read-failed =
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
-        [macOS] { -app-name } が { -os-name } のキーチェーンから保存済みの認証情報を読み取ることができませんでした。
-        [Windows] { -app-name } が { -os-name } の認証情報マネージャーから保存済みの認証情報を読み取ることができませんでした。
-       *[other] { -app-name } が { -os-name } のキーリングから保存済みの認証情報を読み取ることができませんでした。
-    } { -app-name } の設定で、同期を再度設定する必要があります。
+        [macos] { -app-name } が { -os-name } のキーチェーンから保存済みの認証情報を読み取ることができませんでした。 { -app-name } の設定で、同期を再度設定する必要があります。
+        [windows] { -app-name } が { -os-name } の認証情報マネージャーから保存済みの認証情報を読み取ることができませんでした。 { -app-name } の設定で、同期を再度設定する必要があります。
+       *[other] { -app-name } が { -os-name } のキーリングから保存済みの認証情報を読み取ることができませんでした。 { -app-name } の設定で、同期を再度設定する必要があります。
+    }
 os-keystore-save-unencrypted = { -app-name } では、認証情報を暗号化せずに保存してしまう可能性があります。その結果、{ -app-name } のプロファイルフォルダにアクセスできる人なら誰でも、その情報を読み取ることができるようになります。
 os-keystore-save-unencrypted-button = そのまま保存
 os-keystore-migrate-failed =
@@ -1096,7 +1101,7 @@ save-search-edit-button =
 save-search-name-title = 検索条件を保存
 save-search-name-message = 保存する検索条件の名前を入力してください :
 saved-search-close-confirmation-title = 保存済み検索条件の編集
-saved-search-close-confirmation-body = この保存済み検索条件に加えた変更を保存しますか？
+saved-search-close-confirmation-body = この保存済み検索条件に加えた変更を保存しますか?
 item-pane-batch-editing-prompt =
     .aria-label = バッチ編集
 item-pane-batch-editing-enable =
@@ -1120,7 +1125,7 @@ undo-action-edit-field =
 undo-action-normalize-attachment-titles = 添付ファイルタイトルを標準化
 undo-action-trash =
     { $count ->
-       *[other] { $count } 個の項目をゴミ箱へ移動
+       *[other] { $count } 個の項目をごみ箱へ移動
     }
 undo-action-restore-items =
     { $count ->
@@ -1128,11 +1133,11 @@ undo-action-restore-items =
     }
 undo-action-trash-collection =
     { $count ->
-       *[other] { $count } 個のコレクションをゴミ箱へ移動
+       *[other] { $count } 個のコレクションをごみ箱へ移動
     }
 undo-action-trash-search =
     { $count ->
-       *[other] { $count } 個の保存済み検索条件をゴミ箱へ移動
+       *[other] { $count } 個の保存済み検索条件をごみ箱へ移動
     }
 undo-action-restore-collection =
     { $count ->
@@ -1144,7 +1149,7 @@ undo-action-restore-objects =
     }
 undo-action-add-to-collection =
     { $count ->
-       *[other] { $count } I個の項目をコレクションに追加
+       *[other] { $count } 個の項目をコレクションに追加
     }
 undo-action-remove-from-collection =
     { $count ->
@@ -1195,32 +1200,27 @@ undo-action-merge-items =
     }
 undo-action-add-annotation =
     { $count ->
-        [1] Add Annotation
-        [one] Add { $count } Annotation
-       *[other] Add { $count } Annotations
+        [1] 注釈を追加
+       *[other] { $count } 個の注釈を追加
     }
 undo-action-edit-annotation =
     { $count ->
-        [1] Edit Annotation
-        [one] Edit { $count } Annotation
-       *[other] Edit { $count } Annotations
+        [1] 注釈を編集
+       *[other] { $count } 個の注釈を編集
     }
 undo-action-delete-annotation =
     { $count ->
-        [1] Delete Annotation
-        [one] Delete { $count } Annotation
-       *[other] Delete { $count } Annotations
+        [1] 注釈を削除
+       *[other] { $count } 個の注釈を削除
     }
 undo-action-convert-annotation =
     { $count ->
-        [1] Convert Annotation
-        [one] Convert { $count } Annotation
-       *[other] Convert { $count } Annotations
+        [1] 注釈を変換
+       *[other] { $count } 個の注釈を変換
     }
 undo-action-merge-annotations =
     { $count ->
-        [one] Merge { $count } Annotation
-       *[other] Merge { $count } Annotations
+       *[other] { $count } 個の注釈を統合
     }
 menu-edit-undo-action = { $action } を元に戻す
 menu-edit-redo-action = { $action } をやり直す

@@ -1100,6 +1100,17 @@ integration-upgrade-template-update-button = Update Plugin
 file-renaming-banner-message = { -app-name } sada automatski održava imena datoteka priloga sinhronizovanim dok menjate stavke.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+       *[other]
+            { $ownerCount ->
+                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
+               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+            }
+    }
+storage-quota-banner-manage-storage = Manage Storage
 connector-version-warning = Povezivač programa { -app-name } mora biti ažuriran da bi radio sa ovom verzijom programa { -app-name }.
 userjs-pref-warning = Neka podešavanja programa { -app-name } izmenjena su nepodržanim postupkom. { -app-name } će ih vratiti na prethodne vrednosti i ponovo se pokrenuti.
 migrate-extra-fields-progress-headline = Ažuriranje stavki…

@@ -221,18 +221,18 @@ reader-read-aloud-log-in-button = Logga in
 reader-read-aloud-done-button = { general-done }
 reader-read-aloud-add-more-time = Lägg till mer tid
 reader-read-aloud-quota-exceeded-message =
-    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> or continue reading with { $tier ->
-        [standard] Standard voices
-       *[local] local voices
+    <add-more-time>{ reader-read-aloud-add-more-time }</add-more-time> eller fortsätt läsa med { $tier ->
+        [standard] standardröster
+       *[local] lokala röster
     }.
-reader-read-aloud-premium-available = Premium voice time is available again
-reader-read-aloud-premium-resumed = Premium voice time is available again — you’ve been switched back automatically
-reader-read-aloud-premium-switch-back = Switch Back
-reader-read-aloud-premium-dismiss = Dismiss
+reader-read-aloud-premium-available = Tid med premiumröster är tillgänglig igen
+reader-read-aloud-premium-resumed = Tid med premiumröster är tillgänglig igen – du har växlats tillbaka automatiskt
+reader-read-aloud-premium-switch-back = Byt tillbaka
+reader-read-aloud-premium-dismiss = Stäng
 reader-read-aloud-error = { general-error }
 reader-read-aloud-error-unknown = Ett okänt fel uppstod.
 reader-read-aloud-error-network = Det gick inte att ansluta till uppläsningstjänsten. Kontrollera internetanslutningen.
-reader-read-aloud-error-daily-limit-exceeded = You’ve reached your daily limit for { -app-name } Voices. You can continue reading with local voices until the limit resets at { $time }.
+reader-read-aloud-error-daily-limit-exceeded = Du har nått din dagliga gräns för { -app-name }-röster. Du kan fortsätta läsa med lokala röster tills gränsen återställs kl. { $time }.
 reader-read-aloud-retry = Försök igen
 reader-read-aloud-first-run-title = Välj önskad röst för uppläsning:
 reader-read-aloud-first-run-voice-tier-local-bullet-os-provided = Röster från ditt operativsystem
@@ -252,10 +252,10 @@ reader-read-aloud-first-run-voice-tier-premium-bullet-account-required = Kräver
 reader-read-aloud-first-run-voice-tier-premium-bullet-broad-languages = Brett språkval
 reader-read-aloud-first-run-voice-tier-premium-bullet-multilingual = Stöd för flera språk
 reader-read-aloud-first-run-voice-tier-premium-bullet-external-processing = Källtexten bearbetas av externa text-till-tal-leverantörer
-reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = { -subscription-name } subscriptions include hours of Premium Voice listening each month
+reader-read-aloud-first-run-voice-tier-premium-bullet-subscription-minutes = Abonnemang på { -subscription-name } inkluderar timmar med premiumröster varje månad
 reader-read-aloud-sample-text = Jag är den lokala rösten { $name }
 reader-read-aloud-voices-none-available = Inga röster tillgängliga
-reader-read-aloud-first-run-no-voices-for-language = { $tier } voices do not support { $language }.
+reader-read-aloud-first-run-no-voices-for-language = Röster på nivån { $tier } stöder inte { $language }.
 reader-read-aloud-region = Region
 reader-read-aloud-region-auto = Automatisk
 reader-read-aloud-annotation-popup-move = Flytta annotering en mening i taget

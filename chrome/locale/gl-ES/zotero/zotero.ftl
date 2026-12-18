@@ -49,8 +49,8 @@ general-cancel = Cancelar
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Amosar na biblioteca
-general-open-in-new-tab = Open in New Tab
-general-open-in-new-window = Open in New Window
+general-open-in-new-tab = Abrir en nova lapela
+general-open-in-new-window = Abrir en nova fiestra
 general-restartApp = Reiniciar { -app-name }
 general-restartInTroubleshootingMode = Reiniciar en modo solución de erros
 general-save = Gardar
@@ -150,9 +150,9 @@ menu-view-note-tab-font-size =
 menu-show-tabs-menu =
     .label = Amosar menú das lapelas
 menu-new-library-tab =
-    .label = New Library Tab
+    .label = Nova lapela de biblioteca
 menu-new-window =
-    .label = New Window
+    .label = Nova fiestra
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -224,11 +224,11 @@ items-section-library = { $library }
 collections-menu-open-in-new-tab =
     .label =
         { $count ->
-            [one] Open in New Tab
-           *[other] Open in New Tabs
+            [one] Abrir en nova lapela
+           *[other] Abrir en novas lapelas
         }
 collections-menu-open-in-new-window =
-    .label = Open in New Window
+    .label = Abrir en nova fiestra
 collections-menu-rename =
     .label = Renomear
 edit-saved-search = Editar Procura Gravada
@@ -311,26 +311,26 @@ item-creator-moveUp =
     .label = Subir
 item-menu-viewAttachment =
     .label =
-        Open { $numAttachments ->
+        Abrir { $numAttachments ->
             [one]
                 { $attachmentType ->
                     [pdf] PDF
                     [epub] EPUB
-                    [snapshot] Snapshot
-                    [note] Note
-                   *[other] Attachment
+                    [snapshot] captura
+                    [note] nota
+                   *[other] anexo
                 }
            *[other]
                 { $attachmentType ->
                     [pdf] PDFs
                     [epub] EPUBs
-                    [snapshot] Snapshots
-                    [note] Notes
-                   *[other] Attachments
+                    [snapshot] capturas
+                    [note] notas
+                   *[other] anexos
                 }
         } { $openIn ->
-            [tab] in New Tab
-            [window] in New Window
+            [tab] en nova lapela
+            [window] en nova fiestra
            *[other] { "" }
         }
 item-menu-add-file =
@@ -351,7 +351,7 @@ item-menu-option-view-online =
 item-button-view-online =
     .tooltiptext = { view-online }
 locate-view-on-service =
-    .label = View on { $service }
+    .label = Ver en { $service }
 file-renaming-file-renamed-to = Arquivo renomeado como  { $filename }
 file-access-error-fs-corrupted = Segundo { -os-name }, o arquivo ou disco está corrompido. Chequee o disco que contén o arquivo.
 itembox-button-options =
@@ -424,11 +424,11 @@ import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } non puido conectar con { $targetApp }. Por favor, comprobe a súa conexión a internet e vólvao intentar.
 tab-title-multiple-collections = Múltiple
 tabs-reopen-closed-window =
-    .label = Reopen Closed Window
+    .label = Abrir de novo a fiestra pechada
 tabs-pin =
-    .label = Pin Tab
+    .label = Prender lapela
 tabs-unpin =
-    .label = Unpin Tab
+    .label = Desprender lapela
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -722,7 +722,7 @@ show-publications-menuitem =
 attachment-info-title = Título
 attachment-info-filename = Nome de ficheiro
 attachment-info-accessed = Consultado
-attachment-info-page-count = Page Count
+attachment-info-page-count = Contador de páxinas
 attachment-info-modified = Modificado
 attachment-info-index = Indexado
 attachment-info-convert-note =
@@ -1023,10 +1023,10 @@ file-type-ebook = Libro electrónico
 attachment-storage-type-storedFile = Arquivo almacenado
 attachment-storage-type-linkedFile = Arquivo ligado
 attachment-storage-type-webLink = Ligazón web
-attachment-open-from-link-title = Open File
-attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
-attachment-open-from-link-button = Open
-attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
+attachment-open-from-link-title = Abrir arquivo
+attachment-open-from-link-confirm = “{ $filename }” abrirase noutra aplicación. Abra só arquivos de persoas de confianza.
+attachment-open-from-link-button = Abrir
+attachment-open-executable = “{ $filename }” non pode ser aberto por { -app-name }  porque é unha aplicación ou secuencia de comandos.
 post-upgrade-message = A aplicación actualizouse á <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Saiba máis acerca das<a data-l10n-name="new-features-link">novidades</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1050,14 +1050,25 @@ mac-word-plugin-install-folder-missing =
         [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
        *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
     }
-integration-upgrade-template-title = Plugin Update Available
-integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
-integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
-integration-upgrade-template-update-button = Update Plugin
+integration-upgrade-template-title = Actualización do complemento dispoñíbel
+integration-upgrade-template-faster = Unha actualización do complemento de { -app-name }  para Microsoft Word fai moito máis rápida a actualización de citas, especialmente en documentos grandes. Precisará reiniciar Microsoft Word despois da actualización.
+integration-upgrade-template-outdated = O complemento de { -app-name } para  { $client }  está desactualizado.
+integration-upgrade-template-update-button = Actualizar complemento
 file-renaming-banner-message = Agora { -app-name } mantén os nomes dos arquivos anexos sincronizados automáticamente segundo os cambios dos elementos principais.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
-connector-version-warning = The { -app-name } Connector must be updated to work with this version of { -app-name }.
+storage-quota-banner-personal-message = O almacenamento de  { -app-name } está cheo, de modo que algúns arquivos non serán cargados.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+       *[other]
+            { $ownerCount ->
+                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
+               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+            }
+    }
+storage-quota-banner-manage-storage = Xestionar almacenamento
+connector-version-warning = O Conector de  { -app-name } debe ser actualizado para funcionar con esta versión de { -app-name }.
 userjs-pref-warning = Algunhas preferencias de { -app-name } foron invalidadas empregando un método non soportado. { -app-name } as revertirá e se reiniciará.
 migrate-extra-fields-progress-headline = Actualizando elementos...
 migrate-extra-fields-progress-message = Migrando os novos campos dende o campo Extra
@@ -1083,12 +1094,12 @@ plugins-blocked-plugin =
 plugins-blocked-plugin-reason =
     .message = This plugin has been disabled by { -app-name }: { $reason }
 data-dir-unsupported-storage = Isto pode ocorrer se o directorio de datos de { -app-name } está nunha carpeta de almacenamento na nube (OneDrive, Dropbox, etc.) ou nunha rede compartida.
-data-dir-not-writable = { -app-name } can’t write to { $path }.
-data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-not-writable = { -app-name } non pode escribir en { $path }.
+data-dir-use-default-location = Pode lograr corrixir isto empregando a localización predeterminada na súa carpeta de usuario. Se os datos de { -app-name } están na localización actual, móvaos á localización aconsellada antes de escoller “{ $button }”.
 data-dir-check-parent-write-access = Asegúrese que ten permiso de escritura en { $path } e que o software de seguridade non está impedindo que { -app-name } escriba no disco.
-data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
-data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
-startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
+data-dir-in-installation-dir-selected = O directorio de datos non pode estar na carpeta de instalación de { -app-name }.
+data-dir-in-installation-dir-existing = O seu directorio de datos de { -app-name } está dentro da carpeta de instalación de { -app-name }, donde se pode perder cando { -app-name } se actualice ou desinstale.
+startup-error-incomplete-update = Unha actualización de { -app-name } non foi completada. Descargue e reinstale{ -app-name } de { $domain }.
 login-manager-reset = { -app-name } foi incapaz de ler a súa información de inicio de sesión gardada, así que foi restituída. Inicie sesión de novo no panel { preferences-pane-account } das preferencias de { -app-name }.
 login-manager-open-profile-directory = Abrir o directorio do perfil
 os-keystore-save-failed =
@@ -1267,8 +1278,8 @@ undo-action-convert-annotation =
     }
 undo-action-merge-annotations =
     { $count ->
-        [one] Merge { $count } Annotation
-       *[other] Merge { $count } Annotations
+        [one] Fusionar { $count } anotación.
+       *[other] Fusionar { $count } anotacións
     }
 menu-edit-undo-action = Desfacer { $action }
 menu-edit-redo-action = Refacer { $action }

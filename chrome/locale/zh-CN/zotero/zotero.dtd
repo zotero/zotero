@@ -151,7 +151,7 @@
 <!ENTITY zotero.selectitems.select.label "确定">
 
 <!ENTITY zotero.bibliography.title "创建引注/参考文献表">
-<!ENTITY zotero.bibliography.style.label "参考文献样式:">
+<!ENTITY zotero.bibliography.style.label "参考文献样式：">
 <!ENTITY zotero.bibliography.manageStyles "管理样式…">
 <!ENTITY zotero.bibliography.locale.label "语言：">
 <!ENTITY zotero.bibliography.outputMode "输出模式:">

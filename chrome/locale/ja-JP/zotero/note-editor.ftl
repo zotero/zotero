@@ -6,8 +6,8 @@ note-editor-unlink = リンク解除
 note-editor-right-to-left = 右から左
 note-editor-left-to-right = 左から右
 note-editor-update-notice =
-    このメモは、 { -app-name }. の新しいバージョンで編集されました。
-    変更を加えるには、 { -app-name } を更新してください。
+    このメモは、{ -app-name } の新しいバージョンで編集されました。
+    変更を加えるには、{ -app-name } を更新してください。
 note-editor-enter-link = リンクの入力
 note-editor-heading-1 = 表題1
 note-editor-heading-2 = 表題2

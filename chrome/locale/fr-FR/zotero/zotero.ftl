@@ -49,8 +49,8 @@ general-cancel = Annuler
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Montrer dans la bibliothèque
-general-open-in-new-tab = Open in New Tab
-general-open-in-new-window = Open in New Window
+general-open-in-new-tab = Ouvrir dans un nouvel onglet
+general-open-in-new-window = Ouvrir dans une nouvelle fenêtre
 general-restartApp = Redémarrer { -app-name }
 general-restartInTroubleshootingMode = Redémarrer en mode dépannage
 general-save = Enregistrer
@@ -150,9 +150,9 @@ menu-view-note-tab-font-size =
 menu-show-tabs-menu =
     .label = Afficher le menu des onglets
 menu-new-library-tab =
-    .label = New Library Tab
+    .label = Nouvel onglet bibliothèque
 menu-new-window =
-    .label = New Window
+    .label = Nouvelle fenêtre
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -231,11 +231,12 @@ items-section-library = { $library }
 collections-menu-open-in-new-tab =
     .label =
         { $count ->
-            [one] Open in New Tab
-           *[other] Open in New Tabs
+            [one] Ouvrir dans un nouvel onglet
+            [many] Ouvrir dans de nouveaux onglets
+           *[other] Ouvrir dans de nouveaux onglets
         }
 collections-menu-open-in-new-window =
-    .label = Open in New Window
+    .label = Ouvrir dans une nouvelle fenêtre
 collections-menu-rename =
     .label = Renommer
 edit-saved-search = Modifier la recherche enregistrée
@@ -441,11 +442,11 @@ import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } n'a pas pu se connecter à { $targetApp }. Veuillez vérifier votre connexion Internet et réessayer.
 tab-title-multiple-collections = Multiples
 tabs-reopen-closed-window =
-    .label = Reopen Closed Window
+    .label = Rouvrir la fenêtre fermée
 tabs-pin =
-    .label = Pin Tab
+    .label = Épingler l'onglet
 tabs-unpin =
-    .label = Unpin Tab
+    .label = Désépingler l'onglet
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -745,7 +746,7 @@ show-publications-menuitem =
 attachment-info-title = Titre
 attachment-info-filename = Nom du fichier
 attachment-info-accessed = Date de consultation
-attachment-info-page-count = Page Count
+attachment-info-page-count = Nombre de pages
 attachment-info-modified = Modifié le
 attachment-info-index = Indexé
 attachment-info-convert-note =
@@ -1053,10 +1054,10 @@ file-type-ebook = Livre numérique
 attachment-storage-type-storedFile = Fichier joint
 attachment-storage-type-linkedFile = Fichier lié
 attachment-storage-type-webLink = Lien Web
-attachment-open-from-link-title = Open File
-attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
-attachment-open-from-link-button = Open
-attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
+attachment-open-from-link-title = Ouvrir fichier
+attachment-open-from-link-confirm = “{ $filename }” va s'ouvrir dans une autre application. N'ouvrez des fichiers que s'ils viennent de personnes de confiance.
+attachment-open-from-link-button = Ouvrir
+attachment-open-executable = “{ $filename }” ne peut pas être ouvert dans { -app-name } car c'est une application ou un script.
 post-upgrade-message = Vous avez été mis à niveau vers <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Découvrez <a data-l10n-name="new-features-link">les nouveautés</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1077,16 +1078,27 @@ mac-word-plugin-install-folder-dialog-button = Installer
 mac-word-plugin-install-wrong-folder-selected = Le dossier proposé doit être sélectionné. Veuillez réessayer sans choisir un autre dossier.
 mac-word-plugin-install-folder-missing =
     { $source ->
-        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
-       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+        [settings] Word n'a pas terminé la configuratiin de son dossier de démarrage. Ouvrez Word une fois, puis essayez à nouveau.
+       *[other] Word n'a pas terminé la configuratiin de son dossier de démarrage.. Ouvrez Word une fois, puis installez l'extension pour Word depuis le panneau Citer des paramètres de { -app-name }.
     }
-integration-upgrade-template-title = Plugin Update Available
-integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
-integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
-integration-upgrade-template-update-button = Update Plugin
+integration-upgrade-template-title = Mise à jour disponible pour l'extension
+integration-upgrade-template-faster = Une mise à jour de l'extension { -app-name } pour Word accélère nettement le rafraîchissement des citations, en particulier dans les longs documents. Voud devrez relancer Word après la mise é jour.
+integration-upgrade-template-outdated = L'extension { -app-name } pour { $client } n'est pas à jour.
+integration-upgrade-template-update-button = Mettre à jour l'extension.
 file-renaming-banner-message = { -app-name } synchronise désormais automatiquement les noms des fichiers joints lorsque vous modifiez des documents.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+       *[other]
+            { $ownerCount ->
+                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
+               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+            }
+    }
+storage-quota-banner-manage-storage = Manage Storage
 connector-version-warning = Le connecteur { -app-name } doit être mis à jour pour fonctionner avec cette version de { -app-name }.
 userjs-pref-warning = Certains paramètres de { -app-name } ont été modifiés à l'aide d'une méthode non prise en charge. { -app-name } va les rétablir et redémarrer.
 migrate-extra-fields-progress-headline = Mise à jour des documents...
@@ -1106,14 +1118,14 @@ banner-close-button =
 plugins-blocked-plugin =
     .message = Cette extension a été désactivée par { -app-name }.
 plugins-blocked-plugin-reason =
-    .message = This plugin has been disabled by { -app-name }: { $reason }
+    .message = Cette extension a été désactivée par { -app-name }: { $reason }
 data-dir-unsupported-storage = Cela peut se produire si le répertoire de données de { -app-name } se trouve dans un dossier de stockage en nuage (OneDrive, Dropbox, etc.) ou sur un partage réseau.
-data-dir-not-writable = { -app-name } can’t write to { $path }.
+data-dir-not-writable = { -app-name } ne peut pas écrire dans { $path }.
 data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
 data-dir-check-parent-write-access = Vérifiez que vous avec le droit d'écriture dans { $path } et qu'aucun logiciel de sécurité n'empêche { -app-name } d'écrire sur le disque.
-data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
-data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
-startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
+data-dir-in-installation-dir-selected = Le répertoire de données ne peut pas se trouver dans le dossier d'installation de  { -app-name }.
+data-dir-in-installation-dir-existing = Votre répertoire données { -app-name } se trouve dans le dossier d'installation de { -app-name }, où il pourrait être perdu si { -app-name } est mis à jour ou réinstallé.
+startup-error-incomplete-update = Une mise à jour de { -app-name } n'a pas été installée complètement. Téléchargez et réinstallez { -app-name } depuis { $domain }.
 login-manager-reset = { -app-name } n'a pas pu lire vos informations de connexion enregistrées, elles ont donc été réinitialisées. Veuillez vous ré-identifier dans le panneau { preferences-pane-account } des préférences de { -app-name }.
 login-manager-open-profile-directory = Ouvrir le répertoire de profil
 os-keystore-save-failed =
@@ -1286,32 +1298,33 @@ undo-action-merge-items =
     }
 undo-action-add-annotation =
     { $count ->
-        [1] Add Annotation
-        [one] Add { $count } Annotation
-       *[other] Add { $count } Annotations
+        [1] Ajouter annotation
+        [one] Ajouter { $count } annotation
+       *[other] Ajouter { $count } annotations
     }
 undo-action-edit-annotation =
     { $count ->
-        [1] Edit Annotation
-        [one] Edit { $count } Annotation
-       *[other] Edit { $count } Annotations
+        [1] Éditer annotation
+        [one] Éditer { $count } annotation
+       *[other] Éditer { $count } annotations
     }
 undo-action-delete-annotation =
     { $count ->
-        [1] Delete Annotation
-        [one] Delete { $count } Annotation
-       *[other] Delete { $count } Annotations
+        [1] Supprimer annotation
+        [one] Supprimer { $count } annotation
+       *[other] Supprimer { $count } annotations
     }
 undo-action-convert-annotation =
     { $count ->
-        [1] Convert Annotation
-        [one] Convert { $count } Annotation
-       *[other] Convert { $count } Annotations
+        [1] Convertir annotation
+        [one] Convertir { $count } annotation
+       *[other] Convertir { $count } annotations
     }
 undo-action-merge-annotations =
     { $count ->
-        [one] Merge { $count } Annotation
-       *[other] Merge { $count } Annotations
+        [one] Fusionner { $count } annotation
+        [many] Fusionner { $count } annotations
+       *[other] Fusionner { $count } annotations
     }
 menu-edit-undo-action = Annuler { $action }
 menu-edit-redo-action = Répéter { $action }

@@ -49,8 +49,8 @@ general-cancel = 取消
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = 在文献库中显示
-general-open-in-new-tab = Open in New Tab
-general-open-in-new-window = Open in New Window
+general-open-in-new-tab = 在新标签页中打开
+general-open-in-new-window = 在新窗口中打开
 general-restartApp = 重启 { -app-name }
 general-restartInTroubleshootingMode = 以故障排除模式重启
 general-save = 保存
@@ -150,9 +150,9 @@ menu-view-note-tab-font-size =
 menu-show-tabs-menu =
     .label = 显示标签页列表
 menu-new-library-tab =
-    .label = New Library Tab
+    .label = 新建文库标签页
 menu-new-window =
-    .label = New Window
+    .label = 新建窗口
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -187,7 +187,7 @@ item-menu-remove-from-recently-read =
 collections-menu-clear-all-last-read =
     .label = 清除所有最后阅读时间…
 recently-read-clear-all-confirm = 此文库中的所有最后阅读时间都将被删除。
-items-list-load-error-plugin = Error loading items list. Disabling the “{ $plugin }” plugin and restarting { -app-name } may fix this.
+items-list-load-error-plugin = 载入条目列表时出错。停用“{ $plugin }”插件并重新启动 { -app-name } 可能解决此问题。
 items-section-collections-selected =
     { $count ->
        *[other] 已选择 { $count } 个分类
@@ -217,11 +217,10 @@ items-section-library = { $library }
 collections-menu-open-in-new-tab =
     .label =
         { $count ->
-            [one] Open in New Tab
-           *[other] Open in New Tabs
+           *[other] 在新标签页中打开
         }
 collections-menu-open-in-new-window =
-    .label = Open in New Window
+    .label = 在新窗口中打开
 collections-menu-rename =
     .label = 重命名
 edit-saved-search = 编辑已保存搜索
@@ -327,16 +326,16 @@ item-menu-change-parent-item =
 item-menu-relate-items =
     .label = 关联条目
 item-menu-unrelate-items =
-    .label = Unrelate Items
+    .label = 取消关联条目
 view-online = 在线查看
 item-menu-option-view-online =
     .label = { view-online }
 item-button-view-online =
     .tooltiptext = { view-online }
 locate-view-on-service =
-    .label = View on { $service }
+    .label = 在 { $service } 上查看
 file-renaming-file-renamed-to = 文件已重命名为 { $filename }
-file-access-error-fs-corrupted = { -os-name } reported that the file or disk is corrupted. Run a disk check on the drive containing the file.
+file-access-error-fs-corrupted = { -os-name } 报告文件或磁盘已损坏。请对包含该文件的驱动器运行磁盘检查。
 itembox-button-options =
     .tooltiptext = 打开上下文菜单
 itembox-button-merge =
@@ -392,9 +391,9 @@ file-interface-items-were-relinked =
         [one] 已重新链接 1 个条目
        *[other] 已重新链接 { $numRelinked } 个条目
     }
-import-mendeley-cannot-decrypt = The selected Mendeley database could not be decrypted. This can happen if the database file has been renamed. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-unsupported = The selected file does not appear to be a Mendeley database. See <a data-l10n-name="mendeley-import-kb">How do I import a Mendeley library into Zotero?</a> for more information.
-import-mendeley-db-in-use = The selected Mendeley database is in use. Please quit Mendeley Desktop and try again.
+import-mendeley-cannot-decrypt = 无法解密所选的 Mendeley 数据库。如果数据库文件已被重命名，可能会出现此问题。有关更多信息，请参阅<a data-l10n-name="mendeley-import-kb">如何将 Mendeley 文库导入 Zotero？</a>
+import-mendeley-unsupported = 所选文件似乎不是 Mendeley 数据库。有关更多信息，请参阅 <a data-l10n-name="mendeley-import-kb">如何将 Mendeley 文库导入 Zotero？</a>
+import-mendeley-db-in-use = 所选的 Mendeley 数据库正在使用中。请退出 Mendeley 桌面程序后重试。
 file-interface-import-error-translator = 使用“{ $translator }”导入所选文件时发生错误。请确保该文件有效，然后重试。
 import-online-intro = 在下一步中，您需要登录 { $targetAppOnline } 并授予 { -app-name } 访问权限。这是将您的 { $targetApp } 库导入到 { -app-name } 所必需的。
 import-online-intro2 = { -app-name } 永远不会知道或存储您的 { $targetApp } 密码。
@@ -407,11 +406,11 @@ import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } 无法连接到 { $targetApp }。请检查您的网络连接并重试。
 tab-title-multiple-collections = 多个
 tabs-reopen-closed-window =
-    .label = Reopen Closed Window
+    .label = 重新打开已关闭的窗口
 tabs-pin =
-    .label = Pin Tab
+    .label = 固定标签页
 tabs-unpin =
-    .label = Unpin Tab
+    .label = 取消固定标签页
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -495,7 +494,7 @@ styleEditor-editor =
     .aria-label = 样式编辑器
 styleEditor-preview =
     .aria-label = 预览
-stylePreview-generating = Generating previews…
+stylePreview-generating = 正在生成预览…
 publications-intro-page = 我的出版物
 publications-intro = 你添加到我的出版物的条目将在 zotero.org 上你的个人主页上显示。如果你选择加入附件，这些文件将在你指定的许可下向公众开放下载。请仅添加你自己创建的论文，并仅上传你有权并愿意分享的文件。
 publications-include-checkbox-files =
@@ -699,7 +698,7 @@ show-publications-menuitem =
 attachment-info-title = 标题
 attachment-info-filename = 文件名
 attachment-info-accessed = 访问时间
-attachment-info-page-count = Page Count
+attachment-info-page-count = 页数
 attachment-info-modified = 修改日期
 attachment-info-index = 已索引
 attachment-info-convert-note =
@@ -890,35 +889,35 @@ search-conditions-tooltip-fields = 字段：
 search-conditions-collection = 分类
 search-conditions-savedSearch = 保存的搜索
 search-conditions-itemTypeID = 条目类型
-search-query-keyword-creator = by
-search-query-keyword-publication = in, publication, journal
-search-query-keyword-item-type = type
-search-query-keyword-language = lang
-search-query-keyword-abstract = abstract
-search-query-keyword-fulltext = fulltext, text
-search-query-keyword-date = year
-search-query-keyword-date-before = before
-search-query-keyword-date-after = after, since
-search-query-keyword-date-added = added
-search-query-keyword-date-modified = modified
-search-query-keyword-no-annotations = no annotations
-search-query-keyword-has-annotations = has annotations
-search-query-keyword-no-notes = no notes
-search-query-keyword-has-notes = has notes
-search-query-keyword-no-tags = no tags
-search-query-keyword-has-tags = has tags
-search-query-keyword-no-attachments = no attachments
-search-query-keyword-has-attachments = has attachments
+search-query-keyword-creator = 作者
+search-query-keyword-publication = 发表于, 出版物, 期刊
+search-query-keyword-item-type = 类型
+search-query-keyword-language = 语言
+search-query-keyword-abstract = 摘要
+search-query-keyword-fulltext = 全文, 文本
+search-query-keyword-date = 年份
+search-query-keyword-date-before = 早于
+search-query-keyword-date-after = 晚于
+search-query-keyword-date-added = 添加日期
+search-query-keyword-date-modified = 修改日期
+search-query-keyword-no-annotations = 无注释
+search-query-keyword-has-annotations = 有注释
+search-query-keyword-no-notes = 无笔记
+search-query-keyword-has-notes = 有笔记
+search-query-keyword-no-tags = 无标签
+search-query-keyword-has-tags = 有标签
+search-query-keyword-no-attachments = 无附件
+search-query-keyword-has-attachments = 有附件
 search-query-keyword-and = 和
-search-query-keyword-or = or
-search-query-keyword-no = no
-search-query-keyword-has = has
-search-query-keyword-days = day, days
-search-query-keyword-weeks = week, weeks
-search-query-keyword-months = month, months
-search-query-keyword-years = year, years
-search-query-keyword-range = between 2020 and 2025, from 2020 to 2025, 2020 to 2025
-search-query-keyword-range-excluded = not between 2020 and 2025
+search-query-keyword-or = 或
+search-query-keyword-no = 无
+search-query-keyword-has = 有
+search-query-keyword-days = 天
+search-query-keyword-weeks = 星期
+search-query-keyword-months = 月
+search-query-keyword-years = 年
+search-query-keyword-range = 在 2020 年和 2025 年之间, 从 2020 年到 2025 年, 2020 至 2025
+search-query-keyword-range-excluded = 不在 2020 年和 2025 年之间
 search-conditions-tag = 标签
 search-conditions-numTags = 标签数量
 search-conditions-numNotes = 笔记数量
@@ -993,10 +992,10 @@ file-type-ebook = 电子书
 attachment-storage-type-storedFile = 存储文件
 attachment-storage-type-linkedFile = 链接的文件
 attachment-storage-type-webLink = 网页链接
-attachment-open-from-link-title = Open File
-attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
-attachment-open-from-link-button = Open
-attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
+attachment-open-from-link-title = 打开文件
+attachment-open-from-link-confirm = “{ $filename }”将在另一个应用程序中打开。请仅打开您信任的人发来的文件。
+attachment-open-from-link-button = 打开
+attachment-open-executable = “{ $filename }”无法从 { -app-name } 中打开，因为它是应用程序或脚本。
 post-upgrade-message = 你已升级到 <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version } </span>！了解一下<a data-l10n-name="new-features-link">新特性</a>。
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1017,16 +1016,27 @@ mac-word-plugin-install-folder-dialog-button = 安装
 mac-word-plugin-install-wrong-folder-selected = 必须选择建议的文件夹。请重试且不要选择其他文件夹。
 mac-word-plugin-install-folder-missing =
     { $source ->
-        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
-       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+        [settings] Word 尚未完成启动文件夹的设置。请先打开一次 Word，然后重试。
+       *[other] Word 尚未完成启动文件夹的设置。请先打开一次 Word，然后从 { -app-name } 设置的“引用”窗格中安装 Word 插件。
     }
-integration-upgrade-template-title = Plugin Update Available
-integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
-integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
-integration-upgrade-template-update-button = Update Plugin
+integration-upgrade-template-title = 有可用的插件更新
+integration-upgrade-template-faster = 更新 Word 的 { -app-name } 插件后，更新引注的速度会显著加快，在长文档中尤其明显。更新后您需要重新启动 Word。
+integration-upgrade-template-outdated = { $client } 的 { -app-name } 插件已过时。
+integration-upgrade-template-update-button = 更新插件
 file-renaming-banner-message = { -app-name } 现在支持在您修改条目时自动保持附件文件名同步。
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+       *[other]
+            { $ownerCount ->
+                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
+               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+            }
+    }
+storage-quota-banner-manage-storage = Manage Storage
 connector-version-warning = { -app-name } Connector 必须更新才能与该版本的 { -app-name } 兼容。
 userjs-pref-warning = 某些 { -app-name } 设置已通过不支持的方法被覆盖。{ -app-name } 将恢复这些设置并重新启动。
 migrate-extra-fields-progress-headline = 更新条目…
@@ -1051,41 +1061,41 @@ banner-close-button =
 plugins-blocked-plugin =
     .message = 此插件已被 { -app-name } 禁用。
 plugins-blocked-plugin-reason =
-    .message = This plugin has been disabled by { -app-name }: { $reason }
+    .message = 插件已被 { -app-name } 禁用：{ $reason }
 data-dir-unsupported-storage = 如果 { -app-name } 的数据目录位于云存储文件夹（如OneDrive、Dropbox等）或网络共享位置，则可能会出现这种情况。
-data-dir-not-writable = { -app-name } can’t write to { $path }.
-data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
-data-dir-check-parent-write-access = Make sure you have write access to { $path } and that security software isn’t preventing { -app-name } from writing to the disk.
-data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
-data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
-startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
+data-dir-not-writable = { -app-name } 无法写入 { $path }。
+data-dir-use-default-location = 您可以改用主文件夹中的默认位置来解决此问题。如果您的 { -app-name } 数据位于当前位置，请先将其移到推荐的位置，然后再选择“{ $button }”。
+data-dir-check-parent-write-access = 请确保您对 { $path } 具有写入权限，并且安全软件没有阻止 { -app-name } 写入磁盘。
+data-dir-in-installation-dir-selected = 数据目录不能位于 { -app-name } 安装文件夹内。
+data-dir-in-installation-dir-existing = 您的 { -app-name } 数据目录位于 { -app-name } 安装文件夹内；更新或卸载 { -app-name } 时，该目录可能会丢失。
+startup-error-incomplete-update = { -app-name } 更新未完全安装。请从 { $domain } 下载并重新安装 { -app-name }。
 login-manager-reset = { -app-name } 无法读取您保存的登录信息，因此已重置。请在 { -app-name } 设置的 { preferences-pane-account } 窗格中重新登录。
-login-manager-open-profile-directory = Open Profile Directory
+login-manager-open-profile-directory = 打开配置目录
 os-keystore-save-failed =
     { PLATFORM() ->
-        [macos] { -app-name } couldn’t access the { -os-name } Keychain to securely save your credentials. Make sure your Keychain is accessible and try again.
-        [windows] { -app-name } couldn’t use { -os-name } Credential Manager to securely save your credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to securely save your credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
+        [macos] { -app-name } 无法访问 { -os-name } 钥匙串来安全地保存您的凭据。请确保钥匙串可访问，然后重试。
+        [windows] { -app-name } 无法使用 { -os-name } 凭据管理器安全地保存您的凭据。请重试或重新启动 { -app-name }。
+       *[other] { -app-name } 无法访问 { -os-name } 密钥环来安全地保存您的凭据。请确保已安装并运行 GNOME Keyring 或 KWallet 等密钥环服务，然后重试。
     }
 os-keystore-read-failed =
     { PLATFORM() ->
-        [macos] { -app-name } couldn’t access the { -os-name } Keychain to read your saved credentials. Make sure your Keychain is accessible and try again.
-        [windows] { -app-name } couldn’t use { -os-name } Credential Manager to read your saved credentials. Try again or restart { -app-name }.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to read your saved credentials. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and try again.
+        [macos] { -app-name } 无法访问 { -os-name } 钥匙串来读取您保存的凭据。请确保钥匙串可访问，然后重试。
+        [windows] { -app-name } 无法使用 { -os-name } 凭据管理器读取您保存的凭据。请重试或重新启动 { -app-name }。
+       *[other] { -app-name } 无法访问 { -os-name } 密钥环来读取您保存的凭据。请确保已安装并运行 GNOME Keyring 或 KWallet 等密钥环服务，然后重试。
     }
 os-keystore-read-unrecoverable =
     { PLATFORM() ->
-        [macos] { -app-name } couldn’t read your saved credentials from the { -os-name } Keychain.
-        [windows] { -app-name } couldn’t read your saved credentials from { -os-name } Credential Manager.
-       *[other] { -app-name } couldn’t read your saved credentials from your { -os-name } keyring.
-    } You’ll need to set up syncing again in the { -app-name } settings.
-os-keystore-save-unencrypted = { -app-name } can save your credentials unencrypted instead. Anyone with access to your { -app-name } profile folder would then be able to read them.
-os-keystore-save-unencrypted-button = Save Anyway
+        [macos] { -app-name } 无法从 { -os-name } 钥匙串读取您保存的凭据。
+        [windows] { -app-name } 无法从 { -os-name } 凭据管理器读取您保存的凭据。
+       *[other] { -app-name } 无法从 { -os-name } 密钥环读取您保存的凭据。
+    } 您需要在 { -app-name } 设置中重新设置同步。
+os-keystore-save-unencrypted = { -app-name } 可以改为以未加密方式保存您的凭据。任何能访问您的 { -app-name } 配置目录的人都可以读取这些凭据。
+os-keystore-save-unencrypted-button = 仍然保存
 os-keystore-migrate-failed =
     { PLATFORM() ->
-        [macos] { -app-name } couldn’t access the { -os-name } Keychain to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure your Keychain is accessible and restart { -app-name }.
-        [windows] { -app-name } couldn’t encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Restart { -app-name } and try again.
-       *[other] { -app-name } couldn’t access your { -os-name } keyring to encrypt your stored credentials. Your credentials remain stored unencrypted on disk. Make sure a keyring service such as GNOME Keyring or KWallet is installed and running, and restart { -app-name }.
+        [macos] { -app-name } 无法访问 { -os-name } 钥匙串来加密您存储的凭据。您的凭据仍以未加密方式存储在磁盘上。请确保钥匙串可访问，然后重新启动 { -app-name }。
+        [windows] { -app-name } 无法加密您存储的凭据。您的凭据仍以未加密方式存储在磁盘上。请重新启动 { -app-name } 后重试。
+       *[other] { -app-name } 无法访问 { -os-name } 密钥环来加密您存储的凭据。您的凭据仍以未加密方式存储在磁盘上。请确保已安装并运行 GNOME Keyring 或 KWallet 等密钥环服务，然后重新启动 { -app-name }。
     }
 search-button =
     .label = 搜索
@@ -1188,39 +1198,38 @@ undo-action-convert-to-standalone =
 undo-action-add-related = 添加关联
 undo-action-remove-related = 移除关联
 undo-action-relate-items = 关联条目
-undo-action-unrelate-items = Unrelate Items
+undo-action-unrelate-items = 取消关联条目
 undo-action-merge-items =
     { $count ->
        *[other] 合并 { $count } 个条目
     }
 undo-action-add-annotation =
     { $count ->
-        [1] Add Annotation
-        [one] Add { $count } Annotation
-       *[other] Add { $count } Annotations
+        [1] 添加注释
+        [one] 添加 { $count } 条注释
+       *[other] 添加 { $count } 条注释
     }
 undo-action-edit-annotation =
     { $count ->
-        [1] Edit Annotation
-        [one] Edit { $count } Annotation
-       *[other] Edit { $count } Annotations
+        [1] 编辑注释
+        [one] 编辑 { $count } 条注释
+       *[other] 编辑注释 { $count } 条注释
     }
 undo-action-delete-annotation =
     { $count ->
-        [1] Delete Annotation
-        [one] Delete { $count } Annotation
-       *[other] Delete { $count } Annotations
+        [1] 删除注释
+        [one] 删除 { $count } 条注释
+       *[other] 删除 { $count } 条注释
     }
 undo-action-convert-annotation =
     { $count ->
-        [1] Convert Annotation
-        [one] Convert { $count } Annotation
-       *[other] Convert { $count } Annotations
+        [1] 转换注释
+        [one] 转换 { $count } 条注释
+       *[other] 转换 { $count } 条注释
     }
 undo-action-merge-annotations =
     { $count ->
-        [one] Merge { $count } Annotation
-       *[other] Merge { $count } Annotations
+       *[other] 合并 { $count } 条注释
     }
 menu-edit-undo-action = 撤销 { $action }
 menu-edit-redo-action = 重做 { $action }

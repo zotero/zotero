@@ -49,8 +49,8 @@ general-cancel = Avbryt
 cancel-button =
     .label = { general-cancel }
 general-show-in-library = Visa i biblioteket
-general-open-in-new-tab = Open in New Tab
-general-open-in-new-window = Open in New Window
+general-open-in-new-tab = Öppna på ny flik
+general-open-in-new-window = Öppna i nytt fönster
 general-restartApp = Starta om { -app-name }
 general-restartInTroubleshootingMode = Starta om i felsökningsläge
 general-save = Spara
@@ -136,7 +136,7 @@ menu-restoreToLibrary =
 menu-deletePermanently =
     .label = Ta bort permanent…
 menu-tools-plugins =
-    .label = Tillägg
+    .label = Insticksmoduler
 menu-view-columns-move-left =
     .label = Flytta kolumn till vänster
 menu-view-columns-move-right =
@@ -150,9 +150,9 @@ menu-view-note-tab-font-size =
 menu-show-tabs-menu =
     .label = Visa flikmeny
 menu-new-library-tab =
-    .label = New Library Tab
+    .label = Ny biblioteksflik
 menu-new-window =
-    .label = New Window
+    .label = Nytt fönster
 menu-edit-copy-annotation =
     .label =
         { $count ->
@@ -188,7 +188,7 @@ item-menu-remove-from-recently-read =
 collections-menu-clear-all-last-read =
     .label = Rensa alla datum för senast läst…
 recently-read-clear-all-confirm = Alla datum för senast läst i det här biblioteket raderas.
-items-list-load-error-plugin = Ett fel uppstod när postlistan lästes in. Problemet kan lösas genom att inaktivera tillägget ”{ $plugin }” och starta om { -app-name }.
+items-list-load-error-plugin = Ett fel uppstod när postlistan lästes in. Problemet kan lösas genom att inaktivera insticksmodulen ”{ $plugin }” och starta om { -app-name }.
 items-section-collections-selected =
     { $count ->
         [one] { $count } samling vald
@@ -224,11 +224,11 @@ items-section-library = { $library }
 collections-menu-open-in-new-tab =
     .label =
         { $count ->
-            [one] Open in New Tab
-           *[other] Open in New Tabs
+            [one] Öppna på ny flik
+           *[other] Öppna på nya flikar
         }
 collections-menu-open-in-new-window =
-    .label = Open in New Window
+    .label = Öppna i nytt fönster
 collections-menu-rename =
     .label = Byt namn
 edit-saved-search = Redigera sparad sökning
@@ -351,7 +351,7 @@ item-menu-option-view-online =
 item-button-view-online =
     .tooltiptext = { view-online }
 locate-view-on-service =
-    .label = View on { $service }
+    .label = Visa på { $service }
 file-renaming-file-renamed-to = Filen har bytt namn till { $filename }
 file-access-error-fs-corrupted = { -os-name } rapporterade att filen eller disken är skadad. Kör en diskkontroll på enheten som innehåller filen.
 itembox-button-options =
@@ -417,18 +417,18 @@ import-online-intro = I nästa steg ombeds du logga in på { $targetAppOnline } 
 import-online-intro2 = { -app-name } kommer aldrig att se eller lagra ditt lösenord för { $targetApp }.
 import-online-form-intro = Ange dina inloggningsuppgifter för att logga in på { $targetAppOnline }. Detta behövs för att importera ditt { $targetApp }-bibliotek till { -app-name }.
 import-online-wrong-credentials = Inloggning på { $targetApp } misslyckades. Ange inloggningsuppgifterna igen och försök igen.
-import-online-blocked-by-plugin = Importen kan inte fortsätta när tillägget { $plugin } är installerat. Inaktivera det och försök igen.
+import-online-blocked-by-plugin = Importen kan inte fortsätta när insticksmodulen { $plugin } är installerad. Inaktivera den och försök igen.
 import-online-relink-only =
     .label = Länka om referenser från Mendeley Desktop
 import-online-relink-kb = { general-more-information }
 import-online-connection-error = { -app-name } kunde inte ansluta till { $targetApp }. Kontrollera internetanslutningen och försök igen.
 tab-title-multiple-collections = Flera
 tabs-reopen-closed-window =
-    .label = Reopen Closed Window
+    .label = Öppna stängt fönster igen
 tabs-pin =
-    .label = Pin Tab
+    .label = Fäst flik
 tabs-unpin =
-    .label = Unpin Tab
+    .label = Lossa flik
 items-table-cell-notes =
     .aria-label =
         { $count ->
@@ -722,7 +722,7 @@ show-publications-menuitem =
 attachment-info-title = Titel
 attachment-info-filename = Filnamn
 attachment-info-accessed = Hämtdatum
-attachment-info-page-count = Page Count
+attachment-info-page-count = Antal sidor
 attachment-info-modified = Ändrad den
 attachment-info-index = Indexerad
 attachment-info-convert-note =
@@ -1023,10 +1023,10 @@ file-type-ebook = E-bok
 attachment-storage-type-storedFile = Lagrad fil
 attachment-storage-type-linkedFile = Länkad fil
 attachment-storage-type-webLink = Webblänk
-attachment-open-from-link-title = Open File
-attachment-open-from-link-confirm = “{ $filename }” will open in another application. Only open files from people you trust.
-attachment-open-from-link-button = Open
-attachment-open-executable = “{ $filename }” can’t be opened from { -app-name } because it’s an application or script.
+attachment-open-from-link-title = Öppna fil
+attachment-open-from-link-confirm = ”{ $filename }” öppnas i ett annat program. Öppna bara filer från personer du litar på.
+attachment-open-from-link-button = Öppna
+attachment-open-executable = ”{ $filename }” kan inte öppnas från { -app-name } eftersom det är ett program eller skript.
 post-upgrade-message = Du har uppgraderats till <span data-l10n-name="post-upgrade-appver">{ -app-name } { $version }</span>! Läs om <a data-l10n-name="new-features-link">nyheterna</a>.
 post-upgrade-remind-me-later =
     .label = { general-remind-me-later }
@@ -1047,16 +1047,27 @@ mac-word-plugin-install-folder-dialog-button = Installera
 mac-word-plugin-install-wrong-folder-selected = Den föreslagna mappen måste väljas. Försök igen utan att välja en annan mapp.
 mac-word-plugin-install-folder-missing =
     { $source ->
-        [settings] Word hasn’t finished setting up its startup folder. Open Word once, and then try again.
-       *[other] Word hasn’t finished setting up its startup folder. Open Word once, and then install the Word plugin from the Cite pane of the { -app-name } settings.
+        [settings] Word har inte slutfört konfigurationen av startmappen. Öppna Word en gång och försök sedan igen.
+       *[other] Word har inte slutfört konfigurationen av startmappen. Öppna Word en gång och installera sedan Word-tillägget från panelen Citera i inställningarna för { -app-name }.
     }
-integration-upgrade-template-title = Plugin Update Available
-integration-upgrade-template-faster = An update to the { -app-name } plugin for Word makes updating citations much faster, especially in long documents. You’ll need to restart Word after updating.
-integration-upgrade-template-outdated = The { -app-name } plugin for { $client } is outdated.
-integration-upgrade-template-update-button = Update Plugin
+integration-upgrade-template-title = Uppdatering av insticksmodulen tillgänglig
+integration-upgrade-template-faster = En uppdatering av Word-insticksmodulen för { -app-name } gör det mycket snabbare att uppdatera referenser, särskilt i långa dokument. Du behöver starta om Word efter uppdateringen.
+integration-upgrade-template-outdated = Insticksmodulen för { -app-name } i { $client } är föråldrad.
+integration-upgrade-template-update-button = Uppdatera insticksmodul
 file-renaming-banner-message = { -app-name } håller nu automatiskt filnamnen för bifogade filer synkroniserade när du ändrar poster.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
+storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-group-message =
+    { $count ->
+        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+       *[other]
+            { $ownerCount ->
+                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
+               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+            }
+    }
+storage-quota-banner-manage-storage = Manage Storage
 connector-version-warning = { -app-name } Connector måste uppdateras för att fungera med den här versionen av { -app-name }.
 userjs-pref-warning = Vissa inställningar för { -app-name } har åsidosatts med en metod som inte stöds. { -app-name } återställer dem och startar om.
 migrate-extra-fields-progress-headline = Uppdaterar poster…
@@ -1079,16 +1090,16 @@ normalize-attachment-titles-text =
 banner-close-button =
     .aria-label = Avfärda avisering
 plugins-blocked-plugin =
-    .message = Det här tillägget har inaktiverats av { -app-name }.
+    .message = Den här insticksmodulen har inaktiverats av { -app-name }.
 plugins-blocked-plugin-reason =
-    .message = This plugin has been disabled by { -app-name }: { $reason }
+    .message = Den här insticksmodulen har inaktiverats av { -app-name }: { $reason }
 data-dir-unsupported-storage = Detta kan inträffa om datamappen för { -app-name } finns i en molnlagringsmapp (OneDrive, Dropbox osv.) eller på en nätverksresurs.
-data-dir-not-writable = { -app-name } can’t write to { $path }.
-data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-not-writable = { -app-name } kan inte skriva till { $path }.
+data-dir-use-default-location = Du kan kanske lösa problemet genom att använda standardsökvägen i din hemkatalog. Om dina { -app-name }-data finns på den nuvarande platsen, flytta dem till den rekommenderade platsen innan du väljer ”{ $button }”.
 data-dir-check-parent-write-access = Kontrollera att du har skrivbehörighet till { $path } och att säkerhetsprogram inte hindrar { -app-name } från att skriva till disken.
-data-dir-in-installation-dir-selected = The data directory cannot be inside the { -app-name } installation folder.
-data-dir-in-installation-dir-existing = Your { -app-name } data directory is inside the { -app-name } installation folder, where it could be lost when { -app-name } is updated or uninstalled.
-startup-error-incomplete-update = A { -app-name } update wasn’t installed completely. Download and reinstall { -app-name } from { $domain }.
+data-dir-in-installation-dir-selected = Datakatalogen får inte ligga i installationsmappen för { -app-name }.
+data-dir-in-installation-dir-existing = Din datakatalog för { -app-name } ligger i installationsmappen för { -app-name }, där den kan gå förlorad när { -app-name } uppdateras eller avinstalleras.
+startup-error-incomplete-update = En uppdatering av { -app-name } installerades inte fullständigt. Hämta och installera om { -app-name } från { $domain }.
 login-manager-reset = { -app-name } kunde inte läsa dina sparade inloggningsuppgifter och har därför återställt dem. Logga in igen i panelen { preferences-pane-account } i inställningarna för { -app-name }.
 login-manager-open-profile-directory = Öppna profilmapp
 os-keystore-save-failed =
@@ -1243,32 +1254,32 @@ undo-action-merge-items =
     }
 undo-action-add-annotation =
     { $count ->
-        [1] Add Annotation
-        [one] Add { $count } Annotation
-       *[other] Add { $count } Annotations
+        [1] Lägg till annotering
+        [one] Lägg till { $count } annotering
+       *[other] Lägg till { $count } annoteringar
     }
 undo-action-edit-annotation =
     { $count ->
-        [1] Edit Annotation
-        [one] Edit { $count } Annotation
-       *[other] Edit { $count } Annotations
+        [1] Redigera annotering
+        [one] Redigera { $count } annotering
+       *[other] Redigera { $count } annoteringar
     }
 undo-action-delete-annotation =
     { $count ->
-        [1] Delete Annotation
-        [one] Delete { $count } Annotation
-       *[other] Delete { $count } Annotations
+        [1] Ta bort annotering
+        [one] Ta bort { $count } annotering
+       *[other] Ta bort { $count } annoteringar
     }
 undo-action-convert-annotation =
     { $count ->
-        [1] Convert Annotation
-        [one] Convert { $count } Annotation
-       *[other] Convert { $count } Annotations
+        [1] Konvertera annotering
+        [one] Konvertera { $count } annotering
+       *[other] Konvertera { $count } annoteringar
     }
 undo-action-merge-annotations =
     { $count ->
-        [one] Merge { $count } Annotation
-       *[other] Merge { $count } Annotations
+        [one] Sammanfoga { $count } annotering
+       *[other] Sammanfoga { $count } annoteringar
     }
 menu-edit-undo-action = Ångra { $action }
 menu-edit-redo-action = Gör om { $action }
