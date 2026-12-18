@@ -463,3 +463,395 @@ index f8f01e999e54..06695499daa4 100644
  if CONFIG["MOZ_WIDGET_TOOLKIT"]:
      if CONFIG["MOZ_MEMORY"] and FORCE_SHARED_LIB:
          pass
+diff --git a/widget/cocoa/MOZMenuOpeningCoordinator.mm b/widget/cocoa/MOZMenuOpeningCoordinator.mm
+index 60ab5b72cd..f1c1543e0e 100644
+--- a/widget/cocoa/MOZMenuOpeningCoordinator.mm
++++ b/widget/cocoa/MOZMenuOpeningCoordinator.mm
+@@ -104,7 +104,13 @@ static BOOL sNeedToUnwindForMenuClosing = NO;
+ 
+   if (!mRunMenuIsOnTheStack) {
+     // Call _runMenu from the event loop, so that it doesn't block this call.
+-    [self performSelector:@selector(_runMenu) withObject:nil afterDelay:0.0];
++    // Use the common modes, since the run loop isn't in the default mode while
++    // AppKit is tracking a touch (e.g. the long press that opens a context
++    // menu), and the menu shouldn't wait until the finger is lifted.
++    [self performSelector:@selector(_runMenu)
++               withObject:nil
++               afterDelay:0.0
++                  inModes:@[ NSRunLoopCommonModes ]];
+   }
+ 
+   return handle;
+diff --git a/widget/cocoa/nsCocoaUtils.h b/widget/cocoa/nsCocoaUtils.h
+index 4d7e8f3e7d..8f1d4f53a2 100644
+--- a/widget/cocoa/nsCocoaUtils.h
++++ b/widget/cocoa/nsCocoaUtils.h
+@@ -441,6 +441,9 @@ class nsCocoaUtils {
+    */
+   static mozilla::TimeStamp GetEventTimeStamp(NSTimeInterval aEventTime);
+ 
++  // Whether any connected screen accepts direct touch input (macOS 27+)
++  static bool HasTouchScreen();
++
+   /**
+    * Check whether double clicking on the titlebar should cause the window to
+    * zoom (maximize).
+diff --git a/widget/cocoa/nsCocoaUtils.mm b/widget/cocoa/nsCocoaUtils.mm
+index 0361587d5f..87f91d0852 100644
+--- a/widget/cocoa/nsCocoaUtils.mm
++++ b/widget/cocoa/nsCocoaUtils.mm
+@@ -1865,3 +1865,20 @@ NSRectEdge nsCocoaUtils::PopupPositionToNSRectEdge(int8_t aPosition) {
+       return NSRectEdgeMinY;
+   }
+ }
++
++// static
++bool nsCocoaUtils::HasTouchScreen() {
++  NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
++
++  // -[NSScreen touchCapabilities] is new in macOS 27, so look it up at runtime
++  // rather than requiring the macOS 27 SDK.
++  for (NSScreen* screen in [NSScreen screens]) {
++    if ([screen respondsToSelector:@selector(touchCapabilities)] &&
++        [[screen valueForKey:@"touchCapabilities"] unsignedIntegerValue] != 0) {
++      return true;
++    }
++  }
++  return false;
++
++  NS_OBJC_END_TRY_BLOCK_RETURN(false);
++}
+diff --git a/widget/cocoa/nsCocoaWindow.h b/widget/cocoa/nsCocoaWindow.h
+index b15bde4eff..a370db5955 100644
+--- a/widget/cocoa/nsCocoaWindow.h
++++ b/widget/cocoa/nsCocoaWindow.h
+@@ -276,6 +276,8 @@ class nsCocoaWindow final : public nsIWidget {
+       double aDeltaY, double aDeltaZ, nsIWidget::NativeModifiers aModifierFlags,
+       uint32_t aAdditionalFlags,
+       nsISynthesizedEventCallback* aCallback) override;
++  void DispatchDirectTouchInput(mozilla::MultiTouchInput& aInput);
++  uint32_t GetMaxTouchPoints() const override;
+   nsresult SynthesizeNativeTouchPoint(
+       uint32_t aPointerId, TouchPointerState aPointerState,
+       LayoutDeviceIntPoint aPoint, double aPointerPressure,
+diff --git a/widget/cocoa/nsCocoaWindow.mm b/widget/cocoa/nsCocoaWindow.mm
+index 02418d5d8c..15eeb585f6 100644
+--- a/widget/cocoa/nsCocoaWindow.mm
++++ b/widget/cocoa/nsCocoaWindow.mm
+@@ -585,6 +585,14 @@ nsresult nsCocoaWindow::SynthesizeNativeMouseScrollEvent(
+   NS_OBJC_END_TRY_BLOCK_RETURN(NS_ERROR_FAILURE);
+ }
+ 
++void nsCocoaWindow::DispatchDirectTouchInput(MultiTouchInput& aInput) {
++  DispatchTouchInput(aInput);
++}
++
++uint32_t nsCocoaWindow::GetMaxTouchPoints() const {
++  return nsCocoaUtils::HasTouchScreen() ? 10 : 0;
++}
++
+ nsresult nsCocoaWindow::SynthesizeNativeTouchPoint(
+     uint32_t aPointerId, TouchPointerState aPointerState,
+     mozilla::LayoutDeviceIntPoint aPoint, double aPointerPressure,
+@@ -1675,6 +1683,267 @@ class WidgetsReleaserRunnable final : public mozilla::Runnable {
+ 
+ @end
+ 
++// Forwards direct touches (a touch display, or an iPad through Sidecar) to
++// Gecko's touch pipeline. Windows without APZ get emulated mouse events for
++// their first touch instead.
++@interface MOZDirectTouchGestureRecognizer : NSGestureRecognizer {
++  MultiTouchInput mTouchState;
++  NSMutableDictionary<id<NSCopying>, NSNumber*>* mTouchIds;
++  int32_t mNextTouchId;
++  id mMouseEmulationTouch;
++  NSPoint mLastLocation;
++  id mWindowDragTouch;
++  NSPoint mWindowDragStartLocation;
++  NSPoint mWindowDragStartOrigin;
++}
++@end
++
++@implementation MOZDirectTouchGestureRecognizer
++
++- (instancetype)init {
++  self = [super initWithTarget:nil action:nil];
++  if (self) {
++    self.allowedTouchTypes = NSTouchTypeMaskDirect;
++    mTouchIds = [[NSMutableDictionary alloc] init];
++  }
++  return self;
++}
++
++- (void)dealloc {
++  [mTouchIds release];
++  [mMouseEmulationTouch release];
++  [mWindowDragTouch release];
++  [super dealloc];
++}
++
++- (void)reset {
++  [super reset];
++  mTouchState.mTouches.Clear();
++  [mTouchIds removeAllObjects];
++  [mMouseEmulationTouch release];
++  mMouseEmulationTouch = nil;
++  [mWindowDragTouch release];
++  mWindowDragTouch = nil;
++}
++
++- (NSPoint)locationInView:(NSView*)aView {
++  if (!self.view) {
++    return NSZeroPoint;
++  }
++  return [self.view convertPoint:mLastLocation toView:aView];
++}
++
++- (void)mouseDown:(NSEvent*)aEvent {
++  self.state = NSGestureRecognizerStateFailed;
++}
++
++- (void)rightMouseDown:(NSEvent*)aEvent {
++  self.state = NSGestureRecognizerStateFailed;
++}
++
++- (void)otherMouseDown:(NSEvent*)aEvent {
++  self.state = NSGestureRecognizerStateFailed;
++}
++
++- (void)mouseCancelled:(NSEvent*)aEvent {
++  self.state = NSGestureRecognizerStateFailed;
++}
++
++- (void)touchesBeganWithEvent:(NSEvent*)aEvent {
++  [self handleTouches:aEvent phase:NSTouchPhaseBegan];
++}
++
++- (void)touchesMovedWithEvent:(NSEvent*)aEvent {
++  [self handleTouches:aEvent phase:NSTouchPhaseMoved];
++}
++
++- (void)touchesEndedWithEvent:(NSEvent*)aEvent {
++  [self handleTouches:aEvent phase:NSTouchPhaseEnded];
++}
++
++- (void)touchesCancelledWithEvent:(NSEvent*)aEvent {
++  [self handleTouches:aEvent phase:NSTouchPhaseCancelled];
++}
++
++- (void)emulateMouseForTouch:(NSTouch*)aTouch
++                       phase:(NSTouchPhase)aPhase
++                       event:(NSEvent*)aEvent
++                      inView:(ChildView*)aView {
++  if (aPhase == NSTouchPhaseBegan) {
++    if (mMouseEmulationTouch) {
++      return;
++    }
++    mMouseEmulationTouch = [aTouch.identity copyWithZone:nil];
++  } else if (!mMouseEmulationTouch ||
++             ![mMouseEmulationTouch isEqual:aTouch.identity]) {
++    return;
++  }
++
++  NSEventType type = aPhase == NSTouchPhaseBegan   ? NSEventTypeLeftMouseDown
++                     : aPhase == NSTouchPhaseMoved ? NSEventTypeLeftMouseDragged
++                                                   : NSEventTypeLeftMouseUp;
++  NSPoint windowPoint = [aView convertPoint:[aTouch locationInView:aView]
++                                     toView:nil];
++  NSEvent* mouseEvent =
++      [NSEvent mouseEventWithType:type
++                         location:windowPoint
++                    modifierFlags:aEvent.modifierFlags
++                        timestamp:aEvent.timestamp
++                     windowNumber:aView.window.windowNumber
++                          context:nil
++                      eventNumber:0
++                       clickCount:1
++                         pressure:type == NSEventTypeLeftMouseUp ? 0.0 : 1.0];
++  if (type == NSEventTypeLeftMouseDown) {
++    [aView mouseDown:mouseEvent];
++  } else if (type == NSEventTypeLeftMouseDragged) {
++    [aView mouseDragged:mouseEvent];
++  } else {
++    [aView mouseUp:mouseEvent];
++    [mMouseEmulationTouch release];
++    mMouseEmulationTouch = nil;
++  }
++}
++
++static NSPoint ScreenLocationOfTouch(NSTouch* aTouch, NSView* aView) {
++  NSPoint windowPoint = [aView convertPoint:[aTouch locationInView:aView]
++                                     toView:nil];
++  return [aView.window convertPointToScreen:windowPoint];
++}
++
++// With NSIsTouchNative set, AppKit doesn't move the window when a touch starts
++// in a draggable region (e.g. an empty part of a tab bar drawn in the
++// titlebar), so move it here. Returns whether the touches were used for that.
++- (BOOL)handleWindowDragTouches:(NSSet<NSTouch*>*)aTouches
++                          phase:(NSTouchPhase)aPhase
++                         inView:(ChildView*)aView {
++  if (aPhase == NSTouchPhaseBegan && !mWindowDragTouch && !mTouchIds.count) {
++    NSTouch* touch = aTouches.anyObject;
++    nsCocoaWindow* widget = static_cast<nsCocoaWindow*>([aView widget]);
++    if (aTouches.count != 1 || touch.type != NSTouchTypeDirect || !widget) {
++      return NO;
++    }
++    // An empty non-draggable region means the window has no dragging regions
++    // at all, not that all of it is draggable.
++    LayoutDeviceIntRegion nonDraggable = widget->GetNonDraggableRegion();
++    LayoutDeviceIntPoint point =
++        widget->CocoaPointsToDevPixels([touch locationInView:aView]);
++    if (nonDraggable.IsEmpty() || nonDraggable.Contains(point.x, point.y)) {
++      return NO;
++    }
++    mWindowDragTouch = [touch.identity copyWithZone:nil];
++    mWindowDragStartLocation = ScreenLocationOfTouch(touch, aView);
++    mWindowDragStartOrigin = aView.window.frame.origin;
++    self.state = NSGestureRecognizerStateBegan;
++    return YES;
++  }
++
++  if (!mWindowDragTouch) {
++    return NO;
++  }
++  for (NSTouch* touch in aTouches) {
++    if (![mWindowDragTouch isEqual:touch.identity]) {
++      continue;
++    }
++    if (aPhase == NSTouchPhaseMoved) {
++      NSPoint location = ScreenLocationOfTouch(touch, aView);
++      [aView.window
++          setFrameOrigin:NSMakePoint(mWindowDragStartOrigin.x + location.x -
++                                         mWindowDragStartLocation.x,
++                                     mWindowDragStartOrigin.y + location.y -
++                                         mWindowDragStartLocation.y)];
++      self.state = NSGestureRecognizerStateChanged;
++    } else if (aPhase & (NSTouchPhaseEnded | NSTouchPhaseCancelled)) {
++      [mWindowDragTouch release];
++      mWindowDragTouch = nil;
++      self.state = aPhase == NSTouchPhaseCancelled
++                       ? NSGestureRecognizerStateCancelled
++                       : NSGestureRecognizerStateEnded;
++    }
++  }
++  return YES;
++}
++
++- (void)handleTouches:(NSEvent*)aEvent phase:(NSTouchPhase)aPhase {
++  NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
++
++  ChildView* view = [[(ChildView*)self.view retain] autorelease];
++  if (!view) {
++    self.state = NSGestureRecognizerStateFailed;
++    return;
++  }
++
++  TouchPointerState pointerState = aPhase == NSTouchPhaseEnded ? TOUCH_REMOVE
++                                   : aPhase == NSTouchPhaseCancelled
++                                       ? TOUCH_CANCEL
++                                       : TOUCH_CONTACT;
++  NSSet<NSTouch*>* touches = [aEvent touchesMatchingPhase:aPhase inView:view];
++  bool usedAllTouches = false;
++  if (!touches.count) {
++    touches = [aEvent.allTouches
++        objectsPassingTest:^BOOL(NSTouch* aTouch, BOOL* aStop) {
++          return (aTouch.phase & aPhase) != 0;
++        }];
++    usedAllTouches = true;
++  }
++  MOZ_LOG(
++      sCocoaLog, LogLevel::Debug,
++      ("Direct touch event type %d phase %lu with %lu touches%s",
++       int(aEvent.type), (unsigned long)aPhase, (unsigned long)touches.count,
++       usedAllTouches ? " from allTouches" : ""));
++  if ([self handleWindowDragTouches:touches phase:aPhase inView:view]) {
++    return;
++  }
++  for (NSTouch* touch in touches) {
++    if (touch.type != NSTouchTypeDirect) {
++      continue;
++    }
++    NSNumber* touchId = mTouchIds[touch.identity];
++    if (!touchId) {
++      if (aPhase != NSTouchPhaseBegan) {
++        continue;
++      }
++      touchId = @(mNextTouchId++);
++      mTouchIds[touch.identity] = touchId;
++    }
++    mLastLocation = [touch locationInView:view];
++
++    RefPtr<nsCocoaWindow> widget = static_cast<nsCocoaWindow*>([view widget]);
++    if (widget && widget->AsyncPanZoomEnabled()) {
++      MultiTouchInput input = UpdateSynthesizedTouchState(
++          &mTouchState, nsCocoaUtils::GetEventTimeStamp(aEvent.timestamp),
++          touchId.unsignedIntValue, pointerState,
++          widget->CocoaPointsToDevPixels(mLastLocation), 0, 0);
++      input.modifiers = nsCocoaUtils::ModifiersForEvent(aEvent);
++      MOZ_LOG(sCocoaLog, LogLevel::Debug,
++              ("Direct touch %u type %d at (%d, %d)", touchId.unsignedIntValue,
++               int(input.mType), input.mTouches[0].mScreenPoint.x.value,
++               input.mTouches[0].mScreenPoint.y.value));
++      widget->DispatchDirectTouchInput(input);
++    } else if (widget) {
++      [self emulateMouseForTouch:touch phase:aPhase event:aEvent inView:view];
++    }
++
++    if (pointerState != TOUCH_CONTACT) {
++      [mTouchIds removeObjectForKey:touch.identity];
++    }
++  }
++
++  if (mTouchIds.count == 0) {
++    self.state = aPhase == NSTouchPhaseCancelled
++                     ? NSGestureRecognizerStateCancelled
++                     : NSGestureRecognizerStateEnded;
++  } else if (self.state == NSGestureRecognizerStatePossible) {
++    self.state = NSGestureRecognizerStateBegan;
++  } else {
++    self.state = NSGestureRecognizerStateChanged;
++  }
++
++  NS_OBJC_END_TRY_IGNORE_BLOCK;
++}
++
++@end
++
+ @implementation ChildView
+ 
+ // globalDragPboard is non-null during native drag sessions that did not
+@@ -1784,6 +2053,11 @@ NSEvent* gLastDragMouseDownEvent = nil;  // [strong]
+   // register for things we'll take from other applications
+   [ChildView registerViewForDraggedTypes:self];
+ 
++  MOZDirectTouchGestureRecognizer* recognizer =
++      [[MOZDirectTouchGestureRecognizer alloc] init];
++  [self addGestureRecognizer:recognizer];
++  [recognizer release];
++
+   return self;
+ 
+   NS_OBJC_END_TRY_BLOCK_RETURN(nil);
+diff --git a/widget/cocoa/nsLookAndFeel.mm b/widget/cocoa/nsLookAndFeel.mm
+index 2ac5408e38..6529c447f6 100644
+--- a/widget/cocoa/nsLookAndFeel.mm
++++ b/widget/cocoa/nsLookAndFeel.mm
+@@ -5,6 +5,7 @@
+ #include "mozilla/widget/ThemeChangeKind.h"
+ #include "nsLookAndFeel.h"
+ #include "nsCocoaFeatures.h"
++#include "nsCocoaUtils.h"
+ #include "nsNativeThemeColors.h"
+ #include "nsStyleConsts.h"
+ #include "nsIContent.h"
+@@ -426,6 +427,9 @@ nsresult nsLookAndFeel::NativeGetInt(IntID aID, int32_t& aResult) {
+     case IntID::ScrollArrowStyle:
+       aResult = eScrollArrow_None;
+       break;
++    case IntID::TouchDeviceSupportPresent:
++      aResult = nsCocoaUtils::HasTouchScreen() ? 1 : 0;
++      break;
+     case IntID::UseOverlayScrollbars:
+     case IntID::AllowOverlayScrollbarsOverlap:
+       aResult = NSScroller.preferredScrollerStyle == NSScrollerStyleOverlay;
