@@ -253,6 +253,7 @@ class ItemTreeRowProvider {
 				let childRefs = row.getChildItems({
 					searchMode: this._searchMode,
 					searchItemIDs: this._searchItemIDs,
+					keptItemIDs: this._keptItemIDs,
 					includeTrashed: this._includeTrashed,
 					filterChildItems: this.itemTree.props.filterChildItems,
 				});
