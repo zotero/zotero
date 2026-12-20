@@ -167,7 +167,11 @@ window.Zotero_File_Interface_Bibliography = new function () {
 			method = settings;
 		}
 		if (!mode) mode = "bibliography";
-		if (!method) method = "save-as-rtf";
+		let wordOption = document.getElementById("word-bibliography-xml");
+		wordOption.hidden = !Zotero.isWin;
+		if (!method || (method === "word-bibliography-xml" && !Zotero.isWin)) {
+			method = "save-as-rtf";
+		}
 		
 		// restore saved bibliographic settings
 		document.getElementById('output-mode-radio').selectedItem
@@ -176,6 +180,16 @@ window.Zotero_File_Interface_Bibliography = new function () {
 			= document.getElementById(method);
 		
 		this.onBibWindowStyleChange();
+		this.onOutputMethodChange();
+	};
+
+	this.onOutputMethodChange = function () {
+		if (windowType !== "bibliography") return;
+		let word = document.getElementById("word-bibliography-xml").selected;
+		// Word applies the citation style when the references are used.
+		styleConfigurator.hidden = word;
+		document.getElementById("output-mode-group").hidden = word;
+		this.updateWindowSize();
 	};
 
 	this.initDocPrefsWindow = function () {
