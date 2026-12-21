@@ -99,7 +99,7 @@
     "message": "Poster från den här webbsidan har redan sparats."
   },
   "progressWindow_tagPlaceholder": {
-    "message": "Etiketter (avdelade med kommatecken)"
+    "message": "Etiketter (avgränsade med kommatecken)"
   },
   "progressWindow_filterPlaceholder": {
     "message": "Filtrera samlingar"
@@ -111,13 +111,13 @@
     "message": "Ett fel uppstod när posten sparades. $1 kan begränsa hur många poster du kan spara samtidigt. Läs $2 för mer information."
   },
   "progressWindow_error_troubleshootingTranslatorIssues": {
-    "message": "Felsök problem med källfångare"
+    "message": "Felsök problem med webböversättare"
   },
   "progressWindow_error_siteAccessLimits": {
     "message": "Webbplatsens åtkomstbegränsningar"
   },
   "progressWindow_error_fallback": {
-    "message": "Ett fel uppstod när informationen sparades med $1. Försöker att spara med $2 istället."
+    "message": "Ett fel uppstod när informationen sparades med $1. Försöker spara med $2 i stället."
   },
   "progressWindow_error_upgradeClient": {
     "message": "Den här funktionen stöds inte av din version av $1. Uppdatera till $2."
@@ -129,25 +129,25 @@
     "message": "Välj vilka poster du vill lägga till i ditt bibliotek:"
   },
   "extensionIsDisabled": {
-    "message": "$1 Connector är inte tillgänglig på den här sidan"
+    "message": "$1-anslutningsmodulen är inte tillgänglig på den här sidan"
   },
   "extensionIsDisabled_fileURL": {
-    "message": "$1 Connector är inte tillgänglig för fil-URL:er"
+    "message": "$1-anslutningsmodulen är inte tillgänglig för fil-URL:er"
   },
   "extensionIsDisabled_extensionPage": {
-    "message": "$1 Connector är inte tillgänglig på tilläggssidor"
+    "message": "$1-anslutningsmodulen är inte tillgänglig på tilläggssidor"
   },
   "appConnector": {
-    "message": "$1 Connector"
+    "message": "$1-anslutningsmodul"
   },
   "upgradeApp": {
     "message": "Uppgradera $1"
   },
   "firstRun_title": {
-    "message": "Du har installerat $1 Connector!"
+    "message": "Du har installerat $1-anslutningsmodulen!"
   },
   "firstRun_text1": {
-    "message": "$1 Connector låter dig <a href=\"$2\">spara poster i $1</a> från webbläsaren med ett enda klick."
+    "message": "Med $1-anslutningsmodulen kan du <a href=\"$2\">spara poster i $1</a> från webbläsaren med ett enda klick."
   },
   "firstRun_text2": {
     "message": "Om du inte redan har gjort det bör du <a href=\"$2\">hämta</a> programmet $1 för bästa upplevelse."
@@ -159,7 +159,7 @@
     "message": "Körs $1?"
   },
   "error_connection_save": {
-    "message": "$1 kunde inte kommunicera med datorprogrammet $2. Connector kan spara vissa sidor direkt i ditt konto på $3, men för bästa resultat bör du se till att $2 är igång innan du sparar."
+    "message": "$1 kunde inte kommunicera med datorprogrammet $2. Kopplingen kan spara vissa sidor direkt i ditt konto på $3, men se helst till att $2 är igång innan du sparar."
   },
   "error_connection_downloadOrTroubleshoot": {
     "message": "Du kan <a href=\"$1\">hämta $2</a> eller <a href=\"$3\">felsöka anslutningen</a> vid behov."
@@ -186,7 +186,7 @@
     "message": "Det här dokumentet innehåller aktiva Zotero-referenser som kommer att visas som zotero.org-länkar i en hämtad kopia."
   },
   "integration_googleDocs_unlinkBeforeSaving_instructions": {
-    "message": "För att skapa en version som lämpar sig för delning, välj <b>Skapa en kopia…</b> i Arkiv-menyn, välj <b>Ta bort länkar för referenser</b> i Zotero-menyn i det nya dokumentet och hämta sedan versionen utan länkar. Behåll det här originaldokumentet med länkar om du behöver göra fler ändringar."
+    "message": "För att skapa en version som lämpar sig för delning väljer du <b>Skapa en kopia…</b> i Arkiv-menyn, väljer <b>Ta bort länkar för referenser</b> i Zotero-menyn i det nya dokumentet och hämtar sedan versionen utan länkar. Behåll originaldokumentet med länkar om du behöver göra fler ändringar."
   },
   "integration_googleDocs_unlinkBeforeSaving_downloadAnyway": {
     "message": "Hämta länkad version ändå"

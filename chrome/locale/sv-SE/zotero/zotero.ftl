@@ -2,7 +2,7 @@ general-sentence-separator = { " " }
 general-key-control = Control
 general-key-shift = Skift
 general-key-alt = Alt
-general-key-option = Alternativ
+general-key-option = Option
 general-key-command = Kommando
 option-or-alt =
     { PLATFORM() ->
@@ -42,7 +42,7 @@ general-help = Hjälp
 general-tag = Etikett
 general-got-it = Jag förstår
 general-done = Klar
-general-view-troubleshooting-instructions = Visa felsökningsinstruktioner
+general-view-troubleshooting-instructions = Visa felsökningsanvisningar
 general-go-back = Gå bakåt
 general-accept = Acceptera
 general-cancel = Avbryt
@@ -130,7 +130,7 @@ menu-new-note =
 menu-new-standalone-note =
     .label = Ny fristående anteckning
 menu-new-item-note =
-    .label = Ny anteckning till post
+    .label = Ny anteckning i posten
 menu-restoreToLibrary =
     .label = Återställ till biblioteket
 menu-deletePermanently =
@@ -146,7 +146,7 @@ menu-view-hide-context-annotation-rows =
 menu-view-note-font-size =
     .label = Teckenstorlek för anteckningar
 menu-view-note-tab-font-size =
-    .label = Teckenstorlek på anteckningsflik
+    .label = Teckenstorlek på anteckningsfliken
 menu-show-tabs-menu =
     .label = Visa flikmeny
 menu-new-library-tab =
@@ -171,7 +171,7 @@ zotero-collections-search =
 zotero-collections-search-btn =
     .tooltiptext = { filter-collections }
 zotero-tabs-menu-filter =
-    .placeholder = Sök flikar
+    .placeholder = Sök bland flikar
 zotero-tabs-menu-close-button =
     .title = Stäng flik
 zotero-toolbar-tabs-scroll-forwards =
@@ -186,8 +186,8 @@ collections-menu-show-recently-read =
 item-menu-remove-from-recently-read =
     .label = Ta bort från { recently-read }…
 collections-menu-clear-all-last-read =
-    .label = Rensa alla datum för senast läst…
-recently-read-clear-all-confirm = Alla datum för senast läst i det här biblioteket raderas.
+    .label = Rensa alla datum för senaste läsning…
+recently-read-clear-all-confirm = Alla datum för senaste läsning i det här biblioteket raderas.
 items-list-load-error-plugin = Ett fel uppstod när postlistan lästes in. Problemet kan lösas genom att inaktivera insticksmodulen ”{ $plugin }” och starta om { -app-name }.
 items-section-collections-selected =
     { $count ->
@@ -329,7 +329,7 @@ item-menu-viewAttachment =
                    *[other] bilagor
                 }
         } { $openIn ->
-            [tab] i ny flik
+            [tab] på ny flik
             [window] i nytt fönster
            *[other] { "" }
         }
@@ -361,7 +361,7 @@ itembox-button-merge =
 create-parent-intro = Ange en DOI, ett ISBN, ett PMID, ett arXiv-id eller en ADS-bibkod för att identifiera filen:
 reader-use-dark-mode-for-content =
     .label = Använd mörkt läge för innehåll
-update-updates-found-intro-minor = En uppdatering för { -app-name } finns tillgänglig:
+update-updates-found-intro-minor = En uppdatering av { -app-name } är tillgänglig:
 update-updates-found-desc = Vi rekommenderar att du installerar uppdateringen så snart som möjligt.
 import-window =
     .title = Importera
@@ -383,7 +383,7 @@ import-fileTypes-header = Filtyper att importera:
 import-fileTypes-pdf =
     .label = PDF-filer
 import-fileTypes-other =
-    .placeholder = Andra filer efter mönster, kommaseparerade (t.ex. *.jpg,*.png)
+    .placeholder = Andra filer enligt mönster, åtskilda med kommatecken (t.ex. *.jpg,*.png)
 import-file-handling = Filhantering
 import-file-handling-store =
     .label = Kopiera filer till lagringsmappen för { -app-name }
@@ -442,7 +442,7 @@ report-error =
     .label = Rapportera felet…
 rtfScan-wizard =
     .title = RTF-skanning
-rtfScan-introPage-description = { -app-name } kan automatiskt extrahera och formatera om referenser samt infoga en källförteckning i RTF-filer. Det stöder för närvarande referenser i varianter av följande format:
+rtfScan-introPage-description = { -app-name } kan automatiskt identifiera och formatera om referenser samt infoga en källförteckning i RTF-filer. Det stöder för närvarande referenser i varianter av följande format:
 rtfScan-introPage-description2 = Välj en RTF-fil nedan att ladda in och en att spara till:
 rtfScan-input-file = Indatafil:
 rtfScan-output-file = Utdatafil:
@@ -455,12 +455,12 @@ rtfScan-choose-output-file =
     .aria-label = Välj utdatafil
 rtfScan-intro-page = Introduktion
 rtfScan-scan-page = Söker efter referenser
-rtfScan-scanPage-description = { -app-name } söker igenom dokumentet efter referenser. Vänta lite.
+rtfScan-scanPage-description = { -app-name } söker igenom dokumentet efter referenser. Vänta tills sökningen är klar.
 rtfScan-citations-page = Kontrollera refererade poster
 rtfScan-citations-page-description = Granska listan med identifierade referenser nedan och kontrollera att { -app-name } har valt rätt poster. Alla referenser som saknar matchning eller har flera möjliga matchningar måste kopplas till rätt post innan du går vidare till nästa steg.
-rtfScan-style-page = Dokumentformat
+rtfScan-style-page = Dokumentformatering
 rtfScan-format-page = Formaterar referenser
-rtfScan-format-page-description = { -app-name } bearbetar och formaterar RTF-filen. Vänta lite.
+rtfScan-format-page-description = { -app-name } bearbetar och formaterar RTF-filen. Vänta tills bearbetningen är klar.
 rtfScan-complete-page = RTF-skanningen är klar
 rtfScan-complete-page-description = Dokumentet har nu genomsökts och bearbetats. Kontrollera att det är korrekt formaterat.
 rtfScan-action-find-match =
@@ -524,7 +524,7 @@ publications-include-adjust-at-any-time = Du kan när som helst ändra vad som v
 publications-intro-authorship =
     .label = Jag skapade detta verk.
 publications-intro-authorship-files =
-    .label = Jag skapade detta verk och har rättigheterna att distribuera bifogade filer.
+    .label = Jag skapade detta verk och har rätt att sprida de bifogade filerna.
 publications-sharing-page = Välj hur ditt verk får delas
 publications-sharing-keep-rights-field =
     .label = Behåll det befintliga innehållet i fältet Rättigheter
@@ -537,7 +537,7 @@ publications-sharing-reserved =
 publications-sharing-cc =
     .label = Ja, med en Creative Commons-licens
 publications-sharing-cc0 =
-    .label = Ja, gör mitt verk till allmän egendom
+    .label = Ja, gör mitt verk fritt från upphovsrättsliga begränsningar
 publications-license-page = Välj en Creative Commons-licens
 publications-choose-license-text = En Creative Commons-licens tillåter andra att kopiera och sprida ditt verk, förutsatt att de anger upphovspersonen, länkar till licensen och anger om de har gjort några ändringar. Du kan ange ytterligare villkor nedan.
 publications-choose-license-adaptations-prompt = Tillåt att andra delar bearbetningar av ditt verk?
@@ -558,12 +558,12 @@ publications-buttons-next-sharing =
 publications-buttons-next-choose-license =
     .label = Välj en licens
 licenses-cc-0 = CC0 1.0 Universell – överlåtelse till allmän egendom
-licenses-cc-by = Creative Commons Erkännande 4.0 Internationell
-licenses-cc-by-nd = Creative Commons Erkännande-IngaBearbetningar 4.0 Internationell
-licenses-cc-by-sa = Creative Commons Erkännande-DelaLika 4.0 Internationell
-licenses-cc-by-nc = Creative Commons Erkännande-IckeKommersiell 4.0 Internationell
-licenses-cc-by-nc-nd = Creative Commons Erkännande-IckeKommersiell-IngaBearbetningar 4.0 Internationell
-licenses-cc-by-nc-sa = Creative Commons Erkännande-IckeKommersiell-DelaLika 4.0 Internationell
+licenses-cc-by = Creative Commons Erkännande 4.0 Internationell licens
+licenses-cc-by-nd = Creative Commons Erkännande-IngaBearbetningar 4.0 Internationell licens
+licenses-cc-by-sa = Creative Commons Erkännande-DelaLika 4.0 Internationell licens
+licenses-cc-by-nc = Creative Commons Erkännande-IckeKommersiell 4.0 Internationell licens
+licenses-cc-by-nc-nd = Creative Commons Erkännande-IckeKommersiell-IngaBearbetningar 4.0 Internationell licens
+licenses-cc-by-nc-sa = Creative Commons Erkännande-IckeKommersiell-DelaLika 4.0 Internationell licens
 licenses-cc-more-info = Kontrollera att du har läst Creative Commons <a data-l10n-name="license-considerations">överväganden för licensgivare</a> innan du licensierar ditt verk med en CC-licens. Observera att licensen du använder inte kan återkallas, även om du senare väljer andra villkor eller slutar publicera verket.
 licenses-cc0-more-info = Kontrollera att du har läst Creative Commons <a data-l10n-name="license-considerations">vanliga frågor om CC0</a> innan du använder CC0 för ditt verk. Observera att en överlåtelse av verket till allmän egendom inte kan återkallas, även om du senare väljer andra villkor eller slutar publicera verket.
 debug-output-logging-restart-in-troubleshooting-mode-checkbox = { general-restartInTroubleshootingMode }
@@ -571,7 +571,7 @@ restart-in-troubleshooting-mode-menuitem =
     .label = Starta om i felsökningsläge…
     .accesskey = T
 restart-in-troubleshooting-mode-dialog-title = { general-restartInTroubleshootingMode }
-restart-in-troubleshooting-mode-dialog-description = { -app-name } startas om med alla tillägg inaktiverade. Vissa funktioner kanske inte fungerar korrekt när felsökningsläge är aktiverat.
+restart-in-troubleshooting-mode-dialog-description = { -app-name } startas om med alla insticksmoduler inaktiverade. Vissa funktioner kanske inte fungerar korrekt när felsökningsläget är aktiverat.
 menu-ui-density =
     .label = Täthet
 menu-ui-density-comfortable =
@@ -628,7 +628,7 @@ section-tags =
            *[other] { $count } etiketter
         }
 section-related =
-    .label = { $count } relaterade
+    .label = { $count } relaterade poster
 section-attachment-info =
     .label = { pane-attachment-info }
 section-button-remove =
@@ -729,7 +729,7 @@ attachment-info-convert-note =
     .label =
         Flytta till { $type ->
             [standalone] en fristående anteckning
-            [child] en anteckning till posten
+            [child] en anteckning i posten
            *[unknown] en ny anteckning
         }
     .tooltiptext = Det går inte längre att lägga till anteckningar i bilagor, men du kan redigera den här anteckningen genom att flytta den till en separat anteckning.
@@ -755,7 +755,7 @@ note-info-character-count = Antal tecken
 item-title-empty-note = Anteckning utan titel
 attachment-preview-placeholder = Ingen bilaga att förhandsvisa
 attachment-rename-from-parent =
-    .tooltiptext = Byt filnamn utifrån den överordnade posten
+    .tooltiptext = Byt filnamn så att det stämmer med den överordnade posten
 account-log-in = Logga in
 account-not-logged-in-text = Logga in på ditt Zotero-konto för att synkronisera dina data.
 account-error-login-session-expired = Din inloggningssession har gått ut. Försök igen.
@@ -836,7 +836,7 @@ item-pane-duplicates-merge-items =
             [one] Slå samman en post
            *[other] Slå samman { $count } poster
         }
-locate-library-lookup-no-resolver = Du måste välja en uppslagsserver i panelen { $pane } i inställningarna för { -app-name }.
+locate-library-lookup-no-resolver = Du måste välja en uppslagsserver under { $pane } i inställningarna för { -app-name }.
 architecture-win32-warning-message = Byt till 64-bitarsversionen av { -app-name } för bästa prestanda. Dina data påverkas inte.
 architecture-warning-action = Hämta 64-bitarsversionen av { -app-name }
 architecture-x64-on-arm64-message = { -app-name } körs i emulerat läge. En version av { -app-name } anpassad för datorns processor körs effektivare.
@@ -852,7 +852,7 @@ advanced-search-group-btn =
 advanced-search-remove-group-btn =
     .tooltiptext = Ta bort villkorsgrupp
 advanced-search-ungroup-btn =
-    .tooltiptext = Dela upp villkorsgrupp
+    .tooltiptext = Dela upp villkoren
 advanced-search-result-level-menu =
     .aria-label = Resultattyp
 advanced-search-result-level-prefix-root =
@@ -887,15 +887,15 @@ advanced-search-binding-hint-note =
     .value = De här villkoren kan matcha separata anteckningar.
 advanced-search-binding-hint-annotation =
     .value = De här villkoren kan matcha separata annoteringar.
-advanced-search-level-warning-mixed = Alla dessa villkor kan inte matcha samma post, så den här sökningen kommer aldrig att ge några resultat. Försök i stället matcha ”{ $matchAny }” eller ställ in resultattypen till ”{ $topLevelItems }”.
-advanced-search-level-warning-unreachable = Den här sökningen har ett villkor som inte kan tillämpas på den valda resultattypen. Ställ in resultattypen till ”{ $topLevelItems }” eller ta bort det inkompatibla villkoret.
+advanced-search-level-warning-mixed = Alla dessa villkor kan inte matcha samma post, så den här sökningen kommer aldrig att ge några resultat. Försök i stället att matcha ”{ $matchAny }” av dem eller ställ in resultattypen på ”{ $topLevelItems }”.
+advanced-search-level-warning-unreachable = Den här sökningen har ett villkor som inte kan tillämpas på den valda resultattypen. Ställ in resultattypen på ”{ $topLevelItems }” eller ta bort det inkompatibla villkoret.
 advanced-search-group-warning-unreachable =
     Ett villkor här kan inte gälla samma { $entity ->
         [attachment] bifogade fil
         [note] anteckning
        *[annotation] annotering
     }. Matcha dem var för sig eller ta bort det inkompatibla villkoret.
-advanced-search-group-warning-mixed = Alla dessa villkor kan inte matcha samma post, så den här gruppen kommer aldrig att matcha. Försök i stället matcha ”{ $matchAny }” eller ställ in resultattypen till ”{ $topLevelItems }”.
+advanced-search-group-warning-mixed = Dessa villkor kan inte alla matcha samma post, så den här gruppen kommer aldrig att matcha. Försök i stället matcha ”{ $matchAny }” av dem eller ställ in resultattypen på ”{ $topLevelItems }”.
 advanced-search-bind-same-attachment =
     .label = Matcha samma bifogade fil
 advanced-search-bind-same-note =
@@ -1050,28 +1050,28 @@ mac-word-plugin-install-folder-missing =
         [settings] Word har inte slutfört konfigurationen av startmappen. Öppna Word en gång och försök sedan igen.
        *[other] Word har inte slutfört konfigurationen av startmappen. Öppna Word en gång och installera sedan Word-tillägget från panelen Citera i inställningarna för { -app-name }.
     }
-integration-upgrade-template-title = Uppdatering av insticksmodulen tillgänglig
+integration-upgrade-template-title = Uppdatering av insticksmodulen är tillgänglig
 integration-upgrade-template-faster = En uppdatering av Word-insticksmodulen för { -app-name } gör det mycket snabbare att uppdatera referenser, särskilt i långa dokument. Du behöver starta om Word efter uppdateringen.
 integration-upgrade-template-outdated = Insticksmodulen för { -app-name } i { $client } är föråldrad.
 integration-upgrade-template-update-button = Uppdatera insticksmodul
 file-renaming-banner-message = { -app-name } håller nu automatiskt filnamnen för bifogade filer synkroniserade när du ändrar poster.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
-storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-personal-message = Lagringsutrymmet för { -app-name } är fullt, så vissa filer laddas inte upp.
 storage-quota-banner-group-message =
     { $count ->
-        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+        [one] Filer kan inte laddas upp till gruppen ”{ $group }” eftersom ägarens lagringsutrymme för { -app-name } är fullt.
        *[other]
             { $ownerCount ->
-                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
-               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+                [one] Filer kan inte laddas upp till { $count } grupper eftersom ägarens lagringsutrymme för { -app-name } är fullt.
+               *[other] Filer kan inte laddas upp till { $count } grupper eftersom ägarnas lagringsutrymme för { -app-name } är fullt.
             }
     }
-storage-quota-banner-manage-storage = Manage Storage
-connector-version-warning = { -app-name } Connector måste uppdateras för att fungera med den här versionen av { -app-name }.
+storage-quota-banner-manage-storage = Hantera lagringsutrymme
+connector-version-warning = Anslutningsmodulen för { -app-name } måste uppdateras för att fungera med den här versionen av { -app-name }.
 userjs-pref-warning = Vissa inställningar för { -app-name } har åsidosatts med en metod som inte stöds. { -app-name } återställer dem och startar om.
 migrate-extra-fields-progress-headline = Uppdaterar poster…
-migrate-extra-fields-progress-message = Migrerar nya fält från Extra-fältet
+migrate-extra-fields-progress-message = Migrerar nya fält från fältet Extra
 fulltext-indexing-progress-title = Indexerar
 fulltext-indexing-progress-message = Resultaten från fulltextsökning kan vara ofullständiga tills indexeringen är klar.
 long-tag-fixer-window-title =
@@ -1284,4 +1284,4 @@ undo-action-merge-annotations =
 menu-edit-undo-action = Ångra { $action }
 menu-edit-redo-action = Gör om { $action }
 local-api-authorize-title = Auktorisering för lokalt API
-local-api-authorize-text = ”{ $appName }”, ett program som körs på din dator, vill ändra ditt bibliotek i { -app-name }.
+local-api-authorize-text = ”{ $appName }” är ett program som körs på din dator och vill ändra ditt bibliotek i { -app-name }.

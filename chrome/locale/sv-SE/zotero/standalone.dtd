@@ -61,7 +61,7 @@
 
 <!ENTITY toolsMenu.label "Verktyg">
 <!ENTITY toolsMenu.accesskey "e">
-<!ENTITY installConnector.label "Installera webbläsarkoppling…">
+<!ENTITY installConnector.label "Installera webbläsartillägg…">
 <!ENTITY installConnector.accesskey "k">
 <!ENTITY addons.label "Tillägg">
 <!ENTITY developer.label "Utvecklare">

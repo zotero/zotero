@@ -3,10 +3,10 @@ preferences-window =
 preferences-appearance-title = Utseende och språk
 preferences-auto-recognize-files =
     .label = Hämta automatiskt metadata för PDF-filer och e-böcker
-preferences-file-renaming-title = Byt namn på filer
+preferences-file-renaming-title = Namnbyte av filer
 preferences-file-renaming-intro = { -app-name } kan automatiskt byta namn på filer utifrån den överordnade postens uppgifter (titel, författare osv.) och hålla filnamnen synkroniserade när du gör ändringar. Hämtade filer namnges alltid först utifrån den överordnade posten.
 preferences-file-renaming-configure-button =
-    .label = Konfigurera filnamnsändring…
+    .label = Konfigurera namnbyte av filer…
 preferences-attachment-titles-title = Titlar på bifogade filer
 preferences-attachment-titles-intro = Titlar på bifogade filer <label data-l10n-name="wiki-link">skiljer sig från filnamn</label>. För att stödja vissa arbetsflöden kan { -app-name } visa filnamn i stället för titlar på bifogade filer i postlistan.
 preferences-attachment-titles-show-filenames =
@@ -50,7 +50,7 @@ preferences-new-library-tab-target-last =
     .label = senast öppnade samling
 preferences-show-reader-tabs-as = Visa läsarflikar som
 preferences-locate-library-lookup-intro = Biblioteksuppslag kan hitta en resurs på nätet med hjälp av bibliotekets OpenURL-uppslagsserver.
-preferences-locate-resolver = Länkserver:
+preferences-locate-resolver = Uppslagsserver:
 preferences-locate-base-url = Bas-URL:
 preferences-quickCopy-minus =
     .aria-label = { general-remove }
@@ -77,7 +77,7 @@ preferences-citation-dialog-mode-library =
     .label = Biblioteksläge
 preferences-advanced-enable-local-api =
     .label = Tillåt andra program på den här datorn att kommunicera med { -app-name }
-preferences-advanced-local-api-available = Tillgänglig på <code data-l10n-name="url">{ $url }</span>
+preferences-advanced-local-api-available = Tillgänglig på <code data-l10n-name="url">{ $url }</code>
 preferences-advanced-local-api-clear-authorizations =
     .label = Rensa skrivbehörigheter
 preferences-advanced-server-disabled = HTTP-servern för { -app-name } är inaktiverad.

@@ -177,10 +177,10 @@
     "message": "Ocurrió un error al enviar su informe.\n\n$1\n\nPor favor, compruebe su conexión a Internet. Si el problema persiste, envíe un mensaje a los foros de Zotero."
   },
   "integration_error_clientUpgrade": {
-    "message": "La citación basada en web requiere $1 o superior."
+    "message": "Para utilizar el sistema de citas en línea se necesita$1 o posterior."
   },
   "integration_error_connection": {
-    "message": "El $1 fue habilitado para comunicar con la aplicación de escritorio de $2. $2 debe estar abierto para usar la citación basada en web."
+    "message": "El $1 fue habilitado para comunicar con la aplicación de escritorio de $2. $2 debe estar abierto para usar las citas basadas en web."
   },
   "integration_googleDocs_unlinkBeforeSaving_warning": {
     "message": "Este documento contiene citas activas de Zotero que aparecerán como enlaces a zotero.org en la copia descargada."

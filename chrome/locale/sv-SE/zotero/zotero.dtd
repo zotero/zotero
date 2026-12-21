@@ -26,8 +26,8 @@
 
 
 <!ENTITY zotero.errorReport.title "Zoteros felrapport">
-<!ENTITY zotero.errorReport.submissionInProgress "Vänta medan felrapporten skickas.">
-<!ENTITY zotero.errorReport.submitted "Felrapporten har skickats.">
+<!ENTITY zotero.errorReport.submissionInProgress "Vänta medan felrapporten skickas in.">
+<!ENTITY zotero.errorReport.submitted "Felrapporten har skickats in.">
 <!ENTITY zotero.errorReport.reportID "Rapport-ID:">
 <!ENTITY zotero.errorReport.postToForums "Skriv ett meddelande på Zoteros forum (forums.zotero.org) med detta rapport-ID, en beskrivning av problemet och de steg som behövs för att återskapa det.">
 <!ENTITY zotero.errorReport.notReviewed "Felrapporter granskas endast om de hänvisas till i forumen.">
@@ -102,8 +102,8 @@
 <!ENTITY zotero.item.add "Lägg till">
 <!ENTITY zotero.item.attachment.file.show "Visa fil">
 <!ENTITY zotero.item.textTransform "Omvandla text">
-<!ENTITY zotero.item.textTransform.titlecase "Engelsk titelversalisering">
-<!ENTITY zotero.item.textTransform.sentencecase "Meningsversalisering">
+<!ENTITY zotero.item.textTransform.titlecase "Titelversalisering (engelska)">
+<!ENTITY zotero.item.textTransform.sentencecase "Versal i början av meningen">
 <!ENTITY zotero.item.creatorTransform.nameSwap "Byt plats på för- och efternamn">
 <!ENTITY zotero.item.creatorTransform.fixCase "Korrigera versaler/gemener">
 <!ENTITY zotero.item.copyAsURL "Kopiera som URL">
@@ -123,7 +123,7 @@
 <!ENTITY zotero.toolbar.context.notes "Anteckningar">
 
 <!ENTITY zotero.tagSelector.noTagsToDisplay "Inga etiketter att visa">
-<!ENTITY zotero.tagSelector.loadingTags "Laddar etiketter…">
+<!ENTITY zotero.tagSelector.loadingTags "Läser in etiketter…">
 <!ENTITY zotero.tagSelector.showAutomatic "Visa automatiska etiketter">
 <!ENTITY zotero.tagSelector.displayAllInLibrary "Visa alla etiketter i detta bibliotek">
 <!ENTITY zotero.tagSelector.deleteAutomaticInLibrary "Ta bort automatiska etiketter i detta bibliotek…">
@@ -139,7 +139,7 @@
 <!ENTITY zotero.tagColorChooser.setColor "Ställ in färg">
 <!ENTITY zotero.tagColorChooser.removeColor "Ta bort färg">
 
-<!ENTITY zotero.lookup.description "Ange ISBN, DOI, PMID, arXiv-ID eller ADS Bibcode för att lägga till poster i ditt bibliotek:">
+<!ENTITY zotero.lookup.description "Ange ISBN, DOI, PMID, arXiv-id eller ADS-bibkoder för att lägga till poster i ditt bibliotek:">
 <!ENTITY zotero.lookup.button.search "Sök">
 
 <!ENTITY zotero.createParent.title "Skapa överordnad post">
@@ -172,7 +172,7 @@
 <!ENTITY zotero.import.whereToImportFrom "Varifrån vill du importera?">
 <!ENTITY zotero.import.source.file "En fil (BibTeX, RIS, Zotero RDF osv.)">
 <!ENTITY zotero.import.source.folder "En mapp med PDF-filer eller andra filer">
-<!ENTITY zotero.import.onlineImport "onlineimport">
+<!ENTITY zotero.import.onlineImport "import från webben">
 <!ENTITY zotero.import.importing "Importerar…">
 <!ENTITY zotero.import.database "Databas">
 <!ENTITY zotero.import.lastModified "Senast ändrad">
@@ -188,7 +188,7 @@
 <!ENTITY zotero.charset.label "Teckenkodning">
 <!ENTITY zotero.moreEncodings.label "Fler teckenkodningar">
 
-<!ENTITY zotero.citation.keepSorted.label "Håll källor sorterade">
+<!ENTITY zotero.citation.keepSorted.label "Behåll källorna sorterade">
 
 <!ENTITY zotero.citation.suppressAuthor.label "Utelämna författare">
 <!ENTITY zotero.citation.prefix.label "Prefix:">
@@ -220,7 +220,7 @@
 <!ENTITY zotero.integration.prefs.automaticCitationUpdates.description "Om du stänger av uppdateringar kan det gå snabbare att infoga referenser i stora dokument. Klicka på Uppdatera för att uppdatera referenserna manuellt.">
 
 <!ENTITY zotero.integration.prefs.automaticJournalAbbeviations.label "Använd MEDLINE:s tidskriftsförkortningar">
-<!ENTITY zotero.integration.prefs.automaticJournalAbbeviations.caption "Tidskriftsförkortningsfältet kommer att ignoreras.">
+<!ENTITY zotero.integration.prefs.automaticJournalAbbeviations.caption "Fältet ”Journal Abbr” ignoreras.">
 
 <!ENTITY zotero.integration.prefs.exportDocument "Byt till en annan ordbehandlare…">
 
@@ -235,21 +235,21 @@
 <!ENTITY zotero.sync.storage.downloads "Nedladdningar:">
 <!ENTITY zotero.sync.storage.uploads "Uppladdningar:">
 
-<!ENTITY zotero.sync.longTagFixer.followingTagTooLong "Följande etikett i ditt Zotero-bibliotek är för lång för att synkronisera med servern:">
+<!ENTITY zotero.sync.longTagFixer.followingTagTooLong "Följande etikett i ditt Zotero-bibliotek är för lång för att synkroniseras med servern:">
 <!ENTITY zotero.sync.longTagFixer.syncedTagSizeLimit "Synkroniserade etiketter måste vara kortare än 256 tecken.">
 <!ENTITY zotero.sync.longTagFixer.splitEditDelete "Du kan dela upp etiketten i flera etiketter, redigera den manuellt för att förkorta den eller ta bort den.">
 <!ENTITY zotero.sync.longTagFixer.split "Dela">
-<!ENTITY zotero.sync.longTagFixer.splitAtThe "Avgränsare:">
+<!ENTITY zotero.sync.longTagFixer.splitAtThe "Dela vid">
 <!ENTITY zotero.sync.longTagFixer.character "tecken">
 <!ENTITY zotero.sync.longTagFixer.characters "tecken">
 <!ENTITY zotero.sync.longTagFixer.uncheckedTagsNotSaved "Omarkerade etiketter kommer inte att sparas.">
 <!ENTITY zotero.sync.longTagFixer.tagWillBeDeleted "Etiketten tas bort från alla poster.">
 
-<!ENTITY zotero.merge.title "Hantera konflikt">
+<!ENTITY zotero.merge.title "Konflikthantering">
 <!ENTITY zotero.merge.of "av">
 <!ENTITY zotero.merge.deleted "Borttagen">
 
-<!ENTITY zotero.proxy.recognized.title "Proxy hittad">
+<!ENTITY zotero.proxy.recognized.title "Proxy identifierad">
 <!ENTITY zotero.proxy.recognized.warning "Lägg bara till proxyservrar som länkas från ditt biblioteks, din skolas eller ditt företags webbplats">
 <!ENTITY zotero.proxy.recognized.warning.secondary "Om du lägger till andra proxyservrar kan skadliga webbplatser utge sig för att vara webbplatser du litar på.">
 <!ENTITY zotero.proxy.recognized.disable.label "Omdirigera inte automatiskt förfrågningar via tidigare identifierade proxyservrar">
@@ -259,8 +259,8 @@
 <!ENTITY zotero.feedSettings.saveButton.label "Spara">
 <!ENTITY zotero.feedSettings.url.label "URL:">
 <!ENTITY zotero.feedSettings.title.label "Titel:">
-<!ENTITY zotero.feedSettings.refresh.label1 "Uppdatera flödet med intervallet">
-<!ENTITY zotero.feedSettings.refresh.label2 "timmar">
+<!ENTITY zotero.feedSettings.refresh.label1 "Uppdatera flödet var">
+<!ENTITY zotero.feedSettings.refresh.label2 "timme/timmar">
 <!ENTITY zotero.feedSettings.cleanupUnreadAfter.label1 "Ta bort olästa flödesposter efter">
 <!ENTITY zotero.feedSettings.cleanupUnreadAfter.label2 "dag(ar)">
 <!ENTITY zotero.feedSettings.cleanupReadAfter.label1 "Ta bort lästa flödesposter efter">
@@ -285,8 +285,8 @@
 <!ENTITY zotero.rtfScan.formatPage.description "Zotero bearbetar och formaterar din RTF-fil. Vänta tills bearbetningen är klar.">
 <!ENTITY zotero.rtfScan.completePage.label "RTF-skanning slutförd">
 <!ENTITY zotero.rtfScan.completePage.description "Ditt dokument har nu skannats och bearbetats. Kontrollera att det är korrekt formaterat.">
-<!ENTITY zotero.rtfScan.inputFile.label "Infil">
-<!ENTITY zotero.rtfScan.outputFile.label "Utfil">
+<!ENTITY zotero.rtfScan.inputFile.label "Indatafil">
+<!ENTITY zotero.rtfScan.outputFile.label "Utdatafil">
 
 <!ENTITY zotero.file.choose.label "Välj fil…">
 <!ENTITY zotero.file.noneSelected.label "Ingen fil vald">
@@ -295,8 +295,8 @@
 <!ENTITY zotero.attachLink.label.link "Länk:">
 <!ENTITY zotero.attachLink.label.title "Titel:">
 
-<!ENTITY zotero.context.addChildNote "Lägg till anteckning till post">
-<!ENTITY zotero.context.addChildNoteFromAnnotations "Lägg till anteckning till post från annoteringar">
+<!ENTITY zotero.context.addChildNote "Lägg till anteckning i posten">
+<!ENTITY zotero.context.addChildNoteFromAnnotations "Lägg till anteckning i posten från annoteringar">
 <!ENTITY zotero.context.addStandaloneNote "Lägg till fristående anteckning">
 <!ENTITY zotero.context.addStandaloneNoteFromAnnotations "Lägg till fristående anteckning från annoteringar">
 

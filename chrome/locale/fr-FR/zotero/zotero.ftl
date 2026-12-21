@@ -369,7 +369,7 @@ item-menu-option-view-online =
 item-button-view-online =
     .tooltiptext = { view-online }
 locate-view-on-service =
-    .label = View on { $service }
+    .label = Voir sur { $service }
 file-renaming-file-renamed-to = Fichier renommé en { $filename }
 file-access-error-fs-corrupted = { -os-name } indique que le fichier ou le disque est corrompu. Effectuez une vérification de disque sur le volume qui contient le fichier.
 itembox-button-options =
@@ -1088,17 +1088,22 @@ integration-upgrade-template-update-button = Mettre à jour l'extension.
 file-renaming-banner-message = { -app-name } synchronise désormais automatiquement les noms des fichiers joints lorsque vous modifiez des documents.
 file-renaming-banner-documentation-link = { general-learn-more }
 file-renaming-banner-settings-link = { general-settings }
-storage-quota-banner-personal-message = Your { -app-name } Storage is full, so some files aren’t being uploaded.
+storage-quota-banner-personal-message = Votre stockage { -app-name } est plein, certains fichiers n'ont donc pas été mis en ligne.
 storage-quota-banner-group-message =
     { $count ->
-        [one] Files can’t be uploaded to the group “{ $group }” because the owner’s { -app-name } Storage is full.
+        [one] Des fichiers ne peuvent pas être mis en ligne dans le groupe “{ $group }” car le stockage { -app-name } du propriétaire est plein.
+        [many]
+            { $ownerCount ->
+                [one] Des fichiers ne peuvent être mis en ligne dans { $count } groupes car le stockage { -app-name } du propriétaire est plein.
+               *[other] Des fichiers ne peuvent être mis en ligne dans { $count } groupes car le stockage { -app-name } du propriétaire est plein.
+            }
        *[other]
             { $ownerCount ->
-                [one] Files can’t be uploaded to { $count } groups because the owner’s { -app-name } Storage is full.
-               *[other] Files can’t be uploaded to { $count } groups because the owners’ { -app-name } Storage is full.
+                [one] Des fichiers ne peuvent être mis en ligne dans { $count } groupes car le stockage { -app-name } du propriétaire est plein.
+               *[other] Des fichiers ne peuvent être mis en ligne dans { $count } groupes car le stockage { -app-name } du propriétaire est plein.
             }
     }
-storage-quota-banner-manage-storage = Manage Storage
+storage-quota-banner-manage-storage = Gérer le stockage
 connector-version-warning = Le connecteur { -app-name } doit être mis à jour pour fonctionner avec cette version de { -app-name }.
 userjs-pref-warning = Certains paramètres de { -app-name } ont été modifiés à l'aide d'une méthode non prise en charge. { -app-name } va les rétablir et redémarrer.
 migrate-extra-fields-progress-headline = Mise à jour des documents...
@@ -1121,7 +1126,7 @@ plugins-blocked-plugin-reason =
     .message = Cette extension a été désactivée par { -app-name }: { $reason }
 data-dir-unsupported-storage = Cela peut se produire si le répertoire de données de { -app-name } se trouve dans un dossier de stockage en nuage (OneDrive, Dropbox, etc.) ou sur un partage réseau.
 data-dir-not-writable = { -app-name } ne peut pas écrire dans { $path }.
-data-dir-use-default-location = You may be able to fix this by using the default location in your home folder instead. If your { -app-name } data is in the current location, move it to the recommended location before selecting “{ $button }”.
+data-dir-use-default-location = Vous pourrez peut-être corriger ceci en utilisant l'emplacement par défaut dans votre répertoire personnel. Si vos données { -app-name } sont à l'emplacement en cours, déplacez-les à l'emplacement recommandé avant de sélectionner “{ $button }”.
 data-dir-check-parent-write-access = Vérifiez que vous avec le droit d'écriture dans { $path } et qu'aucun logiciel de sécurité n'empêche { -app-name } d'écrire sur le disque.
 data-dir-in-installation-dir-selected = Le répertoire de données ne peut pas se trouver dans le dossier d'installation de  { -app-name }.
 data-dir-in-installation-dir-existing = Votre répertoire données { -app-name } se trouve dans le dossier d'installation de { -app-name }, où il pourrait être perdu si { -app-name } est mis à jour ou réinstallé.

@@ -1,5 +1,5 @@
 file-renaming-settings-window =
-    .title = Konfigurera filnamnsändring
+    .title = Konfigurera namnbyte av filer
 file-renaming-settings-library-label = Bibliotek:
 file-renaming-auto-rename-files =
     .label = Byt namn på filer automatiskt
@@ -42,7 +42,7 @@ file-renaming-invalid-template-prompt-body = Filnamnsmallen innehåller ett synt
 file-renaming-invalid-template-prompt-body-library = Filnamnsmallen för ”{ $library }” innehåller ett syntaxfel och kan inte sparas. Vill du återställa den till standardmallen?
 file-renaming-preview-window =
     .title = Byt namn på filer
-file-renaming-preview-window-loading = Laddar…
+file-renaming-preview-window-loading = Läser in…
 file-renaming-preview-window-intro = { -app-name } byter namn på följande filer i biblioteket utifrån deras överordnade poster:
 file-renaming-preview-window-intro-library = { -app-name } byter namn på följande filer i biblioteket ”{ $library }” utifrån deras överordnade poster:
 file-renaming-preview-window-renaming = Byter namn…

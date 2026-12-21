@@ -68,13 +68,13 @@
 <!ENTITY zotero.preferences.sync.reset.warning1 "Följande åtgärder är endast till för sällsynta, särskilda situationer och ska inte användas för vanlig felsökning. I många fall kan en återställning istället orsaka nya problem. Se">
 <!ENTITY zotero.preferences.sync.reset.warning2 "Återställningsalternativ för synkronisering">
 <!ENTITY zotero.preferences.sync.reset.warning3 " för mer information.">
-<!ENTITY zotero.preferences.sync.reset.resetDataSyncHistory "Återställ datasynkroniseringshistorik">
+<!ENTITY zotero.preferences.sync.reset.resetDataSyncHistory "Återställ historiken för datasynkronisering">
 <!ENTITY zotero.preferences.sync.reset.resetDataSyncHistory.desc "Sammanfoga lokala data med fjärrdata utan att ta hänsyn till synkroniseringshistoriken">
 <!ENTITY zotero.preferences.sync.reset.restoreFromOnlineLibrary "Återställ från onlinebibliotek">
 <!ENTITY zotero.preferences.sync.reset.restoreFromOnlineLibrary.desc "Skriv över lokala Zotero-data med data från onlinebiblioteket.">
 <!ENTITY zotero.preferences.sync.reset.restoreToOnlineLibrary "Ersätt onlinebibliotek">
 <!ENTITY zotero.preferences.sync.reset.restoreToOnlineLibrary.desc "Skriv över onlinebiblioteket med lokala Zotero-data">
-<!ENTITY zotero.preferences.sync.reset.resetFileSyncHistory "Återställ filsynkroniseringshistorik">
+<!ENTITY zotero.preferences.sync.reset.resetFileSyncHistory "Återställ historiken för filsynkronisering">
 <!ENTITY zotero.preferences.sync.reset.resetFileSyncHistory.desc "Jämför alla bifogade filer med lagringstjänsten">
 <!ENTITY zotero.preferences.sync.reset "Återställ">
 <!ENTITY zotero.preferences.sync.reset.showResetOptions "Visa återställningsalternativ…">
@@ -96,8 +96,8 @@
 <!ENTITY zotero.preferences.prefpane.export "Exportera">
 
 <!ENTITY zotero.preferences.citationOptions.caption "Referensinställningar">
-<!ENTITY zotero.preferences.export.citePaperJournalArticleURL "Inkludera URL:er för tryckta artiklar i referenser">
-<!ENTITY zotero.preferences.export.citePaperJournalArticleURL.description "När detta alternativ är avstängt tar Zotero bara med URL:er i referenser till tidskrifts- och tidningsartiklar om artikeln saknar ett angivet sidintervall.">
+<!ENTITY zotero.preferences.export.citePaperJournalArticleURL "Inkludera URL:er för tryckta artiklar i källförteckningar">
+<!ENTITY zotero.preferences.export.citePaperJournalArticleURL.description "När alternativet är avstängt tar Zotero bara med URL:er i referenser till tidskrifts- och tidningsartiklar om artikeln saknar angivet sidintervall.">
 
 <!ENTITY zotero.preferences.quickCopy.caption "Snabbkopiering">
 <!ENTITY zotero.preferences.quickCopy.itemFormat "Postformat:">
@@ -140,7 +140,7 @@
 <!ENTITY zotero.preferences.proxies.transparent "Aktivera proxyomdirigering">
 <!ENTITY zotero.preferences.proxies.autoRecognize "Identifiera automatiskt resurser som nås via en proxy">
 <!ENTITY zotero.preferences.proxies.showRedirectNotification "Visa ett meddelande vid omdirigering via en proxy">
-<!ENTITY zotero.preferences.proxies.disableByDomain "Inaktivera proxyomdirigering när mitt domännamn innehåller">
+<!ENTITY zotero.preferences.proxies.disableByDomain "Inaktivera proxyomdirigering när mitt domännamn innehåller ">
 <!ENTITY zotero.preferences.proxies.configured "Konfigurerade proxyservrar">
 <!ENTITY zotero.preferences.proxies.hostname "Värdnamn">
 <!ENTITY zotero.preferences.proxies.scheme "Adressmönster">
@@ -150,12 +150,12 @@
 <!ENTITY zotero.preferences.proxies.variables "Du kan använda följande variabler i proxyns adressmönster:">
 <!ENTITY zotero.preferences.proxies.h_variable "&#37;h - Värdnamnet för webbplatsen som nås via proxyn (t.ex. www.zotero.org)">
 <!ENTITY zotero.preferences.proxies.p_variable "&#37;p - Sökvägen till sidan som nås via proxyn, utan inledande / (t.ex. about/index.html)">
-<!ENTITY zotero.preferences.proxies.d_variable "&#37;d - Mappsökvägen (t.ex. about/)">
+<!ENTITY zotero.preferences.proxies.d_variable "&#37;d - Katalogsökvägen (t.ex. about/)">
 <!ENTITY zotero.preferences.proxies.f_variable "&#37;f - Filnamnet (t.ex. index.html)">
 <!ENTITY zotero.preferences.proxies.a_variable "&#37;a - Valfri sträng">
 
 <!ENTITY zotero.preferences.prefpane.advanced "Avancerat">
-<!ENTITY zotero.preferences.advanced.filesAndFolders "Filer och mappar">
+<!ENTITY zotero.preferences.advanced.filesAndFolders "Filer och kataloger">
 <!ENTITY zotero.preferences.advanced.keys "Kortkommandon">
 
 <!ENTITY zotero.preferences.advanced.advancedConfiguration "Avancerad konfiguration">
@@ -164,7 +164,7 @@
 <!ENTITY zotero.preferences.locate.locateEngineManager "Hantera söktjänster för artiklar">
 <!ENTITY zotero.preferences.locate.description "Beskrivning">
 <!ENTITY zotero.preferences.locate.name "Namn">
-<!ENTITY zotero.preferences.locate.addDescription "För att lägga till en söktjänst som inte finns i listan, besök söktjänstens webbplats i din webbläsare och välj ”Lägg till” i Zoteros Hitta-meny.">
+<!ENTITY zotero.preferences.locate.addDescription "För att lägga till en söktjänst som inte finns i listan, besök söktjänstens webbplats i din webbläsare och välj ”Lägg till” på Zoteros Hitta-meny.">
 <!ENTITY zotero.preferences.locate.restoreDefaults "Återställ till standard">
 
 <!ENTITY zotero.preferences.charset "Teckenkodning">

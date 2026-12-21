@@ -1,8 +1,8 @@
 <!ENTITY zotero.version "version">
-<!ENTITY zotero.whatsNew "Vad är nytt">
+<!ENTITY zotero.whatsNew "Vad är nytt?">
 <!ENTITY zotero.createdby "Skapad av:">
-<!ENTITY zotero.director "Ledare:">
-<!ENTITY zotero.directors "Ledare:">
+<!ENTITY zotero.director "Ansvarig utgivare:">
+<!ENTITY zotero.directors "Ansvariga utgivare:">
 <!ENTITY zotero.developers "Utvecklare:">
 <!ENTITY zotero.alumni "Tidigare medlemmar:">
 <!ENTITY zotero.about.localizations "Översättningar:">

@@ -507,9 +507,9 @@ bibliography-outputMode-label = Modo de salida:
 bibliography-outputMode-citations =
     .label =
         { $type ->
-            [citation] Citaciones
+            [citation] Citas
             [note] Notas
-           *[other] Citaciones
+           *[other] Citas
         }
 bibliography-outputMode-bibliography =
     .label = Bibliografí­a

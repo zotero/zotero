@@ -6,10 +6,10 @@
 <!ENTITY zotero.publications.include.adjustAtAnyTime "Du kan när som helst ändra vad som ska visas via samlingen Mina publikationer.">
 
 <!ENTITY zotero.publications.sharing.title "Välj hur ditt verk får delas">
-<!ENTITY zotero.publications.sharing.text "Du kan förbehålla dig alla rättigheter till ditt verk, licensiera det enligt en Creative Commons-licens eller överlåta det till allmän egendom (public domain). I samtliga fall blir verket offentligt tillgängligt via zotero.org.">
+<!ENTITY zotero.publications.sharing.text "Du kan förbehålla dig alla rättigheter till ditt verk, licensiera det enligt en Creative Commons-licens eller göra det till allmän egendom. I samtliga fall blir verket offentligt tillgängligt via zotero.org.">
 <!ENTITY zotero.publications.sharing.prompt "Vill du tillåta att andra delar ditt verk?">
 <!ENTITY zotero.publications.sharing.cc "Ja, enligt en Creative Commons-licens">
-<!ENTITY zotero.publications.sharing.cc0 "Ja, och gör mitt verk till allmän egendom">
+<!ENTITY zotero.publications.sharing.cc0 "Ja, och gör mitt verk fritt från upphovsrättsliga begränsningar">
 <!ENTITY zotero.publications.sharing.reserved "Nej, publicera mitt verk endast på zotero.org">
 
 <!ENTITY zotero.publications.chooseLicense.title "Välj en Creative Commons-licens">
