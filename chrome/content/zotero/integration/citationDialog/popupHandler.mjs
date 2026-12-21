@@ -105,6 +105,7 @@ export class CitationDialogPopupsHandler {
 		// Discard the suggestion if the popup is hidden by any other means
 		this._getNode("#page-suggestion").addEventListener("popuphidden", () => {
 			this.pageSuggestion = null;
+			this.setPageSuggestionHighlighted(false);
 		});
 	}
 
@@ -162,6 +163,8 @@ export class CitationDialogPopupsHandler {
 		let option = this._getNode("#page-suggestion-option");
 		option.classList.toggle("highlighted", highlighted);
 		option.setAttribute("aria-selected", highlighted);
+		// Enter adds the highlighted suggestion, so the placeholder's hint to type a page is hidden
+		this._getNode("#bubble-input").classList.toggle("page-suggestion-highlighted", highlighted);
 	}
 
 	// Tell the citation dialog to add the suggested page as a locator

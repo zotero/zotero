@@ -58,6 +58,10 @@ bubble-input {
 		}
 	}
 	
+	&.page-suggestion-highlighted input::placeholder {
+		color: transparent;
+	}
+	
 	.bubble {
 		@media not (-moz-platform: windows) {
 			@include focus-ring(true);

@@ -716,6 +716,25 @@ describe("Citation Dialog", function () {
 			assert.notOk(IOManager._justAddedBubbles);
 		});
 
+		it("should hide the input placeholder while the suggestion is highlighted", async function () {
+			await addItemWithOpenTabPage("12");
+			let input = doc.getElementById("bubble-input").getCurrentInput();
+			let placeholderColor = () => dialog.getComputedStyle(input, "::placeholder").color;
+			let visibleColor = placeholderColor();
+			assert.notEqual(visibleColor, "rgba(0, 0, 0, 0)");
+
+			keydown("ArrowDown");
+			assert.equal(placeholderColor(), "rgba(0, 0, 0, 0)");
+
+			keydown("ArrowUp");
+			assert.equal(placeholderColor(), visibleColor);
+
+			keydown("ArrowDown");
+			keydown("Escape");
+			await waitForCallback(() => panel.state == "closed");
+			assert.equal(placeholderColor(), visibleColor);
+		});
+
 		it("should add the suggested page as a locator on click", async function () {
 			await addItemWithOpenTabPage("iv");
 
