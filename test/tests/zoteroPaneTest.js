@@ -1671,6 +1671,101 @@ describe("ZoteroPane", function () {
 			await zp.buildItemContextMenu();
 			assert.isFalse(unrelateMenuItem.hidden);
 		});
+		
+		describe("Quick Copy options", function () {
+			var prefName = 'export.quickCopy.setting';
+			var menu, copyCitation, copyBibliography, copyExport;
+			
+			before(async function () {
+				await Zotero.Styles.init();
+				await Zotero.Translators.init();
+				menu = win.document.getElementById('zotero-itemmenu');
+				copyCitation = menu.querySelector('.zotero-menuitem-copy-citation');
+				copyBibliography = menu.querySelector('.zotero-menuitem-copy-bibliography');
+				copyExport = menu.querySelector('.zotero-menuitem-copy-export');
+			});
+			
+			afterEach(function () {
+				Zotero.Prefs.clear(prefName);
+			});
+			
+			// The menu item's command runs asynchronously, so clear the clipboard and wait for it
+			// to be filled rather than reading whatever an earlier copy left there
+			async function clickAndGetClipboardText(menuitem) {
+				Zotero.Utilities.Internal.copyTextToClipboard('');
+				menuitem.click();
+				return waitForCallback(() => Zotero.Utilities.Internal.getClipboard('text/plain'));
+			}
+			
+			it("should show Copy Citation and Copy Bibliography for a regular item in bibliography mode", async function () {
+				Zotero.Prefs.set(prefName, 'bibliography=http://www.zotero.org/styles/apa');
+				var item = await createDataObject('item');
+				
+				await zp.selectItems([item.id]);
+				await zp.buildItemContextMenu();
+				assert.isFalse(copyCitation.hidden);
+				assert.isFalse(copyBibliography.hidden);
+				assert.isTrue(copyExport.hidden);
+			});
+			
+			it("should show Copy as [format] for a regular item in export mode", async function () {
+				// BibTeX
+				Zotero.Prefs.set(prefName, 'export=9cb70025-a888-4a29-a210-93ec52da40d4');
+				var item = await createDataObject('item');
+				
+				await zp.selectItems([item.id]);
+				await zp.buildItemContextMenu();
+				assert.isTrue(copyCitation.hidden);
+				assert.isTrue(copyBibliography.hidden);
+				assert.isFalse(copyExport.hidden);
+				assert.equal(copyExport.getAttribute('label'), Zotero.getString('quickCopy.copyAs', 'BibTeX'));
+			});
+			
+			it("shouldn't show Quick Copy options without a regular item", async function () {
+				Zotero.Prefs.set(prefName, 'bibliography=http://www.zotero.org/styles/apa');
+				var note = await createDataObject('item', { itemType: 'note' });
+				
+				await zp.selectItems([note.id]);
+				await zp.buildItemContextMenu();
+				assert.isTrue(copyCitation.hidden);
+				assert.isTrue(copyBibliography.hidden);
+				assert.isTrue(copyExport.hidden);
+			});
+			
+			it("should show Quick Copy options in a read-only library", async function () {
+				Zotero.Prefs.set(prefName, 'bibliography=http://www.zotero.org/styles/apa');
+				var group = await createGroup();
+				var item = await createDataObject('item', { libraryID: group.libraryID });
+				group.editable = false;
+				await group.saveTx();
+				
+				await zp.selectItems([item.id]);
+				assert.isFalse(zp.getCollectionTreeRows()[0].editable);
+				await zp.buildItemContextMenu();
+				assert.isFalse(copyCitation.hidden);
+				assert.isFalse(copyCitation.disabled);
+				assert.isFalse(copyBibliography.disabled);
+				
+				await selectLibrary(win);
+				await group.eraseTx();
+			});
+			
+			it("should copy a citation and a bibliography entry for the selected items", async function () {
+				Zotero.Prefs.set(prefName, 'bibliography=http://www.zotero.org/styles/apa');
+				var item = createUnsavedDataObject('item', { title: "Quick Copy Menu Test" });
+				item.setField('date', '2016');
+				await item.saveTx();
+				
+				await zp.selectItems([item.id]);
+				await zp.buildItemContextMenu();
+				
+				assert.equal(await clickAndGetClipboardText(copyCitation), '(Quick Copy Menu Test, 2016)');
+				
+				let bib = await clickAndGetClipboardText(copyBibliography);
+				assert.include(bib, 'Quick Copy Menu Test');
+				assert.notEqual(bib, '(Quick Copy Menu Test, 2016)');
+			});
+		});
 	});
 	
 	describe("#unrelateSelectedItems()", function () {
