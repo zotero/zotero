@@ -98,6 +98,13 @@
 			// Enable applying styles to the input field
 			searchBox.inputField.setAttribute("part", "search-input");
 			this.searchTextbox = searchBox;
+			this.searchTextbox.searchOnEnter = !Zotero.Prefs.get('search.quicksearch-searchAsYouType');
+			this._searchAsYouTypeObserverID = Zotero.Prefs.registerObserver(
+				'search.quicksearch-searchAsYouType',
+				(value) => {
+					this.searchTextbox.searchOnEnter = !value;
+				}
+			);
 			
 			wrapper.appendChild(dropmarkerHost);
 			wrapper.appendChild(searchBox);
@@ -185,6 +192,13 @@
 			}
 			
 			return this._searchModePopup = popup;
+		}
+		
+		disconnectedCallback() {
+			if (this._searchAsYouTypeObserverID) {
+				Zotero.Prefs.unregisterObserver(this._searchAsYouTypeObserverID);
+				this._searchAsYouTypeObserverID = null;
+			}
 		}
 		
 		onCollectionSelected() {
