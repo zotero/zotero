@@ -111,6 +111,7 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 	constructor(itemTree) {
 		super(itemTree);
 		this.collectionTreeRows = [];
+		this._keptItemIDs = new Set();
 	}
 
 	/**
@@ -368,7 +369,8 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 			}
 			changed = changed || rowChanged;
 		}
-		if (changed) {
+		// Refresh if the search changed or items are being kept after an edit
+		if (changed || this._keptItemIDs.size) {
 			this._filterRefreshPromise = this.refresh({ restoreSelection: true });
 		}
 		// An unchanged filter can arrive while a previous filter's refresh is still in
@@ -458,6 +460,21 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 					? []
 					: newSearchItems.filter(item => !!item.parentItemID).map(item => item.parentItemID)
 			);
+			// Stop keeping items that match again or are no longer in the view
+			for (let id of [...this._keptItemIDs]) {
+				if (!Zotero.Items.get(id)
+						|| newSearchItemIDs.has(id)
+						|| this._rowMap[id] === undefined) {
+					this._keptItemIDs.delete(id);
+				}
+			}
+			// Keep parents open for items kept in view
+			for (let id of this._keptItemIDs) {
+				let item = Zotero.Items.get(id);
+				if (item.parentItemID && !this.itemTree.props.regularOnly) {
+					newSearchParentIDs.add(item.parentItemID);
+				}
+			}
 			this._searchParentIDs = newSearchParentIDs;
 			
 			var newSearchMode = this.collectionTreeRows.some(row => row.isSearchMode());
@@ -495,8 +512,9 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 					else {
 						skipChildren = false;
 					}
-					// Skip items that don't match the search and don't have children that do
-					if (!newSearchItemIDs.has(row.ref.treeViewID) && !isSearchParent) {
+					// Skip items that don't match the search, don't have children that do and don't have to be kept
+					if (!newSearchItemIDs.has(row.ref.treeViewID) && !isSearchParent
+							&& !this._keptItemIDs.has(row.ref.treeViewID)) {
 						continue;
 					}
 				}
@@ -629,6 +647,7 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 	 * @param {boolean} options.forceSortAll - Whether to force sorting of all items.
 	 */
 	refresh = Zotero.serial(async function (options = {}) {
+		this._keptItemIDs.clear();
 		try {
 			await this._refresh(options);
 
@@ -769,6 +788,13 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 			return;
 		}
 
+		// Stop keeping edited items that were removed, trashed, or deleted
+		if (['item', 'collection-item'].includes(type) && ['remove', 'delete', 'trash'].includes(action)) {
+			for (let id of ids) {
+				this._keptItemIDs.delete(parseInt(id));
+			}
+		}
+		
 		// In grouped (multi-library) mode, handle removals with a full refresh, since
 		// incremental row removal would leave the header row of an emptied library group
 		if (this._groupedByLibrary && ['remove', 'delete', 'trash'].includes(action)) {
@@ -835,6 +861,17 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 						search.searchTextbox.value = '';
 					}
 					this.collectionTreeRows.forEach(row => row.setSearch(''));
+				}
+			}
+			// Don't remove a selected item from the search results while it's being edited
+			// This only applies to regular item lists. In views such as the trash or My Publications,
+			// a modification (e.g., restoring an item) is meant to move the item out of the view.
+			if (action == 'modify' && type == 'item' && this._searchMode && this.viewMode == 'default') {
+				let selectedIDs = new Set(this.itemTree.getSelectedItems(true));
+				for (let id of ids) {
+					if (selectedIDs.has(id)) {
+						this._keptItemIDs.add(id);
+					}
 				}
 			}
 			this.itemTree.invalidateRowCache(ids);
