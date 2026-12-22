@@ -626,6 +626,11 @@ class ItemTreeRowProvider {
 		this._sortDirection = this.itemTree.getSortDirection(this._sortFields);
 		this._sortCollation = Zotero.getLocaleCollation();
 		this._sortCreatorAsString = Zotero.Prefs.get('sortCreatorAsString');
+		// Sort authors by last name even if the first name is displayed first
+		this._sortAuthorFormat = Zotero.Prefs.get('authorColumnFormat');
+		if (this._sortAuthorFormat == 'first-last') {
+			this._sortAuthorFormat = 'last-first';
+		}
 		this._sortCache = {};
 		this._sortFields.forEach(x => this._sortCache[x] = {});
 		this._sortCreatorCache = {};
@@ -681,6 +686,14 @@ class ItemTreeRowProvider {
 
 			case 'lastRead':
 				val = row.ref.getItemLastRead() || '';
+				break;
+
+			case 'firstAuthor':
+				val = Zotero.Items.getSortTitle(row.getFirstAuthor(this._sortAuthorFormat));
+				break;
+
+			case 'lastAuthor':
+				val = Zotero.Items.getSortTitle(row.getLastAuthor(this._sortAuthorFormat));
 				break;
 
 			case 'addedBy':
@@ -1048,6 +1061,10 @@ var ItemTree = class ItemTree extends LibraryTree {
 			Zotero.Prefs.registerObserver('showAttachmentFilenames', () => {
 				this.invalidateRowCache(true);
 				this.tree.invalidate();
+			}),
+			Zotero.Prefs.registerObserver('authorColumnFormat', async () => {
+				this.invalidateRowCache(true);
+				await this.sort();
 			}),
 			Zotero.Prefs.registerObserver('hideContextAnnotationRows', async () => {
 				await this.refresh();
@@ -2482,6 +2499,8 @@ var ItemTree = class ItemTree extends LibraryTree {
 		row.numNotes = treeRow.numNotes() || "";
 		row.feed = (treeRow.ref.isFeedItem && Zotero.Feeds.get(treeRow.ref.libraryID).name) || "";
 		row.lastRead = row.isItem ? treeRow.ref.getItemLastRead() : "";
+		row.firstAuthor = treeRow.getFirstAuthor();
+		row.lastAuthor = treeRow.getLastAuthor();
 		row.addedBy = row.isItem ? treeRow.getAddedBy() : "";
 		row.lastModifiedBy = row.isItem ? treeRow.getLastModifiedBy() : "";
 		row.title = treeRow.getDisplayTitle();

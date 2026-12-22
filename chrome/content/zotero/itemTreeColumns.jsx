@@ -77,6 +77,22 @@ const COLUMNS = [
 		zoteroPersist: ["width", "hidden", "sortDirection"]
 	},
 	{
+		dataKey: "firstAuthor",
+		showInColumnPicker: true,
+		columnPickerSubMenu: true,
+		label: "items-column-first-author",
+		flex: 1,
+		zoteroPersist: ["width", "hidden", "sortDirection"]
+	},
+	{
+		dataKey: "lastAuthor",
+		showInColumnPicker: true,
+		columnPickerSubMenu: true,
+		label: "items-column-last-author",
+		flex: 1,
+		zoteroPersist: ["width", "hidden", "sortDirection"]
+	},
+	{
 		dataKey: "itemType",
 		label: "zotero.items.itemType",
 		showInColumnPicker: true,
