@@ -548,6 +548,8 @@ if [ -z "$VERSION" ]; then
 	echo "Version number not found in version file"
 	exit 1
 fi
+# Current year, for copyright notices
+YEAR=`date +%Y`
 # Record the version in the code and in a separate resource file, so the app can detect code from
 # one build running with resources from another
 perl -pi -e "s/\{\{BUILD_VERSION}}/$VERSION/" chrome/content/zotero/xpcom/zotero.js
@@ -689,6 +691,7 @@ cp "$CALLDIR/assets/updater.ini" "$base_dir"
 cp "$CALLDIR/assets/application.ini" "$app_dir/application.ini"
 perl -pi -e "s/\{\{VERSION}}/$VERSION/" "$app_dir/application.ini"
 perl -pi -e "s/\{\{BUILDID}}/$BUILD_ID/" "$app_dir/application.ini"
+perl -pi -e "s/\{\{YEAR}}/$YEAR/" "$app_dir/application.ini"
 
 # Remove unnecessary files
 find "$BUILD_DIR" -name .DS_Store -exec rm -f {} \;
@@ -735,6 +738,7 @@ if [ $BUILD_MAC == 1 ]; then
 	# Modify Info.plist
 	perl -pi -e "s/\{\{VERSION\}\}/$VERSION/" "$CONTENTSDIR/Info.plist"
 	perl -pi -e "s/\{\{VERSION_NUMERIC\}\}/$VERSION_NUMERIC/" "$CONTENTSDIR/Info.plist"
+	perl -pi -e "s/\{\{YEAR\}\}/$YEAR/" "$CONTENTSDIR/Info.plist"
 	if [ $UPDATE_CHANNEL == "beta" ] || [ $UPDATE_CHANNEL == "dev" ] || [ $UPDATE_CHANNEL == "source" ]; then
 		perl -pi -e "s/org\.zotero\.zotero/org.zotero.zotero-$UPDATE_CHANNEL/" "$CONTENTSDIR/Info.plist"
 	fi
