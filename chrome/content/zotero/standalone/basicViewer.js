@@ -28,6 +28,8 @@
 );*/
 
 const SANDBOXED_SCRIPTS = 0x80;
+// Includes <meta http-equiv="refresh">
+const SANDBOXED_AUTOMATIC_FEATURES = 0x100;
 
 var browser;
 
@@ -44,6 +46,10 @@ window.addEventListener("load", /*async */function () {
 		newBrowser.setAttribute('usercontextid', String(options.userContextId));
 		browser.replaceWith(newBrowser);
 		browser = newBrowser;
+	}
+	// The zotero: protocol is only available in the parent process
+	if (uri.startsWith('zotero:')) {
+		browser.removeAttribute('maychangeremoteness');
 	}
 	window.gBrowser = browser; // For ZoomManager
 	
@@ -78,10 +84,10 @@ function loadURI(uri, options = {}) {
 	// browser.browsingContext.allowJavascript (sic) would seem to do what we want here,
 	// but it has no effect. So we use sandboxFlags instead:
 	if (options.allowJavaScript !== false) {
-		browser.browsingContext.sandboxFlags &= ~SANDBOXED_SCRIPTS;
+		browser.browsingContext.sandboxFlags &= ~(SANDBOXED_SCRIPTS | SANDBOXED_AUTOMATIC_FEATURES);
 	}
 	else {
-		browser.browsingContext.sandboxFlags |= SANDBOXED_SCRIPTS;
+		browser.browsingContext.sandboxFlags |= SANDBOXED_SCRIPTS | SANDBOXED_AUTOMATIC_FEATURES;
 	}
 	browser.loadURI(
 		uri,
