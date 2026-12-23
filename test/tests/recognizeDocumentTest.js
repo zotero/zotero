@@ -580,6 +580,32 @@ describe("Document Recognition", function () {
 			);
 		});
 
+		it("shouldn't add an item to My Publications or the trash based on EPUB metadata", async function () {
+			let { EPUB } = ChromeUtils.importESModule("chrome://zotero/content/EPUB.mjs");
+			let getMetadataRDF = EPUB.prototype.getMetadataRDF;
+			let stub = sinon.stub(EPUB.prototype, 'getMetadataRDF').callsFake(async function () {
+				let rdf = await getMetadataRDF.call(this);
+				return rdf.replace(
+					'</metadata>',
+					'<z:inPublications xmlns:z="http://www.zotero.org/namespaces/export#">true</z:inPublications>'
+						+ '<z:deleted xmlns:z="http://www.zotero.org/namespaces/export#">true</z:deleted>'
+						+ '</metadata>'
+				);
+			});
+			try {
+				let attachment = await importFileAttachment('recognizeEPUB_test_DC.epub');
+				await Zotero.RecognizeDocument.recognizeItems([attachment]);
+				
+				assert.isTrue(stub.called);
+				assert.isNumber(attachment.parentItemID);
+				assert.isFalse(attachment.parentItem.inPublications);
+				assert.isFalse(attachment.parentItem.deleted);
+			}
+			finally {
+				stub.restore();
+			}
+		});
+		
 		it("should use metadata from EPUB when search returns item with different ISBN", async function () {
 			let isbn = '9780656173822';
 			let isbnWrong = '9780656173823';
