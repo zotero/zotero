@@ -530,8 +530,8 @@ Zotero.Translate.ItemSaver.prototype = {
 	/**
 	 * Create a copy of item JSON without irrelevant fields to avoid warnings in Item#fromJSON
 	 *
-	 * Also delete some things like dateAdded, dateModified, and path that translators
-	 * should not be able to set directly.
+	 * Also delete some things like dateAdded, dateModified, path, deleted, and inPublications
+	 * that translators should not be able to set directly.
 	 */
 	_copyJSONItemForImport: function (item) {
 		var newItem = Object.assign({}, item);
@@ -544,7 +544,9 @@ Zotero.Translate.ItemSaver.prototype = {
 			"version",
 			"id",
 			"itemID",
-			"path"
+			"path",
+			"deleted",
+			"inPublications"
 		];
 		for (let field of fieldsToDelete) {
 			delete newItem[field];

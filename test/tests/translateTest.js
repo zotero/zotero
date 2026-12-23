@@ -1611,6 +1611,20 @@ describe("Zotero.Translate", function () {
 			});
 		});
 		describe('#saveItems', function () {
+			it("shouldn't add items to My Publications or the trash based on item data", async function () {
+				let itemSaver = new Zotero.Translate.ItemSaver({
+					libraryID: Zotero.Libraries.userLibraryID,
+					attachmentMode: Zotero.Translate.ItemSaver.ATTACHMENT_MODE_IGNORE
+				});
+				let [item] = await itemSaver.saveItems(
+					[{ itemType: 'book', title: 'Test', inPublications: 'true', deleted: '1' }],
+					() => {}
+				);
+				assert.equal(item.getField('title'), 'Test');
+				assert.isFalse(item.inPublications);
+				assert.isFalse(item.deleted);
+			});
+			
 			it("should deproxify item and attachment urls when proxy provided", async function () {
 				var itemID;
 				var item = loadSampleData('journalArticle');
