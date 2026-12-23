@@ -883,14 +883,24 @@ Zotero.Server.Connector.Import.prototype = {
 		// The data comes from a web page, so treat attachment paths as URLs, which are saved
 		// only if they're HTTP(S) URLs
 		translate.setHandler("itemSaving", (_translate, item) => {
-			for (let attachment of item.attachments || []) {
+			let removePath = (attachment) => {
 				if (attachment.path) {
 					if (!attachment.url) {
 						attachment.url = attachment.path;
 					}
 					delete attachment.path;
 				}
+			};
+			
+			// A standalone attachment is the item itself
+			if (item.itemType == 'attachment') {
+				removePath(item);
 			}
+			// The RDF translator can set any property from the data, so this might not be an array
+			if (!Array.isArray(item.attachments)) {
+				item.attachments = [];
+			}
+			item.attachments.forEach(removePath);
 		});
 		
 		let items = await translate.translate({

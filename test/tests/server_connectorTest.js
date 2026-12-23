@@ -2109,6 +2109,60 @@ describe("Connector Server", function () {
 			);
 		});
 		
+		it('should not import local files as standalone attachments', async function () {
+			const sessionID = Zotero.Utilities.randomString();
+			var collection = await createDataObject('collection');
+			await select(win, collection);
+			
+			var file = getTestDataDirectory();
+			file.append('test.pdf');
+			var resource = `<rdf:RDF
+	xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+	xmlns:z="http://www.zotero.org/namespaces/export#"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:bibo="http://purl.org/ontology/bibo/"
+	xmlns:link="http://purl.org/rss/1.0/modules/link/">
+	<z:Attachment rdf:about="urn:test:1">
+		<z:itemType>attachment</z:itemType>
+		<z:path>${file.path}</z:path>
+		<bibo:uri rdf:resource="http://example.com/test.pdf"/>
+		<link:type>application/pdf</link:type>
+		<dc:title>Path and URL</dc:title>
+	</z:Attachment>
+	<z:Attachment rdf:about="urn:test:2">
+		<z:itemType>attachment</z:itemType>
+		<z:path>${file.path}</z:path>
+		<link:type>application/pdf</link:type>
+		<dc:title>Path only</dc:title>
+	</z:Attachment>
+	<z:Attachment rdf:about="urn:test:3">
+		<z:itemType>attachment</z:itemType>
+		<z:path>${file.path}</z:path>
+		<z:attachments rdf:resource="urn:test"/>
+		<link:type>application/pdf</link:type>
+		<dc:title>Path and invalid attachments</dc:title>
+	</z:Attachment>
+</rdf:RDF>`;
+			
+			var req = await httpRequest(
+				'POST',
+				endpoint + `?session=${sessionID}`,
+				{
+					headers: {
+						"Content-Type": "application/rdf+xml",
+						"X-Zotero-Connector-API-Version": "2"
+					},
+					body: resource
+				}
+			);
+			assert.equal(req.status, 201);
+			
+			assert.sameDeepMembers(
+				collection.getChildItems().map(x => [x.attachmentLinkMode, x.getField('url')]),
+				[[Zotero.Attachments.LINK_MODE_LINKED_URL, 'http://example.com/test.pdf']]
+			);
+		});
+		
 		it('should switch to My Library if read-only library is selected', async function () {
 			const sessionID = Zotero.Utilities.randomString();
 			var group = await createGroup({
