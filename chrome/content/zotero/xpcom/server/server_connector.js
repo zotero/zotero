@@ -116,6 +116,26 @@ Zotero.Server.Connector = {
 		
 		return { library, collection, editable };
 	},
+	
+	/**
+	 * Get the existing regular item that an attachment should be added to
+	 *
+	 * @param {Integer} targetItemID - Item id returned as `selectedItem.id` from /ping
+	 * @return {Promise<Zotero.Item>}
+	 */
+	getAttachTarget: async function (targetItemID) {
+		if (!Number.isInteger(targetItemID) || targetItemID <= 0) {
+			throw Object.assign(new Error("INVALID_ITEM"), { status: 409 });
+		}
+		let item = await Zotero.Items.getAsync(targetItemID);
+		if (!item || !item.isRegularItem() || item.deleted) {
+			throw Object.assign(new Error("INVALID_ITEM"), { status: 409 });
+		}
+		if (!item.library.editable || !item.library.filesEditable) {
+			throw Object.assign(new Error("LIBRARY_FILES_NOT_EDITABLE"), { status: 409 });
+		}
+		return item;
+	},
 
 	/**
 	 * Warn on outdated connector version
@@ -457,18 +477,21 @@ Zotero.Server.Connector.SaveStandaloneAttachment.prototype = {
 };
 
 /**
- * Attaches an PDF/EPUB attachment to an item saved with /saveItems or /saveSnapshot
+ * Attaches an PDF/EPUB attachment to an item saved with /saveItems or /saveSnapshot,
+ * or to an existing item if targetItemID is provided instead of a sessionID
  *
  * URI params:
  *		sessionID
  * Expected headers:
  * 		X-Metadata:
  * 			- parentItemID
+ * 			- targetItemID
  * 			- title
  * 			- url
  * Returns:
  * 		400 - Bad params
- * 		200 - Non-writable library
+ * 		409 - targetItemID isn't a valid item or its library's files aren't editable
+ * 		200 - Non-writable library (session saves)
  * 		201 - Created
  */
 Zotero.Server.Connector.SaveAttachment = function () {};
@@ -485,23 +508,37 @@ Zotero.Server.Connector.SaveAttachment.prototype = {
 		const metadata = JSON.parse(requestData.headers['X-Metadata']);
 		
 		const sessionID = metadata.sessionID || requestData.searchParams.get('sessionID');
-		if (!sessionID) {
-			return [400, "application/json", JSON.stringify({ error: "SESSION_ID_NOT_PROVIDED" })];
+		let parentItem;
+		if (metadata.targetItemID != null) {
+			try {
+				parentItem = await Zotero.Server.Connector.getAttachTarget(metadata.targetItemID);
+			}
+			catch (e) {
+				if (e.status) {
+					return [e.status, "application/json", JSON.stringify({ error: e.message })];
+				}
+				throw e;
+			}
 		}
+		else if (sessionID) {
+			let session = Zotero.Server.Connector.SessionManager.get(sessionID);
+			if (!session) {
+				Zotero.debug("Can't find session " + sessionID, 1);
+				return [400, "application/json", JSON.stringify({ error: "SESSION_NOT_FOUND" })];
+			}
+			
+			let { library } = Zotero.Server.Connector.getSaveTarget();
+			if (!library.filesEditable) {
+				return [200, 'text/plain', 'Library files are not editable.'];
+			}
 
-		let session = Zotero.Server.Connector.SessionManager.get(sessionID);
-		if (!session) {
-			Zotero.debug("Can't find session " + sessionID, 1);
-			return [400, "application/json", JSON.stringify({ error: "SESSION_NOT_FOUND" })];
+			parentItem = session.getItemByConnectorKey(metadata.parentItemID);
 		}
-		
-		let { library } = Zotero.Server.Connector.getSaveTarget();
-		if (!library.filesEditable) {
-			return [200, 'text/plain', 'Library files are not editable.'];
+		else {
+			return [400, "application/json", JSON.stringify({ error: "SESSION_OR_TARGET_ID_NOT_PROVIDED" })];
 		}
 
 		// Save attachment based on provided parent id from stream
-		let parentItem = session.getItemByConnectorKey(metadata.parentItemID);
 		await Zotero.Attachments.importFromNetworkStream({
 			url: metadata.url,
 			parentItemID: parentItem.id,
@@ -517,12 +554,14 @@ Zotero.Server.Connector.SaveAttachment.prototype = {
 
 
 /**
- * Attaches a singlefile attachment to an item saved with /saveItems or /saveSnapshot
+ * Attaches a singlefile attachment to an item saved with /saveItems or /saveSnapshot,
+ * or to an existing item if targetItemID is provided instead of a sessionID
  * If data.snapshotContent is empty, it means the save failed in the Connector
  * And we fallback to saving in Zotero
  *
  * Accepts:
  * 		sessionID
+ * 		targetItemID
  * 		snapshotContent
  *		url - The URI of the page to be saved
  * 		title
@@ -545,24 +584,43 @@ Zotero.Server.Connector.SaveSingleFile.prototype = {
 		// Retrieve payload
 		let data = requestData.data;
 
-		if (!data.sessionID) {
-			return [400, "application/json", JSON.stringify({ error: "SESSION_ID_NOT_PROVIDED" })];
+		let parentItemID;
+		let session;
+		if (data.targetItemID != null) {
+			if (typeof data.snapshotContent !== 'string' || !data.snapshotContent) {
+				return [400, "application/json", JSON.stringify({ error: "SNAPSHOT_CONTENT_NOT_PROVIDED" })];
+			}
+			try {
+				parentItemID = (await Zotero.Server.Connector.getAttachTarget(data.targetItemID)).id;
+			}
+			catch (e) {
+				if (e.status) {
+					return [e.status, "application/json", JSON.stringify({ error: e.message })];
+				}
+				throw e;
+			}
 		}
+		else if (data.sessionID) {
+			session = Zotero.Server.Connector.SessionManager.get(data.sessionID);
+			if (!session) {
+				Zotero.debug("Can't find session " + data.sessionID, 1);
+				return [400, "application/json", JSON.stringify({ error: "SESSION_NOT_FOUND" })];
+			}
 
-		let session = Zotero.Server.Connector.SessionManager.get(data.sessionID);
-		if (!session) {
-			Zotero.debug("Can't find session " + data.sessionID, 1);
-			return [400, "application/json", JSON.stringify({ error: "SESSION_NOT_FOUND" })];
+			let { library } = Zotero.Server.Connector.getSaveTarget();
+			if (!library.filesEditable) {
+				return [200, 'text/plain', 'Library files are not editable.'];
+			}
 		}
-
-		let { library } = Zotero.Server.Connector.getSaveTarget();
-		if (!library.filesEditable) {
-			return [200, 'text/plain', 'Library files are not editable.'];
+		else {
+			return [400, "application/json", JSON.stringify({ error: "SESSION_OR_TARGET_ID_NOT_PROVIDED" })];
 		}
 
 		// We only save the snapshot in single-item cases
-		if (session._action === 'saveSnapshot') {
-			const parentItemID = session.getItemByConnectorKey(data.url).id;
+		if (!session || session._action === 'saveSnapshot') {
+			if (!parentItemID) {
+				parentItemID = session.getItemByConnectorKey(data.url).id;
+			}
 			// Just saves the snapshot straight up
 			await Zotero.Attachments.importFromSnapshotContent({
 				title: data.title,
@@ -572,7 +630,7 @@ Zotero.Server.Connector.SaveSingleFile.prototype = {
 			});
 		}
 		else if (session._action === 'saveItems') {
-			const parentItemID = session.getItemByConnectorKey(data.items[0].id).id;
+			parentItemID = session.getItemByConnectorKey(data.items[0].id).id;
 			// Deproxifies and does some other attachment preprocessing
 			await session.itemSaver.saveSnapshotAttachments({
 				title: data.title,
@@ -1100,6 +1158,26 @@ Zotero.Server.Connector.Ping.prototype = {
 			let translatorsHash = await Zotero.Translators.getTranslatorsHash(false);
 			let sortedTranslatorHash = await Zotero.Translators.getTranslatorsHash(true);
 			
+			// Regular item that "Attach to Current Item" in the Connector would attach to
+			let selectedItem = null;
+			try {
+				let itemIDs = Zotero.getActiveZoteroPane()?.getSelectedItems(true) ?? [];
+				if (itemIDs.length == 1) {
+					let item = Zotero.Items.get(itemIDs[0])?.topLevelItem;
+					if (item && item.isRegularItem() && !item.deleted) {
+						selectedItem = {
+							id: item.id,
+							title: item.getDisplayTitle(),
+							itemType: item.itemType,
+							filesEditable: !!(item.library.editable && item.library.filesEditable)
+						};
+					}
+				}
+			}
+			catch (e) {
+				Zotero.logError(e);
+			}
+			
 			let response = {
 				prefs: {
 					automaticSnapshots: Zotero.Prefs.get('automaticSnapshots'),
@@ -1112,7 +1190,8 @@ Zotero.Server.Connector.Ping.prototype = {
 					googleDocsCitationExplorerEnabled: false,
 					translatorsHash,
 					sortedTranslatorHash
-				}
+				},
+				selectedItem
 			};
 			if (Zotero.QuickCopy.hasSiteSettings()) {
 				response.prefs.reportActiveURL = true;

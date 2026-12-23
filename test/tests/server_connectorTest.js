@@ -91,6 +91,88 @@ describe("Connector Server", function () {
 			);
 			assert.include(response, 'Zotero is running');
 		});
+		
+		describe("selectedItem", function () {
+			after(async function () {
+				await selectLibrary(win);
+			});
+			
+			async function getSelectedItem() {
+				let { status, response } = await httpRequest(
+					'POST',
+					connectorServerPath + "/connector/ping",
+					{
+						headers: {
+							"Content-Type": "application/json"
+						},
+						body: "{}"
+					}
+				);
+				assert.equal(status, 200);
+				let json = JSON.parse(response);
+				assert.property(json, 'selectedItem');
+				return json.selectedItem;
+			}
+			
+			it("should return the selected regular item", async function () {
+				let item = await createDataObject('item', { itemType: 'book', title: "Selected Title" });
+				await select(win, item);
+				assert.deepEqual(await getSelectedItem(), {
+					id: item.id,
+					title: "Selected Title",
+					itemType: 'book',
+					filesEditable: true
+				});
+			});
+			
+			it("should return the parent item of a selected child attachment, note, or annotation", async function () {
+				let item = await createDataObject('item');
+				let attachment = await importPDFAttachment(item);
+				let note = await createDataObject('item', { itemType: 'note', parentID: item.id });
+				let annotation = await createAnnotation('highlight', attachment);
+				for (let child of [attachment, note, annotation]) {
+					await select(win, child);
+					assert.sameMembers(win.ZoteroPane.getSelectedItems(true), [child.id]);
+					assert.propertyVal(await getSelectedItem(), 'id', item.id);
+				}
+			});
+			
+			it("should be null unless exactly one item is selected", async function () {
+				let item1 = await createDataObject('item');
+				let item2 = await createDataObject('item');
+				await win.ZoteroPane.selectItems([item1.id, item2.id]);
+				assert.lengthOf(win.ZoteroPane.getSelectedItems(), 2);
+				assert.isNull(await getSelectedItem());
+				
+				win.ZoteroPane.itemsView.selection.clearSelection();
+				assert.lengthOf(win.ZoteroPane.getSelectedItems(), 0);
+				assert.isNull(await getSelectedItem());
+			});
+			
+			it("should be null for a standalone note", async function () {
+				let note = await createDataObject('item', { itemType: 'note' });
+				await select(win, note);
+				assert.isNull(await getSelectedItem());
+			});
+			
+			it("should be null for an item in the trash", async function () {
+				let item = await createDataObject('item', { deleted: true });
+				await selectTrash(win);
+				await win.ZoteroPane.selectItem(item.id, { inLibraryRoot: false });
+				assert.sameMembers(win.ZoteroPane.getSelectedItems(true), [item.id]);
+				assert.isNull(await getSelectedItem());
+			});
+			
+			it("should report when files can't be added to the library", async function () {
+				let group = await createGroup({ editable: true, filesEditable: false });
+				let item = await createDataObject('item', { libraryID: group.libraryID });
+				await selectLibrary(win, group);
+				await select(win, item);
+				let selectedItem = await getSelectedItem();
+				assert.equal(selectedItem.id, item.id);
+				assert.isFalse(selectedItem.filesEditable);
+			});
+		});
 	});
 
 	describe('/connector/getTranslatorCode', function () {
@@ -320,7 +402,122 @@ describe("Connector Server", function () {
 		});
 	});
 
+	/**
+	 * Check that a save with targetItemID is rejected for invalid items and read-only libraries
+	 *
+	 * @param {Function} save - Takes a targetItemID and returns the request promise
+	 */
+	async function assertInvalidTargetsRejected(save) {
+		let regularItem = await createDataObject('item');
+		let note = await createDataObject('item', { itemType: 'note', parentID: regularItem.id });
+		let trashedItem = await createDataObject('item', { deleted: true });
+		let erasedItem = await createDataObject('item');
+		let erasedItemID = erasedItem.id;
+		await erasedItem.eraseTx();
+		let noFilesGroup = await createGroup({ editable: true, filesEditable: false });
+		let noFilesItem = await createDataObject('item', { libraryID: noFilesGroup.libraryID });
+		let readOnlyGroup = await createGroup({ editable: true, filesEditable: true });
+		let readOnlyItem = await createDataObject('item', { libraryID: readOnlyGroup.libraryID });
+		readOnlyGroup.editable = false;
+		await readOnlyGroup.saveTx();
+		
+		for (let [id, error] of [
+			["not-an-int", "INVALID_ITEM"],
+			[0, "INVALID_ITEM"],
+			[note.id, "INVALID_ITEM"],
+			[trashedItem.id, "INVALID_ITEM"],
+			[erasedItemID, "INVALID_ITEM"],
+			[noFilesItem.id, "LIBRARY_FILES_NOT_EDITABLE"],
+			[readOnlyItem.id, "LIBRARY_FILES_NOT_EDITABLE"],
+		]) {
+			let req = await save(id);
+			assert.equal(req.status, 409);
+			assert.deepEqual(JSON.parse(req.response), { error });
+		}
+		for (let item of [trashedItem, noFilesItem, readOnlyItem]) {
+			assert.equal(item.numAttachments(true), 0);
+		}
+	}
+
 	describe("/connector/saveSingleFile", function () {
+		it("should attach a snapshot to an existing item with targetItemID", async function () {
+			let item = await createDataObject('item');
+			// The target should be used regardless of what's selected at the time of the save
+			await select(win, await createDataObject('item'));
+			
+			let req = await httpRequest(
+				'POST',
+				connectorServerPath + "/connector/saveSingleFile",
+				{
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify({
+						targetItemID: item.id,
+						url: "http://example.com/test",
+						title: "Snapshot Title",
+						snapshotContent: snapshotHTML
+					})
+				}
+			);
+			assert.equal(req.status, 201);
+			
+			let attachmentIDs = item.getAttachments();
+			assert.lengthOf(attachmentIDs, 1);
+			let attachment = Zotero.Items.get(attachmentIDs[0]);
+			assert.isTrue(attachment.isSnapshotAttachment());
+			assert.equal(attachment.getField('title'), "Snapshot Title");
+			assert.equal(attachment.getField('url'), "http://example.com/test");
+			assert.equal(
+				await Zotero.File.getContentsAsync(await attachment.getFilePathAsync()),
+				snapshotHTML
+			);
+		});
+		
+		it("should reject an invalid targetItemID", async function () {
+			await assertInvalidTargetsRejected(targetItemID => httpRequest(
+				'POST',
+				connectorServerPath + "/connector/saveSingleFile",
+				{
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify({
+						targetItemID,
+						url: "http://example.com/test",
+						title: "Snapshot Title",
+						snapshotContent: snapshotHTML
+					}),
+					successCodes: [409]
+				}
+			));
+		});
+		
+		it("should reject empty or missing snapshotContent with targetItemID", async function () {
+			let item = await createDataObject('item');
+			for (let snapshotContent of ["", null, undefined]) {
+				let req = await httpRequest(
+					'POST',
+					connectorServerPath + "/connector/saveSingleFile",
+					{
+						headers: {
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify({
+							targetItemID: item.id,
+							url: "http://example.com/test",
+							title: "Snapshot Title",
+							snapshotContent
+						}),
+						successCodes: [400]
+					}
+				);
+				assert.equal(req.status, 400);
+				assert.deepEqual(JSON.parse(req.response), { error: "SNAPSHOT_CONTENT_NOT_PROVIDED" });
+			}
+			assert.equal(item.numAttachments(true), 0);
+		});
+		
 		it("should save a webpage item with /saveSnapshot", async function () {
 			var collection = await createDataObject('collection');
 			await select(win, collection);
@@ -568,6 +765,56 @@ describe("Connector Server", function () {
 			await selectLibrary(win, Zotero.Libraries.userLibraryID);
 	 		pdfSample = await Zotero.File.getSample(pdfPath);
 			pdfArrayBuffer = (await OS.File.read(pdfPath)).buffer;
+		});
+
+		it("should attach a file to an existing item with targetItemID", async function () {
+			let item = await createDataObject('item');
+			// The target should be used regardless of what's selected at the time of the save
+			await select(win, await createDataObject('item'));
+			
+			let req = await httpRequest(
+				'POST',
+				connectorServerPath + "/connector/saveAttachment",
+				{
+					headers: {
+						"Content-Type": "application/pdf",
+						"X-Metadata": JSON.stringify({
+							targetItemID: item.id,
+							title: "PDF Title",
+							url: `${testServerPath}/attachment.pdf`,
+						})
+					},
+					body: pdfArrayBuffer
+				}
+			);
+			assert.equal(req.status, 201);
+			
+			let attachmentIDs = item.getAttachments();
+			assert.lengthOf(attachmentIDs, 1);
+			let attachment = Zotero.Items.get(attachmentIDs[0]);
+			assert.isTrue(attachment.isPDFAttachment());
+			assert.equal(attachment.getField('title'), "PDF Title");
+			assert.equal(attachment.getField('url'), `${testServerPath}/attachment.pdf`);
+			assert.equal(await Zotero.File.getSample(await attachment.getFilePathAsync()), pdfSample);
+		});
+		
+		it("should reject an invalid targetItemID", async function () {
+			await assertInvalidTargetsRejected(targetItemID => httpRequest(
+				'POST',
+				connectorServerPath + "/connector/saveAttachment",
+				{
+					headers: {
+						"Content-Type": "application/pdf",
+						"X-Metadata": JSON.stringify({
+							targetItemID,
+							title: "PDF Title",
+							url: `${testServerPath}/attachment.pdf`,
+						})
+					},
+					body: pdfArrayBuffer,
+					successCodes: [409]
+				}
+			));
 		});
 
 		it("should save a child item attachment to the specified parent item", async function () {
