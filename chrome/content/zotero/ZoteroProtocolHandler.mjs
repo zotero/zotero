@@ -704,71 +704,6 @@ export function ZoteroProtocolHandler() {
 		}
 	};
 	
-	/*
-		zotero://pdf.js/viewer.html
-		zotero://pdf.js/pdf/1/ABCD5678
-	*/
-	var PDFJSExtension = {
-		loadAsChrome: true,
-		
-		newChannel: function (uri) {
-			return new AsyncChannel(uri, async function () {
-				try {
-					uri = uri.spec;
-					// Proxy PDF.js files
-					if (uri.startsWith('zotero://pdf.js/') && !uri.startsWith('zotero://pdf.js/pdf/')) {
-						uri = uri.replace(/zotero:\/\/pdf.js\//, 'resource://zotero/pdf.js/');
-						let newURI = Services.io.newURI(uri, null, null);
-						return this.getURIInputStream(newURI);
-					}
-					
-					// Proxy attachment PDFs
-					var pdfPrefix = 'zotero://pdf.js/pdf/';
-					if (!uri.startsWith(pdfPrefix)) {
-						return this._errorChannel("File not found");
-					}
-					var [libraryID, key] = uri.substr(pdfPrefix.length).split('/');
-					libraryID = parseInt(libraryID);
-					
-					var item = await Zotero.Items.getByLibraryAndKeyAsync(libraryID, key);
-					if (!item) {
-						return this._errorChannel("Item not found");
-					}
-					var path = await item.getFilePathAsync();
-					if (!path) {
-						return this._errorChannel("File not found");
-					}
-					return this.getURIInputStream(OS.Path.toFileURI(path));
-				}
-				catch (e) {
-					Zotero.debug(e, 1);
-					throw e;
-				}
-			}.bind(this));
-		},
-		
-		
-		getURIInputStream: function (uri) {
-			return new Zotero.Promise((resolve, reject) => {
-				NetUtil.asyncFetch(uri, function (inputStream, result) {
-					if (!Components.isSuccessCode(result)) {
-						// TODO: Handle error
-						return;
-					}
-					resolve(inputStream);
-				});
-			});
-		},
-		
-		
-		_errorChannel: function (msg) {
-			this.status = Components.results.NS_ERROR_FAILURE;
-			this.contentType = 'text/plain';
-			return msg;
-		}
-	};
-	
-	
 	/**
 	 * Open a PDF at a given page (or try to)
 	 *
@@ -891,7 +826,6 @@ export function ZoteroProtocolHandler() {
 	this._extensions[ZOTERO_SCHEME + "://report"] = ReportExtension;
 	this._extensions[ZOTERO_SCHEME + "://select"] = SelectExtension;
 	this._extensions[ZOTERO_SCHEME + "://debug"] = DebugExtension;
-	this._extensions[ZOTERO_SCHEME + "://pdf.js"] = PDFJSExtension;
 	this._extensions[ZOTERO_SCHEME + "://open"] = OpenExtension;
 	this._extensions[ZOTERO_SCHEME + "://open-pdf"] = OpenExtension;
 	
@@ -952,16 +886,6 @@ ZoteroProtocolHandler.prototype = {
 	},
 				
 	newURI: function (spec, charset, baseURI) {
-		// A temporary workaround because baseURI.resolve(spec) just returns spec
-		if (baseURI) {
-			if (!spec.includes('://') && baseURI.spec.includes('/pdf.js/')) {
-				let parts = baseURI.spec.split('/');
-				parts.pop();
-				parts.push(spec);
-				spec = parts.join('/');
-			}
-		}
-	
 		return Components.classes["@mozilla.org/network/simple-uri-mutator;1"]
 			.createInstance(Components.interfaces.nsIURIMutator)
 			.setSpec(spec)
