@@ -1078,7 +1078,13 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 					Zotero.logError(e);
 				}
 			}
-			await Promise.all(shutdownPromises);
+			// Wait for all listeners to finish even if one fails, so that databases aren't closed
+			// while plugins are still shutting down
+			for (let result of await Promise.allSettled(shutdownPromises)) {
+				if (result.status == 'rejected') {
+					Zotero.logError(result.reason);
+				}
+			}
 			
 			if (Zotero.DB) {
 				// close DB
@@ -1087,6 +1093,11 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 		} catch(e) {
 			Zotero.logError(e);
 		}
+		
+		// Close any other databases, such as ones left open by plugins. Sqlite.sys.mjs blocks
+		// shutdown until all connections are closed, so a single open one would otherwise keep
+		// Zotero from exiting until it's killed by the 60-second shutdown timeout.
+		await Zotero.DBConnection.closeOpenConnections();
 	};
 	
 	
