@@ -47,4 +47,60 @@ describe("Protocol Handler", function () {
 			await waitForItemSelect([item1, item2]);
 		});
 	});
+	
+	describe("zotero://report", function () {
+		var viewerWin;
+		
+		afterEach(function () {
+			viewerWin?.close();
+			viewerWin = null;
+		});
+		
+		// Open a report on an item with an XHTML attachment and a child note linking to it
+		async function openReportWithAttachmentLink() {
+			var item = await createDataObject('item');
+			var path = PathUtils.join(await getTempDirectory(), 'test.xhtml');
+			await IOUtils.writeUTF8(
+				path,
+				'<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Test</title></head><body>'
+					+ '<p id="attachment">Test</p>'
+					+ '<script>document.documentElement.setAttribute("data-ran", "true");</script>'
+					+ '</body></html>'
+			);
+			var attachment = await Zotero.Attachments.importFromFile({
+				file: path,
+				parentItemID: item.id,
+				contentType: 'application/xhtml+xml'
+			});
+			var attachmentURL = `zotero://attachment/library/items/${attachment.key}`;
+			var note = new Zotero.Item('note');
+			note.parentID = item.id;
+			note.setNote(`<p><a href="${attachmentURL}"><strong>Link</strong></a></p>`);
+			await note.saveTx();
+			
+			viewerWin = Zotero.openInViewer(
+				`zotero://report/library/items?itemKey=${item.key}`,
+				{ allowJavaScript: false }
+			);
+			await waitForDOMEvent(viewerWin, 'load');
+			var browser = viewerWin.document.querySelector('browser');
+			await waitForElement(browser, 'ul.report strong');
+			return { browser, attachmentURL };
+		}
+		
+		async function waitForElement(browser, selector) {
+			while (!browser.contentDocument?.querySelector(selector)) {
+				await delay(10);
+			}
+		}
+		
+		it("shouldn't run scripts or grant privileges in an attachment loaded from a report", async function () {
+			var { browser, attachmentURL } = await openReportWithAttachmentLink();
+			assert.isFalse(browser.contentPrincipal.isSystemPrincipal);
+			browser.contentWindow.location.href = attachmentURL;
+			await waitForElement(browser, '#attachment');
+			assert.isFalse(browser.contentPrincipal.isSystemPrincipal);
+			assert.isFalse(browser.contentDocument.documentElement.hasAttribute('data-ran'));
+		});
+	});
 });

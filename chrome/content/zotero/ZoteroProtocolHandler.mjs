@@ -175,7 +175,7 @@ export function ZoteroProtocolHandler() {
 	 * Report generation extension for Zotero protocol
 	 */
 	var ReportExtension = {
-		loadAsChrome: true,
+		loadAsChrome: false,
 		
 		newChannel: function (uri, loadInfo) {
 			return new AsyncChannel(uri, loadInfo, async function () {
@@ -995,6 +995,13 @@ ZoteroProtocolHandler.prototype = {
 					this._principal = Services.scriptSecurityManager.getSystemPrincipal();
 				}
 				extChannel.owner = this._principal;
+			}
+			// Otherwise, give top-level documents a null principal so that they can't inherit the
+			// system principal from whatever triggered the load
+			else if (loadInfo?.externalContentPolicyType == Ci.nsIContentPolicy.TYPE_DOCUMENT) {
+				extChannel.owner = Services.scriptSecurityManager.createNullPrincipal(
+					loadInfo.originAttributes
+				);
 			}
 			
 			//if(!extChannel.originalURI) extChannel.originalURI = uri;
