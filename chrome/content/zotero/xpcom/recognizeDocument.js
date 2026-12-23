@@ -665,6 +665,10 @@ Zotero.RecognizeDocument = new function () {
 				itemJSON.tags = [];
 			}
 
+			// The RDF translator can set any property from the EPUB's metadata
+			delete itemJSON.deleted;
+			delete itemJSON.inPublications;
+			
 			let translatedItem = new Zotero.Item();
 			translatedItem.libraryID = item.libraryID;
 			translatedItem.fromJSON(itemJSON);
