@@ -286,6 +286,9 @@ Zotero.Attachments = new function () {
 	
 	
 	/**
+	 * For an HTML file, the other files in its directory are also copied, to support legacy
+	 * multi-file snapshots, unless 'singleFile' is set. Subdirectories aren't copied.
+	 *
 	 * @param {Object} options - 'file', 'url', 'title', 'contentType', 'charset', 'libraryID', 'parentItemID', 'singleFile'
 	 * @param {Object} [options.saveOptions] - Options to pass to Zotero.Item::save()
 	 * @return {Promise<Zotero.Item>}
@@ -294,9 +297,13 @@ Zotero.Attachments = new function () {
 		Zotero.debug('Importing snapshot from file');
 		
 		var file = Zotero.File.pathToFile(options.file);
+		if (!file.isFile()) {
+			throw new Error(`'${file.path}' is not a file`);
+		}
+		var singleFile = options.singleFile || options.contentType != 'text/html';
 		// TODO: Fix main filename when copying directory, though in that case it's probably
 		// from our own export and already clean
-		var fileName = options.singleFile
+		var fileName = singleFile
 			? Zotero.File.getValidFileName(file.leafName)
 			: file.leafName;
 		var url = options.url;
@@ -340,13 +347,11 @@ Zotero.Attachments = new function () {
 				// translate.js, which sets the metadata fields itself
 				itemID = await attachmentItem.save(saveOptions);
 				
-				var storageDir = Zotero.getStorageDirectory();
 				destDir = this.getStorageDirectory(attachmentItem);
-				await IOUtils.remove(destDir.path, { recursive: true, ignoreAbsent: true });
+				await this.createDirectoryForItem(attachmentItem);
 				newPath = OS.Path.join(destDir.path, fileName);
 				// Copy single file to new directory
-				if (options.singleFile) {
-					await this.createDirectoryForItem(attachmentItem);
+				if (singleFile) {
 					if (options.moveFile) {
 						await OS.File.move(file.path, newPath);
 					}
@@ -354,9 +359,17 @@ Zotero.Attachments = new function () {
 						await Zotero.File.copyFile(file.path, newPath);
 					}
 				}
-				// Copy entire parent directory (for HTML snapshots)
+				// Copy all files in parent directory (for legacy multi-file snapshots)
 				else {
-					file.parent.copyTo(storageDir, destDir.leafName);
+					for (let path of await IOUtils.getChildren(file.parent.path)) {
+						if ((await IOUtils.stat(path)).type != 'regular') {
+							continue;
+						}
+						await Zotero.File.copyFile(
+							path,
+							PathUtils.join(destDir.path, PathUtils.filename(path))
+						);
+					}
 				}
 			}.bind(this));
 			try {
