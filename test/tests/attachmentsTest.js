@@ -327,6 +327,60 @@ describe("Zotero.Attachments", function () {
 			matches = await Zotero.Fulltext.findTextInItems([attachment.id], 'test');
 			assert.lengthOf(matches, 0);
 		});
+		
+		it("should copy other files in the directory of an HTML file but not subdirectories", async function () {
+			var item = await createDataObject('item');
+			var dir = await getTempDirectory();
+			await IOUtils.writeUTF8(PathUtils.join(dir, 'index.html'), '<html><body>Test</body></html>');
+			await IOUtils.writeUTF8(PathUtils.join(dir, 'style.css'), 'body {}');
+			await IOUtils.makeDirectory(PathUtils.join(dir, 'sub'));
+			await IOUtils.writeUTF8(PathUtils.join(dir, 'sub', 'other.txt'), 'Other');
+			
+			var attachment = await Zotero.Attachments.importSnapshotFromFile({
+				title: 'Snapshot',
+				url: 'http://example.com',
+				file: PathUtils.join(dir, 'index.html'),
+				parentItemID: item.id,
+				contentType: 'text/html',
+				charset: 'utf-8'
+			});
+			
+			var storageDir = Zotero.Attachments.getStorageDirectory(attachment).path;
+			var names = (await IOUtils.getChildren(storageDir)).map(path => PathUtils.filename(path));
+			assert.includeMembers(names, ['index.html', 'style.css']);
+			assert.notInclude(names, 'sub');
+		});
+		
+		it("should copy only the specified file for a non-HTML file", async function () {
+			var dir = await getTempDirectory();
+			await IOUtils.writeUTF8(PathUtils.join(dir, 'a.txt'), 'A');
+			await IOUtils.writeUTF8(PathUtils.join(dir, 'b.txt'), 'B');
+			
+			var attachment = await Zotero.Attachments.importSnapshotFromFile({
+				title: 'Test',
+				url: 'http://example.com/a.txt',
+				file: PathUtils.join(dir, 'a.txt'),
+				contentType: 'text/plain'
+			});
+			
+			assert.equal(await IOUtils.readUTF8(attachment.getFilePath()), 'A');
+			var storageDir = Zotero.Attachments.getStorageDirectory(attachment).path;
+			assert.isFalse(await IOUtils.exists(PathUtils.join(storageDir, 'b.txt')));
+		});
+		
+		it("should reject a directory", async function () {
+			var dir = await getTempDirectory();
+			await IOUtils.writeUTF8(PathUtils.join(dir, 'a.txt'), 'A');
+			
+			var e = await getPromiseError(Zotero.Attachments.importSnapshotFromFile({
+				title: 'Test',
+				url: 'http://example.com/',
+				file: dir,
+				contentType: 'text/plain'
+			}));
+			assert.ok(e);
+			assert.include(e.message, 'is not a file');
+		});
 	});
 	
 	
