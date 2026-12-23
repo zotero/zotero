@@ -8,8 +8,10 @@ export class ExternalLinkHandlerChild extends JSWindowActorChild {
 				}
 				
 				let href;
-				if (target.localName === 'a' || target.localName === 'area') {
-					href = target.href;
+				let link = target.closest('a, area');
+				if (link) {
+					// SVG links have an SVGAnimatedString for .href
+					href = link.href.baseVal ?? link.href;
 				}
 				else if (target.localName === 'label' && target.classList.contains('text-link')) {
 					href = target.getAttribute('href');

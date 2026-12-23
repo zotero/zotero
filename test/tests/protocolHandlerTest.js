@@ -94,6 +94,20 @@ describe("Protocol Handler", function () {
 			}
 		}
 		
+		it("should open a link with nested markup externally", async function () {
+			var { browser, attachmentURL } = await openReportWithAttachmentLink();
+			var launched = new Promise((resolve) => {
+				sinon.stub(Zotero, 'launchURL').callsFake(resolve);
+			});
+			try {
+				browser.contentDocument.querySelector('strong').click();
+				assert.equal(await launched, attachmentURL);
+			}
+			finally {
+				Zotero.launchURL.restore();
+			}
+		});
+		
 		it("shouldn't run scripts or grant privileges in an attachment loaded from a report", async function () {
 			var { browser, attachmentURL } = await openReportWithAttachmentLink();
 			assert.isFalse(browser.contentPrincipal.isSystemPrincipal);
