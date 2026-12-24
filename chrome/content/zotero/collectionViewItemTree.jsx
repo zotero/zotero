@@ -43,7 +43,7 @@ const React = require('react');
 const ReactDOM = require('react-dom');
 const ItemTree = require('zotero/itemTree');
 const { ItemTreeRowProvider } = ItemTree;
-const { LibraryHeaderItemTreeRow, SpacerItemTreeRow } = require('zotero/itemTreeRow');
+const { LibraryHeaderItemTreeRow, SpacerItemTreeRow, SearchMatch, SearchMatchMore } = require('zotero/itemTreeRow');
 
 const { OS } = ChromeUtils.importESModule("chrome://zotero/content/osfile.mjs");
 const { ZOTERO_CONFIG } = ChromeUtils.importESModule('resource://zotero/config.mjs');
@@ -111,6 +111,10 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 	constructor(itemTree) {
 		super(itemTree);
 		this.collectionTreeRows = [];
+		// Bumped when the rows or their filters change, so a refresh still
+		// fetching items for the earlier ones can stop
+		this._filterGeneration = 0;
+		itemTree.onScroll.addListener(() => this._requestMatchPreviews());
 	}
 
 	/**
@@ -159,6 +163,182 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 	 */
 	hasQuickSearch() {
 		return this.collectionTreeRows[0]?.searchText.length > 0;
+	}
+
+	/**
+	 * Fetch the selected rows' items as one list, ranked where a best-match
+	 * query is active, and take up the session that ranked them for the
+	 * Relevance column and the match rows. A new query's results are read
+	 * from the top, with nothing of the old ones kept selected.
+	 *
+	 * @return {Promise<Object[]>}
+	 * @throws {Zotero.BestMatch.ScoringCancelledError} - When a newer filter
+	 *     superseded this one while it was scoring
+	 */
+	async _getItems() {
+		let generation = this._filterGeneration;
+		let { items, session } = await Zotero.CollectionTreeRow.getItemsAcrossRows(this.collectionTreeRows, {
+			session: this.bestMatch.active ? this.bestMatch : null,
+			shouldCancel: () => generation !== this._filterGeneration
+		});
+		if (session && session !== this.bestMatch) {
+			session.onPreviewsFilled = itemIDs => this._showFilledPreviews(session, itemIDs);
+			this.itemTree.selection.clearSelection();
+			this.itemTree._cachedSelection = [];
+			this.itemTree._cachedScrollPosition = null;
+			this._scrollToTopOnUpdate = true;
+		}
+		this.bestMatch = session ?? Zotero.BestMatch.noSession;
+		this.bestMatch.sortEngine = this.askedSortEngine;
+		return items;
+	}
+
+	/**
+	 * Show the match rows of previews derived after the search resolved (see
+	 * Zotero.BestMatch.Session#score()), by reopening each item -- the same
+	 * path that builds children for an expansion the user asks for.
+	 *
+	 * @param {Zotero.BestMatch.Session} session - Ignored once it isn't the
+	 *     session the tree is showing
+	 * @param {Number[]} itemIDs
+	 */
+	_showFilledPreviews(session, itemIDs) {
+		if (this.bestMatch !== session) {
+			return;
+		}
+		let rowOf = itemID => this._rowMap[Zotero.Items.get(itemID)?.treeViewID];
+		let shown = itemIDs.filter((itemID) => {
+			let index = rowOf(itemID);
+			return index !== undefined && this.isContainer(index);
+		});
+		// Redrawing is the expensive part, so a batch with no rows in the
+		// tree (under a collapsed parent, say) costs nothing
+		if (!shown.length) {
+			return;
+		}
+		// Where the view is now, with the rows as they are: what an earlier
+		// notification saved may be from before the user scrolled
+		this.itemTree._cacheState();
+		for (let itemID of shown) {
+			// Looked up per item, since reopening one shifts the rows below it
+			let index = rowOf(itemID);
+			if (this.isContainerOpen(index)) {
+				this._toggleOpenState(index);
+			}
+			this._toggleOpenState(index);
+		}
+		// The twisty appears with the preview, so the rows redraw too
+		this.itemTree.invalidateRowCache(shown);
+		this.runListeners('update', true, { restoreSelection: true, restoreScroll: true });
+	}
+
+	/**
+	 * Show the rest of an item's matched passages as rows under the ones
+	 * shown.
+	 *
+	 * @param {Number} itemID
+	 */
+	async showMoreMatches(itemID) {
+		let session = this.bestMatch;
+		let preview = session.getPreviews(itemID);
+		let index = this._rowMap[itemID];
+		if (!preview?.hidden || index === undefined || !this.isContainerOpen(index)) {
+			return;
+		}
+		let selection = this.itemTree.selection;
+		let wasSelected = selection.count == 1 && selection.isSelected(this._rowMap['SMM' + itemID]);
+		session.expandPreview(itemID);
+		let first = session.getPreviews(itemID).entries[preview.entries.length];
+		this.itemTree._cacheState();
+		this._refreshContainer(index);
+		// Drop the "more" row's cached label
+		this.itemTree.invalidateRowCache(['SMM' + itemID]);
+		await this.runListeners('update', true, { restoreSelection: true, restoreScroll: true });
+		// A selection on the "more" row moves to the first passage shown
+		if (wasSelected) {
+			selection.select(this._rowMap['SM' + itemID + '-' + first.key]);
+		}
+	}
+
+	// The rows a sort brings into view ask for their previews too
+	async sort(itemIDs) {
+		await super.sort(itemIDs);
+		this._requestMatchPreviews();
+	}
+
+	/**
+	 * Ask the active best-match search for the previews of the items from
+	 * the first row in view down, in the order they're drawn, saying how
+	 * many are in view (see Zotero.BestMatch.Session#request()). Match rows
+	 * aren't items and aren't counted.
+	 */
+	_requestMatchPreviews() {
+		let session = this.bestMatch;
+		let list = this.itemTree._treebox;
+		if (!session.active || !list) {
+			return;
+		}
+		let last = list.getLastVisibleRow();
+		let itemIDs = [];
+		let visible = 0;
+		for (let i = list.getFirstVisibleRow(); i < this.getRowCount(); i++) {
+			let ref = this.getRow(i)?.ref;
+			if (!(ref instanceof Zotero.Item)) {
+				continue;
+			}
+			if (i <= last) {
+				visible++;
+			}
+			itemIDs.push(ref.id);
+		}
+		session.request(itemIDs, { visible });
+	}
+
+	/**
+	 * Redraw changed items' rows where they are, their previews derived
+	 * again (see Zotero.BestMatch.Session#invalidate()) and the match rows
+	 * of an open item rebuilt from them. Nothing is ranked or sorted again,
+	 * and nothing opened or closed.
+	 *
+	 * @param {Number[]} itemIDs
+	 */
+	// Rebuild the open rows of the added items' parents, so the new children
+	// show as a reopen would show them
+	async _refreshParentsOfAdded(itemIDs) {
+		let parents = new Set(itemIDs.map(id => Zotero.Items.get(id)?.parentItemID).filter(Boolean));
+		let open = [...parents].filter(id => this._rowMap[id] !== undefined && this.isContainerOpen(this._rowMap[id]));
+		if (!open.length) {
+			return;
+		}
+		this.itemTree._cacheState();
+		for (let id of open) {
+			this._refreshContainer(this._rowMap[id]);
+		}
+		await this.runListeners('update', true, { restoreSelection: true, restoreScroll: true });
+	}
+
+	async _redrawChangedMatches(itemIDs) {
+		// Kept, so a new query arriving while deriving is noticed
+		let session = this.bestMatch;
+		let shown = itemIDs.filter(itemID => this._rowMap[itemID] !== undefined);
+		if (!shown.length) {
+			return;
+		}
+		await session.fill(shown);
+		if (this.bestMatch !== session) {
+			return;
+		}
+		// Where the view is now, after deriving, with the rows as they are
+		this.itemTree._cacheState();
+		for (let itemID of shown) {
+			// Looked up per item, since rebuilding one's rows shifts those below
+			let index = this._rowMap[itemID];
+			if (index !== undefined && this.isContainerOpen(index)) {
+				this._refreshContainer(index);
+			}
+		}
+		this.itemTree.invalidateRowCache(shown);
+		await this.runListeners('update', true, { restoreSelection: true, restoreScroll: true });
 	}
 
 	/**
@@ -301,6 +481,8 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 		let resetColumns = viewMode != this._viewMode;
 		this._viewMode = viewMode;
 		this.collectionTreeRows = collectionTreeRows;
+		// A refresh under way is for the replaced selection
+		this._filterGeneration++;
 
 		// When the selection spans multiple libraries, group items by library in
 		// collections-list order (the order of the selected rows), with a header
@@ -369,6 +551,7 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 			changed = changed || rowChanged;
 		}
 		if (changed) {
+			this._filterGeneration++;
 			this._filterRefreshPromise = this.refresh({ restoreSelection: true });
 		}
 		// An unchanged filter can arrive while a previous filter's refresh is still in
@@ -393,13 +576,27 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 		try {
 			this.collectionTreeRows.forEach(row => row.clearCache());
 			// Get the full set of items we want to show, merged across all selected rows
-			let newSearchItemSet = new Set();
-			for (let arr of await Promise.all(this.collectionTreeRows.map(row => row.getItems()))) {
-				for (let item of arr) {
-					newSearchItemSet.add(item);
-				}
+			let newSearchItems;
+			try {
+				newSearchItems = await this._getItems();
 			}
-			let newSearchItems = [...newSearchItemSet];
+			catch (e) {
+				// A newer filter superseded this one mid-scoring -- leave the
+				// rows as they are and let the newer filter's refresh replace
+				// them
+				if (e instanceof Zotero.BestMatch.ScoringCancelledError) {
+					deferred.resolve();
+					return;
+				}
+				throw e;
+			}
+			// Entering, refreshing within, or leaving a best-match search
+			// changes the effective sort of rows already in the tree (the
+			// forced Relevance sort comes and goes, and ranks change with the
+			// query), so a partial sort of just the added rows isn't enough
+			let bestMatchSearch = this.bestMatch.active;
+			let forceSortAll = options.forceSortAll || bestMatchSearch || this._wasBestMatchSearch;
+			this._wasBestMatchSearch = bestMatchSearch;
 			// Embedded-image attachments (images pasted into notes) are never shown in the
 			// tree, so don't let one match a search and pull in its parents
 			newSearchItems = newSearchItems.filter(item => !item.isEmbeddedImageAttachment());
@@ -410,11 +607,11 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 				let trashedSearches = await Zotero.Searches.getDeleted(
 					this.collectionTreeRows[0].ref.libraryID
 				);
-				// Collections and searches can't match item-level conditions or tags, so when
-				// an advanced search or tag filter is active, don't show them. With a quick
-				// search, match against their names.
+				// Collections and searches can't match item-level conditions or tags, or be
+				// ranked, so when an advanced search, tag filter or best-match search is
+				// active, don't show them. With a quick search, match against their names.
 				let { searchText, advancedSearch, tags } = this.collectionTreeRows[0];
-				if (advancedSearch || (tags && tags.size)) {
+				if (advancedSearch || (tags && tags.size) || bestMatchSearch) {
 					trashedCollections = [];
 					trashedSearches = [];
 				}
@@ -474,6 +671,11 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 				let row = this._rows[i];
 				// Don't copy library header or spacer rows -- they're reinserted after sorting
 				if (!row.isObjectRow) {
+					continue;
+				}
+				// Don't copy search-match rows -- they're rebuilt from the new
+				// query's previews when their container reopens
+				if (row.ref instanceof SearchMatch || row.ref instanceof SearchMatchMore) {
 					continue;
 				}
 				// Top-level items
@@ -556,8 +758,16 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 			// In grouped mode, always sort everything: a partial sort doesn't compare
 			// pre-existing rows against each other, so library grouping wouldn't be
 			// applied to rows carried over from the previous view
-			this._sort(options.forceSortAll || this._groupedByLibrary ? null : [...addedItemIDs]);
+			this._sort(forceSortAll || this._groupedByLibrary ? null : [...addedItemIDs]);
 			
+			// Set before the containers below are rebuilt, since their children
+			// are filtered against these (see ItemTreeRow#getChildItems(),
+			// which hides the annotations a search didn't match): rebuilding
+			// them against the previous search's state leaves rows this one
+			// excludes
+			this._searchMode = newSearchMode;
+			this._searchItemIDs = newSearchItemIDs; // items matching the search
+
 			// Toggle all open containers closed and open to refresh child items
 			var t = new Date();
 			this._batchRowChanges(() => {
@@ -574,8 +784,6 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 				this.refreshRowMap();
 			}
 
-			this._searchMode = newSearchMode;
-			this._searchItemIDs = newSearchItemIDs; // items matching the search
 			this.itemTree.invalidateRowCache(true);
 				
 			if (this.viewMode != 'publications') {
@@ -604,11 +812,19 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 				if (!this.isContainer(i) || this.isContainerOpen(i)) {
 					continue;
 				}
-				let item = this.getRow(i).ref;
+				let row = this.getRow(i);
+				if (!(row.ref instanceof Zotero.Item)) {
+					continue;
+				}
+				let item = row.ref;
 				let attachments = item.isRegularItem() ? item.getAttachments() : [];
 				// expand item row if it is a parent of a match
 				// OR if it has a child that is a parent of a match
-				let shouldBeOpened = searchParentIDs.has(item.id) || attachments.some(id => searchParentIDs.has(id));
+				// OR if it has best-match preview rows to show -- one still
+				// deriving has none, and opens in _showFilledPreviews() instead
+				let shouldBeOpened = searchParentIDs.has(item.id)
+					|| attachments.some(id => searchParentIDs.has(id))
+					|| this.bestMatch.getPreviews(item.id)?.state == 'filled';
 				if (shouldBeOpened) {
 					this._toggleOpenState(i);
 				}
@@ -632,8 +848,16 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 		try {
 			await this._refresh(options);
 
+			// A new best-match query shows its results from the top, wherever
+			// the previous ones were scrolled to
+			if (this._scrollToTopOnUpdate) {
+				this._scrollToTopOnUpdate = false;
+				options = { ...options, scrollToTop: true };
+			}
 			this.runListeners('update', true, options);
 			await this.itemTree.waitForLoad();
+			// The rows in view past the ones scoring derived
+			this._requestMatchPreviews();
 			this.itemTree.runListeners('refresh');
 		}
 		catch (e) {
@@ -666,7 +890,43 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 		await this.itemTree._refreshPromise;
 
 		const cachedSelection = this.itemTree._cachedSelection;
-				const collectionTreeRows = this.collectionTreeRows;
+		const collectionTreeRows = this.collectionTreeRows;
+
+		// Opening an attachment writes its lastRead, which arrives here as an
+		// ordinary modify and triggers best match rerun if it is active.
+		// For now, do nothing since best match searches are costly.
+		if (type == 'item' && action == 'modify' && ids.length
+				&& this.bestMatch.active
+				&& ids.every((id) => {
+					let item = Zotero.Items.get(id);
+					return item && item.isAttachment();
+				})) {
+			return;
+		}
+
+		// A changed item's derived match previews are stale: back to pending,
+		// re-derived by the refresh the change triggers below, which keeps
+		// every other item's derived text.
+		if (type == 'item' && ['modify', 'refresh'].includes(action)) {
+			this.bestMatch.invalidate(ids.map(id => parseInt(id)));
+		}
+
+		// A changed child -- an annotation, a note, an attachment under an
+		// item -- doesn't rerun the search: its parent's place in the results
+		// stays, so the rows stay put under the user, as while annotating
+		// from a match row. A changed one is redrawn in place; an added one
+		// is shown under its parent where that's open.
+		if (type == 'item' && ['add', 'modify', 'refresh'].includes(action)
+				&& this.bestMatch.active
+				&& ids.every(id => Zotero.Items.get(id)?.isTopLevelItem() === false)) {
+			if (action == 'add') {
+				await this._refreshParentsOfAdded(ids.map(id => parseInt(id)));
+			}
+			else {
+				await this._redrawChangedMatches(ids.map(id => parseInt(id)));
+			}
+			return;
+		}
 
 		var initialRowCount = this.getRowCount();
 		var madeChanges = false;
@@ -766,12 +1026,22 @@ class CollectionViewItemTreeRowProvider extends ItemTreeRowProvider {
 			if (rowsToInvalidate) {
 				await this.runListeners('update', rowsToInvalidate);
 			}
+			// Previews dropped above are derived again for the rows in view
+			this._requestMatchPreviews();
 			return;
 		}
 
 		// In grouped (multi-library) mode, handle removals with a full refresh, since
 		// incremental row removal would leave the header row of an emptied library group
 		if (this._groupedByLibrary && ['remove', 'delete', 'trash'].includes(action)) {
+			this.itemTree.invalidateRowCache(ids);
+			refresh = true;
+			madeChanges = true;
+		}
+		// Under an active best-match quick search, handle removals with a full
+		// refresh too, so the remaining rows' relevance ranks are recomputed
+		else if (['remove', 'delete', 'trash'].includes(action)
+				&& this.bestMatch.active) {
 			this.itemTree.invalidateRowCache(ids);
 			refresh = true;
 			madeChanges = true;
@@ -1198,6 +1468,28 @@ class CollectionViewItemTree extends ItemTree {
 	async sort(itemIDs, awaitRefresh = true) {
 		awaitRefresh && await this._refreshPromise;
 		return super.sort(itemIDs);
+	}
+
+	/**
+	 * While a best-match search runs against a partially built embeddings
+	 * index, show a banner above the items list with how far along it is
+	 * -- indexing here, paused, or arriving by sync -- so incomplete results
+	 * aren't mistaken for a complete ranking. The counts are read when the
+	 * search refreshes.
+	 */
+	_renderTablePrologue() {
+		let state = this.bestMatch.indexState;
+		if (!state) {
+			return null;
+		}
+		return (
+			<div
+				className="best-match-index-banner"
+				key="best-match-index-banner"
+				data-l10n-id={'items-best-match-' + state.type}
+				data-l10n-args={JSON.stringify({ indexed: state.indexed, total: state.total })}
+			/>
+		);
 	}
 
 	render() {
@@ -1928,13 +2220,28 @@ class CollectionViewItemTree extends ItemTree {
 				return false;
 			}
 		}
+		// A "more" row shows its passages rather than opening anything
+		let more = items.filter(ref => ref instanceof SearchMatchMore);
+		if (more.length) {
+			more.forEach(ref => this.rowProvider.showMoreMatches(ref.itemID).catch(e => Zotero.logError(e)));
+			return false;
+		}
 		return super.handleActivate(event, indices);
 	}
 
-	_handleRowMouseUpDown(event) {
+	_handleRowMouseUpDown(event, index) {
 		const modifierIsPressed = ['ctrlKey', 'metaKey', 'shiftKey', 'altKey'].some(key => event[key]);
 		if (this.viewMode == 'duplicates' && !modifierIsPressed) {
 			this.duplicateMouseSelection = true;
+		}
+		// A click on a "more" row shows its passages. Stopping the table's
+		// handlers, which run after this one, keeps it from selecting the row.
+		let ref = this.getRow(index)?.ref;
+		if (ref instanceof SearchMatchMore && event.button == 0 && !modifierIsPressed) {
+			event.stopImmediatePropagation();
+			if (event.type == 'mouseup') {
+				this.rowProvider.showMoreMatches(ref.itemID).catch(e => Zotero.logError(e));
+			}
 		}
 	};
 

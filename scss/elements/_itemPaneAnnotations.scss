@@ -39,6 +39,7 @@ annotation-items-pane {
 	}
 
 	// Do not cut off annotation text and comment
+	annotation-row annotation-comment .content,
 	annotation-row .body .comment,
 	annotation-row .body .quote {
 		-webkit-line-clamp: inherit !important;

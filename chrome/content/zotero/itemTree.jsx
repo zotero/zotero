@@ -31,7 +31,7 @@ const LibraryTree = require('./libraryTree');
 const VirtualizedTable = require('components/virtualized-table');
 const { VirtualizedTree, formatColumnName } = VirtualizedTable;
 const { COLUMNS } = require("zotero/itemTreeColumns");
-const { ItemTreeRow } = require('zotero/itemTreeRow');
+const { ItemTreeRow, SearchMatch } = require('zotero/itemTreeRow');
 const { ZOTERO_CONFIG } = ChromeUtils.importESModule('resource://zotero/config.mjs');
 const { TreePrefs } = ChromeUtils.importESModule('chrome://zotero/content/modules/treePrefs.mjs');
 
@@ -40,6 +40,7 @@ const { TreePrefs } = ChromeUtils.importESModule('chrome://zotero/content/module
  */
 
 const CHILD_INDENT = 16;
+const SCROLL_REST_DELAY = 100;
 
 // Migrate unsuffixed `<id>` keys back to `<id>-default`. Earlier 10.0 betas dropped the `-default`
 // suffix from main-library tree IDs, stranding 9.0.x prefs and breaking version switching.
@@ -93,6 +94,13 @@ class ItemTreeRowProvider {
 		this._searchItemIDs = new Set();
 		this._searchParentIDs = new Set();
 		this._includeTrashed = false;
+		// What a best-match search found among the rows: its
+		// Zotero.BestMatch.Session, or the inert stand-in while none ranks them
+		this.bestMatch = Zotero.BestMatch.noSession;
+		// The measure asked for the Relevance sort -- 'hybrid', or 'lexical'
+		// or 'semantic' for one engine's evidence alone -- which outlives the
+		// query it was asked during and is given to each query's session
+		this.askedSortEngine = 'hybrid';
 		this.onUpdate = this.createEventBinding('update');
 	}
 
@@ -206,6 +214,7 @@ class ItemTreeRowProvider {
 		}
 		return row.isContainerEmpty({
 			includeTrashed: this._includeTrashed,
+			getMatchPreviews: this.bestMatch.getPreviews,
 		});
 	}
 	
@@ -223,9 +232,23 @@ class ItemTreeRowProvider {
 
 	_refreshContainer(index) {
 		if (!this.isContainer(index)) return;
+		// Reopening recreates child rows closed, so remember which
+		// descendants were open and reopen them afterward
+		let level = this.getLevel(index);
+		let openDescendantIDs = [];
+		for (let i = index + 1; i < this._rows.length && this.getLevel(i) > level; i++) {
+			if (this.isContainer(i) && this.isContainerOpen(i)) {
+				openDescendantIDs.push(this.getRow(i).id);
+			}
+		}
 		this._batchRowChanges(() => {
 			this._closeContainer(index);
 			this._openContainer(index);
+			if (openDescendantIDs.length) {
+				// _restoreOpenState() looks rows up by id
+				this.refreshRowMap();
+				this._restoreOpenState(openDescendantIDs);
+			}
 		});
 	}
 
@@ -255,6 +278,7 @@ class ItemTreeRowProvider {
 					searchItemIDs: this._searchItemIDs,
 					includeTrashed: this._includeTrashed,
 					filterChildItems: this.itemTree.props.filterChildItems,
+					getMatchPreviews: this.bestMatch.getPreviews,
 				});
 
 				let childRows = childRefs.map(ref => this.createRow(ref, level + 1, false));
@@ -683,6 +707,13 @@ class ItemTreeRowProvider {
 				val = row.ref.getItemLastRead() || '';
 				break;
 
+			case 'relevance':
+				// Negated rank under a descending sort, so the most similar items
+				// (the fullest bars) come first and rows without a rank (e.g.
+				// child rows) sort last
+				val = -(this.bestMatch.ranksBy(this.bestMatch.sortEngine).get(row.id) ?? Number.MAX_SAFE_INTEGER);
+				break;
+
 			case 'addedBy':
 				val = row.ref.createdByUserID
 					? Zotero.Users.getName(row.ref.createdByUserID) : '';
@@ -764,6 +795,11 @@ class ItemTreeRowProvider {
 
 				if (sortField == 'callNumber') {
 					return Zotero.Utilities.Item.compareCallNumbers(fieldA, fieldB);
+				}
+
+				// Ranks are numbers, so a string comparison would misorder them
+				if (sortField == 'relevance') {
+					return fieldA - fieldB;
 				}
 
 				return this._sortCollation.compareString(1, String(fieldA), String(fieldB));
@@ -887,7 +923,7 @@ class ItemTreeRowProvider {
 	sort(itemIDs) {
 		this.itemTree._cacheState();
 		this._sort(itemIDs);
-		this.runListeners('update', true, { restoreSelection: true });
+		return this.runListeners('update', true, { restoreSelection: true });
 	}
 
 	/**
@@ -1027,6 +1063,11 @@ var ItemTree = class ItemTree extends LibraryTree {
 		this._dropRow = null;
 		this._rowCache = {};
 		
+		// Fired once scrolling rests, so listeners can act on the rows it
+		// brought into view
+		this.onScroll = this.createEventBinding('scroll');
+		this._handleScroll = Zotero.Utilities.debounce(
+			() => this.runListeners('scroll'), SCROLL_REST_DELAY);
 		this.rowProvider = new ItemTreeRowProvider(this);
 		this._renderCtx = {
 			renderCell: (...args) => this._renderCell(...args),
@@ -1058,6 +1099,9 @@ var ItemTree = class ItemTree extends LibraryTree {
 		this._itemsPaneMessage = null;
 		
 		this._columnsId = null;
+		// Whether another column's sort was chosen over the Relevance sort a
+		// best-match search forces, so a column rebuild keeps it
+		this._bestMatchSortOverridden = false;
 		this._sortContextReadyPromise = Zotero.Promise.resolve();
 
 		// Initial deferred to be resolved on componentDidMount()
@@ -1292,6 +1336,72 @@ var ItemTree = class ItemTree extends LibraryTree {
 	}
 
 	/**
+	 * A search-match row that knows where its passage sits shows two lines
+	 * -- the place, and the line of the passage worth reading -- so it
+	 * stands a line taller than the rows around it. Neither line wraps, so
+	 * the height is the same for every one of them and can be told without
+	 * measuring anything.
+	 *
+	 * @return {Number}
+	 */
+	_getSearchMatchRowHeight() {
+		let textHeight = this.tree._renderedTextHeight
+			* (this.tree.props.disableFontSizeScaling ? 1 : Zotero.Prefs.get('fontSize'));
+		// Two lines, and half the room a one-line row leaves around its text:
+		// the second line gives the row enough weight without it
+		let padding = (this.tree._rowHeight - textHeight) / 2;
+		return Math.round(textHeight * 2 + padding);
+	}
+
+	/**
+	 * Tell the table which rows are taller than the rest: the search-match
+	 * rows with a place to name. One whose passage knows neither heading nor
+	 * page, as a document with no structured text gives, shows its one line
+	 * at the ordinary height.
+	 *
+	 * The heights are keyed by row index, so they mean something different
+	 * after every insertion, removal and sort -- which is why this runs from
+	 * handleRowModelUpdate(), where all of those end up, rather than from the
+	 * places that change rows.
+	 *
+	 * @return {Boolean} - Whether any rows were set taller
+	 */
+	_updateSearchMatchRowHeights() {
+		if (!this.tree?._jsWindow) {
+			return false;
+		}
+		let height = null;
+		let heights = [];
+		let indexes = [];
+		for (let i = 0, count = this.getRowCount(); i < count; i++) {
+			let row = this.getRow(i);
+			if (row?.type == 'search-match' && row.getLocationLabel()) {
+				height ??= this._getSearchMatchRowHeight();
+				heights.push([i, height]);
+				indexes.push(i);
+			}
+		}
+		// Most updates leave the tall rows exactly where they were. Telling
+		// the table again would have it rebuild its offsets and forget which
+		// way the view was moving for nothing.
+		let signature = height + '|' + indexes.join(',');
+		if (signature === this._searchMatchRowHeights) {
+			return false;
+		}
+		this._searchMatchRowHeights = signature;
+		this.tree.updateCustomRowHeights(heights);
+		return heights.length > 0;
+	}
+
+	updateFontSize() {
+		super.updateFontSize();
+		this._searchMatchRowHeights = null;
+		if (this._updateSearchMatchRowHeights()) {
+			this.tree.invalidate();
+		}
+	}
+
+	/**
 	 * NOTE: This method must not trigger further update events (e.g. by calling
 	 * sort() or refresh()) to avoid recursive update loops and UI flashing.
 	 *
@@ -1302,6 +1412,8 @@ var ItemTree = class ItemTree extends LibraryTree {
 	 * @param {boolean} options.restoreSelection - Whether to restore the cached selection.
 	 * @param {boolean} options.ensureRowsAreVisible - Whether to ensure selected rows are visible.
 	 * @param {boolean} options.restoreScroll - Whether to restore the cached scroll position.
+	 * @param {boolean} options.scrollToTop - Whether to show the list from the top, ignoring
+	 *     the cached scroll position.
 	 * @param {boolean} options.loading - Whether to show loading state (hides tree, shows message).
 	 * @param {string} options.message - Optional message to display (for loading, errors, intro text).
 	 */
@@ -1337,6 +1449,10 @@ var ItemTree = class ItemTree extends LibraryTree {
 			this._treebox && this._treebox.scrollTo(0);
 		}
 
+		// Before anything is drawn or scrolled to: the rows just changed, and
+		// heights are what say where each one sits
+		this._updateSearchMatchRowHeights();
+
 		if (rows === true) {
 			if (this.tree) {
 				this.tree.invalidate();
@@ -1346,9 +1462,25 @@ var ItemTree = class ItemTree extends LibraryTree {
 			rows.forEach(row => this.tree.invalidateRow(row));
 		}
 
+		// A refresh can change the derived column set (e.g. the forced
+		// Relevance column while a best-match search is active) or the table
+		// prologue, and the header and prologue only pick those up through a
+		// render
+		this._getColumns();
+		let columnsChanged = this._renderedColumnsId !== this._columnsId;
+		if (this.tree && (columnsChanged || this._renderedPrologueId !== this._getPrologueId())) {
+			await new Promise(resolve => this.forceUpdate(resolve));
+			if (columnsChanged) {
+				// The rows above were painted with the previous column set, and
+				// the render only rebuilds the header
+				this.tree.invalidate();
+			}
+		}
+
 		const itemsViewInActiveWindow = Zotero.getActiveZoteroPane()?.itemsView == this;
 		const prioritizeRestore = !(options.selectInActiveWindow && itemsViewInActiveWindow);
-		const ensureVisible = options.restoreScroll ? false : options.ensureRowsAreVisible;
+		const ensureVisible = options.restoreScroll || options.scrollToTop
+			? false : options.ensureRowsAreVisible;
 
 		if (prioritizeRestore && options.restoreSelection) {
 			this._restoreSelection(null, options.expandCollapsedParents, ensureVisible);
@@ -1362,7 +1494,10 @@ var ItemTree = class ItemTree extends LibraryTree {
 			}
 		}
 
-		if (options.restoreScroll) {
+		if (options.scrollToTop) {
+			this._treebox?.scrollTo(0);
+		}
+		else if (options.restoreScroll) {
 			this._restoreScrollPosition();
 		}
 
@@ -1434,6 +1569,35 @@ var ItemTree = class ItemTree extends LibraryTree {
 	}
 
 	/**
+	 * Select every row, or, with only passages selected, every passage
+	 * shown under their items
+	 */
+	selectAll() {
+		let itemIDs = new Set(this.getSelectedSearchMatches().map(match => match.itemID));
+		if (!itemIDs.size) {
+			this.selection.selectAll();
+			return;
+		}
+		// An item's passages sit together, so each item is one range
+		let isSibling = (index) => {
+			let ref = this.getRow(index)?.ref;
+			return ref instanceof SearchMatch && itemIDs.has(ref.itemID);
+		};
+		let augment = false;
+		for (let i = 0, count = this.getRowCount(); i < count; i++) {
+			if (!isSibling(i)) {
+				continue;
+			}
+			let from = i;
+			while (isSibling(i + 1)) {
+				i++;
+			}
+			this.selection.rangedSelect(from, i, augment);
+			augment = true;
+		}
+	}
+
+	/**
 	 * @param event {InputEvent}
 	 * @returns {boolean} false to prevent any handling by the virtualized-table
 	 */
@@ -1441,7 +1605,16 @@ var ItemTree = class ItemTree extends LibraryTree {
 		if (Zotero.locked) {
 			return false;
 		}
-		
+		// Select All among passages stays among their siblings
+		if (event.key == 'a'
+				&& !event.altKey
+				&& !event.shiftKey
+				&& (Zotero.isMac ? (event.metaKey && !event.ctrlKey) : event.ctrlKey)
+				&& this.getSelectedSearchMatches().length) {
+			this.selectAll();
+			return false;
+		}
+
 		// If selection count is greater than 1 and the focused row wasn't
 		// moved out of the selection - toggle open/closed all rows in that selection
 		// Otherwise if the focused row has moved out of the selection, toggle state
@@ -1498,22 +1671,53 @@ var ItemTree = class ItemTree extends LibraryTree {
 		</div>);
 	}
 
+	/**
+	 * An element to render above the table's column header (e.g. a status
+	 * banner). Subclasses override this; the base tree renders nothing.
+	 *
+	 * @return {React.Element|null}
+	 */
+	_renderTablePrologue() {
+		return null;
+	}
+
+	/**
+	 * Identity of the current prologue's content, for handleRowModelUpdate()
+	 * to detect when a refresh changed the prologue and a render is needed
+	 *
+	 * @return {String|null}
+	 */
+	_getPrologueId() {
+		let prologue = this._renderTablePrologue();
+		return prologue ? JSON.stringify(prologue.props) : null;
+	}
+
 	render() {
 		const showMessage = !!this._itemsPaneMessage;
 		const itemsPaneMessage = this._renderItemsPaneMessage(showMessage);
 
+		let columns = this._getColumns();
+		// The columns and prologue the table currently shows, for
+		// handleRowModelUpdate()
+		this._renderedColumnsId = this._columnsId;
+		let prologue = this._renderTablePrologue();
+		this._renderedPrologueId = prologue ? JSON.stringify(prologue.props) : null;
 		let virtualizedTable = React.createElement(VirtualizedTree,
 			{
 				getRowCount: () => this.rowProvider.getRowCount(),
 				id: this.id,
 				ref: ref => this.tree = ref,
-				treeboxRef: ref => this._treebox = ref,
+				treeboxRef: (ref) => {
+					this._treebox = ref;
+					ref?.targetElement.addEventListener('scroll', this._handleScroll, { passive: true });
+				},
 				renderItem: this._renderItem.bind(this),
+				prologue,
 				hide: showMessage,
 				key: "virtualized-table",
 
 				showHeader: true,
-				columns: this._getColumns(),
+				columns,
 				onColumnPickerMenu: this._displayColumnPickerMenu.bind(this),
 				onColumnSort: this.isSortable ? this._handleColumnSort : null,
 				getColumnPrefs: this._getColumnPrefs.bind(this),
@@ -1861,7 +2065,12 @@ var ItemTree = class ItemTree extends LibraryTree {
 		if (row.ref.isFeedItem) {
 			return this.getCellText(index, 'title');
 		}
-		return this.getCellText(index, this.getSortField());
+		let field = this.getSortField();
+		// Rank numbers aren't useful for find-as-you-type
+		if (field == 'relevance') {
+			field = 'title';
+		}
+		return this.getCellText(index, field);
 	}
 
 	/**
@@ -1897,6 +2106,31 @@ var ItemTree = class ItemTree extends LibraryTree {
 		}
 	}
 	
+	/**
+	 * What a best-match search found among the view's rows: its session, or
+	 * an inert stand-in whose `active` is false while none ranks them
+	 *
+	 * @return {Zotero.BestMatch.Session|Object}
+	 */
+	get bestMatch() {
+		return this.rowProvider?.bestMatch ?? Zotero.BestMatch.noSession;
+	}
+
+	/**
+	 * The passages the selection names, when search-match rows are all it
+	 * holds. Empty for any selection with something else in it, so a caller
+	 * can tell "these are passages" from "these are items".
+	 *
+	 * @return {Object[]} - { itemID, entry } per selected passage
+	 */
+	getSelectedSearchMatches() {
+		let selected = this.getSelectedObjects();
+		if (!selected.length || !selected.every(ref => ref instanceof SearchMatch)) {
+			return [];
+		}
+		return selected.map(ref => ({ itemID: ref.itemID, entry: ref.entry }));
+	}
+
 	/**
 	 * Get selected items, omitting collections and searches in the trash
 	 */
@@ -1945,6 +2179,9 @@ var ItemTree = class ItemTree extends LibraryTree {
 	}
 
 	getSortField() {
+		// Re-derive the columns first, since a state change (e.g. a best-match
+		// search starting or clearing) can move the sorted column
+		this._getColumns();
 		var column = this._sortedColumn;
 		if (!column) {
 			column = this._getColumns().find(col => !col.hidden);
@@ -2259,6 +2496,12 @@ var ItemTree = class ItemTree extends LibraryTree {
 		this._getColumns()
 			.filter(column => !column.hidden)
 			.forEach((column, i) => {
+				// When the search can sort the Relevance column by more than
+				// one measure, its entry is a menu of them
+				if (column.dataKey == 'relevance' && this.bestMatch.sortEngines.length > 1) {
+					this._buildRelevanceSortMenu(menupopup);
+					return;
+				}
 				let menuItem = document.createXULElement('menuitem');
 				menuItem.setAttribute('type', 'checkbox');
 				menuItem.toggleAttribute('checked', this.getSortField() == column.dataKey);
@@ -2268,6 +2511,52 @@ var ItemTree = class ItemTree extends LibraryTree {
 				});
 				menupopup.append(menuItem);
 			});
+	}
+
+	_buildRelevanceSortMenu(menupopup) {
+		let menu = document.createXULElement('menu');
+		menu.setAttribute('label', Zotero.getString('items-column-relevance'));
+		let popup = document.createXULElement('menupopup');
+		let sorted = this.getSortField() == 'relevance';
+		let current = this.bestMatch.sortEngine;
+		for (let engine of ['lexical', 'semantic', 'hybrid']) {
+			let menuItem = document.createXULElement('menuitem');
+			menuItem.setAttribute('type', 'checkbox');
+			menuItem.toggleAttribute('checked', sorted && engine == current);
+			menuItem.setAttribute('label', Zotero.getString('items-sort-relevance-' + engine));
+			menuItem.addEventListener('command', () => this.setRelevanceSort(engine));
+			popup.append(menuItem);
+		}
+		menu.append(popup);
+		menupopup.append(menu);
+	}
+
+	/**
+	 * Sort the Relevance column by one measure of the active best-match
+	 * search
+	 *
+	 * @param {String} engine - 'hybrid', 'lexical' or 'semantic'
+	 */
+	async setRelevanceSort(engine) {
+		this.rowProvider.askedSortEngine = engine;
+		this.bestMatch.sortEngine = engine;
+		this._bestMatchSortOverridden = false;
+		// The cached ranks and the header follow the measure
+		this.invalidateRowCache(true);
+		this._columnsId = null;
+		this.selection.selectEventsSuppressed = true;
+		// A re-ranked list reads from the top: nothing is kept selected for
+		// the view to follow
+		this.selection.clearSelection();
+		// Sorting rebuilds the open items' passage rows by the measure; the
+		// items it has passages for and that weren't open are opened after
+		await this.sort();
+		this.rowProvider.expandMatchParents?.();
+		this._treebox?.scrollTo(0);
+		this.forceUpdate(() => {
+			this.selection.selectEventsSuppressed = false;
+			this.tree.invalidate();
+		});
 	}
 
 	toggleSort(sortIndex, countVisible = false) {
@@ -2316,6 +2605,8 @@ var ItemTree = class ItemTree extends LibraryTree {
 		div.classList.toggle('first-highlighted', this._highlightedRows.has(rowData.id) && !this._highlightedRows.has(prevRowID));
 		div.classList.toggle('last-highlighted', this._highlightedRows.has(rowData.id) && !this._highlightedRows.has(nextRowID));
 		div.classList.toggle('annotation-row', row.type === 'annotation');
+		div.classList.toggle('search-match-row', row.type === 'search-match');
+		div.classList.toggle('search-match-more-row', row.type === 'search-match-more');
 		div.classList.toggle('library-header-row', row.type === 'library-header');
 		div.classList.toggle('spacer-row', row.type === 'spacer');
 		if (row.type !== 'annotation') {
@@ -2347,8 +2638,8 @@ var ItemTree = class ItemTree extends LibraryTree {
 					this.onDrop(e, index);
 				}, { passive: true });
 			}
-			div.addEventListener('mousedown', this._handleRowMouseUpDown.bind(this), { passive: true });
-			div.addEventListener('mouseup', this._handleRowMouseUpDown.bind(this), { passive: true });
+			div.addEventListener('mousedown', e => this._handleRowMouseUpDown(e, index), { passive: true });
+			div.addEventListener('mouseup', e => this._handleRowMouseUpDown(e, index), { passive: true });
 		}
 
 		if (rowData.contextRow) {
@@ -2398,8 +2689,10 @@ var ItemTree = class ItemTree extends LibraryTree {
 		}
 
 		if (isFirstColumn) {
+			// A row with no icon of its own gets none: the indent and twisty
+			// the tree adds don't depend on one
 			const icon = row.getIcon();
-			icon.classList.add('cell-icon', 'item-icon');
+			icon?.classList.add('cell-icon', 'item-icon');
 
 			if (cell.querySelector('.cell-text') === null) {
 				let textSpan = document.createElement('span');
@@ -2409,15 +2702,69 @@ var ItemTree = class ItemTree extends LibraryTree {
 				cell.append(textSpan);
 			}
 
-			cell.prepend(icon);
+			if (icon) {
+				cell.prepend(icon);
+			}
 			cell.classList.add('first-column');
+		}
+
+		// Where the active search's words occur in a field's text, as the
+		// item pane marks them. Match rows mark their own quotes.
+		let terms = this.bestMatch.highlightTerms;
+		if (terms && row.type != 'search-match'
+				&& (Zotero.ItemFields.getID(column.dataKey) || ['firstCreator', 'year'].includes(column.dataKey))) {
+			this._markSearchTerms(cell.querySelector('.cell-text') || cell, terms);
 		}
 
 		return cell;
 	}
 
+	// Wrap each place the terms occur in the node's text in a highlight
+	// span, across whatever markup the text is already split into
+	_markSearchTerms(node, terms) {
+		let ranges = Zotero.Lexical.findHighlightRanges(terms, node.textContent);
+		if (!ranges.length) {
+			return;
+		}
+		let walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+		let textNodes = [];
+		while (walker.nextNode()) {
+			textNodes.push(walker.currentNode);
+		}
+		let offset = 0;
+		for (let textNode of textNodes) {
+			let start = offset;
+			let end = offset + textNode.length;
+			offset = end;
+			// The ranges reaching into this node, clipped to it
+			let pieces = ranges
+				.filter(([from, to]) => to > start && from < end)
+				.map(([from, to]) => [Math.max(from, start) - start, Math.min(to, end) - start]);
+			if (!pieces.length) {
+				continue;
+			}
+			let text = textNode.data;
+			let fragment = document.createDocumentFragment();
+			let last = 0;
+			for (let [from, to] of pieces) {
+				if (from > last) {
+					fragment.append(text.slice(last, from));
+				}
+				let mark = document.createElement('span');
+				mark.className = 'search-match-highlight';
+				mark.textContent = text.slice(from, to);
+				fragment.append(mark);
+				last = to;
+			}
+			if (last < text.length) {
+				fragment.append(text.slice(last));
+			}
+			textNode.replaceWith(fragment);
+		}
+	}
 
-	_handleRowMouseUpDown(event) {
+
+	_handleRowMouseUpDown(_event, _index) {
 		// Base implementation - override in subclasses for special behavior
 	}
 
@@ -2480,6 +2827,7 @@ var ItemTree = class ItemTree extends LibraryTree {
 			}
 		}
 		row.numNotes = treeRow.numNotes() || "";
+		row.relevance = this.bestMatch.ranksBy(this.bestMatch.sortEngine).get(itemID) || "";
 		row.feed = (treeRow.ref.isFeedItem && Zotero.Feeds.get(treeRow.ref.libraryID).name) || "";
 		row.lastRead = row.isItem ? treeRow.ref.getItemLastRead() : "";
 		row.addedBy = row.isItem ? treeRow.getAddedBy() : "";
@@ -2668,9 +3016,25 @@ var ItemTree = class ItemTree extends LibraryTree {
 	}
 
 	_getColumns() {
-		const prefKey = this.id + '-' + this.viewType;
+		// Include the best-match-search state in the cache key, so a search
+		// starting or clearing rebuilds the columns with or without the forced
+		// Relevance column below
+		const bestMatchSearch = this.bestMatch.active;
+		// The measure the forced Relevance sort follows shapes the column too
+		const sortEngine = bestMatchSearch ? this.bestMatch.sortEngine : null;
+		const prefKey = this.id + '-' + this.viewType
+			+ (bestMatchSearch ? '-bestMatchSearch-' + sortEngine : '');
 		if (this._columnsId == prefKey) {
 			return this._columns;
+		}
+
+		// The Relevance sort is forced only while a best-match search is
+		// active, so don't carry it into a rebuild without one
+		if (!bestMatchSearch) {
+			this._bestMatchSortOverridden = false;
+			if (this._sortedColumn?.dataKey == 'relevance') {
+				this._sortedColumn = null;
+			}
 		}
 
 		this._columnsId = prefKey;
@@ -2691,10 +3055,18 @@ var ItemTree = class ItemTree extends LibraryTree {
 				else if (column.disabledIn && this._matchesViewType(column.disabledIn)) {
 					columnDisabled = true;
 				}
-				const columnSettings = columnsSettings[column.dataKey];
+				// The Relevance column is derived entirely from the
+				// best-match-search state below, so ignore anything persisted
+				// for it (e.g. from a column resize while a search was active)
+				const columnSettings = column.dataKey == 'relevance'
+					? null
+					: columnsSettings[column.dataKey];
 
 				// Also includes a `hidden` pref and overrides the above if available
 				column = Object.assign({}, column, columnSettings || {});
+				if (column.dataKey == 'relevance') {
+					column.hidden = true;
+				}
 				// If column does not have an "ordinal" field it means it
 				// is newly added
 				if (!("ordinal" in column)) {
@@ -2745,6 +3117,37 @@ var ItemTree = class ItemTree extends LibraryTree {
 			}
 		}
 
+		// While a best-match search is active, show the Relevance column and
+		// sort by it, most similar first. The forced state lives only on this
+		// rebuilt column set, so the regular columns and sort come back when
+		// the search clears.
+		if (bestMatchSearch) {
+			let col = this._columns.find(c => c.dataKey === 'relevance');
+			if (col) {
+				// The forced sort replaces the persisted one, whose column
+				// would otherwise keep showing its sort indicator -- unless
+				// another column's sort was chosen during this search, which
+				// the rebuild above restored
+				if (!this._bestMatchSortOverridden) {
+					for (let other of this._columns) {
+						if (other !== col) {
+							delete other.sortDirection;
+						}
+					}
+					col.sortDirection = -1;
+					this._sortedColumn = col;
+				}
+				col.hidden = false;
+				// The header is named and tinted by the measure the sort follows
+				col.label = 'items-column-relevance-' + sortEngine;
+				col.className = 'relevance-' + sortEngine;
+				// Far right, so the bar lines up across item, note, attachment,
+				// and annotation rows -- annotation rows use a custom layout
+				// that puts their bar at the row's end
+				col.ordinal = Math.max(...this._columns.map(c => c.ordinal ?? 0)) + 1;
+			}
+		}
+
 		let sortedColumns = this._columns.sort((a, b) => a.ordinal - b.ordinal);
 
 		// If no column has an explicit sort direction (e.g., a fresh profile that
@@ -2789,13 +3192,25 @@ var ItemTree = class ItemTree extends LibraryTree {
 		if (row === undefined) {
 			return;
 		}
-		this._treebox.scrollToRow(Math.max(row - scrollPosition.offset, 0), true);
+		var topRow = Math.max(row - scrollPosition.offset, 0);
+		// scrollToRow() aligns a row's top with the viewport's, which throws
+		// away however far into that row the view had been scrolled. Rows are
+		// tall enough now for that to read as the list jumping backwards, so
+		// restore the exact pixel when we know it.
+		if (scrollPosition.pixelOffset !== undefined) {
+			this._treebox.scrollTo(
+				this._treebox._getItemPosition(topRow) + scrollPosition.pixelOffset);
+			return;
+		}
+		this._treebox.scrollToRow(topRow, true);
 	}
 
 	/**
 	 * Return an object describing the current scroll position to restore after changes
 	 *
-	 * @return {Object|Boolean} - Object with .id (a treeViewID) and .offset, or false if no rows
+	 * @return {Object|Boolean} - Object with .id (a treeViewID), .offset (rows between the
+	 * 		anchor and the top of the view) and .pixelOffset (how far into the top row the
+	 * 		view is scrolled), or false if no rows
 	 */
 	_saveScrollPosition() {
 		if (!this._treebox) return false;
@@ -2804,6 +3219,12 @@ var ItemTree = class ItemTree extends LibraryTree {
 		if (first === undefined || first === null) {
 			return false;
 		}
+		// How far into the first visible row the view is scrolled. Measured
+		// against the same offset getFirstVisibleRow() reads, so the two
+		// always describe the same position.
+		var pixelOffset = typeof treebox._getItemPosition == 'function'
+			? treebox.scrollOffset - treebox._getItemPosition(first)
+			: undefined;
 		var last = treebox.getLastVisibleRow();
 		for (let i = first; i <= last; i++) {
 			// If an object is selected, keep the first selected one in position
@@ -2812,7 +3233,8 @@ var ItemTree = class ItemTree extends LibraryTree {
 				if (!row) return false;
 				return {
 					id: row.ref.treeViewID,
-					offset: i - first
+					offset: i - first,
+					pixelOffset
 				};
 			}
 		}
@@ -2830,7 +3252,8 @@ var ItemTree = class ItemTree extends LibraryTree {
 		if (!row) return false;
 		return {
 			id: row.ref.treeViewID,
-			offset: 0
+			offset: 0,
+			pixelOffset
 		};
 	}
 
@@ -2910,6 +3333,18 @@ var ItemTree = class ItemTree extends LibraryTree {
 	_handleColumnSort = async (index, sortDirection) => {
 		let columnSettings = this._getColumnPrefs();
 		let column = this._getColumn(index);
+		// Clicking the sorted Relevance column steps through the measures the
+		// search can sort by; returning to it from another column returns to
+		// the measure it left
+		if (column.dataKey == 'relevance' && this._sortedColumn?.dataKey == 'relevance') {
+			let engines = this.bestMatch.sortEngines;
+			let current = this.bestMatch.sortEngine;
+			await this.setRelevanceSort(engines[(engines.indexOf(current) + 1) % engines.length]);
+			return;
+		}
+		if (this.bestMatch.active) {
+			this._bestMatchSortOverridden = column.dataKey != 'relevance';
+		}
 		if (column.dataKey == 'hasAttachment') {
 			Zotero.debug("Caching best attachment states");
 			if (!this._cachedBestAttachmentStates) {
