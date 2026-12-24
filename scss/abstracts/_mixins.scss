@@ -229,7 +229,8 @@
 		@media (-moz-platform: macos) {
 			// Yes, every single one of these :is-es is necessary!
 			:is(:is(#{$selector}) .menuitem-iconic, :is(#{$selector}) .menu-iconic) {
-				list-style-image: none !important;
+				// Native menus use the image from the icon element's `content`, even if it's hidden
+				--menuitem-icon: normal !important;
 
 				.menu-icon {
 					display: none !important;
