@@ -194,6 +194,70 @@ describe("ZoteroPane", function () {
 		});
 	});
 	
+	describe("Progress queue toolbar button", function () {
+		var queue, button, icon;
+		
+		before(function () {
+			queue = Zotero.ProgressQueues.get('recognize');
+			queue.cancel();
+			button = doc.getElementById('zotero-tb-pq-recognize');
+			icon = button.querySelector('.toolbarbutton-icon');
+		});
+		
+		afterEach(function () {
+			queue.cancel();
+		});
+		
+		it("should spin only while rows are being processed", async function () {
+			var item = await createDataObject('item');
+			queue.addRow(item);
+			assert.isTrue(button.hasAttribute('processing'));
+			assert.equal(win.getComputedStyle(icon).animationName, 'rotating');
+			
+			queue.updateRow(item.id, Zotero.ProgressQueue.ROW_PROCESSING, 'Processing');
+			assert.isTrue(button.hasAttribute('processing'));
+			
+			queue.updateRow(item.id, Zotero.ProgressQueue.ROW_SUCCEEDED, 'Done');
+			assert.isFalse(button.hasAttribute('processing'));
+			assert.equal(win.getComputedStyle(icon).animationName, 'none');
+			assert.isFalse(button.hidden);
+		});
+		
+		it("should keep spinning until every row has succeeded or failed", async function () {
+			var item1 = await createDataObject('item');
+			var item2 = await createDataObject('item');
+			queue.addRow(item1);
+			queue.addRow(item2);
+			
+			queue.updateRow(item1.id, Zotero.ProgressQueue.ROW_SUCCEEDED, 'Done');
+			assert.isTrue(button.hasAttribute('processing'));
+			
+			queue.updateRow(item2.id, Zotero.ProgressQueue.ROW_FAILED, 'Error');
+			assert.isFalse(button.hasAttribute('processing'));
+		});
+		
+		it("should resume spinning when a row is added after processing finished", async function () {
+			var item1 = await createDataObject('item');
+			var item2 = await createDataObject('item');
+			queue.addRow(item1);
+			queue.updateRow(item1.id, Zotero.ProgressQueue.ROW_SUCCEEDED, 'Done');
+			assert.isFalse(button.hasAttribute('processing'));
+			
+			queue.addRow(item2);
+			assert.isTrue(button.hasAttribute('processing'));
+		});
+		
+		it("should stop spinning and hide when cancelled", async function () {
+			var item = await createDataObject('item');
+			queue.addRow(item);
+			assert.isTrue(button.hasAttribute('processing'));
+			
+			queue.cancel();
+			assert.isFalse(button.hasAttribute('processing'));
+			assert.isTrue(button.hidden);
+		});
+	});
+	
 	describe("#itemSelected()", function () {
 		it.skip("should update the item count", function* () {
 			var collection = new Zotero.Collection;
