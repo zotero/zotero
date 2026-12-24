@@ -86,6 +86,15 @@ $menu-icons: (
 	}
 };
 
+// Reserve space for the icon on iconic items that don't have one, since Gecko otherwise draws a
+// broken-image box. The low specificity lets any icon rule override this.
+@media not (-moz-platform: macos) {
+	menuitem:where(.menuitem-iconic),
+	menu:where(.menu-iconic) {
+		--menuitem-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>");
+	}
+}
+
 #zotero-collectionmenu, #zotero-itemmenu {
 	@include macOS-hide-menu-icons;
 }
