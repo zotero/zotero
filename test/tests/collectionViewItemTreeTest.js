@@ -790,6 +790,61 @@ describe("CollectionViewItemTree", function () {
 			assert.equal(Zotero.Prefs.get('fallbackSort'), originalFallback);
 		});
 		
+		it("should sort by first and last author, with items without authors last", async function () {
+			// Keep the fallback sort by Creator from putting the items in the expected order by itself
+			Zotero.Prefs.set('sortCreatorAsString', true);
+			
+			let collection = await createDataObject('collection');
+			let createItem = async (...names) => {
+				let item = await createDataObject('item', {
+					collections: [collection.id],
+					creators: names.map(([lastName, firstName]) => (
+						{ lastName, firstName, creatorType: 'author' }
+					))
+				});
+				return item.id;
+			};
+			let noAuthor = await createItem();
+			let item1 = await createItem(['Adams', 'Zoe'], ['Smith', 'Bob']);
+			let item2 = await createItem(['Baker', 'Al'], ['Lee', 'Cy'], ['Smith', 'Amy']);
+			let item3 = await createItem(['Adams', 'Kim'], ['Smithson', 'Abe']);
+			
+			await select(win, collection);
+			itemsView = zp.itemsView;
+			
+			let getSortedIDs = async (dataKey) => {
+				let colIndex = itemsView.tree._getColumns().findIndex(column => column.dataKey == dataKey);
+				await itemsView.tree._columns.toggleSort(colIndex);
+				assert.equal(itemsView.getSortField(), dataKey);
+				return itemsView._rows.map(row => row.id);
+			};
+			try {
+				assert.deepEqual(await getSortedIDs('firstAuthor'), [item3, item1, item2, noAuthor]);
+				assert.deepEqual(await getSortedIDs('lastAuthor'), [item2, item1, item3, noAuthor]);
+				
+				let rowData = itemsView._getRowData(0);
+				assert.equal(rowData.firstAuthor, 'Baker A');
+				assert.equal(rowData.lastAuthor, 'Smith A');
+				
+				// Changing the format should update the displayed names and re-sort
+				let waitForOrder = expectedIDs => waitForCallback(
+					() => itemsView._rows.map(row => row.id).join() == expectedIDs.join(), 20, 5
+				);
+				Zotero.Prefs.set('authorColumnFormat', 'last');
+				await waitForOrder([item1, item2, item3, noAuthor]);
+				assert.equal(itemsView._getRowData(0).lastAuthor, 'Smith');
+				
+				// Still sort by last name when the first name is displayed first
+				Zotero.Prefs.set('authorColumnFormat', 'first-last');
+				await waitForOrder([item2, item1, item3, noAuthor]);
+				assert.equal(itemsView._getRowData(0).lastAuthor, 'Amy Smith');
+			}
+			finally {
+				Zotero.Prefs.clear('authorColumnFormat');
+				await getSortedIDs('title');
+			}
+		});
+		
 		it("should preserve open container state when sorting", async function () {
 			let parentItem = await createDataObject('item', { title: 'Parent' });
 			let attachment = await importFileAttachment('test.pdf', { parentItemID: parentItem.id });

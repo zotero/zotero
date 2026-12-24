@@ -84,6 +84,14 @@ class ItemTreeRow {
 		return 0;
 	}
 
+	getFirstAuthor() {
+		return "";
+	}
+
+	getLastAuthor() {
+		return "";
+	}
+
 	getField(field) {
 		if (Zotero.ItemTreeManager.isCustomColumn(field)) {
 			return Zotero.ItemTreeManager.getCustomCellData(this.ref, field);
@@ -252,6 +260,26 @@ class ZoteroItemTreeRow extends ItemTreeRow {
 
 	getDisplayTitle() {
 		return this.ref.getDisplayTitle();
+	}
+	
+	getFirstAuthor(format) {
+		return this._getMainCreatorName(0, format);
+	}
+	
+	getLastAuthor(format) {
+		return this._getMainCreatorName(-1, format);
+	}
+	
+	/**
+	 * @param {Integer} index - Index within the main creators, or a negative index from the end
+	 * @param {String} [format] - See Zotero.Creators.formatName(). Defaults to the format from the
+	 *     'authorColumnFormat' pref.
+	 * @return {String} - Formatted name, or an empty string if there's no such creator
+	 */
+	_getMainCreatorName(index, format = Zotero.Prefs.get('authorColumnFormat')) {
+		let creators = Zotero.Items.getMainCreatorsFromData(this.ref.itemTypeID, this.ref.getCreators());
+		let creator = creators.at(index);
+		return creator ? Zotero.Creators.formatName(creator, format) : "";
 	}
 	
 	getAddedBy() {
