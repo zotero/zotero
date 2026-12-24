@@ -14,6 +14,67 @@ describe("Note Tab", function () {
 		win.close();
 	});
 
+	describe("Notes list in context pane", function () {
+		var notesContext;
+		
+		async function createNote(html) {
+			let item = new Zotero.Item('note');
+			item.setNote(html);
+			await item.saveTx();
+			return item;
+		}
+		
+		function getListedNote(item) {
+			return notesContext.cachedNotes.find(x => x.id == item.id);
+		}
+		
+		beforeEach(async function () {
+			closeItemTabs(win);
+			let item = await createNote('<p>Open note</p>');
+			await Zotero.Notes.open(item.id);
+			ZoteroContextPane.context.mode = 'notes';
+			ZoteroContextPane.collapsed = true;
+			notesContext = await waitForCallback(() => doc.querySelector('notes-context'), 50, 10);
+			notesContext.cachedNotes = [];
+		});
+		
+		afterEach(function () {
+			ZoteroContextPane.context.mode = 'item';
+			closeItemTabs(win);
+		});
+		
+		it("shouldn't load notes until the list is visible", async function () {
+			let item = await createNote('<p>Title</p><p>Body</p>');
+			let spy = sinon.spy(notesContext, '_getTextStart');
+			try {
+				notesContext.updateNotesListFromCache();
+				await Zotero.Promise.delay(1500);
+				assert.isFalse(spy.called);
+				assert.lengthOf(notesContext.cachedNotes, 0);
+				
+				ZoteroContextPane.collapsed = false;
+				await waitForCallback(() => getListedNote(item), 50, 10);
+			}
+			finally {
+				spy.restore();
+			}
+		});
+		
+		it("should show the title and beginning of long notes", async function () {
+			let filler = '<p>Lorem ipsum dolor sit amet</p>\n'.repeat(1000);
+			let item1 = await createNote('<p>Title 1</p>\n<p>Body &amp; 1</p>\n' + filler);
+			// Not enough text at the beginning of the HTML
+			let item2 = await createNote(
+				`<div data-citation-items="${'x'.repeat(10000)}"><p>Title 2</p>\n<p>Body 2</p>\n${filler}</div>`
+			);
+			
+			ZoteroContextPane.collapsed = false;
+			await waitForCallback(() => getListedNote(item1) && getListedNote(item2), 50, 10);
+			assert.include(getListedNote(item1), { title: 'Title 1', body: 'Body & 1' });
+			assert.include(getListedNote(item2), { title: 'Title 2', body: 'Body 2' });
+		});
+	});
+
 	describe("Note Tab Operations", function () {
 		beforeEach(function () {
 			// Reset the state before each test
