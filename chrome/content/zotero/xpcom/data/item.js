@@ -473,12 +473,26 @@ Zotero.Item.prototype._clearChanged = function (dataType) {
 }
 
 
-/*
+/**
  * Set or change the item's type
+ *
+ * @param {Integer} itemTypeID
+ * @param {Boolean} [loadIn]
+ * @return {Object} Summary of field and creator changes:
+ *   - movedFields {Object<String, String>}: old field name -> new field name
+ *     for values carried over to a different field
+ *   - removedFields {Object<String, String>}: field name -> previous value
+ *     for values dropped because there was no equivalent field
+ *   - changedCreatorTypes {Object[]}: `{ index, from, to }` (creator type names)
+ *     for creators whose type was remapped
  */
 Zotero.Item.prototype.setType = function (itemTypeID, loadIn) {
+	let movedFields = {};
+	let removedFields = {};
+	let changedCreatorTypes = [];
+	
 	if (itemTypeID == this._itemTypeID) {
-		return true;
+		return { movedFields, removedFields, changedCreatorTypes };
 	}
 	
 	var oldItemTypeID = this._itemTypeID;
@@ -517,24 +531,31 @@ Zotero.Item.prototype.setType = function (itemTypeID, loadIn) {
 				if (this._getItemDataValue(bookTitleFieldID) && !this._getItemDataValue(titleFieldID)) {
 					copiedFields.push([titleFieldID, this._getItemDataValue(bookTitleFieldID)]);
 					newNotifierFields.push(titleFieldID);
+					movedFields.bookTitle = 'title';
 					if (this._getItemDataValue(shortTitleFieldID)) {
+						removedFields.shortTitle = this.getField(shortTitleFieldID);
 						this.setField(shortTitleFieldID, false);
 					}
 				}
 			}
 			
 			for (let oldFieldID of obsoleteFields) {
-				// Try to get a base type for this field
-				var baseFieldID =
-					Zotero.ItemFields.getBaseIDFromTypeAndField(oldItemTypeID, oldFieldID);
-				
-				if (baseFieldID) {
-					var newFieldID =
-						Zotero.ItemFields.getFieldIDFromTypeAndBase(itemTypeID, baseFieldID);
-						
+				let oldFieldName = Zotero.ItemFields.getName(oldFieldID);
+				// Skip fields already moved by the special cases above
+				if (!movedFields[oldFieldName]) {
+					// Try to get a base type for this field
+					var baseFieldID =
+						Zotero.ItemFields.getBaseIDFromTypeAndField(oldItemTypeID, oldFieldID);
+					var newFieldID = baseFieldID
+						&& Zotero.ItemFields.getFieldIDFromTypeAndBase(itemTypeID, baseFieldID);
+					
 					// If so, save value to copy to new field
 					if (newFieldID) {
 						copiedFields.push([newFieldID, this.getField(oldFieldID)]);
+						movedFields[oldFieldName] = Zotero.ItemFields.getName(newFieldID);
+					}
+					else {
+						removedFields[oldFieldName] = this.getField(oldFieldID);
 					}
 				}
 				
@@ -558,9 +579,11 @@ Zotero.Item.prototype.setType = function (itemTypeID, loadIn) {
 			if (this._getItemDataValue(titleFieldID)) {
 				copiedFields.push([bookTitleFieldID, this._getItemDataValue(titleFieldID)]);
 				newNotifierFields.push(bookTitleFieldID);
+				movedFields.title = 'bookTitle';
 				this.setField(titleFieldID, false);
 			}
 			if (this._getItemDataValue(shortTitleFieldID)) {
+				removedFields.shortTitle = this.getField(shortTitleFieldID);
 				this.setField(shortTitleFieldID, false);
 			}
 		}
@@ -594,14 +617,20 @@ Zotero.Item.prototype.setType = function (itemTypeID, loadIn) {
 					// Convert existing primary creator type to new item type's
 					// primary creator type, or contributor (creatorTypeID 2)
 					// if none or not currently primary
+					let oldCreatorTypeID = creators[i].creatorTypeID;
 					let oldPrimary = Zotero.CreatorTypes.getPrimaryIDForType(oldItemTypeID);
 					let newPrimary = false;
-					if (oldPrimary == creators[i].creatorTypeID) {
+					if (oldPrimary == oldCreatorTypeID) {
 						newPrimary = Zotero.CreatorTypes.getPrimaryIDForType(itemTypeID);
 					}
 					creators[i].creatorTypeID = newPrimary ? newPrimary : 2;
 					
 					this.setCreator(i, creators[i]);
+					changedCreatorTypes.push({
+						index: i,
+						from: Zotero.CreatorTypes.getName(oldCreatorTypeID),
+						to: Zotero.CreatorTypes.getName(creators[i].creatorTypeID),
+					});
 				}
 			}
 		}
@@ -643,7 +672,7 @@ Zotero.Item.prototype.setType = function (itemTypeID, loadIn) {
 		this._changed.primaryData.itemTypeID = true;
 	}
 	
-	return true;
+	return { movedFields, removedFields, changedCreatorTypes };
 }
 
 

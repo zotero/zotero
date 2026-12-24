@@ -55,6 +55,9 @@ Zotero.Attachments = new function () {
 	 * @param {String} [options.title]
 	 * @param {Integer[]} [options.collections] - Collection keys or ids to add new item to
 	 * @param {String} [options.fileBaseName]
+	 * @param {Boolean} [options.autoRename] - Automatically rename the file if enabled by prefs,
+	 *     the parent has no other non-HTML file attachments, and the type is allowed (ignored if
+	 *     fileBaseName is given)
 	 * @param {String} [options.contentType]
 	 * @param {String} [options.charset]
 	 * @param {Object} [options.saveOptions] - Options to pass to Zotero.Item::save()
@@ -75,19 +78,23 @@ Zotero.Attachments = new function () {
 		var charset = options.charset;
 		var saveOptions = options.saveOptions;
 		
+		if (leafName.endsWith(".lnk")) {
+			throw new Error("Cannot add Windows shortcut");
+		}
+		if (parentItemID && collections) {
+			throw new Error("parentItemID and collections cannot both be provided");
+		}
+		
+		if (!fileBaseName && options.autoRename && parentItemID) {
+			fileBaseName = await this.getAutoRenamedFileBaseName(parentItemID, path, false);
+		}
+		
 		if (fileBaseName) {
 			let ext = Zotero.File.getExtension(path);
 			var newName = fileBaseName + (ext != '' ? '.' + ext : '');
 		}
 		else {
 			var newName = Zotero.File.getValidFileName(leafName);
-		}
-		
-		if (leafName.endsWith(".lnk")) {
-			throw new Error("Cannot add Windows shortcut");
-		}
-		if (parentItemID && collections) {
-			throw new Error("parentItemID and collections cannot both be provided");
 		}
 		
 		var attachmentItem, newFile, destDir;
@@ -179,6 +186,9 @@ Zotero.Attachments = new function () {
 	 * @param {Integer[]|String[]} [options.parentItemID] - Parent item to add item to
 	 * @param {String} [options.title]
 	 * @param {Integer[]} [options.collections] - Collection keys or ids to add new item to
+	 * @param {Boolean} [options.autoRename] - Automatically rename the linked file on disk if
+	 *     enabled by prefs, the parent has no other non-HTML file attachments, and the type is
+	 *     allowed
 	 * @param {String} [options.contentType] - Content type
 	 * @param {String} [options.charset] - Character set
 	 * @param {Object} [options.saveOptions] - Options to pass to Zotero.Item::save()
@@ -191,13 +201,36 @@ Zotero.Attachments = new function () {
 		var parentItemID = options.parentItemID;
 		var title = options.title;
 		var collections = options.collections;
-		var contentType = options.contentType || ((await Zotero.MIME.getMIMETypeFromFile(file)));
 		var charset = options.charset;
 		var saveOptions = options.saveOptions;
 		
 		if (parentItemID && collections) {
 			throw new Error("parentItemID and collections cannot both be provided");
 		}
+		
+		let fileBaseName = options.autoRename && parentItemID
+			? await this.getAutoRenamedFileBaseName(parentItemID, file.path, true)
+			: false;
+		if (fileBaseName) {
+			// Rename linked file, with unique suffix if necessary
+			try {
+				let ext = Zotero.File.getExtension(file.path);
+				let newName = await Zotero.File.rename(
+					file.path,
+					fileBaseName + (ext ? '.' + ext : ''),
+					{
+						unique: true
+					}
+				);
+				// Update path in case the name was changed to be unique
+				file = Zotero.File.pathToFile(PathUtils.join(PathUtils.parent(file.path), newName));
+			}
+			catch (e) {
+				Zotero.logError(e);
+			}
+		}
+		
+		var contentType = options.contentType || ((await Zotero.MIME.getMIMETypeFromFile(file)));
 		
 		var item = await _addToDB({
 			file,
@@ -747,6 +780,7 @@ Zotero.Attachments = new function () {
 		Zotero.debug('Linking attachment from URL');
 	 
 		var url = options.url;
+		var libraryID = options.libraryID;
 		var parentItemID = options.parentItemID;
 		var contentType = options.contentType;
 		var title = options.title;
@@ -799,6 +833,7 @@ Zotero.Attachments = new function () {
 		}
 		
 		return _addToDB({
+			libraryID,
 			url,
 			title,
 			linkMode: this.LINK_MODE_LINKED_URL,
@@ -1507,7 +1542,8 @@ Zotero.Attachments = new function () {
 	 * @param {String[]} [options.methods] - See getFileResolvers()
 	 * @param {Number} [options.sameDomainRequestDelay=1000] - Minimum number of milliseconds
 	 *     between requests to the same domain (used in tests)
-	 * @return {Promise}
+	 * @return {Promise<Map<Zotero.Item, Zotero.Item|false>>} - The attachment added for each
+	 *     eligible item, or false if none was found
 	 */
 	this.addAvailableFiles = async function (items, options = {}) {
 		const MAX_CONSECUTIVE_DOMAIN_FAILURES = 5;
@@ -1542,6 +1578,10 @@ Zotero.Attachments = new function () {
 
 		queue = _findFileQueue;
 		
+		// The queue entry of each eligible item, which has its result once it's done
+		var entries = [];
+		var getResults = () => new Map(entries.map(entry => [entry.item, entry.result || false]));
+		
 		for (let item of items) {
 			// Skip items that aren't eligible. This is sort of weird, because it means some
 			// selected items just don't appear in the list, but there are several different reasons
@@ -1565,6 +1605,7 @@ Zotero.Attachments = new function () {
 				let current = queue[pos];
 				// Skip items that are already processing or that returned a result
 				if (current.processing || current.result) {
+					entries.push(current);
 					continue;
 				}
 				// Replace current queue entry
@@ -1574,6 +1615,7 @@ Zotero.Attachments = new function () {
 				// Add new items to queue
 				queue.push(entry);
 			}
+			entries.push(entry);
 			
 			progressQueue.addRow(item);
 		}
@@ -1590,7 +1632,7 @@ Zotero.Attachments = new function () {
 			progressWin.show();
 			itemProgress.setProgress(100);
 			progressWin.startCloseTimer(4000);
-			return;
+			return getResults();
 		}
 		
 		var dialog = progressQueue.getDialog();
@@ -1599,7 +1641,8 @@ Zotero.Attachments = new function () {
 		
 		// If queue was already in progress, just wait for it to finish
 		if (_findFileQueuePromise) {
-			return _findFileQueuePromise;
+			await _findFileQueuePromise;
+			return getResults();
 		}
 		
 		var queueResolve;
@@ -1819,6 +1862,7 @@ Zotero.Attachments = new function () {
 		_findFileQueue = [];
 		queueResolve();
 		_findFileQueuePromise = null;
+		return getResults();
 	};
 	
 	
@@ -2783,7 +2827,29 @@ Zotero.Attachments = new function () {
 			return false;
 		}
 		return this.getFileBaseNameFromItem(parentItem, { attachmentTitle: PathUtils.filename(file) });
-	}
+	};
+	
+	/**
+	 * Return the base name to auto-rename a new child attachment file to, or false if auto-renaming
+	 * doesn't apply (disabled by prefs, parent already has non-HTML attachments, or file type isn't
+	 * allowed).
+	 *
+	 * @param {Zotero.Item|Integer} parentItem - Parent item or item ID
+	 * @param {String} file - Path to the file being attached
+	 * @param {Boolean} isLink - Whether the attachment is a linked file
+	 * @return {Promise<String|false>}
+	 */
+	this.getAutoRenamedFileBaseName = async function (parentItem, file, isLink) {
+		if (typeof parentItem != 'object') {
+			parentItem = await Zotero.Items.getAsync(parentItem);
+		}
+		if (!parentItem
+				|| !this.shouldAutoRenameFile(isLink, parentItem.libraryID)
+				|| parentItem.numNonHTMLFileAttachments()) {
+			return false;
+		}
+		return this.getRenamedFileBaseNameIfAllowedType(parentItem, file);
+	};
 	
 	
 	/**
@@ -3338,6 +3404,7 @@ Zotero.Attachments = new function () {
 	 * @return {Promise<Zotero.Item>} - A promise for the new attachment
 	 */
 	function _addToDB(options) {
+		var libraryID = options.libraryID;
 		var file = options.file;
 		var url = options.url;
 		var title = options.title;
@@ -3358,6 +3425,9 @@ Zotero.Attachments = new function () {
 					throw new Error("Cannot save linked file in non-local library");
 				}
 				attachmentItem.libraryID = parentLibraryID;
+			}
+			else if (libraryID) {
+				attachmentItem.libraryID = libraryID;
 			}
 			if (linkMode == self.LINK_MODE_IMPORTED_URL || linkMode == self.LINK_MODE_LINKED_URL) {
 				attachmentItem.setField('url', url);
