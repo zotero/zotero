@@ -615,6 +615,51 @@ describe("Zotero.FullText", function () {
 				assert.isTrue(await Zotero.Fulltext.indexPDF(linkedFile, item.id));
 				assert.isTrue(await OS.File.exists(sdtCacheFile));
 			});
+
+			it("should limit extraction time when indexing up to the page limit", async function () {
+				var item = await importFileAttachment('test.pdf');
+				var getFullText = sinon.spy(Zotero.PDFWorker, 'getFullText');
+				try {
+					await Zotero.Fulltext.indexPDF(await item.getFilePathAsync(), item.id);
+				}
+				finally {
+					getFullText.restore();
+				}
+				assert.isTrue(getFullText.calledOnce);
+				assert.isAbove(getFullText.firstCall.args[4].timeout, 0);
+			});
+
+			it("should not limit extraction time when indexing all pages", async function () {
+				var item = await importFileAttachment('test.pdf');
+				var getFullText = sinon.spy(Zotero.PDFWorker, 'getFullText');
+				try {
+					await Zotero.Fulltext.indexPDF(await item.getFilePathAsync(), item.id, true);
+				}
+				finally {
+					getFullText.restore();
+				}
+				assert.isTrue(getFullText.calledOnce);
+				assert.isNotOk(getFullText.firstCall.args[4].timeout);
+			});
+
+			it("should leave a PDF unindexed when extraction times out", async function () {
+				var item = await importFileAttachment('test.pdf');
+				await Zotero.DB.executeTransaction(async function () {
+					await Zotero.Fulltext.clearItemWords(item.id);
+				});
+				var getFullText = sinon.stub(Zotero.PDFWorker, 'getFullText').rejects(
+					Object.assign(new Error("Worker action 'pdf.getFulltext' timed out"), { name: 'TimeoutError' })
+				);
+				try {
+					assert.isFalse(await Zotero.Fulltext.indexPDF(await item.getFilePathAsync(), item.id));
+				}
+				finally {
+					getFullText.restore();
+				}
+				assert.isNotOk(await Zotero.DB.valueQueryAsync(
+					"SELECT 1 FROM fulltextItems WHERE itemID=?", item.id
+				));
+			});
 		});
 	});
 	
