@@ -21,6 +21,7 @@
 		Services.scriptloader.loadSubScript("chrome://zotero/content/titlebar.js", this);
 		Services.scriptloader.loadSubScript("chrome://zotero/content/customElements.js", this);
 	</script>
+	<html:link rel="localization" href="zotero.ftl"/>
 	<script src="charsetMenu.js"/>
 	<script src="exportOptions.js"/>
 	<script type="application/javascript">
@@ -32,21 +33,28 @@
 
 	
 	<vbox id="zotero-export-options-container" flex="1">
-		<hbox align="center">
-			<label value="&zotero.exportOptions.format.label;" control="format-menu"/>
-			<menulist id="format-menu" oncommand="Zotero_File_Interface_Export.updateOptions()" native="true">
-				<menupopup id="format-popup"/>
-			</menulist>
-		</hbox>
-		<groupbox id="translator-options">
-			<caption id="translator-options-label" label="&zotero.exportOptions.translatorOptions.label;"/>
+		<radiogroup id="export-destination" orient="vertical" hidden="true"
+			oncommand="Zotero_File_Interface_Export.updateDestination()">
+			<radio id="export-destination-file" data-l10n-id="export-options-file"/>
+			<radio id="export-destination-word" data-l10n-id="bibliography-outputMethod-wordXML"/>
+		</radiogroup>
+		<vbox id="export-format-details">
+			<hbox align="center">
+				<label value="&zotero.exportOptions.format.label;" control="format-menu"/>
+				<menulist id="format-menu" oncommand="Zotero_File_Interface_Export.updateOptions()" native="true">
+					<menupopup id="format-popup"/>
+				</menulist>
+			</hbox>
+			<groupbox id="translator-options">
+				<caption id="translator-options-label" label="&zotero.exportOptions.translatorOptions.label;"/>
 			
-			<vbox id="charset-box" hidden="true">
-				<separator class="thin"/>
-				<label value="&zotero.charset.label;:" control="charset-menu"/>
-				<menulist id="export-option-exportCharset" native="true"/>
-			</vbox>
-		</groupbox>
+				<vbox id="charset-box" hidden="true">
+					<separator class="thin"/>
+					<label value="&zotero.charset.label;:" control="charset-menu"/>
+					<menulist id="export-option-exportCharset" native="true"/>
+				</vbox>
+			</groupbox>
+		</vbox>
 	</vbox>
 </dialog>
 </window>

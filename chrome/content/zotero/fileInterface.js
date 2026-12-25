@@ -106,6 +106,33 @@ Zotero_File_Exporter.prototype.save = async function () {
 	var io = { translators, exportingNotes };
 	window.openDialog("chrome://zotero/content/exportOptions.xhtml",
 		"_blank", "chrome,modal,centerscreen,resizable=no", io);
+	if (io.wordBibliography) {
+		try {
+			let items;
+			if (this.collections) {
+				let ids = this.collections.flatMap(collection =>
+					collection.getDescendents(false, 'item', false).map(entry => entry.id)
+				);
+				items = await Zotero.Items.getAsync([...new Set(ids)]);
+			}
+			else if (this.items) {
+				items = this.items;
+			}
+			else if (this.libraryID !== undefined) {
+				items = await Zotero.Items.getAll(this.libraryID, true);
+			}
+			else {
+				throw new Error('No export configured');
+			}
+			return await Zotero_File_Interface.exportWordBibliography(items);
+		}
+		catch (e) {
+			Zotero.logError(e);
+			Zotero.alert(null, Zotero.getString('general.error'),
+				Zotero.getString('fileInterface.exportError'));
+			return false;
+		}
+	}
 	if(!io.selectedTranslator) {
 		return false;
 	}
@@ -183,6 +210,33 @@ var Zotero_File_Interface = new function () {
 	this.exportItemsToClipboard = exportItemsToClipboard;
 	this.exportItems = exportItems;
 	this.bibliographyFromItems = bibliographyFromItems;
+
+	/**
+	 * Update Word's separate, managed Zotero source list.
+	 */
+	this.exportWordBibliography = async function (items) {
+		items = items.filter(item => item.isRegularItem() && !item.deleted);
+		if (!items.length) {
+			Zotero.alert(null, Zotero.getString('general.error'),
+				Zotero.getString('fileInterface.noReferencesError'));
+			return false;
+		}
+		let { exportWordBibliography } = ChromeUtils.importESModule(
+			"chrome://zotero/content/modules/wordBibliography.mjs"
+		);
+		try {
+			let path = await exportWordBibliography(items, window);
+			Zotero.alert(null, Zotero.getString('general.success'),
+				Zotero.ftl.formatValueSync('word-bibliography-exported', { path }));
+			return true;
+		}
+		catch (e) {
+			Zotero.logError(e);
+			Zotero.alert(null, Zotero.getString('general.error'),
+				Zotero.getString('word-bibliography-export-error'));
+			return false;
+		}
+	};
 	
 	/**
 	 * Creates Zotero.Translate instance and shows file picker for file export
@@ -910,6 +964,9 @@ var Zotero_File_Interface = new function () {
 			"_blank","chrome,modal,centerscreen", io);
 		
 		if(!io.method) return;
+		if (io.method === "word-bibliography-xml") {
+			return Zotero_File_Interface.exportWordBibliography(items);
+		}
 		
 		// determine output format
 		var format = "html";
