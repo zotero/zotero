@@ -1728,6 +1728,16 @@ Zotero.Search.prototype._buildQuery = async function () {
 				}
 				
 				if (!skipOperators) {
+					// A date and time without seconds (e.g., '2023-03-20 23:00') means the start of
+					// that minute, so compare it as a full datetime on fields stored as one
+					if ((condition.name == 'dateAdded'
+								|| condition.name == 'dateModified'
+								|| condition.alias == 'accessDate')
+							&& (condition.operator == 'isBefore' || condition.operator == 'isAfter')
+							&& Zotero.Date.isSQLDateTimeWithoutSeconds(condition.value)) {
+						condition.value += ':00';
+					}
+					
 					// isEmpty/isNotEmpty match any row with a value -- the IN/NOT IN structure
 					// above does the real work -- so use an always-true predicate in place of a
 					// value comparison
