@@ -18,6 +18,7 @@ editable-text {
 	// Default variables overriden by max-lines, min-lines attribute
 	--min-visible-lines: 1;
 	--max-visible-lines: 1;
+	--line-height: 1lh;
 
 	&[tight] {
 		--editable-text-padding-inline: var(--editable-text-tight-padding-inline);
