@@ -127,7 +127,13 @@ Zotero.DBConnection = function (dbNameOrPath) {
 		}
 		this.IncompatibleVersionException.prototype = Object.create(Error.prototype);
 	}
+	
+	Zotero.DBConnection._instances.add(new WeakRef(this));
 }
+
+// All created instances, so that connections left open can be closed at shutdown. These are weak
+// references because an abandoned connection is closed when it's garbage-collected.
+Zotero.DBConnection._instances = new Set();
 
 /////////////////////////////////////////////////////////////////
 //
@@ -2680,6 +2686,39 @@ Zotero.DBConnection.prototype._handleCorruptionMarker = async function () {
 	if (await OS.File.exists(corruptMarker)) {
 		await OS.File.remove(corruptMarker);
 	}
+};
+
+
+/**
+ * Permanently close any connections that are still open, such as ones a plugin didn't close
+ *
+ * This should be called only at shutdown.
+ */
+Zotero.DBConnection.closeOpenConnections = async function () {
+	await Promise.all([...this._instances].map(async (ref) => {
+		let db = ref.deref();
+		if (!db) {
+			return;
+		}
+		try {
+			// If the connection is still being opened, wait so that it can be closed
+			await db._openPromise;
+			if (!db._connection) {
+				return;
+			}
+			Zotero.warn(`Database '${db._dbPath}' was still open at shutdown -- closing`);
+			// Closing the connection would roll back a transaction in progress
+			while (db._transactionID) {
+				await db.waitForTransaction();
+				// Let the next queued transaction start
+				await Zotero.Promise.delay(0);
+			}
+			await db.closeDatabase(true);
+		}
+		catch (e) {
+			Zotero.logError(e);
+		}
+	}));
 };
 
 
