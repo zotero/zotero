@@ -2471,10 +2471,51 @@ window.addEventListener("resize", () => {
 	}
 });
 
+// On Linux, resizing the dialog takes focus away from it until the resize is done (#5590).
+// Track whether the dialog was resized while unfocused and whether another Zotero window was
+// activated in the meantime, so the focus handler below can skip rerunning the search when
+// only the dialog's size changed
+var blurState = null;
+
+function onOtherWindowActivated() {
+	if (blurState) {
+		blurState.otherWindowActivated = true;
+	}
+}
+
+window.addEventListener("blur", (event) => {
+	if (event.target !== window) return;
+	blurState = { resized: false, otherWindowActivated: false };
+	for (let win of Services.wm.getEnumerator(null)) {
+		if (win !== window) {
+			win.addEventListener("activate", onOtherWindowActivated);
+		}
+	}
+});
+
+window.addEventListener("resize", () => {
+	if (blurState) {
+		blurState.resized = true;
+	}
+});
+
+// Returns true if the dialog was only resized since it lost focus, and clears the state
+function onlyResizedSinceBlur() {
+	let state = blurState;
+	blurState = null;
+	for (let win of Services.wm.getEnumerator(null)) {
+		win.removeEventListener("activate", onOtherWindowActivated);
+	}
+	return !!state && state.resized && !state.otherWindowActivated;
+}
+
 // When the dialog is re-focused, run the search again in case selected or opened items changed
-window.addEventListener("focus", async () => {
+window.addEventListener("focus", async (event) => {
+	if (event.target !== window) return;
 	// Ensure search does not run on the first focus of the dialog from onLoad handling
 	if (!DIALOG_STATE.loaded) return;
+	// Nothing could have changed if the dialog was only resized
+	if (onlyResizedSinceBlur()) return;
 	// Wait a moment to allow accept button click event to fire.
 	// Without this, clicking accept button when the dialog is not focused
 	// would refocus the dialog, run the search below,
