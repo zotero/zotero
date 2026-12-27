@@ -1317,6 +1317,13 @@ Zotero.Attachments = new function () {
 		if (useOA && doi) {
 			resolvers.push(async function () {
 				let urls = await Zotero.Utilities.Internal.getOpenAccessPDFURLs(doi);
+				// Unpaywall counts a preprint and its subsequent journal publication as one work,
+				// so searching for a preprint's DOI also returns links to the publication's PDFs.
+				// Skip links marked as accepted or published versions,
+				// since those versions come after peer review and can differ from the preprint.
+				if (item.itemType == 'preprint') {
+					urls = urls.filter(o => !['acceptedVersion', 'publishedVersion'].includes(o.version));
+				}
 				return urls.map((o) => {
 					return {
 						url: o.url,
