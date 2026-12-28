@@ -5491,7 +5491,7 @@ var ZoteroPane = new function () {
 	this.viewAttachment = Zotero.serial(async function (itemIDs, event, noLocateOnMissing, extraData) {
 		// If view isn't editable, don't show Locate button, since the updated
 		// path couldn't be sent back up
-		if (!this.collectionsView.editable) {
+		if (!this.collectionsView?.editable) {
 			noLocateOnMissing = true;
 		}
 		

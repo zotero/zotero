@@ -61,6 +61,12 @@ const DELAYED_CITATION_HTML_STYLING_END = "</div>"
 
 const EXPORTED_DOCUMENT_MARKER = "ZOTERO_TRANSFER_DOCUMENT";
 
+// Commands that don't change the document
+const READ_ONLY_COMMANDS = ['openCitedItems'];
+
+// Number of items that openCitedItems() opens without asking
+const MAX_CITED_ITEMS_WITHOUT_PROMPT = 5;
+
 const NOTE_CITATION_PLACEHOLDER_LINK = 'https://www.zotero.org/?';
 
 // Template versions below which users are asked to update the plugin
@@ -179,6 +185,61 @@ Zotero.Integration = new function () {
 	}
 
 	/**
+	 * Open items from a citation and bring the first one to the front
+	 *
+	 * @param {Object[]} toOpen - From Session#getCitedItemsToOpen()
+	 * @return {Promise}
+	 */
+	this.openItems = async function (toOpen) {
+		try {
+			let pane = await Zotero.Utilities.Internal.getActiveZoteroPaneOrOpen();
+			let win = pane.document.defaultView;
+			
+			let openInWindow = Zotero.Prefs.get('openReaderInNewWindow');
+			let usesReader = attachment => attachment.attachmentReaderType
+				&& !Zotero.Prefs.get(`fileHandler.${attachment.attachmentReaderType}`);
+			
+			// Bring this window forward only if it's going to be used, since that also restores it if
+			// it's minimized. If a file isn't available locally, Zotero might show an error.
+			let usesWindow = async ({ attachment }) => attachment
+				&& (!await attachment.getFilePathAsync()
+					|| (usesReader(attachment) && !openInWindow));
+			if ((await Promise.all(toOpen.map(usesWindow))).includes(true)) {
+				Zotero.Utilities.Internal.activate(win);
+				win.focus();
+			}
+			
+			for (let { item, location } of toOpen) {
+				try {
+					await pane.viewItems([item], null, { location });
+				}
+				catch (e) {
+					Zotero.logError(e);
+				}
+			}
+			
+			// The last item is now in front, or behind the word processor if it's in its own window
+			let [{ attachment }] = toOpen;
+			if (attachment && usesReader(attachment) && (openInWindow || toOpen.length > 1)) {
+				let reader = Zotero.Reader._readers.findLast(
+					r => r.itemID === attachment.id && !r._isTabClosed
+				);
+				let readerWin = reader?._window || win;
+				let tabID = reader?.tabID || win.Zotero_Tabs.getTabIDByItemID(attachment.id);
+				if (tabID) {
+					readerWin.Zotero_Tabs.select(tabID);
+				}
+				if (reader || tabID) {
+					readerWin.focus();
+				}
+			}
+		}
+		catch (e) {
+			Zotero.logError(e);
+		}
+	};
+
+	/**
 	 * @param {String} agent Agent string provided by the integration plugin
 	 * @param {Integer} templateVersion Plugin reported template version
 	 * @returns {Boolean} true if integration operation should be cancelled
@@ -272,6 +333,7 @@ Zotero.Integration = new function () {
 	 */
 	this.execCommand = async function (agent, command, docId, templateVersion=0) {
 		var document, session, documentImported;
+		let readOnly = READ_ONLY_COMMANDS.includes(command);
 		Zotero.debug(`Integration: ${agent}-${command}${docId ? `:'${docId}'` : ''} invoked`)
 		if (Zotero.Integration.warnOutdatedTemplate(agent, templateVersion)) return;
 
@@ -294,7 +356,11 @@ Zotero.Integration = new function () {
 			await Zotero.Promise.delay();
 			var application = Zotero.Integration.getApplication(agent, command, docId);
 			
-			var documentPromise = (application.getDocument && docId ? application.getDocument(docId) : application.getActiveDocument());
+			// If a command only reads, plugins don't have to turn off change tracking or hide tracked
+			// changes, which is slow in long documents
+			var documentPromise = (application.getDocument && docId
+				? application.getDocument(docId, { readOnly })
+				: application.getActiveDocument());
 			if (!documentPromise.then) {
 				Zotero.debug('Synchronous integration plugin functions are deprecated -- ' +
 					'update to asynchronous methods');
@@ -311,14 +377,16 @@ Zotero.Integration = new function () {
 			if (!documentImported) {
 				await (new Zotero.Integration.Interface(application, document, session))[command]();
 			}
-			await document.setDocumentData(session.data.serialize());
+			if (!readOnly) {
+				await document.setDocumentData(session.data.serialize());
+			}
 		}
 		catch (e) {
 			if (!(e instanceof Zotero.Exception.UserCancelled)) {
 				await Zotero.Integration._handleCommandError(document, e);
 			}
 			else {
-				if (session) {
+				if (session && !readOnly) {
 					// If user cancels we should still write the currently assigned session ID
 					try {
 						await document.setDocumentData(session.data.serialize());
@@ -556,6 +624,12 @@ Zotero.Integration = new function () {
 				data = new Zotero.Integration.DocumentData();
 			}
 			
+			// Importing a document changes it, so leave that to other commands
+			if (dataString == EXPORTED_DOCUMENT_MARKER && READ_ONLY_COMMANDS.includes(command)) {
+				dataString = '';
+				data = new Zotero.Integration.DocumentData();
+			}
+			
 			if (dataString != EXPORTED_DOCUMENT_MARKER && data.prefs.fieldType) {
 				if (data.dataVersion < DATA_VERSION) {
 					if (data.dataVersion == 1
@@ -601,6 +675,8 @@ Zotero.Integration = new function () {
 			session._bibliographyFields = [];
 			session._shouldMerge = false;
 			session._transactionUpToDate = false;
+			// Sessions are reused, so don't let one command keep later ones from activating the document
+			session._dontActivateDocument = false;
 
 			if (dataString == EXPORTED_DOCUMENT_MARKER) {
 				Zotero.Integration.currentSession = session;
@@ -768,6 +844,62 @@ Zotero.Integration.Interface.prototype.addEditCitation = async function (docFiel
 	} else {
 		return this._session.updateDocument(FORCE_CITATIONS_FALSE, false, false);
 	}
+};
+
+/**
+ * Opens the attachments of the items in the citation at the cursor position, without changing the
+ * citation.
+ * @return {Promise}
+ */
+Zotero.Integration.Interface.prototype.openCitedItems = async function () {
+	let field;
+	// Don't show the document preferences if the document doesn't have any yet
+	if (await this._session.init(false, true)) {
+		let docField = await this._doc.cursorInField(this._session.data.prefs.fieldType);
+		field = docField && await Zotero.Integration.Field.loadExisting(docField);
+	}
+	if (!field || field.type != INTEGRATION_TYPE_ITEM) {
+		await this._session.displayAlert(
+			Zotero.getString('integration-openCitedItems-notInCitation'),
+			DIALOG_ICON_CAUTION, DIALOG_BUTTONS_OK
+		);
+		return;
+	}
+	
+	// Don't offer to replace a corrupted citation
+	field.resolveCorrupt = async () => false;
+	let citation = await field.unserialize();
+	if (!citation) {
+		await this._session.displayAlert(
+			Zotero.getString('integration.corruptField'), DIALOG_ICON_CAUTION, DIALOG_BUTTONS_OK
+		);
+		return;
+	}
+	let { toOpen, unavailable } = await this._session.getCitedItemsToOpen(citation.citationItems);
+	
+	// Show this before opening anything, since it brings the word processor to the front
+	if (unavailable.length) {
+		await this._session.displayAlert(
+			Zotero.getString('integration-openCitedItems-unavailable')
+				+ '\n\n' + unavailable.map(title => '• ' + title).join('\n'),
+			DIALOG_ICON_CAUTION, DIALOG_BUTTONS_OK
+		);
+	}
+	if (toOpen.length > MAX_CITED_ITEMS_WITHOUT_PROMPT) {
+		let message = Zotero.ftl.formatValueSync(
+			'integration-openCitedItems-confirm', { count: toOpen.length }
+		);
+		if (!await this._session.displayAlert(message, DIALOG_ICON_CAUTION, DIALOG_BUTTONS_YES_NO)) {
+			return;
+		}
+	}
+	if (!toOpen.length) {
+		return;
+	}
+	
+	this._session._dontActivateDocument = true;
+	// Files might have to be downloaded first, so don't block other commands in the meantime
+	Zotero.Integration.currentCommandPromise.then(() => Zotero.Integration.openItems(toOpen));
 };
 
 /**
@@ -1088,6 +1220,102 @@ Zotero.Integration.Session = function (doc, app) {
 	this.sessionID = Zotero.randomString();
 	Zotero.Integration.sessions[this.sessionID] = this;
 }
+
+/**
+ * Find out which cited items have something to open. Unlike Citation#loadItemData(), this doesn't
+ * change the citation or ask the user to replace missing items.
+ *
+ * @param {Object[]} citationItems
+ * @return {Promise<Object>} - Object with 'toOpen', an array of objects with 'item', 'attachment'
+ *     (false if the item only has a link), and 'location', and 'unavailable', an array of titles
+ */
+Zotero.Integration.Session.prototype.getCitedItemsToOpen = async function (citationItems) {
+	let toOpen = [];
+	let unavailable = [];
+	let seen = new Set();
+	for (let citationItem of citationItems) {
+		let item = await this._getCitedItem(citationItem);
+		let attachment = false;
+		let hasLink = false;
+		if (item) {
+			if (seen.has(item.id)) continue;
+			seen.add(item.id);
+			
+			// The item might be in a library that hasn't been loaded
+			await Zotero.Items.loadDataTypes([item]);
+			if (item.isRegularItem()) {
+				attachment = await item.getBestAttachment();
+				// These are the fallbacks in ZoteroPane.viewItems()
+				hasLink = !!(item.getField('url')
+					|| Zotero.Utilities.cleanDOI(item.getField('DOI'))
+					|| item.numAttachments());
+			}
+			else if (item.isFileAttachment()) {
+				attachment = item;
+			}
+		}
+		if (attachment || hasLink) {
+			toOpen.push({
+				item,
+				attachment,
+				location: this._getCitedLocation(citationItem, attachment)
+			});
+		}
+		else {
+			unavailable.push(
+				(item && item.getDisplayTitle())
+				|| citationItem.itemData?.title
+				|| Zotero.getString('integration-openCitedItems-unknownItem')
+			);
+		}
+	}
+	return { toOpen, unavailable };
+};
+
+/**
+ * @param {Object} citationItem
+ * @return {Promise<Zotero.Item|false>} - The cited item, or false if it's not in a library
+ */
+Zotero.Integration.Session.prototype._getCitedItem = async function (citationItem) {
+	let item;
+	let uris = citationItem.uris || (citationItem.uri && [citationItem.uri]);
+	if (uris) {
+		// getZoteroItemForURIs() can add to the array
+		[item] = await this.uriMap.getZoteroItemForURIs([...uris]);
+	}
+	else if (citationItem.key && citationItem.libraryID) {
+		item = await Zotero.Items.getByLibraryAndKeyAsync(citationItem.libraryID, citationItem.key);
+	}
+	else {
+		let id = citationItem.itemID || citationItem.id;
+		item = /^\d+$/.test(id) && await Zotero.Items.getAsync(parseInt(id));
+	}
+	// Items with a cslItemID exist only in the document
+	return item && !item.cslItemID && !item.deleted ? item : false;
+};
+
+/**
+ * @param {Object} citationItem
+ * @param {Zotero.Item|false} attachment
+ * @return {Object|undefined} - Reader location for the first cited page, if there is one
+ */
+Zotero.Integration.Session.prototype._getCitedLocation = function (citationItem, attachment) {
+	let { locator, label } = citationItem;
+	if (!locator
+			|| (label && label != 'page')
+			|| !attachment
+			|| !attachment.isPDFAttachment()
+			// A location can cause a custom viewer to be bypassed
+			|| Zotero.Prefs.get('fileHandler.pdf')) {
+		return undefined;
+	}
+	let pageLabel = String(locator)
+		.trim()
+		.replace(/^pp?\.\s*/i, '')
+		.split(/[\s\-\u2010-\u2015,;&]/)[0];
+	// Don't use pageNumber, which falls back to the physical page if there's no such label
+	return pageLabel ? { pageLabel } : undefined;
+};
 
 /**
  * Checks that it is appropriate to add fields to the current document at the current

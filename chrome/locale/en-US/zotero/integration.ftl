@@ -154,3 +154,7 @@ first-run-guidance-citationDialog = Click the bubble or use the ← and ↓ keys
     
     You can also add a page number or other locator by including it with your search terms (e.g., “history { $locator }”) or by typing it after the bubble and pressing { return-or-enter }.
 
+integration-openCitedItems-notInCitation = To open cited items, place the cursor in a { -app-name } citation.
+integration-openCitedItems-unavailable = The following items have no attachment or link to open, or are not in your { -app-name } library:
+integration-openCitedItems-unknownItem = Unknown item
+integration-openCitedItems-confirm = Do you want to open { $count } cited items?

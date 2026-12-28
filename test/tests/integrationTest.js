@@ -37,7 +37,7 @@ describe("Zotero.Integration", function () {
 		 * Gets the document by some app-specific identifier.
 		 * @param {String|Number} docID
 		 */
-		getDocument: function (docID) {return this.doc},
+		getDocument: function (docID, { readOnly } = {}) {return this.doc},
 		QueryInterface: function () {return this},
 	};
 
@@ -281,7 +281,7 @@ describe("Zotero.Integration", function () {
 	var commandList = [
 		'addCitation', 'editCitation', 'addEditCitation',
 		'addBibliography', 'editBibliography', 'addEditBibliography',
-		'refresh', 'removeCodes', 'setDocPrefs'
+		'refresh', 'removeCodes', 'setDocPrefs', 'openCitedItems'
 	];
 	
 	function execCommand(command, docID) {
@@ -1154,6 +1154,377 @@ describe("Zotero.Integration", function () {
 				applications[docID].doc.fields[0].adjacent = true;
 				await execCommand('refresh', docID);
 				assert.equal(applications[docID].doc.fields.length, 1);
+			});
+		});
+		
+		describe('#openCitedItems', function () {
+			let win, docID, doc, viewItemsStub, displayAlertStub, activateSpy, openItemsSpy;
+			
+			before(async function () {
+				win = await loadZoteroPane();
+			});
+			
+			after(function () {
+				win.close();
+			});
+			
+			async function createItemWithPDF() {
+				let item = await createDataObject('item');
+				let attachment = await importPDFAttachment(item);
+				return { item, attachment };
+			}
+			
+			function toCitationItem(item, extra = {}) {
+				return { id: item.id, uris: [Zotero.URI.getItemURI(item)], ...extra };
+			}
+			
+			async function setCitation(citationItems) {
+				let field = new DocumentPluginDummy.Field(doc, 0);
+				field.code = 'ITEM CSL_CITATION ' + JSON.stringify({
+					citationID: 'abcdefgh',
+					properties: { formattedCitation: '(Test)', plainCitation: '(Test)', noteIndex: 0 },
+					citationItems
+				});
+				field.text = '(Test)';
+				doc.fields = [field];
+				doc.cursorInField.resolves(field);
+				return field;
+			}
+			
+			// Run the command and wait for the items to open, which happens after the command is done
+			async function run() {
+				await execCommand('openCitedItems', docID);
+				for (let call of openItemsSpy.getCalls()) {
+					await call.returnValue;
+				}
+			}
+			
+			function getOpenedItemIDs() {
+				return viewItemsStub.getCalls().map(call => call.args[0][0].id);
+			}
+			
+			beforeEach(async function () {
+				docID = Zotero.Utilities.randomString();
+				await initDoc(docID);
+				doc = applications[docID].doc;
+				sinon.stub(doc, 'cursorInField').resolves(false);
+				displayAlertStub = sinon.stub(doc, 'displayAlert').resolves(0);
+				activateSpy = sinon.spy(doc, 'activate');
+				viewItemsStub = sinon.stub(win.ZoteroPane, 'viewItems').resolves();
+				openItemsSpy = sinon.spy(Zotero.Integration, 'openItems');
+			});
+			
+			afterEach(function () {
+				viewItemsStub.restore();
+				openItemsSpy.restore();
+				Zotero.Prefs.clear('fileHandler.pdf');
+				Zotero.Prefs.clear('openReaderInNewWindow');
+			});
+			
+			it("should open every cited item in order", async function () {
+				let { item: item1 } = await createItemWithPDF();
+				let { item: item2 } = await createItemWithPDF();
+				await setCitation([toCitationItem(item1), toCitationItem(item2)]);
+				await run();
+				assert.deepEqual(getOpenedItemIDs(), [item1.id, item2.id]);
+				assert.isFalse(displayAlertStub.called);
+			});
+			
+			it("should not change the field or reactivate the document", async function () {
+				let { item } = await createItemWithPDF();
+				let field = await setCitation([toCitationItem(item)]);
+				let { code, text } = field;
+				await run();
+				assert.equal(field.code, code);
+				assert.equal(field.text, text);
+				assert.lengthOf(doc.fields, 1);
+				assert.isFalse(activateSpy.called);
+			});
+			
+			it("should open the document only to read it", async function () {
+				let { item } = await createItemWithPDF();
+				await setCitation([toCitationItem(item)]);
+				let getDocumentSpy = sinon.spy(applications[docID], 'getDocument');
+				let setDocumentDataSpy = sinon.spy(doc, 'setDocumentData');
+				try {
+					await run();
+					assert.isTrue(getDocumentSpy.calledOnce);
+					assert.deepEqual(getDocumentSpy.firstCall.args[1], { readOnly: true });
+					assert.isFalse(setDocumentDataSpy.called);
+					
+					getDocumentSpy.resetHistory();
+					await execCommand('refresh', docID);
+					assert.deepEqual(getDocumentSpy.firstCall.args[1], { readOnly: false });
+					assert.isTrue(setDocumentDataSpy.called);
+				}
+				finally {
+					getDocumentSpy.restore();
+					setDocumentDataSpy.restore();
+				}
+			});
+			
+			it("should not import a document exported from another word processor", async function () {
+				doc.data = 'ZOTERO_TRANSFER_DOCUMENT';
+				doc.importDocument = sinon.stub().resolves(true);
+				await run();
+				assert.isFalse(doc.importDocument.called);
+				assert.equal(doc.data, 'ZOTERO_TRANSFER_DOCUMENT');
+				assert.equal(
+					displayAlertStub.lastCall.args[0],
+					Zotero.getString('integration-openCitedItems-notInCitation')
+				);
+			});
+			
+			it("should not offer to replace a corrupted citation", async function () {
+				let { item } = await createItemWithPDF();
+				let field = await setCitation([toCitationItem(item)]);
+				field.code = field.code.slice(0, -5);
+				let { code } = field;
+				await run();
+				assert.isTrue(displayAlertStub.calledOnce);
+				assert.equal(displayAlertStub.firstCall.args[0], Zotero.getString('integration.corruptField'));
+				assert.equal(displayAlertStub.firstCall.args[2], 0);
+				assert.equal(field.code, code);
+				assert.isFalse(openItemsSpy.called);
+			});
+			
+			it("should let the next command activate the document", async function () {
+				let { item } = await createItemWithPDF();
+				await setCitation([toCitationItem(item)]);
+				await run();
+				assert.isFalse(activateSpy.called);
+				
+				doc.cursorInField.resolves(false);
+				await execCommand('openCitedItems', docID);
+				assert.isTrue(activateSpy.called);
+			});
+			
+			it("should open items only after the command is done", async function () {
+				let { item } = await createItemWithPDF();
+				await setCitation([toCitationItem(item)]);
+				let currentDoc;
+				viewItemsStub.callsFake(async () => {
+					currentDoc = Zotero.Integration.currentDoc;
+				});
+				await run();
+				assert.isTrue(viewItemsStub.calledOnce);
+				assert.isFalse(currentDoc);
+			});
+			
+			it("should open an item cited twice only once, using the first locator", async function () {
+				let { item } = await createItemWithPDF();
+				await setCitation([
+					toCitationItem(item, { locator: '12', label: 'page' }),
+					toCitationItem(item, { locator: '50', label: 'page' })
+				]);
+				await run();
+				assert.deepEqual(getOpenedItemIDs(), [item.id]);
+				assert.deepEqual(viewItemsStub.firstCall.args[2].location, { pageLabel: '12' });
+			});
+			
+			it("should pass the first page of a page locator", async function () {
+				let { item } = await createItemWithPDF();
+				for (let [locator, pageLabel] of [
+					['345', '345'], ['12-15', '12'], ['12–15', '12'], ['3, 7', '3'], ['xii', 'xii'], ['pp. 8–9', '8']
+				]) {
+					viewItemsStub.resetHistory();
+					await setCitation([toCitationItem(item, { locator })]);
+					await run();
+					assert.deepEqual(viewItemsStub.firstCall.args[2].location, { pageLabel }, locator);
+				}
+			});
+			
+			it("should not pass a location for other locator types", async function () {
+				let { item } = await createItemWithPDF();
+				await setCitation([toCitationItem(item, { locator: '4', label: 'chapter' })]);
+				await run();
+				assert.isUndefined(viewItemsStub.firstCall.args[2].location);
+			});
+			
+			it("should not pass a location to an external PDF viewer", async function () {
+				Zotero.Prefs.set('fileHandler.pdf', 'system');
+				let { item } = await createItemWithPDF();
+				await setCitation([toCitationItem(item, { locator: '4', label: 'page' })]);
+				await run();
+				assert.isTrue(viewItemsStub.calledOnce);
+				assert.isUndefined(viewItemsStub.firstCall.args[2].location);
+			});
+			
+			it("should open an item that has only a URL or DOI", async function () {
+				let item1 = await createDataObject('item', { itemType: 'journalArticle' });
+				item1.setField('url', 'https://example.com/');
+				await item1.saveTx();
+				let item2 = await createDataObject('item', { itemType: 'journalArticle' });
+				item2.setField('DOI', '10.1234/abc');
+				await item2.saveTx();
+				await setCitation([toCitationItem(item1), toCitationItem(item2)]);
+				await run();
+				assert.deepEqual(getOpenedItemIDs(), [item1.id, item2.id]);
+			});
+			
+			it("should open a cited standalone attachment", async function () {
+				let attachment = await importPDFAttachment();
+				await setCitation([toCitationItem(attachment)]);
+				await run();
+				assert.deepEqual(getOpenedItemIDs(), [attachment.id]);
+			});
+			
+			it("should resolve a citation item without URIs by its ID", async function () {
+				let { item } = await createItemWithPDF();
+				await setCitation([{ id: item.id }]);
+				await run();
+				assert.deepEqual(getOpenedItemIDs(), [item.id]);
+			});
+			
+			it("should list items that can't be opened in one message and open the rest", async function () {
+				let { item } = await createItemWithPDF();
+				let emptyItem = await createDataObject('item', { title: 'Nothing Attached' });
+				await setCitation([
+					{
+						id: 999999,
+						uris: ['http://zotero.org/users/local/aaaaaaaa/items/AAAAAAAA'],
+						itemData: { id: 999999, type: 'book', title: 'Not In Library' }
+					},
+					toCitationItem(emptyItem),
+					toCitationItem(item)
+				]);
+				await run();
+				assert.isTrue(displayAlertStub.calledOnce);
+				assert.include(displayAlertStub.firstCall.args[0], 'Not In Library');
+				assert.include(displayAlertStub.firstCall.args[0], 'Nothing Attached');
+				assert.deepEqual(getOpenedItemIDs(), [item.id]);
+			});
+			
+			it("should return to the document if nothing can be opened", async function () {
+				let emptyItem = await createDataObject('item', { title: 'Nothing Attached' });
+				await setCitation([toCitationItem(emptyItem)]);
+				await run();
+				assert.isTrue(displayAlertStub.calledOnce);
+				assert.isFalse(openItemsSpy.called);
+				assert.isTrue(activateSpy.called);
+			});
+			
+			it("should ask before opening more than five items", async function () {
+				let citationItems = [];
+				for (let i = 0; i < 6; i++) {
+					let item = await createDataObject('item', { itemType: 'journalArticle' });
+					item.setField('url', 'https://example.com/' + i);
+					await item.saveTx();
+					citationItems.push(toCitationItem(item));
+				}
+				await setCitation(citationItems.slice(0, 5));
+				await run();
+				assert.isFalse(displayAlertStub.called);
+				assert.equal(viewItemsStub.callCount, 5);
+				
+				viewItemsStub.resetHistory();
+				await setCitation(citationItems);
+				await run();
+				assert.isTrue(displayAlertStub.calledOnce);
+				assert.equal(viewItemsStub.callCount, 0);
+				
+				displayAlertStub.resolves(1);
+				await run();
+				assert.equal(viewItemsStub.callCount, 6);
+			});
+			
+			it("should open the remaining items if one fails", async function () {
+				let { item: item1 } = await createItemWithPDF();
+				let { item: item2 } = await createItemWithPDF();
+				await setCitation([toCitationItem(item1), toCitationItem(item2)]);
+				viewItemsStub.onFirstCall().rejects(new Error("Test failure"));
+				await run();
+				assert.deepEqual(getOpenedItemIDs(), [item1.id, item2.id]);
+			});
+			
+			it("should show a message outside a citation, in a bibliography, and in a new document", async function () {
+				let message = Zotero.getString('integration-openCitedItems-notInCitation');
+				
+				await run();
+				assert.equal(displayAlertStub.lastCall.args[0], message);
+				
+				let field = new DocumentPluginDummy.Field(doc, 0);
+				field.code = 'BIBL {} CSL_BIBLIOGRAPHY';
+				doc.cursorInField.resolves(field);
+				await run();
+				assert.equal(displayAlertStub.lastCall.args[0], message);
+				
+				displayDialogStub.resetHistory();
+				doc.data = '';
+				await run();
+				assert.equal(displayAlertStub.lastCall.args[0], message);
+				assert.isFalse(displayDialogStub.called);
+				
+				assert.equal(displayAlertStub.callCount, 3);
+				assert.isFalse(openItemsSpy.called);
+			});
+			
+			it("should open PDFs in the reader with the first item in front", async function () {
+				viewItemsStub.restore();
+				let { item: item1, attachment: attachment1 } = await createItemWithPDF();
+				let { item: item2, attachment: attachment2 } = await createItemWithPDF();
+				await setCitation([toCitationItem(item1), toCitationItem(item2)]);
+				await run();
+				let tabID1 = win.Zotero_Tabs.getTabIDByItemID(attachment1.id);
+				assert.ok(tabID1);
+				assert.ok(win.Zotero_Tabs.getTabIDByItemID(attachment2.id));
+				assert.equal(win.Zotero_Tabs.selectedID, tabID1);
+				win.Zotero_Tabs.close([tabID1, win.Zotero_Tabs.getTabIDByItemID(attachment2.id)]);
+			});
+			
+			it("should focus the reader and not the main window if readers open in new windows", async function () {
+				viewItemsStub.restore();
+				Zotero.Prefs.set('openReaderInNewWindow', true);
+				let { item, attachment } = await createItemWithPDF();
+				await setCitation([toCitationItem(item)]);
+				let focusSpy = sinon.spy(win, 'focus');
+				let activateWindowSpy = sinon.spy(Zotero.Utilities.Internal, 'activate');
+				let reader;
+				try {
+					await run();
+					reader = Zotero.Reader._readers.find(r => r.itemID === attachment.id);
+					assert.ok(reader);
+					assert.notEqual(reader._window, win);
+					assert.isFalse(focusSpy.called);
+					assert.isFalse(activateWindowSpy.called);
+					assert.equal(Services.wm.getMostRecentWindow('navigator:browser'), reader._window);
+				}
+				finally {
+					focusSpy.restore();
+					activateWindowSpy.restore();
+					reader?._window.close();
+				}
+			});
+			
+			it("should open a PDF if no window has a library view", async function () {
+				viewItemsStub.restore();
+				let { item, attachment } = await createItemWithPDF();
+				await setCitation([toCitationItem(item)]);
+				let libraryViewStub = sinon.stub(win.ZoteroPane, 'libraryView').get(() => null);
+				try {
+					await run();
+					let tabID = win.Zotero_Tabs.getTabIDByItemID(attachment.id);
+					assert.ok(tabID);
+					win.Zotero_Tabs.close(tabID);
+				}
+				finally {
+					libraryViewStub.restore();
+				}
+			});
+			
+			it("should focus the main window if a file is missing and readers open in new windows", async function () {
+				Zotero.Prefs.set('openReaderInNewWindow', true);
+				let { item, attachment } = await createItemWithPDF();
+				await setCitation([toCitationItem(item)]);
+				await IOUtils.remove(await attachment.getFilePathAsync());
+				let focusSpy = sinon.spy(win, 'focus');
+				try {
+					await run();
+					assert.isTrue(focusSpy.called);
+				}
+				finally {
+					focusSpy.restore();
+				}
 			});
 		});
 	});
