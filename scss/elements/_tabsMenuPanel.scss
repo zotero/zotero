@@ -33,6 +33,12 @@ panel[is=tabs-menu-panel] {
 			margin: 0;
 			overflow-x: hidden;
 			scrollbar-width: thin;
+			
+			// Extend into the panel padding so that overlay scrollbars don't cover the close buttons
+			@media (-moz-overlay-scrollbars) {
+				margin-inline-end: calc(-1 * var(--panel-padding));
+				padding-inline-end: var(--panel-padding);
+			}
 		
 			.row {
 				display: flex;
