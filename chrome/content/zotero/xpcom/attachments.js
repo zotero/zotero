@@ -2431,6 +2431,16 @@ Zotero.Attachments = new function () {
 		};
 
 
+		// Avoid "et al.." without changing periods inside field values or literal text.
+		let trimDuplicatePeriod = (value, followingText) => {
+			if (!followingText.startsWith('.') || followingText.startsWith('..')) {
+				return value;
+			}
+			// A suffix can include a space after the period, as in ". ".
+			let ending = value.match(/\.\s*$/)?.[0];
+			return ending && followingText.startsWith(ending) ? value.slice(0, -ending.length) : value;
+		};
+
 		const common = (value, { start = false, truncate = false, prefix = '', suffix = '', match = '', replaceFrom = '', replaceTo = '', regexOpts = 'vi', case: textCase = '' } = {}) => {
 			if (value === '' || value === null || typeof value === 'undefined') {
 				return '';
@@ -2489,7 +2499,7 @@ Zotero.Attachments = new function () {
 				affixed = true;
 			}
 			if (suffix && !value.endsWith(suffix)) {
-				value += suffix;
+				value = trimDuplicatePeriod(value, suffix) + suffix;
 				affixed = true;
 			}
 
@@ -2627,7 +2637,7 @@ Zotero.Attachments = new function () {
 		// Final name is generated twice. In the first pass we collect all affixed values and determine protected literals.
 		// This is done in order to remove repeated suffixes, except if these appear in the value or the format string itself.
 		// See "should suppress suffixes where they would create a repeat character" test for edge cases.
-		let formatted = lazy.generateHTMLFromTemplate(formatString, vars);
+		let formatted = lazy.generateHTMLFromTemplate(formatString, vars, trimDuplicatePeriod);
 		
 		let replacePairs = new Map();
 		for (let chunk of chunks) {
@@ -2650,7 +2660,7 @@ Zotero.Attachments = new function () {
 			);
 		}
 
-		formatted = lazy.generateHTMLFromTemplate(formatString, vars);
+		formatted = lazy.generateHTMLFromTemplate(formatString, vars, trimDuplicatePeriod);
 		if (replacePairs.size > 0) {
 			formatted = formatted.replace(
 				new RegExp(`(${Array.from(replacePairs.keys()).map(replace => `(?<!\\\\)${replace}(?!//)`).join('|')})`, 'g'),
