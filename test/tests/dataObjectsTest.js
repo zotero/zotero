@@ -173,6 +173,7 @@ describe("Zotero.DataObjects", function () {
 			arr = Zotero.Items.sortByParent([a, e, c, d, f, h]);
 			Zotero.debug(arr.map(o => title(o)));
 			check(arr);
+			assert.sameOrderedMembers(arr, [a, d, c, e, f, h]);
 			
 			// Child first
 			arr = Zotero.Items.sortByParent([c, h, d, f, a, e]);
@@ -183,6 +184,16 @@ describe("Zotero.DataObjects", function () {
 			arr = Zotero.Items.sortByParent([e, d, h, c, a, f]);
 			Zotero.debug(arr.map(o => title(o)));
 			check(arr);
+			// C takes the first A through the omitted B. The second A stays after E.
+			assert.sameOrderedMembers(
+				Zotero.Items.sortByParent([c, a, e, a, d]),
+				[a, d, c, e, a]
+			);
+			// G takes the remaining F. H then follows the first F in the result.
+			assert.sameOrderedMembers(
+				Zotero.Items.sortByParent([e, f, g, f, h]),
+				[e, f, h, g, f]
+			);
 		});
 	});
 	
