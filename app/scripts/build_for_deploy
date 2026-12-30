@@ -122,6 +122,8 @@ do
 
 	# Combine and deduplicate
 	INCREMENTALS="`echo -e "$INCREMENTALS\n$PINNED" | sort -u | grep -v '^$' || true`"
+	# Skip versions from a later major version than the one being built
+	INCREMENTALS="`for from in $INCREMENTALS; do [ "${from%%.*}" -le "${VERSION%%.*}" ] && echo "$from"; done || true`"
 	echo "$INCREMENTALS"
 	echo
 
