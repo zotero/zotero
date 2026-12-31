@@ -57,6 +57,12 @@ DEPLOY_PATH="www/www-production/public/download/client"
 BUILD_PLATFORMS=""
 NUM_INCREMENTALS=6
 
+# Base URL of the apt and dnf repositories that .deb and .rpm packages configure for updates.
+# Leave empty to build Linux tarballs without packages.
+DEB_RPM_REPO_URL="https://download.zotero.org/client"
+# Public key that signs the repositories
+DEB_RPM_REPO_KEY="$DIR/linux/deb-rpm/zotero-archive-keyring.asc"
+
 if [ "`uname`" = "Darwin" ]; then
 	shopt -s expand_aliases
 fi
