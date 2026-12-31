@@ -398,6 +398,7 @@ reader-use-dark-mode-for-content =
 
 update-updates-found-intro-minor = An update for { -app-name } is available:
 update-updates-found-desc = It is recommended that you apply this update as soon as possible.
+update-disabled-by-policy = { -app-name } updates on this computer are managed by your system’s package manager or administrator.
 
 import-window =
     .title = Import
