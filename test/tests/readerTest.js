@@ -818,6 +818,188 @@ describe("Reader", function () {
 			}
 		});
 
+		describe("Hover previews", function () {
+			const MODE_PREF = 'reader.hoverPreviewMode';
+			let reader;
+
+			// Longer than the delay before a hovered preview opens, plus time to render it
+			async function waitForPreview() {
+				for (let i = 0; i < 40 && !getPreview(); i++) {
+					await Zotero.Promise.delay(50);
+				}
+				return getPreview();
+			}
+
+			async function assertNoPreview() {
+				await Zotero.Promise.delay(500);
+				assert.notOk(getPreview());
+			}
+
+			function getPreview() {
+				return reader._internalReader._state.primaryViewOverlayPopup;
+			}
+
+			function sendPointer(type, target, [x, y], modifier = false) {
+				target = Components.utils.unwaiveXrays(target);
+				let win = target.ownerDocument.defaultView;
+				target.dispatchEvent(new win.PointerEvent(type, {
+					bubbles: true,
+					cancelable: true,
+					composed: true,
+					view: win,
+					clientX: x,
+					clientY: y,
+					pointerType: 'mouse',
+					isPrimary: true,
+					[Zotero.isMac ? 'metaKey' : 'ctrlKey']: modifier,
+				}));
+			}
+
+			function pressModifier(target) {
+				target = Components.utils.unwaiveXrays(target);
+				let win = target.ownerDocument.defaultView;
+				target.dispatchEvent(new win.KeyboardEvent('keydown', {
+					bubbles: true,
+					cancelable: true,
+					key: Zotero.isMac ? 'Meta' : 'Control',
+					code: Zotero.isMac ? 'MetaLeft' : 'ControlLeft',
+					[Zotero.isMac ? 'metaKey' : 'ctrlKey']: true,
+				}));
+			}
+
+			async function openReader(filename) {
+				let attachment = await importFileAttachment(filename);
+				reader = await Zotero.Reader.open(attachment.itemID);
+				await reader._initPromise;
+				let view = reader._internalReader._primaryView;
+				await view.initializedPromise;
+				return view;
+			}
+
+			// Returns functions to hover over and press a key on a link in a PDF
+			async function openPDFLink() {
+				let view = await openReader('recognizePDF_test_arXiv.pdf');
+				// The first link is on the second page
+				let pageIndex = 1;
+				let findOverlay = () => view._pdfPages[pageIndex]?.overlays
+					?.find(x => ['internal-link', 'citation'].includes(x.type));
+				// Overlays are replaced, and any open preview closed, when document analysis finishes,
+				// so wait until they've stopped changing
+				let overlay;
+				let stableCount = 0;
+				for (let i = 0; i < 150 && stableCount < 15; i++) {
+					// Navigating has no effect until the PDF is ready
+					if (!overlay && i % 10 == 0) {
+						await view.navigate(Components.utils.cloneInto({ pageIndex }, reader._iframeWindow));
+					}
+					await Zotero.Promise.delay(100);
+					let newOverlay = findOverlay();
+					stableCount = newOverlay && newOverlay === overlay ? stableCount + 1 : 0;
+					overlay = newOverlay;
+				}
+				assert.ok(overlay, 'PDF has an internal link');
+				// Bring the link into view, and wait for scrolling to end, since hovering is ignored
+				// until then
+				await view.navigate(Components.utils.cloneInto({
+					position: { pageIndex, rects: [[...overlay.position.rects[0]]] }
+				}, reader._iframeWindow));
+				await Zotero.Promise.delay(500);
+				let doc = view._iframeWindow.document;
+				let getPoint = () => {
+					let [x1, y1, x2, y2] = view.getClientRect(overlay.position.rects[0], pageIndex);
+					return [(x1 + x2) / 2, (y1 + y2) / 2];
+				};
+				let [x, y] = getPoint();
+				let target = doc.elementFromPoint(x, y);
+				assert.ok(target, 'Link is visible');
+				return {
+					// The view ignores the pointer while it's still settling, so make sure it noticed
+					hover: async (modifier) => {
+						for (let i = 0; i < 50 && (!i || !view._hoveredPreviewOverlay); i++) {
+							sendPointer('pointermove', target, getPoint(), modifier);
+							await Zotero.Promise.delay(100);
+						}
+						assert.ok(view._hoveredPreviewOverlay, 'Link is hovered');
+					},
+					press: () => pressModifier(doc.body),
+				};
+			}
+
+			// Same, for a footnote in an EPUB
+			async function openEPUBFootnote() {
+				let view = await openReader('moby_dick/book.epub');
+				let doc = view._iframeWindow.document;
+				let link;
+				let href;
+				for (let { container, section } of view._sectionRenderers) {
+					link = container.querySelector('a[role="doc-noteref"]');
+					if (link) {
+						href = section.href + '#' + link.id;
+						break;
+					}
+				}
+				assert.ok(link, 'EPUB has a footnote');
+				// Sections that are out of view aren't attached to the document
+				await view.navigate(Components.utils.cloneInto({ href }, reader._iframeWindow));
+				for (let i = 0; i < 50 && !doc.documentElement.contains(link); i++) {
+					await Zotero.Promise.delay(100);
+				}
+				assert.isTrue(doc.documentElement.contains(link), 'Footnote is in view');
+				return {
+					hover: async (modifier) => {
+						sendPointer('pointerover', link, [0, 0], modifier);
+						assert.ok(view._hoveredFootnote, 'Footnote is hovered');
+					},
+					press: () => pressModifier(doc.body),
+				};
+			}
+
+			afterEach(async function () {
+				Zotero.Prefs.clear(MODE_PREF);
+				await cleanupReaders(reader);
+			});
+
+			for (let [type, open] of [['a PDF link', openPDFLink], ['an EPUB footnote', openEPUBFootnote]]) {
+				it(`should show a preview when hovering over ${type} by default`, async function () {
+					let { hover } = await open();
+					await hover();
+					assert.ok(await waitForPreview());
+				});
+
+				it(`should show a preview for ${type} only with the modifier key in "modifier" mode`, async function () {
+					Zotero.Prefs.set(MODE_PREF, 'modifier');
+					let { hover } = await open();
+					await hover();
+					await assertNoPreview();
+					await hover(true);
+					assert.ok(await waitForPreview());
+					// Releasing the key while still on the link shouldn't close the preview
+					await hover();
+					await Zotero.Promise.delay(800);
+					assert.ok(getPreview());
+				});
+
+				it(`should show a preview for ${type} when the modifier key is pressed while already hovering`, async function () {
+					Zotero.Prefs.set(MODE_PREF, 'modifier');
+					let { hover, press } = await open();
+					press();
+					await assertNoPreview();
+					await hover();
+					await assertNoPreview();
+					press();
+					assert.ok(await waitForPreview());
+				});
+
+				it(`should apply "never" mode to ${type} in an open reader`, async function () {
+					let { hover, press } = await open();
+					Zotero.Prefs.set(MODE_PREF, 'never');
+					await hover(true);
+					press();
+					await assertNoPreview();
+				});
+			}
+		});
+
 		describe("#importFromEPUB()", function () {
 			let bookEpubPath; // The EPUB itself
 			let bookSdrPath; // The KOReader "sidecar" folder
