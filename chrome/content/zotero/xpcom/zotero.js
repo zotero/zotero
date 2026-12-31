@@ -1202,6 +1202,15 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 	
 	
 	this.openCheckForUpdatesWindow = function ({ modal } = {}) {
+		if (Services.policies && !Services.policies.isAllowed('appUpdate')) {
+			Services.prompt.alert(
+				null,
+				Zotero.getString('general.checkForUpdates'),
+				Zotero.ftl.formatValueSync('update-disabled-by-policy')
+			);
+			return;
+		}
+		
 		let win = Services.wm.getMostRecentWindow('Update:Wizard');
 		if (win) {
 			win.focus();
