@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+	<mime-type type="application/x-research-info-systems">
+		<comment>RIS bibliographic data</comment>
+		<alias type="text/x-research-info-systems"/>
+		<alias type="text/ris"/>
+		<glob pattern="*.ris"/>
+	</mime-type>
+	<mime-type type="application/x-endnote-refer">
+		<comment>EndNote/Refer bibliographic data</comment>
+		<glob pattern="*.enw"/>
+	</mime-type>
+	<mime-type type="application/x-inst-for-Scientific-info">
+		<comment>ISI bibliographic data</comment>
+		<glob pattern="*.isi"/>
+	</mime-type>
+	<mime-type type="application/marc">
+		<comment>MARC bibliographic data</comment>
+		<glob pattern="*.mrc"/>
+	</mime-type>
+	<mime-type type="application/vnd.citationstyles.style+xml">
+		<comment>CSL citation style</comment>
+		<sub-class-of type="application/xml"/>
+		<glob pattern="*.csl"/>
+	</mime-type>
+</mime-info>

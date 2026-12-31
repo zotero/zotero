@@ -1,0 +1,318 @@
+#!/bin/bash
+#
+# Builds .deb and .rpm packages from a staged Linux build
+#
+set -euo pipefail
+
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+LINUX_DIR="$(dirname "$SCRIPT_DIR")"
+APP_ROOT_DIR="$(dirname "$LINUX_DIR")"
+. "$APP_ROOT_DIR/config.sh"
+
+function usage {
+	cat >&2 <<DONE
+Usage: $0 -s APP_DIR -a ARCH -v VERSION -c CHANNEL -o OUTPUT_DIR
+ -s APP_DIR          Staged Zotero_linux-ARCH directory
+ -a ARCH             Architecture (x86_64, arm64, i686)
+ -v VERSION          Zotero version
+ -c CHANNEL          Update channel ('release' or 'beta')
+ -o OUTPUT_DIR       Directory to write packages to
+DONE
+	exit 1
+}
+
+APP_DIR=""
+ARCH=""
+VERSION=""
+CHANNEL=""
+OUTPUT_DIR=""
+while getopts "s:a:v:c:o:" opt; do
+	case $opt in
+		s)
+			APP_DIR="$OPTARG"
+			;;
+		a)
+			ARCH="$OPTARG"
+			;;
+		v)
+			VERSION="$OPTARG"
+			;;
+		c)
+			CHANNEL="$OPTARG"
+			;;
+		o)
+			OUTPUT_DIR="$OPTARG"
+			;;
+		*)
+			usage
+			;;
+	esac
+	shift $((OPTIND-1)); OPTIND=1
+done
+
+if [[ -z "$APP_DIR" ]] || [[ -z "$ARCH" ]] || [[ -z "$VERSION" ]] || [[ -z "$CHANNEL" ]] || [[ -z "$OUTPUT_DIR" ]]; then
+	usage
+fi
+
+if ! command -v nfpm > /dev/null; then
+	echo "nfpm not found -- install it from https://nfpm.goreleaser.com" >&2
+	exit 1
+fi
+
+case $ARCH in
+	x86_64)
+		nfpm_arch=amd64
+		;;
+	arm64)
+		nfpm_arch=arm64
+		;;
+	i686)
+		nfpm_arch=386
+		;;
+	*)
+		echo "Unsupported architecture $ARCH" >&2
+		exit 1
+		;;
+esac
+
+# The release channel installs as 'zotero', and the beta channel installs alongside it
+case "$CHANNEL" in
+	release)
+		name="zotero"
+		display_name="Zotero"
+		app_id="org.zotero.Zotero"
+		class_arg=""
+		wm_class=""
+		;;
+	beta)
+		name="zotero-beta"
+		display_name="Zotero Beta"
+		app_id="org.zotero.Zotero.Beta"
+		class_arg=" --class $name --name $name"
+		wm_class="$name"
+		;;
+	*)
+		echo "Packages can only be built for the release and beta channels" >&2
+		exit 1
+		;;
+esac
+install_dir="/usr/lib/$name"
+
+work_dir="$(mktemp -d)"
+function cleanup {
+	rm -rf "$work_dir"
+}
+trap cleanup EXIT
+
+# Desktop file
+{
+	echo "[Desktop Entry]"
+	echo "Name=$display_name"
+	echo "Comment=Collect, organize, read, annotate, cite, and share research"
+	echo "Exec=/usr/bin/$name$class_arg -url %U"
+	echo "Icon=$name"
+	echo "Type=Application"
+	echo "Terminal=false"
+	echo "Categories=Office;"
+	echo "MimeType=x-scheme-handler/zotero;application/x-research-info-systems;text/x-research-info-systems;text/ris;application/x-endnote-refer;application/x-inst-for-Scientific-info;application/mods+xml;application/rdf+xml;application/x-bibtex;text/x-bibtex;application/marc;application/vnd.citationstyles.style+xml"
+	if [ -n "$wm_class" ]; then
+		echo "StartupWMClass=$wm_class"
+	fi
+	echo "X-GNOME-SingleWindow=true"
+} > "$work_dir/$name.desktop"
+
+# AppStream metadata, for software centers
+cat > "$work_dir/$app_id.metainfo.xml" <<DONE
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+	<id>$app_id</id>
+	<metadata_license>CC0-1.0</metadata_license>
+	<project_license>AGPL-3.0-only</project_license>
+	<name>$display_name</name>
+	<summary>Collect, organize, read, annotate, cite, and share research</summary>
+	<description>
+		<p>
+			Zotero automatically senses research as you browse the web and lets you save it to
+			your personal research library with a single click. You can organize items with
+			collections and tags and create complex searches to find exactly what you need. You
+			can create citations and bibliographies in over 10,000 citation styles, including
+			directly within LibreOffice and Google Docs.
+		</p>
+		<p>
+			Zotero includes a built-in reader for PDFs, EPUBs, and webpage snapshots. You can
+			annotate and take notes on the research you read and insert your annotations directly
+			into word processor documents with active citations that populate a bibliography.
+			With Reading Mode, you can view complex multi-column PDFs as clean, reflowed,
+			adjustable text and take annotations that sync back to the main PDF view. And Read
+			Aloud lets you listen to documents in high-quality, natural voices.
+		</p>
+		<p>
+			You can sync your data across devices and create group libraries to co-write a paper,
+			distribute course materials, or build a collaborative bibliography.
+		</p>
+		<p>
+			Zotero is open source and developed by an independent, nonprofit organization that has
+			no financial interest in your private information. With Zotero, you always stay in
+			control of your own data.
+		</p>
+	</description>
+	<developer id="org.zotero">
+		<name>Zotero</name>
+	</developer>
+	<launchable type="desktop-id">$name.desktop</launchable>
+	<url type="homepage">https://www.zotero.org</url>
+	<url type="help">https://www.zotero.org/support/</url>
+	<url type="vcs-browser">https://github.com/zotero/zotero</url>
+	<content_rating type="oars-1.1"/>
+	<releases>
+		<release version="$VERSION" date="$(date -u +%Y-%m-%d)"/>
+	</releases>
+</component>
+DONE
+
+# Repository configuration, so that the package manager installs future updates
+if [[ -z "$DEB_RPM_REPO_URL" ]] || [[ ! -f "$DEB_RPM_REPO_KEY" ]]; then
+	echo "DEB_RPM_REPO_URL and DEB_RPM_REPO_KEY must be set to build $CHANNEL packages" >&2
+	exit 1
+fi
+
+{
+	echo "Types: deb"
+	echo "URIs: $DEB_RPM_REPO_URL/deb/$CHANNEL/"
+	echo "Suites: ./"
+	echo "Signed-By: /usr/share/keyrings/$name-archive-keyring.asc"
+} > "$work_dir/$name.sources"
+
+{
+	echo "[$name]"
+	echo "name=$display_name"
+	echo "baseurl=$DEB_RPM_REPO_URL/rpm/$CHANNEL/\$basearch"
+	echo "enabled=1"
+	echo "gpgcheck=1"
+	echo "repo_gpgcheck=1"
+	echo "gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-$name"
+} > "$work_dir/$name.repo"
+
+cp "$DEB_RPM_REPO_KEY" "$work_dir/RPM-GPG-KEY-$name"
+
+# zotero-deb's installer can create a repository file at the same path without a package owning
+# it, which would make dpkg ask whether to keep it instead of this package's
+cat > "$work_dir/preinst" <<DONE
+#!/bin/sh
+set -e
+f=/etc/apt/sources.list.d/$name.sources
+if [ -f "\$f" ] && ! dpkg-query -S "\$f" > /dev/null 2>&1 && grep -q 'zotero\.retorque\.re' "\$f"; then
+	rm -f "\$f"
+fi
+DONE
+
+repo_contents="  - src: $work_dir/$name.sources
+    dst: /etc/apt/sources.list.d/$name.sources
+    type: config|noreplace
+    packager: deb
+  - src: $DEB_RPM_REPO_KEY
+    dst: /usr/share/keyrings/$name-archive-keyring.asc
+    packager: deb
+  - src: $work_dir/$name.repo
+    dst: /etc/yum.repos.d/$name.repo
+    type: config|noreplace
+    packager: rpm
+  - src: $work_dir/RPM-GPG-KEY-$name
+    dst: /etc/pki/rpm-gpg/RPM-GPG-KEY-$name
+    packager: rpm"
+
+# Epoch 1 sorts above packages built by third-party repositories from the same Zotero versions
+cat > "$work_dir/nfpm.yaml" <<DONE
+name: $name
+arch: $nfpm_arch
+platform: linux
+version: $VERSION
+version_schema: semver
+epoch: 1
+release: 1
+section: science
+maintainer: Zotero <support@zotero.org>
+vendor: Corporation for Digital Scholarship
+homepage: https://www.zotero.org
+license: AGPL-3.0-only
+description: |-
+  Collect, organize, read, annotate, cite, and share research
+  Zotero automatically senses research as you browse the web and lets you save
+  it to your personal research library with a single click. You can organize
+  items with collections and tags and create complex searches to find exactly
+  what you need. You can create citations and bibliographies in over 10,000
+  citation styles, including directly within LibreOffice and Google Docs.
+
+  Zotero includes a built-in reader for PDFs, EPUBs, and webpage snapshots. You
+  can annotate and take notes on the research you read and insert your
+  annotations directly into word processor documents with active citations that
+  populate a bibliography. With Reading Mode, you can view complex multi-column
+  PDFs as clean, reflowed, adjustable text and take annotations that sync back
+  to the main PDF view. And Read Aloud lets you listen to documents in
+  high-quality, natural voices.
+
+  You can sync your data across devices and create group libraries to co-write a
+  paper, distribute course materials, or build a collaborative bibliography.
+
+  Zotero is open source and developed by an independent, nonprofit organization
+  that has no financial interest in your private information. With Zotero, you
+  always stay in control of your own data.
+depends:
+  - libasound2
+  - libc6
+  - libdbus-1-3
+  - libegl1
+  - libgcc-s1
+  - libgtk-3-0
+  - libstdc++6
+  - libx11-xcb1
+overrides:
+  deb:
+    scripts:
+      preinstall: $work_dir/preinst
+  rpm:
+    depends:
+      - alsa-lib
+      - dbus-libs
+      - glibc
+      - gtk3
+      - libglvnd-egl
+      - libstdc++
+      - libX11-xcb
+deb:
+  compression: xz
+rpm:
+  group: Applications/Productivity
+  compression: xz
+contents:
+  - src: $APP_DIR
+    dst: $install_dir
+    type: tree
+  - src: $SCRIPT_DIR/policies.json
+    dst: $install_dir/distribution/policies.json
+  - src: $install_dir/zotero
+    dst: /usr/bin/$name
+    type: symlink
+  - src: $work_dir/$name.desktop
+    dst: /usr/share/applications/$name.desktop
+  - src: $work_dir/$app_id.metainfo.xml
+    dst: /usr/share/metainfo/$app_id.metainfo.xml
+  - src: $SCRIPT_DIR/zotero-mime.xml
+    dst: /usr/share/mime/packages/$name.xml
+  - src: $LINUX_DIR/icons/icon32.png
+    dst: /usr/share/icons/hicolor/32x32/apps/$name.png
+  - src: $LINUX_DIR/icons/icon64.png
+    dst: /usr/share/icons/hicolor/64x64/apps/$name.png
+  - src: $LINUX_DIR/icons/icon128.png
+    dst: /usr/share/icons/hicolor/128x128/apps/$name.png
+  - src: $LINUX_DIR/icons/icon256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/$name.png
+  - src: $LINUX_DIR/icons/symbolic.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/$name-symbolic.svg
+$repo_contents
+DONE
+
+mkdir -p "$OUTPUT_DIR"
+for packager in deb rpm; do
+	nfpm package -f "$work_dir/nfpm.yaml" -p $packager -t "$OUTPUT_DIR"
+done

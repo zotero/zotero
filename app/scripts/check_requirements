@@ -148,6 +148,11 @@ which sha512sum 2>/dev/null || which shasum 2>/dev/null || { $FAIL_CMD; FAILED=1
 echo -n "Checking for AWS CLI: "
 which aws || { $FAIL_CMD; FAILED=1; }
 
+if [[ "$BUILD_PLATFORMS" == *l* ]] && [[ -n "$DEB_RPM_REPO_URL" ]]; then
+	echo -n "Checking for nfpm: "
+	which nfpm || { $FAIL_CMD; FAILED=1; echo "  -- Install from https://nfpm.goreleaser.com"; }
+fi
+
 echo -n "Checking for AWS S3 access: "
 aws s3 ls $S3_BUCKET/$S3_DIST_PATH | sed 's/^[[:blank:]]*//' || { $FAIL_CMD; FAILED=1; }
 

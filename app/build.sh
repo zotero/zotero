@@ -1216,6 +1216,11 @@ if [ $BUILD_LINUX == 1 ]; then
 			rm -f "$DIST_DIR/Zotero-${VERSION}_linux-$arch.tar.xz"
 			cd "$STAGE_DIR"
 			tar -cJf "$DIST_DIR/Zotero-${VERSION}_linux-$arch.tar.xz" "Zotero_linux-$arch"
+			
+			# Create .deb and .rpm packages for the release and beta channels
+			if [ -n "$DEB_RPM_REPO_URL" ] && [[ "$UPDATE_CHANNEL" = "release" || "$UPDATE_CHANNEL" = "beta" ]]; then
+				"$CALLDIR/linux/deb-rpm/build" -s "$APPDIR" -a $arch -v "$VERSION" -c "$UPDATE_CHANNEL" -o "$DIST_DIR"
+			fi
 		fi
 	done
 fi
