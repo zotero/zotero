@@ -31,4 +31,37 @@ describe("Zotero.Creators", function () {
 			assert.propertyVal(data, 'lastName', 'Test');
 		});
 	});
+	
+	describe("#formatName()", function () {
+		let format = (lastName, firstName, format) => Zotero.Creators.formatName({ lastName, firstName }, format);
+		
+		it("should show the last name and initials by default", function () {
+			for (let [lastName, firstName, expected] of [
+				['Smith', 'John', 'Smith J'],
+				['Smith', 'John A.', 'Smith JA'],
+				['Smith', 'J.A.', 'Smith JA'],
+				['Smith', 'JA', 'Smith JA'],
+				['Stevens-Ayers', 'Terry', 'Stevens-Ayers T'],
+				['Dupont', 'Jean-Paul', 'Dupont JP'],
+				['Dupont', 'Élodie', 'Dupont É'],
+				['King', 'Martin L., Jr.', 'King ML Jr.'],
+				['World Health Organization', '', 'World Health Organization']
+			]) {
+				assert.equal(format(lastName, firstName), expected);
+			}
+		});
+		
+		it("should support other formats", function () {
+			assert.equal(format('King', 'Martin L., Jr.', 'last'), 'King');
+			assert.equal(format('King', 'Martin L., Jr.', 'last-first'), 'King Martin L. Jr.');
+			assert.equal(format('King', 'Martin L., Jr.', 'first-last'), 'Martin L. King Jr.');
+		});
+		
+		it("shouldn't abbreviate or reorder CJK names", function () {
+			for (let nameFormat of ['last-initials', 'last-first', 'first-last']) {
+				assert.equal(format('王', '小明', nameFormat), '王小明');
+			}
+			assert.equal(format('王', '小明', 'last'), '王');
+		});
+	});
 });

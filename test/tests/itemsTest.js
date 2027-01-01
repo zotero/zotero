@@ -288,6 +288,36 @@ describe("Zotero.Items", function () {
 		})
 	})
 	
+	describe("#getMainCreatorsFromData()", function () {
+		function getNames(...creatorTypes) {
+			let creatorsData = creatorTypes.map((creatorType, i) => ({
+				fieldMode: 0,
+				firstName: '',
+				lastName: creatorType + (i + 1),
+				creatorTypeID: Zotero.CreatorTypes.getID(creatorType)
+			}));
+			return Zotero.Items.getMainCreatorsFromData(Zotero.ItemTypes.getID('book'), creatorsData)
+				.map(creator => creator.lastName);
+		}
+		
+		it("should return only creators of the primary type, in order", function () {
+			assert.deepEqual(
+				getNames('editor', 'author', 'translator', 'author', 'contributor'),
+				['author2', 'author4']
+			);
+		});
+		
+		it("should fall back to editors and then contributors", function () {
+			assert.deepEqual(getNames('contributor', 'editor', 'editor'), ['editor2', 'editor3']);
+			assert.deepEqual(getNames('translator', 'contributor'), ['contributor2']);
+		});
+		
+		it("should return an empty array if there are no eligible creators", function () {
+			assert.deepEqual(getNames('translator'), []);
+			assert.deepEqual(getNames(), []);
+		});
+	});
+	
 	describe("#getFirstCreatorFromData()", function () {
 		it("should handle single eligible creator", async function () {
 			for (let creatorType of ['author', 'editor', 'contributor']) {

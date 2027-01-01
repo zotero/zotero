@@ -178,4 +178,47 @@ describe("ItemTreeRow", function () {
 		assert.isAbove(calls.renderCell, 0);
 		assert.exists(div.querySelector('.annotation-comment'));
 	});
+
+	it("should provide the first and last authors of regular items", async function () {
+		let getAuthors = (obj) => {
+			let row = ItemTreeRow.create(obj, 0, false);
+			return [row.getFirstAuthor(), row.getLastAuthor()];
+		};
+
+		let item = await createDataObject('item', {
+			creators: [
+				{ firstName: 'Ann', lastName: 'Translator', creatorType: 'translator' },
+				{ firstName: 'Bo', lastName: 'First', creatorType: 'author' },
+				{ firstName: 'Cy', lastName: 'Middle', creatorType: 'author' },
+				{ firstName: 'Di', lastName: 'Last', creatorType: 'author' },
+				{ firstName: 'Ed', lastName: 'Editor', creatorType: 'editor' }
+			]
+		});
+		assert.deepEqual(getAuthors(item), ['First B', 'Last D']);
+
+		// A sole author is both first and last
+		item.setCreators([{ name: 'World Health Organization', creatorType: 'author' }]);
+		assert.deepEqual(
+			getAuthors(item),
+			['World Health Organization', 'World Health Organization']
+		);
+
+		item.setCreators([]);
+		assert.deepEqual(getAuthors(item), ['', '']);
+	});
+
+	it("should provide empty first and last authors for other rows", async function () {
+		let item = await createDataObject('item');
+		let note = await createDataObject('item', { itemType: 'note', parentID: item.id });
+		let attachment = await importFileAttachment('test.pdf', { parentItemID: item.id });
+		let annotation = await createAnnotation('highlight', attachment);
+		let collection = await createDataObject('collection');
+		let search = await createDataObject('search');
+
+		for (let obj of [note, attachment, annotation, collection, search]) {
+			let row = ItemTreeRow.create(obj, 0, false);
+			assert.strictEqual(row.getFirstAuthor(), '');
+			assert.strictEqual(row.getLastAuthor(), '');
+		}
+	});
 });

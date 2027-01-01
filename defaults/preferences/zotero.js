@@ -80,6 +80,8 @@ pref("extensions.zotero.lastLongTagDelimiter", ";");
 
 pref("extensions.zotero.fallbackSort", "firstCreator,date,title,dateAdded");
 pref("extensions.zotero.sortCreatorAsString", false);
+// Names in First Author/Last Author columns: last-initials, last, last-first, or first-last
+pref("extensions.zotero.authorColumnFormat", "last-initials");
 
 pref("extensions.zotero.uiDensity", "comfortable");
 

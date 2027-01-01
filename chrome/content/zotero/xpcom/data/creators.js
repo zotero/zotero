@@ -252,6 +252,55 @@ Zotero.Creators = new function () {
 	}
 	
 	
+	/**
+	 * Format a creator's name for display
+	 *
+	 * Chinese, Japanese, and Korean names are always shown in full, without a space.
+	 *
+	 * @param {Object} creator - Object with 'firstName' and 'lastName'
+	 * @param {String} [format='last-initials']
+	 *     - 'last-initials': "Smith JA"
+	 *     - 'last': "Smith"
+	 *     - 'last-first': "Smith John A."
+	 *     - 'first-last': "John A. Smith"
+	 * @return {String}
+	 */
+	this.formatName = function (creator, format) {
+		let { firstName, lastName } = creator;
+		if (!firstName || !lastName || format == 'last') {
+			return lastName || firstName;
+		}
+		let cjkRE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+		if (cjkRE.test(firstName) && cjkRE.test(lastName)) {
+			return lastName + firstName;
+		}
+		// Suffixes are stored after a comma in the first name (e.g., "John A., Jr.")
+		let [given, ...suffixes] = firstName.split(/\s*,\s*/);
+		let parts;
+		switch (format) {
+			case 'last-first':
+				parts = [lastName, given];
+				break;
+			
+			case 'first-last':
+				parts = [given, lastName];
+				break;
+			
+			default:
+				parts = [
+					lastName,
+					given.split(/[\s.\p{Dash}]+/u)
+						// Keep unspaced initials (e.g., "JA")
+						.map(word => (/^\p{Lu}{2,3}$/u.test(word) ? word : word.match(/\p{L}\p{M}*/u)?.[0]))
+						.filter(Boolean)
+						.join("")
+						.toUpperCase()
+				];
+		}
+		return [...parts, ...suffixes].filter(Boolean).join(" ");
+	};
+	
+	
 	this.internalToJSON = function (fields) {
 		var obj = {};
 		if (fields.fieldMode == 1) {

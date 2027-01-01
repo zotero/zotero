@@ -489,6 +489,8 @@ items-table-cell-notes =
 items-column-added-by = Added By
 items-column-modified-by = Modified By
 items-column-last-read = Last Read
+items-column-first-author = First Author
+items-column-last-author = Last Author
 
 report-error =
     .label = Report Error…

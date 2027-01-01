@@ -1363,6 +1363,37 @@ Zotero.Items = function () {
 	
 	
 	/**
+	 * Get the creators used to represent an item in the items list -- those of the item type's
+	 * primary creator type or, if there aren't any, of the first fallback type with a creator
+	 *
+	 * @param {Integer} itemTypeID
+	 * @param {Object[]} creatorsData - Internal creators data (from Zotero.Item::getCreators())
+	 * @return {Object[]}
+	 */
+	this.getMainCreatorsFromData = function (itemTypeID, creatorsData) {
+		if (creatorsData.length === 0) {
+			return [];
+		}
+		
+		var validCreatorTypes = [
+			Zotero.CreatorTypes.getPrimaryIDForType(itemTypeID),
+			Zotero.CreatorTypes.getID('editor'),
+			// Director used to be the primary type for Video Recording before
+			// Creator (mapped to Author) was added
+			Zotero.CreatorTypes.getID('director'),
+			Zotero.CreatorTypes.getID('contributor')
+		];
+		for (let creatorTypeID of validCreatorTypes) {
+			let matches = creatorsData.filter(data => data.creatorTypeID == creatorTypeID);
+			if (matches.length) {
+				return matches;
+			}
+		}
+		return [];
+	};
+	
+	
+	/**
 	 * Return a firstCreator string from internal creators data (from Zotero.Item::getCreators()).
 	 *
 	 * Used in Zotero.Item::getField() for unsaved items
@@ -1380,40 +1411,22 @@ Zotero.Items = function () {
 			};
 		}
 		
-		if (creatorsData.length === 0) {
-			return "";
+		let matches = this.getMainCreatorsFromData(itemTypeID, creatorsData);
+		if (matches.length === 1) {
+			return matches[0].lastName;
 		}
-		
-		var validCreatorTypes = [
-			Zotero.CreatorTypes.getPrimaryIDForType(itemTypeID),
-			Zotero.CreatorTypes.getID('editor'),
-			// Director used to be the primary type for Video Recording before
-			// Creator (mapped to Author) was added
-			Zotero.CreatorTypes.getID('director'),
-			Zotero.CreatorTypes.getID('contributor')
-		];
-	
-		for (let creatorTypeID of validCreatorTypes) {
-			let matches = creatorsData.filter(data => data.creatorTypeID == creatorTypeID)
-			if (!matches.length) {
-				continue;
-			}
-			if (matches.length === 1) {
-				return matches[0].lastName;
-			}
-			if (matches.length === 2) {
-				let a = matches[0];
-				let b = matches[1];
-				let args = options.omitBidiIsolates
-					? [a.lastName, b.lastName]
-					// \u2068 FIRST STRONG ISOLATE: Isolates the directionality of characters that follow
-					// \u2069 POP DIRECTIONAL ISOLATE: Pops the above isolation
-					: [`\u2068${a.lastName}\u2069`, `\u2068${b.lastName}\u2069`];
-				return Zotero.getString('general.andJoiner', args);
-			}
-			if (matches.length >= 3) {
-				return matches[0].lastName + " " + Zotero.getString('general.etAl');
-			}
+		if (matches.length === 2) {
+			let a = matches[0];
+			let b = matches[1];
+			let args = options.omitBidiIsolates
+				? [a.lastName, b.lastName]
+				// \u2068 FIRST STRONG ISOLATE: Isolates the directionality of characters that follow
+				// \u2069 POP DIRECTIONAL ISOLATE: Pops the above isolation
+				: [`\u2068${a.lastName}\u2069`, `\u2068${b.lastName}\u2069`];
+			return Zotero.getString('general.andJoiner', args);
+		}
+		if (matches.length >= 3) {
+			return matches[0].lastName + " " + Zotero.getString('general.etAl');
 		}
 		
 		return "";
