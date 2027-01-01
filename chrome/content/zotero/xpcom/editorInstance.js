@@ -76,6 +76,10 @@ class EditorInstance {
 		return this._tabID;
 	}
 
+	get window() {
+		return this._window;
+	}
+
 	async init(options) {
 		Zotero.Notes.registerEditorInstance(this);
 		this.onNavigate = options.onNavigate;

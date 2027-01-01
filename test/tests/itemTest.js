@@ -340,6 +340,73 @@ describe("Zotero.Item", function () {
 			assert.equal(item.itemTypeID, Zotero.ItemTypes.getID('journalArticle'));
 		});
 
+		it("should return empty changes when setting the same type", function () {
+			var item = new Zotero.Item('book');
+			item.setField('title', 'Test Book');
+			var result = item.setType(Zotero.ItemTypes.getID('book'));
+			assert.deepEqual(result, {
+				movedFields: {},
+				removedFields: {},
+				changedCreatorTypes: [],
+			});
+		});
+
+		it("should report moved fields, removed fields, and changed creator types", function () {
+			var item = new Zotero.Item('journalArticle');
+			item.setField('title', 'Article Title');
+			// The same value in an unchanged field, so moves can't be guessed by value
+			item.setField('publicationTitle', 'Same Value');
+			item.setField('series', 'Same Value');
+			item.setField('issue', '4');
+			item.setField('journalAbbreviation', 'J. Test');
+			item.setCreators([
+				{ firstName: 'Jane', lastName: 'Doe', creatorType: 'author' },
+				{ firstName: 'John', lastName: 'Roe', creatorType: 'reviewedAuthor' },
+			]);
+
+			var result = item.setType(Zotero.ItemTypes.getID('conferencePaper'));
+			assert.deepEqual(result, {
+				movedFields: {
+					publicationTitle: 'proceedingsTitle',
+				},
+				removedFields: {
+					journalAbbreviation: 'J. Test',
+				},
+				changedCreatorTypes: [
+					{ index: 1, from: 'reviewedAuthor', to: 'contributor' },
+				],
+			});
+			assert.equal(item.getField('title'), 'Article Title');
+			assert.equal(item.getField('proceedingsTitle'), 'Same Value');
+			assert.equal(item.getField('series'), 'Same Value');
+			assert.equal(item.getField('issue'), '4');
+		});
+
+		it("should report book <-> bookSection field moves and shortTitle removal", function () {
+			var item = new Zotero.Item('book');
+			item.setField('title', 'A Book');
+			item.setField('shortTitle', 'Book');
+			var toSection = item.setType(Zotero.ItemTypes.getID('bookSection'));
+			assert.deepEqual(toSection, {
+				movedFields: { title: 'bookTitle' },
+				removedFields: { shortTitle: 'Book' },
+				changedCreatorTypes: [],
+			});
+			assert.equal(item.getField('bookTitle'), 'A Book');
+			assert.equal(item.getField('title'), '');
+			assert.equal(item.getField('shortTitle'), '');
+
+			item.setField('shortTitle', 'Section');
+			var toBook = item.setType(Zotero.ItemTypes.getID('book'));
+			assert.deepEqual(toBook, {
+				movedFields: { bookTitle: 'title' },
+				removedFields: { shortTitle: 'Section' },
+				changedCreatorTypes: [],
+			});
+			assert.equal(item.getField('title'), 'A Book');
+			assert.equal(item.getField('shortTitle'), '');
+		});
+
 		it("should throw when converting a regular item to an attachment", function () {
 			var item = new Zotero.Item('book');
 			assert.throws(

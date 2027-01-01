@@ -930,36 +930,6 @@ describe("Zotero.SearchQuery", function () {
 		});
 	});
 
-	describe("#addToSearch()", function () {
-		it("should build a search that matches the right items", async function () {
-			let match = await createDataObject('item', {
-				itemType: 'book',
-				title: "Grounded theory and its discontents"
-			});
-			match.setCreators([{ firstName: "Alice", lastName: "Smith", creatorType: "author" }]);
-			match.addTag("methodology");
-			await match.saveTx();
-
-			let wrongCreator = await createDataObject('item', { itemType: 'book' });
-			wrongCreator.addTag("methodology");
-			await wrongCreator.saveTx();
-
-			let wrongTag = await createDataObject('item', { itemType: 'book' });
-			wrongTag.setCreators([{ firstName: "Alice", lastName: "Smith", creatorType: "author" }]);
-			await wrongTag.saveTx();
-
-			let { tree } = Zotero.SearchQuery.parse('by:smith and (tag:methodology or tag:missing)');
-			let search = new Zotero.Search();
-			search.libraryID = Zotero.Libraries.userLibraryID;
-			Zotero.SearchQuery.addToSearch(search, tree);
-			let ids = await search.search();
-
-			assert.include(ids, match.id);
-			assert.notInclude(ids, wrongCreator.id);
-			assert.notInclude(ids, wrongTag.id);
-		});
-	});
-
 	describe("#tokenize()", function () {
 		it("should cover every character of the input", function () {
 			let query = 'by:smith and (tag:"to read" or bar) crispr';

@@ -201,6 +201,12 @@ before(function () {
 		.forEach(key => TestOptions.customPrefs[key] = Zotero.Prefs.get(key));
 });
 
+before(async function () {
+	// Turning MCP on installs zotero-mcp-stdio, which mustn't replace the user's copy
+	TestOptions.mcpBinDir = await getTempDirectory();
+	Zotero.MCP.getBinDir = () => TestOptions.mcpBinDir;
+});
+
 /**
  * Clear all prefs, and reset those set in runtests.sh to original values
  */
