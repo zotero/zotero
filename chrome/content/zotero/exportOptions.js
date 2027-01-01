@@ -50,6 +50,10 @@ var Zotero_File_Interface_Export = new function() {
 		var addedOptions = new Object();
 		
 		var { translators, exportingNotes } = window.arguments[0];
+
+		let destination = document.getElementById("export-destination");
+		destination.selectedItem = document.getElementById("export-destination-file");
+		destination.hidden = !Zotero.isWin || exportingNotes;
 		
 		// get format popup
 		var formatPopup = document.getElementById("format-popup");
@@ -218,6 +222,12 @@ var Zotero_File_Interface_Export = new function() {
 		window.sizeToContent();
 	}
 	
+	this.updateDestination = function () {
+		let word = document.getElementById("export-destination-word").selected;
+		document.getElementById("export-format-details").hidden = word;
+		window.sizeToContent();
+	};
+
 	this.updateAnnotationsCheckbox = function (defaultValue) {
 		var filesCheckbox = document.getElementById(OPTION_PREFIX + 'exportFileData');
 		var annotationsCheckbox = document.getElementById(OPTION_PREFIX + 'includeAnnotations');
@@ -237,6 +247,11 @@ var Zotero_File_Interface_Export = new function() {
 	 * make option array reflect status
 	 */
 	function accept() {
+		if (Zotero.isWin && !window.arguments[0].exportingNotes
+				&& document.getElementById("export-destination-word").selected) {
+			window.arguments[0].wordBibliography = true;
+			return;
+		}
 		// set selected translator
 		var index = document.getElementById("format-menu").selectedIndex;
 		window.arguments[0].selectedTranslator = window.arguments[0].translators[index];

@@ -563,6 +563,12 @@ bibliography-outputMode-citations =
     }
 bibliography-outputMode-bibliography =
     .label = Bibliography
+export-options-file =
+    .label = Export to a file
+bibliography-outputMethod-wordXML =
+    .label = Export to MS Word Bibliography XML
+word-bibliography-exported = Updated { $path }. In Microsoft Word, open References → Manage Sources → Browse, select ZoteroSources.xml, and copy the desired sources to the current list.
+word-bibliography-export-error = Could not update ZoteroSources.xml. Check that the file contains valid bibliography XML and is writable.
 bibliography-outputMethod-label = Output Method:
 bibliography-outputMethod-saveAsRTF =
     .label = Save as RTF

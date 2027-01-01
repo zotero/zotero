@@ -28,7 +28,7 @@
 	
 	<vbox id="zotero-bibliography-container">
 		<style-configurator id="style-configurator" show-manage-styles="true" />
-		<groupbox class="radio-row">
+		<groupbox class="radio-row" id="output-mode-group">
 			<html:label data-l10n-id="bibliography-outputMode-label"></html:label>
 			<radiogroup id="output-mode-radio">
 				<radio id="citations" data-l10n-id="bibliography-outputMode-citations"/>
@@ -37,11 +37,14 @@
 		</groupbox>
 		<groupbox class="radio-col">
 			<html:label data-l10n-id="bibliography-outputMethod-label"></html:label>
-			<radiogroup id="output-method-radio">
+			<radiogroup id="output-method-radio"
+				oncommand="Zotero_File_Interface_Bibliography.onOutputMethodChange()">
 				<radio id="save-as-rtf" data-l10n-id="bibliography-outputMethod-saveAsRTF"/>
 				<radio id="save-as-html" data-l10n-id="bibliography-outputMethod-saveAsHTML"/>
 				<radio id="copy-to-clipboard" data-l10n-id="bibliography-outputMethod-copyToClipboard"/>
 				<radio id="print"  data-l10n-id="bibliography-outputMethod-print"/>
+				<radio id="word-bibliography-xml" hidden="true"
+					data-l10n-id="bibliography-outputMethod-wordXML"/>
 			</radiogroup>
 		</groupbox>
 	</vbox>
