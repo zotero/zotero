@@ -1,0 +1,130 @@
+// The button that opens the menu, as in the head of the reader's annotation
+// popup
+.annotation-more {
+	appearance: none;
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	margin-inline-start: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: url("chrome://zotero/skin/16/universal/options.svg") no-repeat center;
+	-moz-context-properties: fill, fill-opacity;
+	fill: var(--fill-secondary);
+
+	&[hidden] {
+		display: none;
+	}
+
+	&:hover {
+		background-color: var(--fill-quinary);
+	}
+
+	&:active {
+		background-color: var(--fill-quarternary);
+	}
+
+	.action + & {
+		margin-inline-start: 0;
+	}
+}
+
+// The reader's context menu, as its stylesheet draws it
+panel.annotation-menu-panel {
+	--menu-shadow-margin: 12px;
+	// The panel is only the floating window: without these it draws the
+	// platform's own menu behind the one below
+	appearance: none;
+	background: transparent;
+	-moz-window-shadow: none;
+
+	// The menu draws itself, inset so that its shadow has room
+	&::part(content) {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+		overflow: visible;
+	}
+
+	.context-menu {
+		margin: 2px var(--menu-shadow-margin) var(--menu-shadow-margin);
+		margin-inline-start: 0;
+		background: var(--material-toolbar);
+		border: var(--material-panedivider);
+		border-radius: 5px;
+		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 5px 10px rgba(0, 0, 0, 0.6);
+		min-width: 120px;
+		padding: 5px;
+		font-size: 12px;
+	}
+
+	.group {
+		display: flex;
+		flex-direction: column;
+
+		&[hidden] {
+			display: none;
+		}
+
+		&:not(:last-child) {
+			padding-bottom: 5px;
+			box-shadow: rgb(166 145 113 / 20%) 0 1px 0 0;
+		}
+
+		&:not(:first-child) {
+			padding-top: 6px;
+		}
+	}
+
+	button.row {
+		appearance: none;
+		position: relative;
+		display: flex;
+		align-items: center;
+		height: 28px;
+		// Past the cap on the height of Mac buttons
+		max-height: none;
+		width: 100%;
+		margin: 0;
+		padding-inline: 22px 10px;
+		border: 0;
+		border-radius: 5px;
+		background: none;
+		color: inherit;
+		font: inherit;
+		white-space: nowrap;
+		user-select: none;
+		cursor: default;
+
+		&.checked::before {
+			content: '✓';
+			position: absolute;
+			inset-inline-start: 5px;
+		}
+
+		&:disabled {
+			opacity: 0.5;
+		}
+
+		&:hover:not(:disabled), &:focus {
+			outline: none;
+			box-shadow: none;
+			background: var(--fill-quinary);
+		}
+
+		// A color's swatch, as the reader's 16px icon: a rounded square with
+		// a faint edge
+		.icon {
+			width: 14px;
+			height: 14px;
+			margin: 1px;
+			margin-inline-end: 6px;
+			border-radius: 2px;
+			background: var(--color);
+			box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+		}
+	}
+}

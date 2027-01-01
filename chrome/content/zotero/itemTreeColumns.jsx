@@ -38,6 +38,8 @@ const Icons = require('components/icons');
  * @property {string[]} [defaultIn] - Types of collectionTreeRow the column is default in. See itemTree.js#_matchesViewType()
  * @property {boolean} [dependsOnChildren=false] - Set to true if the column depends on child item data (e.g. numNotes, lastRead)
  * @property {boolean} [sortReverse=false] - Default: false. Set to true to reverse the sort order
+ * @property {boolean} [fixedSortDirection=false] - Default: false. Set to true to prevent clicks from reversing the sort direction
+ * @property {boolean} [transient=false] - Default: false. Set to true for columns whose visibility and sort are derived at runtime, so persisted settings are never applied
  * @property {number} [flex=1] - Default: 1. When the column is added to the tree how much space it should occupy as a flex ratio
  * @property {string} [width] - A column width instead of flex ratio. See above.
  * @property {boolean} [fixedWidth] - Default: false. Set to true to disable column resizing
@@ -373,6 +375,74 @@ const COLUMNS = [
 		minWidth: 26,
 		staticWidth: true,
 		zoteroPersist: ["width", "hidden", "sortDirection"]
+	},
+	{
+		dataKey: "relevance",
+		label: "items-column-relevance",
+		// Shown and sorted on automatically while a best-match search is
+		// active (see ItemTree#_getColumns()); not user-toggleable or persisted
+		showInColumnPicker: false,
+		iconLabel: <Icons.IconRelevanceSmall />,
+		width: "60",
+		staticWidth: true,
+		// Most similar first; "least similar first" isn't a useful view
+		sortReverse: true,
+		fixedSortDirection: true,
+		// Visibility and sort are derived from the best-match-search state, so
+		// persisted settings are never applied
+		transient: true,
+		zoteroPersist: [],
+		// Bars showing what each engine found in the row -- the words on one
+		// track, the meaning on the other -- or, for a row carrying its own
+		// relevance, one bar of it. `data` is the rank, which drives the sort.
+		renderCell(index, data, column, isFirstColumn, doc) {
+			let cell = doc.createElement('span');
+			cell.className = `cell ${column.className}`;
+			let row = this.getRow(index);
+			// Rows that carry their own relevance (e.g. a search-match row,
+			// showing the strength of the evidence it displays) report it
+			// themselves; every other row's bars come from the view's scores
+			let fraction = this.rowProvider.bestMatch.barFractions.get(row.id)
+				?? row.getRelevanceFraction();
+			if (fraction !== null && fraction !== undefined) {
+				let bar = doc.createElement('span');
+				bar.className = 'relevance-bar';
+				let fill = (parent, value) => {
+					let span = doc.createElement('span');
+					span.className = 'relevance-bar-fill';
+					span.style.width = Math.round(value * 100) + '%';
+					parent.append(span);
+				};
+				let engines = typeof fraction == 'object';
+				if (engines) {
+					bar.classList.add('dual');
+					for (let engine of ['lexical', 'semantic']) {
+						let track = doc.createElement('span');
+						track.className = 'relevance-bar-track ' + engine;
+						fill(track, fraction[engine]);
+						bar.append(track);
+					}
+				}
+				else {
+					fill(bar, fraction);
+				}
+				cell.append(bar);
+				// The rank reaches assistive technology via the row label; show
+				// it visually as a tooltip, with what each engine found. Match
+				// rows carry no rank of their own.
+				if (data) {
+					let label = engines
+						? doc.l10n.formatValue('items-column-relevance-rank-engines', {
+							rank: data,
+							words: Math.round(fraction.lexical * 100),
+							meaning: Math.round(fraction.semantic * 100)
+						})
+						: doc.l10n.formatValue('items-column-relevance-rank', { rank: data });
+					label.then(text => cell.title = text);
+				}
+			}
+			return cell;
+		}
 	},
 	{
 		dataKey: "addedBy",

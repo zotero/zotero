@@ -382,19 +382,19 @@
 				if (this._contextNotesPane) {
 					button.removeAttribute('disabled');
 				}
-				
+
 				if (pane == 'context-notes') {
 					let hidden = !this.contextNotesPaneEnabled;
 					let selected = contextNotesPaneVisible;
-					
+
 					button.parentElement.hidden = hidden;
 					button.parentElement.previousElementSibling.hidden = hidden; // Divider
-					
+
 					button.setAttribute('aria-selected', selected);
-					
+
 					continue;
 				}
-				
+
 				button.closest("[role='tab']").setAttribute('aria-selected', !contextNotesPaneVisible);
 				// No need to set `hidden` here, since it's updated by ItemDetails#_handlePaneStatus
 				// Set .pinned on the container, for pin styling

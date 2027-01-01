@@ -108,11 +108,32 @@ pref("extensions.zotero.keys.toggleRead", "`");
 pref("extensions.zotero.keys.showTabsMenu", ";");
 
 pref("extensions.zotero.search.quicksearch-mode", "fields");
+// How far below an engine's strongest match an item may fall and still count
+// as one of its results, as a percentage of that strongest score -- 10 keeps
+// items within 10 percent of the top, 100 keeps everything above the floor
+pref("extensions.zotero.search.bestMatchMargin", 50);
+// Whether best-match search ranks semantically. Off, nothing is indexed and
+// ranking is lexical only; what's already indexed is kept either way.
+pref("extensions.zotero.search.bestMatch.enableSemantic", false);
 
 // Fulltext indexing
 pref("extensions.zotero.fulltext.textMaxLength", 500000);
 pref("extensions.zotero.fulltext.pdfMaxPages", 100);
 pref("extensions.zotero.search.useLeftBound", true);
+
+// Extract the structured text of every PDF, EPUB and snapshot ahead of
+// anything asking for it (see Zotero.SDT.AutoIndex)
+pref("extensions.zotero.sdt.autoExtract", false);
+
+// Set when the user stops indexing or turns semantic search off; nothing is indexed until indexing is started again
+pref("extensions.zotero.embeddings.indexingPaused", false);
+// An OpenAI-style /v1/embeddings URL to send indexing to, used only once
+// verified to serve the active model (see Zotero.Embeddings.Endpoint)
+pref("extensions.zotero.embeddings.endpoint", "");
+// Embed everything on this computer even with an account to sync with,
+// whose server would otherwise embed for it. Each way has its own model
+// (see Zotero.Embeddings.shouldSyncEmbeddings()). Not shown in the UI.
+pref("extensions.zotero.embeddings.forceLocalIndexing", false);
 
 // Notes
 pref("extensions.zotero.note.fontFamily", "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Helvetica Neue\", Helvetica, Arial, sans-serif");

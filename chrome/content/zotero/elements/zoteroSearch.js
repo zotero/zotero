@@ -151,6 +151,11 @@
 						stack[stack.length - 1].resultLevel = condition.operator;
 						continue;
 
+					case 'bestMatch':
+						stack[stack.length - 1].bestMatch = condition.value;
+						stack[stack.length - 1].bestMatchEngine = condition.operator;
+						continue;
+
 					case 'groupStart': {
 						let group = document.createXULElement('search-condition-group');
 						stack[stack.length - 1].conditionsContainer.appendChild(group);
@@ -304,6 +309,15 @@
 			// (the default) is omitted
 			if (group.resultLevel && group.resultLevel != 'any') {
 				flat.push({ condition: 'resultLevel', operator: group.resultLevel, value: null });
+			}
+			// The best-match query is a root-level modifier; the operator is
+			// the engine
+			if (isRoot && group.bestMatch) {
+				flat.push({
+					condition: 'bestMatch',
+					operator: group.bestMatchEngine,
+					value: group.bestMatch
+				});
 			}
 			for (let child of group.conditionsContainer.children) {
 				if (child.localName == 'zoterosearchcondition') {
@@ -478,6 +492,17 @@
 					</hbox>
 				</caption>
 				<vbox class="conditions"/>
+				<hbox class="best-match-row" align="center" hidden="true">
+					<label class="best-match-prefix" data-l10n-id="advanced-search-best-match-prefix"/>
+					<html:input class="best-match-input" type="text" data-l10n-id="advanced-search-best-match-input"/>
+					<menulist class="best-match-engine" native="true" data-l10n-id="advanced-search-best-match-engine">
+						<menupopup>
+							<menuitem value="hybrid" data-l10n-id="advanced-search-best-match-engine-hybrid"/>
+							<menuitem value="lexical" data-l10n-id="advanced-search-best-match-engine-lexical"/>
+							<menuitem value="semantic" data-l10n-id="advanced-search-best-match-engine-semantic"/>
+						</menupopup>
+					</menulist>
+				</hbox>
 				<hbox class="level-warning" hidden="true">
 					<description/>
 				</hbox>
@@ -491,6 +516,10 @@
 			this.conditionsContainer = this.querySelector('.conditions');
 			// The group's own warning element, stashed at init to avoid re-querying.
 			this.levelWarning = this.querySelector('.level-warning');
+			this.bestMatchRow = this.querySelector('.best-match-row');
+			this.bestMatchInput = this.querySelector('.best-match-input');
+			this.bestMatchEngineMenu = this.querySelector('.best-match-engine');
+			this.bestMatchEngineMenu.value = 'hybrid';
 
 			// The result level is tracked here and reflected to whichever control is active: the root's
 			// result-level menu ("Find ..."), or a nested group's binding menu ("... in the
@@ -525,6 +554,8 @@
 					this._resultLevel = this.resultLevelControl.value || 'any';
 				}
 			});
+			// The best-match field is a root-level modifier
+			this.bestMatchRow.hidden = !this.isRoot;
 			// At init the group has no nested groups yet, so these resolve to its own
 			// caption buttons
 			this.addConditionButton = this.querySelector('.add-condition');
@@ -574,6 +605,61 @@
 				return this.resultLevelControl.value || 'any';
 			}
 			return this._resultLevel;
+		}
+
+		/**
+		 * The root group's best-match query, from the "Sort results by
+		 * best match for" field
+		 */
+		get bestMatch() {
+			return this._ownBestMatch ? this._ownBestMatch.query : this.bestMatchInput.value.trim();
+		}
+
+		set bestMatch(val) {
+			if (this._ownBestMatch) {
+				this._ownBestMatch.query = val || '';
+				return;
+			}
+			this.bestMatchInput.value = val || '';
+		}
+
+		/**
+		 * The engine the best-match query ranks with: 'hybrid', 'lexical' or
+		 * 'semantic' (see Zotero.BestMatch.scoreItemIDs())
+		 */
+		get bestMatchEngine() {
+			return (this._ownBestMatch ? this._ownBestMatch.engine : this.bestMatchEngineMenu.value) || 'hybrid';
+		}
+
+		set bestMatchEngine(val) {
+			if (this._ownBestMatch) {
+				this._ownBestMatch.engine = val || 'hybrid';
+				return;
+			}
+			this.bestMatchEngineMenu.value = val || 'hybrid';
+		}
+
+		/**
+		 * Disable the best-match field and show another query as its placeholder,
+		 * keeping the field's own for when it's given back
+		 *
+		 * @param {Object|null} bestMatch - { query, engine }, or null to give it back
+		 */
+		lockBestMatch(bestMatch) {
+			let wasLocked = !!this._ownBestMatch;
+			let own = { query: this.bestMatch, engine: this.bestMatchEngine };
+			this._ownBestMatch = bestMatch ? own : null;
+			this.bestMatchInput.disabled = this.bestMatchEngineMenu.disabled = !!bestMatch;
+			if (bestMatch) {
+				this.bestMatchInput.value = '';
+				this.bestMatchInput.placeholder = bestMatch.query;
+				this.bestMatchEngineMenu.value = bestMatch.engine;
+			}
+			else if (wasLocked) {
+				this.bestMatchInput.value = own.query;
+				this.bestMatchEngineMenu.value = own.engine;
+				document.l10n.translateElements([this.bestMatchInput]);
+			}
 		}
 
 		set resultLevel(val) {
@@ -795,6 +881,8 @@
 		clear() {
 			this.joinMode = 'all';
 			this.resultLevel = 'any';
+			this.bestMatch = '';
+			this.bestMatchEngine = 'hybrid';
 			while (this.conditionsContainer.firstChild) {
 				this.conditionsContainer.removeChild(this.conditionsContainer.firstChild);
 			}

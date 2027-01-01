@@ -44,7 +44,7 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 	// content and note tables. The tables are only created when this is bumped (setUpContentDB()
 	// drops and recreates everything), so any schema change -- a new table or a changed FTS5
 	// table definition, including its tokenizer -- needs a bump.
-	const _indexDBVersion = 2;
+	const _indexDBVersion = 4;
 	// Version of the index format. Bump to force a rebuild of the index from the cached text
 	// (e.g., after a normalization change) -- items recorded at a lower version in
 	// fulltextIndexState/fulltextNoteIndexState reenter the queue and are re-indexed at startup,
@@ -154,6 +154,9 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 				await Zotero.DB.queryAsync("DROP TABLE IF EXISTS ftindex.fulltextIndexState");
 				await Zotero.DB.queryAsync("DROP TABLE IF EXISTS ftindex.fulltextNoteIndexState");
 				await Zotero.DB.queryAsync("DROP TABLE IF EXISTS ftindex.noteText");
+				await Zotero.DB.queryAsync("DROP TABLE IF EXISTS ftindex.fulltextItemText");
+				await Zotero.DB.queryAsync("DROP TABLE IF EXISTS ftindex.fulltextItemTextCJK");
+				await Zotero.DB.queryAsync("DROP TABLE IF EXISTS ftindex.fulltextItemTextState");
 				await Zotero.DB.queryAsync("DROP TABLE IF EXISTS ftindex.fulltextIndexMeta");
 				// Non-CJK scripts: word index over the normalized text. Searches match words by
 				// prefix (see getWordMatchClause); multi-token terms match adjacent tokens as
@@ -2607,6 +2610,67 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 			sql: "((" + excludeStale + indexMatch + ") OR " + staleClause + ")",
 			params: indexParams
 		};
+	};
+
+
+	/**
+	 * Normalized searchable plain text of the given notes, keyed by itemID --
+	 * the same text note searching matches against: the note index's stored
+	 * plain text where the index is current, the in-memory text of notes
+	 * edited since their last index update (see flagNoteStale()), and a fresh
+	 * extraction for notes the index doesn't hold yet (e.g., mid-backfill).
+	 * IDs that aren't notes are simply absent from the result.
+	 *
+	 * @param {Integer[]} itemIDs
+	 * @return {Promise<Map>} - itemID -> text
+	 */
+	this.getNoteSearchTexts = async function (itemIDs) {
+		let texts = new Map();
+		let chunkSize = 500;
+		for (let i = 0; i < itemIDs.length; i += chunkSize) {
+			let chunk = itemIDs.slice(i, i + chunkSize);
+			let placeholders = chunk.map(() => '?').join(',');
+			let rows = await Zotero.DB.queryAsync(
+				"SELECT itemID, text FROM ftindex.noteText WHERE itemID IN (" + placeholders + ")",
+				chunk
+			);
+			for (let row of rows) {
+				texts.set(row.itemID, row.text);
+			}
+			// A note edited since its last index update still holds its
+			// pre-edit text in noteText -- its current text is what counts
+			let staleIDs = new Set(await Zotero.DB.columnQueryAsync(
+				"SELECT itemID FROM ftindex.fulltextNoteIndexState "
+					+ "WHERE version=0 AND itemID IN (" + placeholders + ")",
+				chunk
+			));
+			// Stale notes not seen since their edit (e.g., flagged in a
+			// previous session) and notes with no index entry at all are both
+			// extracted from the stored note
+			let fetchIDs = chunk.filter((id) => {
+				return staleIDs.has(id) ? !_staleNoteText.has(id) : !texts.has(id);
+			});
+			if (fetchIDs.length) {
+				let noteRows = await Zotero.DB.queryAsync(
+					"SELECT itemID, note FROM itemNotes WHERE itemID IN ("
+						+ fetchIDs.map(() => '?').join(',') + ")",
+					fetchIDs
+				);
+				for (let row of noteRows) {
+					let text = _normalizeNoteText(row.note);
+					texts.set(row.itemID, text);
+					if (staleIDs.has(row.itemID)) {
+						_staleNoteText.set(row.itemID, text);
+					}
+				}
+			}
+			for (let id of staleIDs) {
+				if (_staleNoteText.has(id)) {
+					texts.set(id, _staleNoteText.get(id));
+				}
+			}
+		}
+		return texts;
 	};
 
 

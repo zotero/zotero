@@ -2600,6 +2600,165 @@ describe("Item pane", function () {
 			await highlightOne.saveTx();
 			assert.equal(win.document.querySelector("annotation-items-pane annotation-row .quote").textContent, "Updated");
 		});
+
+		it("should change a selected annotation from its row's menu", async () => {
+			let parent = await createDataObject('item', { title: "Item one" });
+			let attachment = await importFileAttachment('test.pdf', { title: 'PDF', parentItemID: parent.id });
+			let highlight = await createAnnotation('highlight', attachment);
+			ZoteroPane.itemsView.expandAllRows(true);
+			await ZoteroPane.itemsView.selectItems([highlight.id]);
+
+			let row = () => win.document.querySelector("annotation-items-pane annotation-row");
+			let more = row().querySelector('.annotation-more');
+			assert.isFalse(more.hidden);
+			more.click();
+			let menu = row()._menu;
+			await waitForCallback(() => menu.state == 'open');
+			let changed = new Promise(resolve => menu.addEventListener('annotationchange', resolve, { once: true }));
+			menu.querySelector('.convert').click();
+			await changed;
+			assert.equal(highlight.annotationType, 'underline');
+			// The row is redrawn as what it is now
+			assert.include(row().querySelector('.icon').src, 'annotate-underline');
+		});
+
+		it("should edit a selected annotation's comment and tags from its row", async () => {
+			let parent = await createDataObject('item', { title: "Item one" });
+			let attachment = await importFileAttachment('test.pdf', { title: 'PDF', parentItemID: parent.id });
+			let highlight = await createAnnotation('highlight', attachment, { comment: 'First thoughts' });
+			ZoteroPane.itemsView.expandAllRows(true);
+			await ZoteroPane.itemsView.selectItems([highlight.id]);
+			let row = win.document.querySelector("annotation-items-pane annotation-row");
+
+			// The comment is edited where it's read
+			let comment = row.querySelector('annotation-comment');
+			let content = comment.querySelector('.content');
+			assert.isFalse(comment.hidden);
+			assert.equal(content.textContent, 'First thoughts');
+			// Editable only while it's edited, so that the window's undo
+			// stays the app-wide history's
+			assert.isTrue(content.classList.contains('editable'));
+			assert.isFalse(content.hasAttribute('contenteditable'));
+			Services.focus.clearFocus(win);
+			assert.ok(win.document.commandDispatcher.getControllerForCommand('cmd_undo').wrappedJSObject);
+			comment.startEditing();
+			assert.equal(content.getAttribute('contenteditable'), 'true');
+			assert.isTrue(comment.editing);
+			assert.isFalse(comment.querySelector('.formats').hidden);
+			// Its format buttons are left out of the tab order
+			assert.isTrue([...comment.querySelectorAll('.formats button')].every(button => button.tabIndex == -1));
+
+			// The caret keys, deleting and undo are the comment's own
+			let mod = Zotero.isMac ? { metaKey: true } : { ctrlKey: true };
+			let press = (key, init = {}) => content.dispatchEvent(
+				new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
+			press('ArrowLeft');
+			press('Backspace');
+			assert.equal(content.textContent, 'First thoughs');
+			press('ArrowLeft', { shiftKey: true });
+			press('Backspace');
+			assert.equal(content.textContent, 'First thougs');
+			press('z', mod);
+			press('z', mod);
+			assert.equal(content.textContent, 'First thoughts');
+			press('z', { ...mod, shiftKey: true });
+			assert.equal(content.textContent, 'First thoughs');
+			press('z', mod);
+			// A line break is a character, and can be deleted like one
+			press('Enter');
+			assert.equal(content.textContent, 'First thought\ns');
+			press('Backspace');
+			assert.equal(content.textContent, 'First thoughts');
+
+			// Pasted text keeps what the reader keeps: the four formats by
+			// their tags, and a div's lines
+			win.getSelection().selectAllChildren(content);
+			content.dispatchEvent(new win.ClipboardEvent('paste', {
+				dataType: 'text/html',
+				data: '<meta charset="utf-8"><strong>Bold</strong>, <i>italic</i>, <em>not</em> and '
+					+ '<span style="font-weight:700">plain</span><div>next</div><p>same</p>',
+				bubbles: true,
+				cancelable: true
+			}));
+			assert.equal(comment.value, '<b>Bold</b>, <i>italic</i>, not and plain\nnext\nsame');
+			// and copied text takes its formats with it
+			let part = content.querySelector('i').firstChild;
+			win.getSelection().setBaseAndExtent(part, 0, part, 3);
+			let copy = new win.ClipboardEvent('copy', { bubbles: true, cancelable: true });
+			content.dispatchEvent(copy);
+			assert.equal(copy.clipboardData.getData('text/html'), '<i>ita</i>');
+			assert.equal(copy.clipboardData.getData('text/plain'), 'ita');
+
+			// Left, it's saved with its formats as tags and read with them
+			content.replaceChildren('First ');
+			let italic = win.document.createElement('i');
+			italic.textContent = 'thoughts';
+			content.append(italic);
+			await comment.save();
+			assert.equal(highlight.annotationComment, 'First <i>thoughts</i>');
+			assert.isFalse(comment.editing);
+			assert.isFalse(content.hasAttribute('contenteditable'));
+			assert.isTrue(comment.querySelector('.formats').hidden);
+			assert.equal(content.textContent, 'First thoughts');
+			assert.equal(content.querySelector('i').textContent, 'thoughts');
+
+			// Shift-Enter leaves it too, saving
+			comment.startEditing();
+			content.querySelector('i').textContent = 'ideas';
+			press('Enter', { shiftKey: true });
+			assert.isFalse(comment.editing);
+			await waitForCallback(() => highlight.annotationComment == 'First <i>ideas</i>');
+			highlight.annotationComment = 'First <i>thoughts</i>';
+			await highlight.saveTx({ skipSelect: true });
+			assert.equal(content.textContent, 'First thoughts');
+
+			// Escape leaves it as it was
+			comment.startEditing();
+			content.textContent = 'Something else';
+			press('Escape');
+			assert.isFalse(comment.editing);
+			assert.equal(content.textContent, 'First thoughts');
+			assert.equal(highlight.annotationComment, 'First <i>thoughts</i>');
+
+			// With no tags, the row offers to add some, in a popup
+			let tags = row.querySelector('.tags');
+			assert.isFalse(tags.hidden);
+			assert.equal(tags.textContent, 'Add tags…');
+			tags.click();
+			let popup;
+			await waitForCallback(() => (popup = win.document.querySelector('.tags-popup'))?.state == 'open');
+			let box = popup.querySelector('tags-box');
+			assert.equal(box.item, highlight);
+			// A tag added there shows in the row
+			highlight.addTag('owls');
+			await highlight.saveTx({ skipSelect: true });
+			assert.equal(tags.textContent, 'owls');
+			assert.isFalse(tags.classList.contains('empty'));
+			popup.hidePopup();
+			await waitForCallback(() => !win.document.querySelector('.tags-popup'));
+		});
+
+		it("should leave an annotation row as text where it isn't edited", function () {
+			let row = win.document.createXULElement('annotation-row');
+			win.document.documentElement.append(row);
+			try {
+				let annotation = ZoteroPane.itemsView.getSelectedItems()[0];
+				row.annotation = annotation;
+				let comment = row.querySelector('annotation-comment');
+				assert.isTrue(row.querySelector('.annotation-more').hidden);
+				// The comment is read with its formats, and stays as it is
+				let content = comment.querySelector('.content');
+				assert.equal(content.textContent, 'First thoughts');
+				assert.isNotNull(content.querySelector('i'));
+				assert.isFalse(content.hasAttribute('contenteditable'));
+				comment.startEditing();
+				assert.isFalse(comment.editing);
+				assert.isNull(row.querySelector('.tags').getAttribute('role'));
+			}
+			finally {
+				row.remove();
+			}
+		});
 	});
 
 	describe("Collapsing", function () {

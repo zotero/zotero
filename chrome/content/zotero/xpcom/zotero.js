@@ -789,6 +789,8 @@ const { CommandLineOptions } = ChromeUtils.importESModule("chrome://zotero/conte
 			await Zotero.Dictionaries.init();
 			Zotero.Reader.init();
 			Zotero.AttachmentReadObserver.init();
+			Zotero.SDT.AutoIndex.init();
+			Zotero.Embeddings.init();
 			
 			// Load all library data except for items, which are loaded when libraries are first
 			// clicked on or if otherwise necessary
