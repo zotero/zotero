@@ -223,8 +223,7 @@ Zotero.FileHandlers = {
 		let filename = PathUtils.filename(path);
 		let title = Zotero.ftl.formatValueSync('attachment-open-from-link-title');
 		let file = Zotero.File.pathToFile(path);
-		// Folders have the execute bit on macOS and Linux
-		if (file.isExecutable() && !this._isFolder(file)) {
+		if (this._isExecutable(file)) {
 			Zotero.warn(`Not opening executable file '${path}'`);
 			Services.prompt.alert(
 				win,
@@ -246,6 +245,150 @@ Zotero.FileHandlers = {
 			buttonDelay: true
 		});
 		return index == 0;
+	},
+	
+	/**
+	 * Check whether the OS would run a file rather than open it in another application
+	 *
+	 * On macOS and Linux, folders have the execute bit, and so does every file on a volume
+	 * that doesn't store permissions (e.g., FAT, exFAT, or a network share). The OS opens a
+	 * file with a document extension in the application for its type, so the execute bit is
+	 * ignored only for a file that has one and doesn't have the contents of a script or
+	 * binary.
+	 *
+	 * @param {nsIFile} file
+	 * @return {Boolean}
+	 */
+	_isExecutable(file) {
+		if (!file.isExecutable() || this._isFolder(file)) {
+			return false;
+		}
+		// Windows executables, macOS packages, and files that are executable without the
+		// execute bit
+		if (Zotero.isWin || file.isDirectory() || !(file.permissions & 0o111)) {
+			return true;
+		}
+		let filename = file.leafName;
+		let dotPos = filename.lastIndexOf('.');
+		if (dotPos <= 0) {
+			return true;
+		}
+		if (!this._documentExtensions.has(filename.substring(dotPos + 1).toLowerCase())) {
+			return true;
+		}
+		return this._hasExecutableSignature(file);
+	},
+	
+	_documentExtensions: new Set([
+		// Images
+		'jpg',
+		'jpeg',
+		'png',
+		'gif',
+		'tif',
+		'tiff',
+		'bmp',
+		'webp',
+		'heic',
+		'heif',
+		'svg',
+		// Documents and e-books
+		'pdf',
+		'epub',
+		'djvu',
+		'mobi',
+		'azw3',
+		// Word processing
+		'doc',
+		'docx',
+		'dot',
+		'dotx',
+		'odt',
+		'rtf',
+		// Spreadsheets
+		'xls',
+		'xlsx',
+		'xlt',
+		'xltx',
+		'ods',
+		'csv',
+		'tsv',
+		// Presentations
+		'ppt',
+		'pptx',
+		'pot',
+		'potx',
+		'pps',
+		'ppsx',
+		'odp',
+		// Text
+		'txt',
+		'md',
+		'tex',
+		'bib',
+		'ris',
+		'html',
+		'htm',
+		'xml',
+		'json',
+		// Audio
+		'mp3',
+		'm4a',
+		'wav',
+		'aif',
+		'aiff',
+		'flac',
+		'ogg',
+		'opus',
+		// Video
+		'mp4',
+		'm4v',
+		'mov',
+		'avi',
+		'mkv',
+		'webm',
+		// Archives
+		'zip'
+	]),
+	
+	/**
+	 * @param {nsIFile} file
+	 * @return {Boolean} - Whether the file starts with a shebang or an ELF or Mach-O header.
+	 *     A file that can't be read counts as having one.
+	 */
+	_hasExecutableSignature(file) {
+		let signatures = [
+			// #!
+			[0x23, 0x21],
+			// ELF
+			[0x7F, 0x45, 0x4C, 0x46],
+			// Mach-O, 32-bit and 64-bit in either byte order
+			[0xFE, 0xED, 0xFA, 0xCE],
+			[0xFE, 0xED, 0xFA, 0xCF],
+			[0xCE, 0xFA, 0xED, 0xFE],
+			[0xCF, 0xFA, 0xED, 0xFE],
+			// Mach-O universal binary
+			[0xCA, 0xFE, 0xBA, 0xBE],
+			[0xCA, 0xFE, 0xBA, 0xBF]
+		];
+		let bytes;
+		let fis = Cc["@mozilla.org/network/file-input-stream;1"]
+			.createInstance(Ci.nsIFileInputStream);
+		try {
+			fis.init(file, 0x01, 0, 0);
+			let bis = Cc["@mozilla.org/binaryinputstream;1"]
+				.createInstance(Ci.nsIBinaryInputStream);
+			bis.setInputStream(fis);
+			bytes = bis.readByteArray(Math.min(4, bis.available()));
+		}
+		catch (e) {
+			Zotero.logError(e);
+			return true;
+		}
+		finally {
+			fis.close();
+		}
+		return signatures.some(sig => sig.every((byte, i) => bytes[i] === byte));
 	},
 	
 	/**

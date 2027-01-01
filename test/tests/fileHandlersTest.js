@@ -237,6 +237,7 @@ describe("Zotero.FileHandlers", () => {
 					await attachment.renameAttachmentFile('test.exe');
 				}
 				else {
+					await attachment.renameAttachmentFile('test');
 					await IOUtils.setPermissions(attachment.getFilePath(), 0o755);
 				}
 				return attachment;
@@ -268,6 +269,17 @@ describe("Zotero.FileHandlers", () => {
 				await promise;
 				assert.isFalse(result);
 				assert.isFalse(launchFileStub.called);
+			});
+			
+			it("should launch a document with the execute bit", async function () {
+				if (Zotero.isWin) {
+					this.skip();
+				}
+				let attachment = await importFileAttachment('test.png');
+				await IOUtils.setPermissions(attachment.getFilePath(), 0o755);
+				let result = await Zotero.FileHandlers.open(attachment);
+				assert.isTrue(result);
+				assert.isTrue(launchFileStub.calledOnceWith(attachment.getFilePath()));
 			});
 			
 			it("should ask before launching a file from a link in a group library", async function () {
