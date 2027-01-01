@@ -46,34 +46,6 @@
 }
 
 
-#add {
-	list-style-image: url('chrome://zotero/skin/citation-add.png');
-}
-
-#add[disabled] {
-	list-style-image: url('chrome://zotero/skin/citation-add-gray.png');
-}
-
-#remove {
-	list-style-image: url('chrome://zotero/skin/citation-delete.png');
-}
-
-#remove[disabled] {
-	list-style-image: url('chrome://zotero/skin/citation-delete-gray.png');
-}
-
-#citation-buttons > toolbarbutton
-{
-	margin: 2px 0 2px 4px !important;
-	padding: 0 !important;
-}
-
-#citation-buttons > toolbarbutton > .toolbarbutton-text
-{
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
 #tree-locator {
 	width: 60px;
 }
@@ -346,6 +318,7 @@ richlistitem[selected] {
 
 .zotero-simpleEditor {
 	box-sizing: border-box;
+	color-scheme: light dark;
 	font-size: 14px;
 	height: 100%;
 }
@@ -358,8 +331,8 @@ richlistitem[selected] {
 }
 
 .zotero-simpleEditor-actionbar {
-	background-color: #fff;
-	border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+	background-color: Canvas;
+	border-bottom: 1px solid color-mix(in srgb, CanvasText 10%, transparent);
 	position: fixed;
 	width: 100%;
 }
@@ -367,6 +340,7 @@ richlistitem[selected] {
 .zotero-simpleEditor-button {
 	background-color: transparent;
 	border: 1px solid transparent;
+	color: CanvasText;
 	cursor: pointer;
 	height: 30px;
 	outline: 0;
@@ -379,7 +353,7 @@ richlistitem[selected] {
 }
 
 .zotero-simpleEditor-button-selected {
-	background-color: #f0f0f0;
+	background-color: color-mix(in srgb, CanvasText 6%, Canvas);
 }
 
 panel button .button-text {
