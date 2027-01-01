@@ -1142,6 +1142,32 @@ describe("Zotero.Attachments", function () {
 			});
 		});
 
+		it("should skip accepted and published OA versions for a preprint", async function () {
+			var links = [
+				{ url: 'http://website/published', version: 'publishedVersion' },
+				{ url: 'http://website/accepted', version: 'acceptedVersion' },
+				{ url: 'http://website/submitted', version: 'submittedVersion' },
+				{ url: 'http://website/unspecified' }
+			];
+			var stub = sinon.stub(Zotero.Utilities.Internal, 'getOpenAccessPDFURLs').resolves(links);
+			var getURLs = async function (itemType) {
+				let item = createUnsavedDataObject('item', { itemType });
+				item.setField('DOI', doi2);
+				let [resolver] = Zotero.Attachments.getFileResolvers(item, ['oa']);
+				return (await resolver()).map(o => o.url);
+			};
+			try {
+				assert.deepEqual(
+					await getURLs('preprint'),
+					['http://website/submitted', 'http://website/unspecified']
+				);
+				assert.deepEqual(await getURLs('journalArticle'), links.map(o => o.url));
+			}
+			finally {
+				stub.restore();
+			}
+		});
+
 		it("should allow finding files for an item with a PMCID", async function () {
 			var item = createUnsavedDataObject('item', { itemType: 'journalArticle' });
 			item.setField('title', 'Test');
