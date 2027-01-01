@@ -800,23 +800,35 @@ Zotero.DataObjects.prototype.sortByLevel = function (objects) {
  * @return {Zotero.DataObject[]} - A sorted array of data objects
  */
 Zotero.DataObjects.prototype.sortByParent = function (objects) {
-	// Convert to ids
-	var ids = objects.map(o => o.id);
-	var ordered = [];
+	let ids = objects.map(o => o.id);
+	if (!ids.some(id => Zotero[this._ZDO_Objects].get(id).parentID)) {
+		return Array.from(ids, id => Zotero[this._ZDO_Objects].get(id));
+	}
+	let entries = new Map();
+	for (let id of ids) {
+		if (!entries.has(id)) {
+			entries.set(id, { remaining: 0, skip: 0, children: null });
+		}
+		entries.get(id).remaining++;
+	}
 	
-	// For each object in list, walk up its parent tree. If a parent is present in the list of
-	// objects, keep track of it and remove it from the list. When we get to a top-level object, add
-	// all the objects we've kept to the ordered list.
-	while (ids.length) {
-		let id = ids.shift();
-		let keep = [id];
+	// Taking a parent consumes its first remaining occurrence. Skip that occurrence
+	// when we reach it in the input, leaving any later copies in place.
+	let roots = [];
+	for (let id of ids) {
+		let entry = entries.get(id);
+		if (entry.skip) {
+			entry.skip--;
+			continue;
+		}
+		entry.remaining--;
+		let chain = [id];
 		let seen = new Set([id]);
 		while (true) {
 			let o = Zotero[this._ZDO_Objects].get(id);
 			let parentID = o.parentID;
 			if (!parentID) {
-				// We've reached a top-level object, so add any kept ids to the list
-				ordered.push(...keep);
+				roots.push(chain);
 				break;
 			}
 			// Avoid an infinite loop if objects are incorrectly nested within each other
@@ -830,27 +842,39 @@ Zotero.DataObjects.prototype.sortByParent = function (objects) {
 				);
 			}
 			seen.add(parentID);
-			// If parent is in list of ids, keep it and remove it from list
-			let pos = ids.indexOf(parentID);
-			if (pos != -1) {
-				keep.unshift(parentID);
-				ids.splice(pos, 1);
+			let parent = entries.get(parentID);
+			if (parent?.remaining) {
+				parent.remaining--;
+				parent.skip++;
+				chain.push(parentID);
 			}
-			// Otherwise, check if parent has already been added to the ordered list, in which case
-			// we can slot in all kept ids after it
-			else {
-				pos = ordered.indexOf(parentID);
-				if (pos != -1) {
-					ordered.splice(pos + 1, 0, ...keep);
-					break;
-				}
+			else if (parent) {
+				(parent.children ??= []).push(...chain);
+				break;
 			}
 			id = parentID;
 		}
 	}
 	
-	// Convert back to objects
-	return ordered.map(id => Zotero[this._ZDO_Objects].get(id));
+	// Pop each chain from parent to child. Later branches go immediately after
+	// their parent, ahead of any earlier branches.
+	let ordered = [];
+	for (let stack of roots) {
+		while (stack.length) {
+			let id = stack.pop();
+			ordered.push(Zotero[this._ZDO_Objects].get(id));
+			let entry = entries.get(id);
+			if (!entry.children) {
+				continue;
+			}
+			for (let childID of entry.children) {
+				stack.push(childID);
+			}
+			// Only the first occurrence of a repeated parent gets these children.
+			entry.children = null;
+		}
+	}
+	return ordered;
 }
 
 
