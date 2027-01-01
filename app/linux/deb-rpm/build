@@ -206,6 +206,49 @@ if [ -f "\$f" ] && ! dpkg-query -S "\$f" > /dev/null 2>&1 && grep -q 'zotero\.re
 fi
 DONE
 
+# AppArmor 4 (e.g., in Ubuntu 24.04 and later) blocks the unprivileged user namespaces that Gecko's
+# content process sandbox uses unless a profile allows them. This profile allows them without
+# otherwise confining Zotero. It's installed only where it can be loaded, since AppArmor 3 would
+# fail to parse it.
+cat > "$work_dir/apparmor-profile" <<DONE
+abi <abi/4.0>,
+include <tunables/global>
+
+profile $name $install_dir/zotero-bin flags=(unconfined) {
+	userns,
+	
+	include if exists <local/$name>
+}
+DONE
+
+cat > "$work_dir/postinst" <<DONE
+#!/bin/sh
+set -e
+profile=/etc/apparmor.d/$name
+if [ -f /etc/apparmor.d/abi/4.0 ] && command -v apparmor_parser > /dev/null; then
+	cp /usr/share/$name/apparmor-profile "\$profile"
+	if ! apparmor_parser --skip-kernel-load "\$profile" > /dev/null 2>&1; then
+		rm -f "\$profile"
+	elif command -v aa-enabled > /dev/null && aa-enabled --quiet; then
+		apparmor_parser --replace --write-cache "\$profile" || true
+	fi
+fi
+DONE
+
+cat > "$work_dir/postrm" <<DONE
+#!/bin/sh
+set -e
+profile=/etc/apparmor.d/$name
+if [ "\$1" = remove ] || [ "\$1" = purge ]; then
+	if [ -f "\$profile" ]; then
+		if command -v apparmor_parser > /dev/null; then
+			apparmor_parser --remove "\$profile" > /dev/null 2>&1 || true
+		fi
+		rm -f "\$profile"
+	fi
+fi
+DONE
+
 repo_contents="  - src: $work_dir/$name.sources
     dst: /etc/apt/sources.list.d/$name.sources
     type: config|noreplace
@@ -219,7 +262,10 @@ repo_contents="  - src: $work_dir/$name.sources
     packager: rpm
   - src: $work_dir/RPM-GPG-KEY-$name
     dst: /etc/pki/rpm-gpg/RPM-GPG-KEY-$name
-    packager: rpm"
+    packager: rpm
+  - src: $work_dir/apparmor-profile
+    dst: /usr/share/$name/apparmor-profile
+    packager: deb"
 
 # Epoch 1 sorts above packages built by third-party repositories from the same Zotero versions
 cat > "$work_dir/nfpm.yaml" <<DONE
@@ -270,6 +316,8 @@ overrides:
   deb:
     scripts:
       preinstall: $work_dir/preinst
+      postinstall: $work_dir/postinst
+      postremove: $work_dir/postrm
   rpm:
     depends:
       - alsa-lib
