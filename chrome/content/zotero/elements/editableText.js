@@ -36,12 +36,25 @@
 		false
 	);
 
+	// Max time (ms) and distance (CSS px) between two taps of a double tap
+	const DOUBLE_TAP_DELAY = 400;
+	const DOUBLE_TAP_SLOP = 25;
+
 	class EditableText extends XULElementBase {
 		_input;
 
 		_ignoredWindowInactiveBlur = false;
 		
 		_focusMousedownEvent = false;
+		
+		// Follow reader behavior for touchscreen text selection: a long press in a focused field
+		// or a double-tap selects a word, and a drag in the same gesture extends the selection
+		// by word.
+		static _lastTouchTap = null;
+		
+		_touchSelection = null;
+		
+		_touchSelectionAnchor = null;
 		
 		static observedAttributes = [
 			'multiline',
@@ -308,6 +321,11 @@
 				input.addEventListener('blur', this._handleBlur);
 				input.addEventListener('keydown', this._handleKeyDown);
 				input.addEventListener('mousedown', this._handleMouseDown);
+				input.addEventListener('touchstart', this._handleTouchStart, { passive: true });
+				input.addEventListener('touchmove', this._handleTouchMove, { passive: false });
+				input.addEventListener('touchend', this._handleTouchEnd, { passive: false });
+				input.addEventListener('touchcancel', this._handleTouchCancel);
+				input.addEventListener('contextmenu', this._handleContextMenu);
 				input.addEventListener('dragover', this._handleDragOver);
 				input.addEventListener('drop', this._handleDrop);
 				if (autocompleteEnabled) {
@@ -579,6 +597,176 @@
 				this._focusMousedownEvent = event;
 			}
 		};
+		
+		_handleTouchStart = (event) => {
+			let touch = event.touches.length === 1 && event.touches[0];
+			let lastTap = EditableText._lastTouchTap;
+			EditableText._lastTouchTap = null;
+			if (!touch) {
+				this._touchSelection = null;
+				return;
+			}
+			let doubleTap = !!lastTap
+				&& event.timeStamp - lastTap.time <= DOUBLE_TAP_DELAY
+				&& Math.hypot(touch.clientX - lastTap.x, touch.clientY - lastTap.y) <= DOUBLE_TAP_SLOP;
+			this._touchSelection = {
+				mode: doubleTap ? 'doubleTap' : 'none',
+				x: touch.clientX,
+				y: touch.clientY,
+				moved: false
+			};
+		};
+		
+		_handleTouchMove = (event) => {
+			let state = this._touchSelection;
+			let touch = event.touches[0];
+			if (!state || !touch) {
+				return;
+			}
+			// Dragging after a double tap selects words, starting from the tapped one
+			if (state.mode === 'doubleTap') {
+				state.mode = this._startTouchWordSelection(state.x, state.y) ? 'selecting' : 'none';
+			}
+			if (state.mode === 'selecting') {
+				// Keep the drag from scrolling
+				event.preventDefault();
+				this._extendTouchWordSelection(touch.clientX, touch.clientY);
+				return;
+			}
+			if (Math.hypot(touch.clientX - state.x, touch.clientY - state.y) > DOUBLE_TAP_SLOP) {
+				state.moved = true;
+			}
+		};
+		
+		_handleTouchEnd = (event) => {
+			let state = this._touchSelection;
+			this._touchSelection = null;
+			if (!state) {
+				return;
+			}
+			if (state.mode === 'selecting') {
+				// Keep the compatibility mouse events for lifting the finger from collapsing the
+				// selection
+				event.preventDefault();
+				return;
+			}
+			if (state.mode === 'none' && !state.moved && !event.touches.length) {
+				EditableText._lastTouchTap = { x: state.x, y: state.y, time: event.timeStamp };
+			}
+		};
+		
+		_handleTouchCancel = () => {
+			this._touchSelection = null;
+		};
+		
+		_handleContextMenu = (event) => {
+			// A long press with a finger fires contextmenu with the main button
+			let state = this._touchSelection;
+			if (!state || event.pointerType !== 'touch' || event.button !== 0) {
+				return;
+			}
+			// In an unfocused field, show the context menu. Tapping first focuses the field
+			// for editing.
+			if (!this.focused) {
+				return;
+			}
+			let input = this._input;
+			if (input.selectionStart !== input.selectionEnd) {
+				let offset = this._getTouchOffset(event.clientX, event.clientY);
+				if (offset !== null && offset >= input.selectionStart && offset <= input.selectionEnd) {
+					// Over the selection: show the context menu
+					return;
+				}
+			}
+			if (!this._startTouchWordSelection(event.clientX, event.clientY)) {
+				return;
+			}
+			state.mode = 'selecting';
+			// Don't show any context menu (including the item box's)
+			event.preventDefault();
+			event.stopPropagation();
+		};
+		
+		/**
+		 * Select the word at the given client coordinates, focusing the field if necessary
+		 *
+		 * @return {Boolean} - Whether a word was selected
+		 */
+		_startTouchWordSelection(x, y) {
+			let input = this._input;
+			if (!this.focused) {
+				// Focus as if clicked at the point, instead of selecting everything as keyboard
+				// focus does. Focusing can change the value, so select the word afterwards.
+				this._focusMousedownEvent = { clientX: x, clientY: y };
+				input.focus();
+			}
+			let word = this._selectWordAtPoint(x, y);
+			if (!word) {
+				return false;
+			}
+			this._touchSelectionAnchor = word;
+			return true;
+		}
+		
+		_extendTouchWordSelection(x, y) {
+			let input = this._input;
+			let rect = input.getBoundingClientRect();
+			let start, end;
+			// Past the field: extend to the start or end
+			if (y < rect.top || x < rect.left) {
+				start = end = 0;
+			}
+			else if (y > rect.bottom || x > rect.right) {
+				start = end = input.value.length;
+			}
+			else {
+				let word = this._selectWordAtPoint(x, y);
+				if (word) {
+					[start, end] = word;
+				}
+				else {
+					start = end = this._getTouchOffset(x, y);
+					if (start === null) {
+						return;
+					}
+				}
+			}
+			let [anchorStart, anchorEnd] = this._touchSelectionAnchor;
+			if (start < anchorStart) {
+				input.setSelectionRange(start, anchorEnd, 'backward');
+			}
+			else {
+				input.setSelectionRange(anchorStart, Math.max(end, anchorEnd), 'forward');
+			}
+		}
+		
+		_getTouchOffset(x, y) {
+			let pos = document.caretPositionFromPoint(x, y);
+			return pos?.offsetNode === this._input ? pos.offset : null;
+		}
+		
+		/**
+		 * Select the word at the given client coordinates. If no word is present at the
+		 * coordinates, the previous selection is restored.
+		 *
+		 * @return {[Number, Number] | null} - The bounds of the selected word
+		 */
+		_selectWordAtPoint(x, y) {
+			let input = this._input;
+			let rect = input.getBoundingClientRect();
+			// Outside the field, this would select text elsewhere in the window
+			if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+				return null;
+			}
+			let { selectionStart, selectionEnd, selectionDirection } = input;
+			input.setSelectionRange(selectionStart, selectionStart);
+			window.windowUtils.selectAtPoint(x, y, Ci.nsIDOMWindowUtils.SELECT_WORDNOSPACE);
+			if (input.selectionStart === input.selectionEnd) {
+				input.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
+				return null;
+			}
+			return [input.selectionStart, input.selectionEnd];
+		}
 		
 		_handleDragOver = (event) => {
 			// If the input is not focused, override the default drop behavior

@@ -132,7 +132,7 @@ window.addEventListener("contextmenu", e => {
   let needsContextMenu =
     e.composedTarget.ownerDocument == document &&
     !e.defaultPrevented &&
-    e.composedTarget.parentNode.nodeName != "moz-input-box" &&
+    e.composedTarget.parentNode?.nodeName != "moz-input-box" &&
     ((["textarea", "input"].includes(e.composedTarget.localName) &&
       e.composedTarget.namespaceURI == HTML_NS) ||
       e.composedTarget.closest("search-textbox"));

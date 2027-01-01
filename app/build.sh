@@ -444,6 +444,8 @@ if [ $BUILD_MAC == 1 ]; then
 	# Fix horizontal mousewheel scrolling (this is set to 4 in the Fx60 .app greprefs.js, but
 	# defaults to 1 in later versions of Firefox, and needs to be 1 to work on macOS)
 	echo 'pref("mousewheel.with_shift.action", 1);' >> $prefs_file
+	# Touch caret handles for text fields aren't standard on macOS
+	echo 'pref("layout.accessiblecaret.enabled_on_touch", false);' >> $prefs_file
 elif [ $BUILD_WIN == 1 ]; then
 	perl -pi -e 's/%GECKO_VERSION%/'"$GECKO_VERSION_WIN"'/g' $prefs_file
 elif [ $BUILD_LINUX == 1 ]; then
