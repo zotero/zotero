@@ -50,6 +50,11 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 	// fulltextIndexState/fulltextNoteIndexState reenter the queue and are re-indexed at startup,
 	// like the initial migration.
 	const _contentIndexVersion = 1;
+	// Time limit for extracting a PDF's text during normal indexing. A few PDFs (e.g., ones with
+	// thousands of non-embedded CID fonts) can take minutes per page and grow the worker's memory
+	// without limit, so the worker is restarted and the extraction fails once this is reached.
+	// Reindexing all pages by hand isn't limited.
+	const _pdfExtractionTimeout = 60 * 1000;
 
 	const kWbClassSpace =            0;
 	const kWbClassAlphaLetter =      1;
@@ -652,7 +657,13 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 				text,
 				extractedPages,
 				totalPages
-			} = await Zotero.PDFWorker.getFullText(itemID, allPages ? null : maxPages);
+			} = await Zotero.PDFWorker.getFullText(
+				itemID,
+				allPages ? null : maxPages,
+				false,
+				undefined,
+				{ timeout: allPages ? null : _pdfExtractionTimeout }
+			);
 		}
 		catch (e) {
 			Zotero.logError(e);
