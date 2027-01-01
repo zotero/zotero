@@ -1423,6 +1423,114 @@ describe("Zotero.DB", function () {
 		});
 	});
 
+	describe(".closeOpenConnections()", function () {
+		let originalInstances;
+		let dir;
+		
+		// Don't close the main database
+		beforeEach(async function () {
+			originalInstances = Zotero.DBConnection._instances;
+			Zotero.DBConnection._instances = new Set();
+			dir = await getTempDirectory();
+		});
+		
+		afterEach(function () {
+			Zotero.DBConnection._instances = originalInstances;
+		});
+		
+		let createDB = name => new Zotero.DBConnection(PathUtils.join(dir, name + '.sqlite'));
+		
+		it("should close all open connections and log their paths", async function () {
+			let db1 = createDB('test1');
+			let db2 = createDB('test2');
+			await db1.queryAsync("CREATE TABLE foo (a)");
+			await db2.queryAsync("CREATE TABLE foo (a)");
+			let connections = [db1._connection, db2._connection];
+			let warnings = [];
+			let originalWarn = Zotero.warn;
+			Zotero.warn = msg => warnings.push(msg);
+			try {
+				await Zotero.DBConnection.closeOpenConnections();
+			}
+			finally {
+				Zotero.warn = originalWarn;
+			}
+			
+			for (let connection of connections) {
+				let e = await getPromiseError(Promise.resolve().then(() => connection.execute("SELECT 1")));
+				assert.ok(e);
+			}
+			assert.lengthOf(warnings, 2);
+			assert.include(warnings[0], db1._dbPath);
+			assert.include(warnings[1], db2._dbPath);
+			
+			// The database shouldn't be reopened by a later query
+			let e = await getPromiseError(db1.queryAsync("SELECT * FROM foo"));
+			assert.include(e.message, "permanently closed");
+		});
+		
+		it("should ignore connections that were never opened or are already closed", async function () {
+			createDB('unopened');
+			let closed = createDB('closed');
+			await closed.queryAsync("CREATE TABLE foo (a)");
+			await closed.closeDatabase();
+			
+			let warned = false;
+			let originalWarn = Zotero.warn;
+			Zotero.warn = () => warned = true;
+			try {
+				await Zotero.DBConnection.closeOpenConnections();
+			}
+			finally {
+				Zotero.warn = originalWarn;
+			}
+			assert.isFalse(warned);
+		});
+		
+		it("should close a connection that's still being opened", async function () {
+			let db = createDB('test');
+			let promise = db._getConnectionAsync();
+			await Zotero.DBConnection.closeOpenConnections();
+			await promise;
+			assert.isFalse(db._connection);
+		});
+		
+		it("should wait for transactions in progress and queued transactions to be committed", async function () {
+			let db = createDB('test');
+			await db.queryAsync("CREATE TABLE foo (a)");
+			let started = Zotero.Promise.defer();
+			let insertRows = () => db.executeTransaction(async function () {
+				await db.queryAsync("INSERT INTO foo VALUES (1)");
+				started.resolve();
+				await Zotero.Promise.delay(50);
+				await db.queryAsync("INSERT INTO foo VALUES (2)");
+			});
+			let transactionPromises = [insertRows(), insertRows(), insertRows()];
+			await started.promise;
+			await Zotero.DBConnection.closeOpenConnections();
+			await Promise.all(transactionPromises);
+			
+			db = createDB('test');
+			assert.equal(await db.valueQueryAsync("SELECT COUNT(*) FROM foo"), 6);
+			await db.closeDatabase();
+		});
+		
+		it("should close other connections if one fails to close", async function () {
+			let db1 = createDB('test1');
+			let db2 = createDB('test2');
+			await db1.queryAsync("CREATE TABLE foo (a)");
+			await db2.queryAsync("CREATE TABLE foo (a)");
+			db1.closeDatabase = async () => {
+				throw new Error("Failed to close");
+			};
+			await Zotero.DBConnection.closeOpenConnections();
+			assert.isFalse(db2._connection);
+			
+			delete db1.closeDatabase;
+			await db1.closeDatabase();
+		});
+	});
+	
 	describe("#onConnect()", function () {
 		it("should run registered callbacks after the connection is reopened", async function () {
 			let count = 0;
