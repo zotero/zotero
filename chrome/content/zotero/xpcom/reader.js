@@ -330,6 +330,7 @@ class ReaderInstance {
 			darkTheme: Zotero.Prefs.get('reader.darkTheme'),
 			fontFamily: Zotero.Prefs.get('reader.ebookFontFamily'),
 			hyphenate: Zotero.Prefs.get('reader.ebookHyphenate'),
+			hoverPreviewMode: Zotero.Prefs.get('reader.hoverPreviewMode'),
 			autoDisableNoteTool: Zotero.Prefs.get('reader.autoDisableTool.note'),
 			autoDisableTextTool: Zotero.Prefs.get('reader.autoDisableTool.text'),
 			autoDisableImageTool: Zotero.Prefs.get('reader.autoDisableTool.image'),
@@ -750,6 +751,7 @@ class ReaderInstance {
 			Zotero.Prefs.registerObserver('reader.darkTheme', this._handleDarkThemeChange),
 			Zotero.Prefs.registerObserver('reader.ebookFontFamily', this._handleEbookPrefChange),
 			Zotero.Prefs.registerObserver('reader.ebookHyphenate', this._handleEbookPrefChange),
+			Zotero.Prefs.registerObserver('reader.hoverPreviewMode', this._handleHoverPreviewModeChange),
 			Zotero.Prefs.registerObserver('reader.autoDisableTool.note', this._handleAutoDisableToolPrefChange),
 			Zotero.Prefs.registerObserver('reader.autoDisableTool.text', this._handleAutoDisableToolPrefChange),
 			Zotero.Prefs.registerObserver('reader.autoDisableTool.image', this._handleAutoDisableToolPrefChange),
@@ -1401,6 +1403,10 @@ class ReaderInstance {
 	_handleEbookPrefChange = () => {
 		this._internalReader.setFontFamily(Zotero.Prefs.get('reader.ebookFontFamily'));
 		this._internalReader.setHyphenate(Zotero.Prefs.get('reader.ebookHyphenate'));
+	};
+
+	_handleHoverPreviewModeChange = () => {
+		this._internalReader.setHoverPreviewMode(Zotero.Prefs.get('reader.hoverPreviewMode'));
 	};
 
 	_handleAutoDisableToolPrefChange = () => {

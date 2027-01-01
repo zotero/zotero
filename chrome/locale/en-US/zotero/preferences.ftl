@@ -24,6 +24,13 @@ preferences-reader-open-in-new-window =
     .label = Open files in new windows instead of tabs
 preferences-reader-auto-disable-tool =
     .label = Turn off note, text, and image annotation tools after each use
+preferences-reader-hover-previews = Show citation and link previews on hover:
+preferences-reader-hover-previews-always =
+    .label = Always
+preferences-reader-hover-previews-modifier =
+    .label = Only while holding { command-or-control }
+preferences-reader-hover-previews-never =
+    .label = Never
 
 preferences-ebooks-reading-mode-title = Ebooks and Reading Mode
 preferences-ebooks-reading-mode-note = Additional appearance options can be set for each document within the reader.

@@ -248,6 +248,8 @@ pref("extensions.zotero.reader.lightTheme", "");
 pref("extensions.zotero.reader.darkTheme", "dark");
 pref("extensions.zotero.reader.ebookFontFamily", "Georgia, serif");
 pref("extensions.zotero.reader.ebookHyphenate", true);
+// "always", "modifier" (only while holding Ctrl/Cmd), or "never"
+pref("extensions.zotero.reader.hoverPreviewMode", "always");
 pref("extensions.zotero.reader.autoDisableTool.note", true);
 pref("extensions.zotero.reader.autoDisableTool.text", true);
 pref("extensions.zotero.reader.autoDisableTool.image", true);
