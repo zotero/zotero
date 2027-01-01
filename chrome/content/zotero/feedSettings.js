@@ -67,6 +67,11 @@ var Zotero_Feed_Settings = new function () {
 			document.getElementById('feed-title').value = data.title;
 		}
 		
+		// Keep stored values within the safe integer range. TTL is stored in minutes.
+		document.getElementById('feed-ttl').max = Math.floor(Number.MAX_SAFE_INTEGER / 60);
+		document.getElementById('feed-cleanupReadAfter').max = Number.MAX_SAFE_INTEGER;
+		document.getElementById('feed-cleanupUnreadAfter').max = Number.MAX_SAFE_INTEGER;
+
 		let ttl;
 		if (data.ttl !== undefined) {
 			ttl = Math.floor(data.ttl / 60);
@@ -150,15 +155,27 @@ var Zotero_Feed_Settings = new function () {
 		}
 	};
 	
-	this.accept = function () {
+	this.accept = function (event) {
+		let ttl = document.getElementById('feed-ttl');
+		let cleanupReadAfter = document.getElementById('feed-cleanupReadAfter');
+		let cleanupUnreadAfter = document.getElementById('feed-cleanupUnreadAfter');
+		for (let input of [ttl, cleanupReadAfter, cleanupUnreadAfter]) {
+			if (!input.validity.valid) {
+				event.preventDefault();
+				this.toggleAdvancedOptions(true);
+				input.focus();
+				input.reportValidity();
+				return false;
+			}
+		}
+
 		data.url = document.getElementById('feed-url').value;
 		data.title = document.getElementById('feed-title').value;
-		data.ttl = parseInt(document.getElementById('feed-ttl').value);
-		data.ttl = (isNaN(data.ttl) ? Zotero.Prefs.get('feeds.defaultTTL') : data.ttl) * 60;
-		data.cleanupReadAfter = parseInt(document.getElementById('feed-cleanupReadAfter').value);
-		data.cleanupReadAfter = isNaN(data.cleanupReadAfter) ? Zotero.Prefs.get('feeds.defaultCleanupReadAfter') : data.cleanupReadAfter;
-		data.cleanupUnreadAfter = parseInt(document.getElementById('feed-cleanupUnreadAfter').value);
-		data.cleanupUnreadAfter = isNaN(data.cleanupUnreadAfter) ? Zotero.Prefs.get('feeds.defaultCleanupUnreadAfter') : data.cleanupUnreadAfter;
+		data.ttl = (ttl.valueAsNumber || Zotero.Prefs.get('feeds.defaultTTL')) * 60;
+		data.cleanupReadAfter = cleanupReadAfter.valueAsNumber
+			|| Zotero.Prefs.get('feeds.defaultCleanupReadAfter');
+		data.cleanupUnreadAfter = cleanupUnreadAfter.valueAsNumber
+			|| Zotero.Prefs.get('feeds.defaultCleanupUnreadAfter');
 		return true;
 	};
 	
