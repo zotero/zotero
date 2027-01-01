@@ -2212,6 +2212,43 @@ describe("Zotero.Attachments", function () {
 			);
 		});
 
+		it("should not duplicate a period after a field ending in a period", function () {
+			for (let formatString of [
+				'{{ firstCreator suffix=". " }}{{ title }}',
+				'{{ firstCreator suffix=". " }}. {{ title }}',
+				'{{ firstCreator }}. {{ title }}'
+			]) {
+				assert.equal(
+					Zotero.Attachments.getFileBaseNameFromItem(itemManyAuthors, { formatString }),
+					'Author et al. Has Many Authors'
+				);
+				assert.equal(
+					Zotero.Attachments.getFileBaseNameFromItem(item, { formatString }),
+					'Barius and Pixelus. Lorem Ipsum'
+				);
+			}
+			assert.equal(
+				Zotero.Attachments.getFileBaseNameFromItem(item, {
+					formatString: 'Part... {{ attachmentTitle }}. {{ year }}',
+					attachmentTitle: 'Draft... rev.'
+				}),
+				'Part... Draft... rev. 1975'
+			);
+			assert.equal(
+				Zotero.Attachments.getFileBaseNameFromItem(item, {
+					formatString: '{{ attachmentTitle suffix=". " }}. {{ year }}',
+					attachmentTitle: 'Draft...'
+				}),
+				'Draft... 1975'
+			);
+			assert.equal(
+				Zotero.Attachments.getFileBaseNameFromItem(item, {
+					formatString: '{{ title suffix="." }}... {{ year }}'
+				}),
+				'Lorem Ipsum... 1975'
+			);
+		});
+
 		it("should suppress suffixes where they would create a repeat character", function () {
 			assert.equal(
 				Zotero.Attachments.getFileBaseNameFromItem(item, { formatString: '{{ title suffix="-" }}{{ year prefix="-" }}' }),

@@ -191,9 +191,11 @@ function parseStringLiteral(statement) {
  *
  * @param {String} template
  * @param {Object} vars
+ * @param {Function} [formatValue] - Format a rendered variable given its value and the
+ *     literal text immediately following it. Does not apply to condition operands.
  * @returns {String} HTML
  */
-export function generateHTMLFromTemplate(template, vars) {
+export function generateHTMLFromTemplate(template, vars, formatValue = value => value) {
 	let hyphenToCamel = varName => varName.replace(/-(.)/g, (_, g1) => g1.toUpperCase());
 
 	let getAttributes = (part) => {
@@ -407,7 +409,8 @@ export function generateHTMLFromTemplate(template, vars) {
 				}
 				else {
 					let attrs = getAttributes(part);
-					html += evaluateIdentifier(operator, attrs);
+					let value = evaluateIdentifier(operator, attrs);
+					html += formatValue(value, parts[i + 1] ?? '');
 				}
 			}
 		}

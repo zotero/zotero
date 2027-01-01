@@ -20,6 +20,14 @@ describe("Templates", function () {
 			assert.equal(html, '11 23 1,2yes');
 		});
 
+		it("should only format rendered variables and pass the following literal text", function () {
+			let template = '{{ if v == "A" }}{{ v }}. {{ "B" }}{{ v }}{{ endif }}';
+			let vars = { v: 'A' };
+			let formatValue = (value, followingText) => '[' + value + '|' + followingText + ']';
+			assert.equal(generateHTMLFromTemplate(template, vars, formatValue), '[A|. ]. B[A|]');
+			assert.equal(generateHTMLFromTemplate(template, vars), 'A. BA');
+		});
+
 		it("should support empty string as attribute value and correctly render returned false-ish values", function () {
 			const vars = {
 				length: ({ string }) => string.length.toString(),
