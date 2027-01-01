@@ -373,7 +373,7 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 						if (event == 'start') {
 							this.unregisterSyncContentProcessor();
 						}
-						else if (event == 'stop') {
+						else if (event == 'finish') {
 							this.registerSyncContentProcessor();
 							// Index any content the sync just delivered right away, rather than
 							// waiting for the idle observer -- the user may want to search it, and
