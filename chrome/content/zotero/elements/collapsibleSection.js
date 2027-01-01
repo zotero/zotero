@@ -47,20 +47,26 @@
 			if (!newOpen && !this.collapsible) return;
 			this.render();
 			
-			// Force open before getting scrollHeight, so we get the right value
-			// even if the body has a scrollable child
-			this.toggleAttribute('open', true);
-			if (!this._restoringOpenState && this._head?.nextSibling?.scrollHeight) {
-				this.style.setProperty('--open-height', `${this._head.nextSibling.scrollHeight}px`);
+			if (this.classList.contains('disable-transitions')) {
+				this.style.setProperty('--open-height', 'auto');
+				this.toggleAttribute('open', newOpen);
 			}
 			else {
-				this.style.setProperty('--open-height', 'auto');
+				// Force open before getting scrollHeight, so we get the right value
+				// even if the body has a scrollable child
+				this.toggleAttribute('open', true);
+				if (!this._restoringOpenState && this._head?.nextSibling?.scrollHeight) {
+					this.style.setProperty('--open-height', `${this._head.nextSibling.scrollHeight}px`);
+				}
+				else {
+					this.style.setProperty('--open-height', 'auto');
+				}
+				this.toggleAttribute('open', oldOpen);
+				
+				// eslint-disable-next-line no-void
+				void getComputedStyle(this).maxHeight; // Force style calculation! Without this the animation doesn't work
+				this.toggleAttribute('open', newOpen);
 			}
-			this.toggleAttribute('open', oldOpen);
-			
-			// eslint-disable-next-line no-void
-			void getComputedStyle(this).maxHeight; // Force style calculation! Without this the animation doesn't work
-			this.toggleAttribute('open', newOpen);
 
 			this.dispatchEvent(new CustomEvent('toggle'), {
 				bubbles: false,
