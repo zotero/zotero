@@ -158,12 +158,11 @@ Services.scriptloader.loadSubScript('chrome://zotero/content/elements/itemTreeMe
 		// it must be a delayed event re-dispatched by the code below, so let it propagate
 		if (event.sourceEvent?.type === "command") return;
 
-		// Hide the popup and don't let anything else happen
-		menupopup.hidePopup(true);
+		// Don't let anything else happen
 		originalEvent.stopPropagation();
 		originalEvent.preventDefault();
 
-		// Create a copy of the 'command' event and re-dispatch it after a delay
+		// Create a copy of the 'command' event and re-dispatch it after the popup has closed
 		let delayedEvent = document.createEvent("XULCommandEvent");
 		delayedEvent.initCommandEvent(
 			event.type,
@@ -179,9 +178,30 @@ Services.scriptloader.loadSubScript('chrome://zotero/content/elements/itemTreeMe
 			event,
 			0
 		);
-		setTimeout(() => {
+		let dispatched = false;
+		let fallbackTimeout;
+		let dispatchDelayedEvent = () => {
+			if (dispatched) return;
+			dispatched = true;
+			clearTimeout(fallbackTimeout);
 			originalTarget.dispatchEvent(delayedEvent);
-		});
+		};
+
+		if (menupopup.state === "closed") {
+			setTimeout(dispatchDelayedEvent);
+			return;
+		}
+
+		// A timeout of 0 is not always long enough for the popup to close. On Windows,
+		// if a dialog opens before the popup's native window is hidden, an empty context
+		// menu is left on screen behind it (https://github.com/zotero/zotero/issues/5633).
+		// Wait for 'popuphidden' and the next paint instead. The fallback timeout makes
+		// sure the command still runs if 'popuphidden' never fires.
+		menupopup.addEventListener("popuphidden", () => {
+			requestAnimationFrame(() => setTimeout(dispatchDelayedEvent));
+		}, { once: true });
+		fallbackTimeout = setTimeout(dispatchDelayedEvent, 500);
+		menupopup.hidePopup(true);
 	}, true);
 
 	// Add MacOS menupopup fade animation to menupopups
