@@ -1008,10 +1008,10 @@ class VirtualizedTable extends React.Component {
 			offset += resizingRect.width;
 		}
 		const widthSum = aRect.width + bRect.width;
-		const aColumnPadding = aColumn.iconLabel ? 0 : COLUMN_PADDING;
-		const bColumnPadding = bColumn.iconLabel ? 0 : COLUMN_PADDING;
-		const aMinWidth = (aColumn.minWidth ? aColumn.minWidth : COLUMN_MIN_WIDTH) + aColumnPadding;
-		const bMinWidth = (bColumn.minWidth ? bColumn.minWidth : COLUMN_MIN_WIDTH) + bColumnPadding;
+		let firstColumn = this._getVisibleColumns()[0];
+		let extraWidth = firstColumn?.staticWidth ? Math.max(0, this.firstColumnExtraWidth) : 0;
+		let aMinWidth = getColumnMinWidth(aColumn) + (aColumn === firstColumn ? extraWidth : 0);
+		let bMinWidth = getColumnMinWidth(bColumn) + (bColumn === firstColumn ? extraWidth : 0);
 		const aMaxWidth = widthSum - bMinWidth;
 		const aDragWidth = event.clientX - (RESIZER_WIDTH / 2) - offset;
 		// Constrain the drag position to the min and max widths
@@ -1941,6 +1941,10 @@ function oncePerAnimationFrame(fn) {
 	};
 }
 
+function getColumnMinWidth(column) {
+	return (column.minWidth || COLUMN_MIN_WIDTH) + (column.iconLabel ? 0 : COLUMN_PADDING);
+}
+
 var Columns = class {
 	constructor(virtualizedTable) {
 		this._virtualizedTable = virtualizedTable;
@@ -1979,22 +1983,56 @@ var Columns = class {
 		// if new columns got added recently
 		columns.forEach((column, index) => column.ordinal = index);
 
-		// Compute initial CSS widths for visible columns. Widths are not persisted
-		// from here — they flow to disk only when the user resizes (see onResize).
-		let columnWidths = {};
+		let first = columns.find(column => !column.hidden);
 		for (let column of columns) {
-			if (column.disabled || column.hidden) continue;
-			if (column.width) {
-				columnWidths[column.dataKey] = column.width;
+			// Legacy widths were saved as measured, including the controls if first.
+			if (columnsSettings[column.dataKey]?.width) {
+				column.widthIncludesTreeControls ??= column === first;
+			}
+			else if (column.staticWidth) {
+				column.widthIncludesTreeControls = false;
+			}
+			if (column.disabled || column.hidden || column.width) continue;
+			column.flex = column.flex || 1;
+			column.width = this._computeFlexWidth(column);
+		}
+		this._applyColumnWidths();
+	}
+
+	// Reordering should never change the saved width, even when a narrow column
+	// hits its minimum. Remember the measurement position only while it differs.
+	_applyColumnWidths(prefs) {
+		let first = this._columns.find(column => !column.hidden);
+		let extra = this._virtualizedTable.firstColumnExtraWidth;
+		let widths = {};
+		for (let column of this._columns) {
+			let { dataKey, width, widthIncludesTreeControls } = column;
+			widths[dataKey] = width;
+			if (extra <= 0 || !width || column.fixedWidth || column.disabled
+					|| widthIncludesTreeControls === undefined) continue;
+
+			let isFirst = column === first;
+			let pref = prefs?.[dataKey];
+			if (isFirst === widthIncludesTreeControls) {
+				if (pref) delete pref.widthIncludesTreeControls;
+				continue;
+			}
+			if (pref?.width) {
+				pref.widthIncludesTreeControls = widthIncludesTreeControls;
+			}
+
+			if (isFirst) {
+				widths[dataKey] = Number(width) + extra;
 			}
 			else {
-				column.flex = column.flex || 1;
-				columnWidths[column.dataKey] = column.width = this._computeFlexWidth(column);
+				// Flexible widths are saved without the cell padding.
+				let min = column.staticWidth
+					? getColumnMinWidth(column)
+					: (column.minWidth || COLUMN_MIN_WIDTH);
+				widths[dataKey] = Math.max(min, width - extra);
 			}
 		}
-
-		// Set column width CSS rules
-		this.onResize(columnWidths);
+		this.onResize(widths);
 	}
 
 	_initializeStyleMap() {
@@ -2098,6 +2136,7 @@ var Columns = class {
 			Zotero.debug(`Columns ${dataKey} width ${width}`);
 			if (storePrefs) {
 				column.width = width;
+				column.widthIncludesTreeControls = column === visibleColumns[0];
 				prefs[dataKey] = this._getColumnPrefsToPersist(column);
 			}
 		}
@@ -2116,9 +2155,8 @@ var Columns = class {
 			return a.ordinal - b.ordinal;
 		});
 
-		this.onResize(Object.fromEntries(this._columns.map(c => [c.dataKey, c.width])));
-
 		let prefs = this._getPrefs();
+		this._applyColumnWidths(prefs);
 		// reassign columns their ordinal values and set the prefs
 		this._columns.forEach((column, index) => {
 			prefs[column.dataKey] = prefs[column.dataKey] || {};
@@ -2155,7 +2193,7 @@ var Columns = class {
 			this._columns.find(c => c.dataKey === 'title').hidden = false;
 		}
 		
-		this.onResize(Object.fromEntries(this._columns.map(c => [c.dataKey, c.width])));
+		this._applyColumnWidths(prefs);
 		this._storePrefs(prefs);
 		this._updateVirtualizedTable();
 	}
@@ -2171,7 +2209,7 @@ var Columns = class {
 		let prefs = this._getPrefs();
 		prefs[column.dataKey] = prefs[column.dataKey] || {};
 		prefs[column.dataKey].hidden = column.hidden;
-		this.onResize(Object.fromEntries(this._columns.map(c => [c.dataKey, c.width])));
+		this._applyColumnWidths(prefs);
 		this._storePrefs(prefs);
 		this._updateVirtualizedTable();
 	}

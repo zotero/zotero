@@ -1,3 +1,5 @@
+/* global assert, describe, it, before, beforeEach, after, afterEach, sinon, loadZoteroPane, selectLibrary,
+	createDataObject, waitForItemsLoad, importFileAttachment, createAnnotation */
 "use strict";
 
 describe("VirtualizedTable", function () {
@@ -54,6 +56,72 @@ describe("VirtualizedTable", function () {
 				updateSpy.restore();
 				invalidateSpy.restore();
 			}
+		});
+	});
+
+	describe("first column width", function () {
+		let originalPrefs, tree;
+		let headerWidth = key => tree._topDiv.querySelector('.virtualized-table-header .cell.' + key)
+			.getBoundingClientRect().width;
+
+		beforeEach(async function () {
+			tree = itemsView.tree;
+			originalPrefs = itemsView._getColumnPrefs();
+			itemsView._columnPrefs = {
+				title: { ordinal: 0, width: 24 },
+				year: { ordinal: 1, hidden: false, width: 60 },
+				firstCreator: { ordinal: 2, width: 100 }
+			};
+			await itemsView._resetColumns();
+		});
+
+		afterEach(async function () {
+			itemsView._columnPrefs = originalPrefs;
+			itemsView._storeColumnPrefs(originalPrefs);
+			await itemsView._resetColumns();
+		});
+
+		it("should preserve text width when moving and resizing a column", async function () {
+			assert.equal(headerWidth('year'), 60);
+			tree._columns.setOrder(1, 0);
+			await new Promise(resolve => tree.forceUpdate(resolve));
+			assert.equal(headerWidth('year'), 60 + tree.firstColumnExtraWidth);
+			await itemsView._resetColumns();
+			assert.equal(headerWidth('year'), 60 + tree.firstColumnExtraWidth);
+
+			// Resizing measures the entire header, including the tree controls.
+			tree._columns.onResize({ year: 80 + tree.firstColumnExtraWidth }, true);
+			await itemsView._resetColumns();
+			assert.equal(headerWidth('year'), 80 + tree.firstColumnExtraWidth);
+			tree._columns.setOrder(0, 2);
+			await new Promise(resolve => tree.forceUpdate(resolve));
+			assert.equal(headerWidth('year'), 80);
+			await itemsView._resetColumns();
+			assert.equal(headerWidth('year'), 80);
+		});
+
+		it("should leave narrow saved widths intact after moving a column away and back", async function () {
+			let initialWidth = headerWidth('title');
+			tree._columns.setOrder(1, 0);
+			await itemsView._resetColumns();
+			assert.equal(itemsView._getColumnPrefs().title.width, 24);
+			assert.equal(itemsView._getColumnPrefs().year.width, 60);
+			tree._columns.setOrder(0, 2);
+			await itemsView._resetColumns();
+			assert.equal(headerWidth('title'), initialWidth);
+			assert.equal(itemsView._getColumnPrefs().title.width, 24);
+		});
+
+		it("should account for the first column when toggling its visibility", async function () {
+			tree._columns.setOrder(1, 0);
+			tree._columns.toggleHidden(0);
+			await itemsView._resetColumns();
+			tree._columns.toggleHidden(0);
+			await itemsView._resetColumns();
+			assert.equal(headerWidth('year'), 60 + tree.firstColumnExtraWidth);
+			tree._columns.restoreDefaultOrder();
+			await itemsView._resetColumns();
+			assert.equal(headerWidth('year'), 60);
 		});
 	});
 
