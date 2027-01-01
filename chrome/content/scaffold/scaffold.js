@@ -1105,10 +1105,25 @@ var Scaffold = new function () {
 
 		_setBrowserLoadingIndicator(true);
 
+		await _prepareBrowserForLoad();
 		_browser.fixupAndLoadURIString(url, {
 			triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()
 		});
 	};
+
+	/**
+	 * Don't let the browser tab download files or hand them to external apps
+	 * (for example, a PDF embedded in a page), as HiddenBrowser does
+	 */
+	async function _prepareBrowserForLoad() {
+		try {
+			await _browser.browsingContext.currentWindowGlobal.getActor("PageData")
+				.sendQuery("prepareLoad");
+		}
+		catch (e) {
+			Zotero.logError(e);
+		}
+	}
 
 	/**
 	 * Check if there is a webpage loaded in the browser tab when translator type is 'web'.
@@ -1929,7 +1944,7 @@ var Scaffold = new function () {
 	 * the system's default browser).
 	 * @param {boolean} openExternally whether to open in the default browser
 	**/
-	this.openURL = function (openExternally) {
+	this.openURL = async function (openExternally) {
 		var listbox = document.getElementById("testing-listbox");
 		var { test } = _testData[listbox.selectedIndex];
 		var url = test.url;
@@ -1937,6 +1952,7 @@ var Scaffold = new function () {
 			Zotero.launchURL(url);
 		}
 		else {
+			await _prepareBrowserForLoad();
 			_browser.loadURI(Services.io.newURI(url), {
 				triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal()
 			});
