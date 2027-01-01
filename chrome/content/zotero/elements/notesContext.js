@@ -421,9 +421,35 @@
 			ZoteroContextPane.updateAddToNote();
 		}
 
+		/**
+		 * Get the beginning of a note as plain text
+		 *
+		 * Parsing a long note is slow, so try just the beginning of the HTML first, and parse the
+		 * whole note only if that doesn't contain enough text (e.g., due to long citation data)
+		 *
+		 * @param {String} html
+		 * @param {Number} length
+		 * @return {String}
+		 */
+		_getTextStart(html, length) {
+			let getText = str => Zotero.Utilities.unescapeHTML(str).trim();
+			let maxHTMLLength = length * 10;
+			if (html.length > maxHTMLLength) {
+				let text = getText(html.slice(0, maxHTMLLength));
+				// Ignore the end of the text, since the HTML might have been cut off within an entity
+				if (text.length >= length + 100) {
+					return text.slice(0, length);
+				}
+			}
+			return getText(html).slice(0, length);
+		}
+
 		async _updateNotesList(useCached) {
 			let query = this.input.value;
 			let notes;
+			
+			// If nothing has been cached yet, this has to load all notes
+			useCached = useCached && !!this.cachedNotes.length;
 			
 			// Calls itself and debounces until notes list becomes
 			// visible, and then updates
@@ -432,7 +458,7 @@
 				return;
 			}
 			
-			if (useCached && this.cachedNotes.length) {
+			if (useCached) {
 				notes = this.cachedNotes;
 			}
 			else {
@@ -478,10 +504,7 @@
 							return cachedNote;
 						}
 					}
-					let text = note.note;
-					text = Zotero.Utilities.unescapeHTML(text);
-					text = text.trim();
-					text = text.slice(0, 500);
+					let text = this._getTextStart(note.note, 500);
 					let parts = text.split('\n').map(x => x.trim()).filter(x => x.length);
 					let title = parts[0] && parts[0].slice(0, Zotero.Notes.MAX_TITLE_LENGTH);
 					let date = Zotero.Date.sqlToDate(note.dateModified, true);
