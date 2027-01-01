@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use Zotero in your research, please cite it using the metadata below."
+title: "Zotero"
+type: software
+authors:
+  - name: "Corporation for Digital Scholarship"
+  - name: "Roy Rosenzweig Center for History and New Media, George Mason University"
+abstract: "Zotero is a free, easy-to-use tool to help you collect, organize, annotate, cite, and share your research sources."
+license: AGPL-3.0-only
+repository-code: "https://github.com/zotero/zotero"
+url: "https://www.zotero.org/"
