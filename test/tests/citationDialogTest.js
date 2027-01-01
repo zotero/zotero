@@ -916,6 +916,38 @@ describe("Citation Dialog", function () {
 			await itemsView.waitForLoad();
 		});
 
+		it("should focus the collection tree on Cmd/Ctrl-Shift-L", async function () {
+			// Starting from list mode, which has no collection tree
+			await IOManager.toggleDialogMode("list");
+			let bubbleInput = doc.getElementById("bubble-input");
+			bubbleInput.focus();
+			bubbleInput.getCurrentInput().dispatchEvent(new KeyboardEvent("keydown", {
+				key: "L",
+				shiftKey: true,
+				ctrlKey: !Zotero.isMac,
+				metaKey: Zotero.isMac,
+				bubbles: true
+			}));
+			let collectionTree = doc.getElementById("zotero-collections-tree");
+			await waitForCallback(() => collectionTree.contains(doc.activeElement));
+			assert.isFalse(doc.getElementById("library-layout").hidden);
+			assert.isTrue(doc.getElementById("list-layout").hidden);
+		});
+
+		it("should not focus the collection tree on Cmd/Ctrl-L without Shift", async function () {
+			await IOManager.toggleDialogMode("library");
+			let bubbleInput = doc.getElementById("bubble-input");
+			bubbleInput.focus();
+			bubbleInput.getCurrentInput().dispatchEvent(new KeyboardEvent("keydown", {
+				key: "l",
+				ctrlKey: !Zotero.isMac,
+				metaKey: Zotero.isMac,
+				bubbles: true
+			}));
+			await Zotero.Promise.delay(100);
+			assert.isFalse(doc.getElementById("zotero-collections-tree").contains(doc.activeElement));
+		});
+
 		it("should show the union of items from multiple selected collections", async function () {
 			let collectionOne = await createDataObject('collection');
 			let collectionTwo = await createDataObject('collection');
