@@ -5,6 +5,8 @@ preferences-appearance-title = Appearance and Language
 
 preferences-auto-recognize-files =
     .label = Automatically retrieve metadata for PDFs and ebooks
+preferences-quicksearch-search-as-you-type =
+    .label = Search as you type in the quick search bar
 
 preferences-file-renaming-title = File Renaming
 preferences-file-renaming-intro =
