@@ -291,6 +291,108 @@ describe("CollectionViewItemTree", function () {
 			assert.isNumber(itemsView.getRowIndexByID(highlight.id));
 			assert.isNumber(itemsView.getRowIndexByID(underline.id));
 		});
+		
+		describe("when a selected item is modified to no longer match", function () {
+			async function modify(item, fn) {
+				fn();
+				await item.saveTx();
+				await itemsView._refreshPromise;
+			}
+			
+			function isContextRow(id) {
+				return !!itemsView._getRowData(itemsView.getRowIndexByID(id)).contextRow;
+			}
+			
+			it("should keep the item as a selected context row until the search is rerun", async function () {
+				let item = await createDataObject('item', { title: "zkeepEditedA" });
+				let other = await createDataObject('item', { title: "zkeepEditedA other" });
+				quicksearch.value = "zkeepEditedA";
+				await zp.search();
+				await itemsView.selectItem(item.id);
+				
+				await modify(item, () => item.setField('title', "Renamed"));
+				assert.isTrue(isContextRow(item.id));
+				assert.sameMembers(itemsView.getSelectedItems(true), [item.id]);
+				
+				// Modified to match again, it's a regular match
+				await modify(item, () => item.setField('title', "zkeepEditedA again"));
+				assert.isFalse(isContextRow(item.id));
+				await modify(item, () => item.setField('title', "Renamed"));
+				
+				// An unselected item that no longer matches isn't kept
+				await modify(other, () => other.setField('title', "Renamed other"));
+				assert.isFalse(itemsView.getRowIndexByID(other.id));
+				assert.isTrue(isContextRow(item.id));
+				
+				// Rerunning the same search drops the kept item
+				await zp.search(true);
+				assert.isFalse(itemsView.getRowIndexByID(item.id));
+				
+				await Zotero.Items.erase([item.id, other.id]);
+			});
+			
+			it("should keep a child note and its parent", async function () {
+				let parentItem = await createDataObject('item', { title: "Parent" });
+				let note = await createDataObject('item', { itemType: 'note', parentID: parentItem.id });
+				await modify(note, () => note.setNote("zkeepEditedB"));
+				quicksearch.value = "zkeepEditedB";
+				await zp.search();
+				await itemsView.selectItem(note.id);
+				
+				await modify(note, () => note.setNote("Changed"));
+				
+				assert.isTrue(itemsView.isContainerOpen(itemsView.getRowIndexByID(parentItem.id)));
+				assert.isTrue(isContextRow(note.id));
+				assert.sameMembers(itemsView.getSelectedItems(true), [note.id]);
+				
+				await parentItem.eraseTx();
+			});
+			
+			it("should still remove items that leave the view", async function () {
+				let collection = await createDataObject('collection');
+				let trashed = await createDataObject('item', { title: "zkeepEditedC", collections: [collection.id] });
+				let removed = await createDataObject('item', { title: "zkeepEditedC", collections: [collection.id] });
+				let restored = await createDataObject('item', { title: "zkeepEditedC", deleted: true });
+				
+				async function searchAndSelect(item) {
+					quicksearch.value = "zkeepEditedC";
+					await zp.search();
+					await itemsView.selectItem(item.id);
+				}
+				
+				await select(win, collection);
+				itemsView = zp.itemsView;
+				
+				// Moved to the trash
+				await searchAndSelect(trashed);
+				await modify(trashed, () => {
+					trashed.setField('title', "Renamed");
+					trashed.deleted = true;
+				});
+				assert.isFalse(itemsView.getRowIndexByID(trashed.id));
+				
+				// Removed from the selected collection
+				await searchAndSelect(removed);
+				await modify(removed, () => {
+					removed.setField('title', "Renamed");
+					removed.removeFromCollection(collection.id);
+				});
+				assert.isFalse(itemsView.getRowIndexByID(removed.id));
+				
+				// Restored from the trash
+				await zp.collectionsView.selectByID("T" + Zotero.Libraries.userLibraryID);
+				await waitForItemsLoad(win);
+				itemsView = zp.itemsView;
+				await searchAndSelect(restored);
+				await modify(restored, () => {
+					restored.deleted = false;
+				});
+				assert.isFalse(itemsView.getRowIndexByID(restored.id));
+				
+				await Zotero.Items.erase([trashed.id, removed.id, restored.id]);
+				await collection.eraseTx();
+			});
+		});
 	});
 	
 	describe("#selectItem()", function () {
