@@ -1401,7 +1401,7 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 					}
 					let itemID = itemIDs[i];
 					let text = await _readContentForIndex(itemID);
-					// null -> re-extracted from the file by indexItems(), which already wrote it
+					// null -> re-extracted from the file, which already wrote its entry
 					if (text === null) {
 						processed++;
 						continue;
@@ -1530,15 +1530,14 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 					}
 					let item = await Zotero.Items.getAsync(itemID);
 					if (await item.getFilePathAsync()) {
-						await this.indexItems([itemID], { ignoreErrors: true });
-						// indexItems() writes nothing when there's no text to index -- an unreadable
-						// file, a scanned PDF with no text, or an extraction error. Record an empty
-						// entry so the item leaves the queue instead of being retried every pass; it
+						// Record an empty entry before extracting, so the item leaves the queue
+						// whatever happens next. indexItems() replaces it if it finds text; it writes
+						// nothing when there's no text to index (an unreadable file, a scanned PDF
+						// with no text, or an extraction error), and if extraction hangs, crashes the
+						// worker, or Zotero quits first, the item isn't retried on every launch. It
 						// can be reindexed from its context menu or once its file changes.
-						if (!(await Zotero.DB.valueQueryAsync(
-								"SELECT 1 FROM fulltextItems WHERE itemID=?", itemID))) {
-							await recordMissingContent(itemID);
-						}
+						await recordMissingContent(itemID);
+						await this.indexItems([itemID], { ignoreErrors: true });
 					}
 					else {
 						// No local file -- and so no cache -- so there's nothing to index. Record it
@@ -1572,7 +1571,7 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 	 */
 	// Read an item's already-extracted text for the content index, so the caller can write a
 	// batch of items in one transaction. Returns the text to index (possibly ''), or null if the
-	// item was re-extracted here (indexItems() already wrote it, so there's nothing to batch).
+	// item was re-extracted here (its entry is already written, so there's nothing to batch).
 	async function _readContentForIndex(itemID) {
 		try {
 			let item = await Zotero.Items.getAsync(itemID);
@@ -1587,16 +1586,16 @@ Zotero.Fulltext = Zotero.FullText = new function () {
 						return await Zotero.File.getContentsAsync(cacheFile, 'utf-8', maxLength);
 					}
 					else if (await item.getFilePathAsync()) {
+						// Record an empty entry before re-extracting, so the item leaves the queue
+						// even if extraction produces no text (e.g., a scanned PDF), hangs, crashes
+						// the worker, or Zotero quits first, instead of being re-extracted on every
+						// pass. indexItems() replaces it if it finds text.
+						await Zotero.DB.executeTransaction(async function () {
+							await setContentIndex(itemID, '');
+						});
 						// Re-extract from the file; indexItems() writes the cache and indexes it
 						await Zotero.FullText.indexItems([itemID]);
-						// indexItems() also resolves when extraction produces no text (e.g., a
-						// scanned PDF). Only report that it wrote the index if the state row
-						// confirms it; otherwise let the caller record an empty entry so the item
-						// leaves the queue instead of being re-extracted on every pass.
-						let version = await Zotero.DB.valueQueryAsync(
-							"SELECT version FROM ftindex.fulltextIndexState WHERE itemID=?", itemID
-						);
-						return version == _contentIndexVersion ? null : '';
+						return null;
 					}
 				}
 				else if (Zotero.MIME.isTextType(mimeType)) {

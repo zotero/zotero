@@ -196,6 +196,40 @@ describe("Zotero.FullText", function () {
 			assert.equal(await Zotero.FullText.getAttachmentIndexQueueCount(), 0);
 		});
 
+		it("should record a queued item as indexed before re-extracting it", async function () {
+			let item = await importFileAttachment('test.pdf');
+			await OS.File.remove(Zotero.FullText.getItemCacheFile(item).path);
+			await Zotero.DB.queryAsync("DELETE FROM ftindex.fulltextContent WHERE rowid=?", item.id);
+			await Zotero.DB.queryAsync("DELETE FROM ftindex.fulltextContentCJK WHERE rowid=?", item.id);
+			await Zotero.DB.queryAsync("DELETE FROM ftindex.fulltextIndexState WHERE itemID=?", item.id);
+
+			// Hold the extraction open, as if it hung or Zotero quit partway through
+			let extraction = Zotero.Promise.defer();
+			let started = Zotero.Promise.defer();
+			let getFullText = sinon.stub(Zotero.PDFWorker, 'getFullText').callsFake((itemID) => {
+				if (itemID != item.id) {
+					return Promise.resolve({ text: '', extractedPages: 0, totalPages: 1 });
+				}
+				started.resolve();
+				return extraction.promise;
+			});
+			let queue;
+			try {
+				queue = Zotero.FullText.processAttachmentIndexQueue();
+				await started.promise;
+				// The item already has an index-state row, so it won't be re-extracted on the next pass
+				let version = await Zotero.DB.valueQueryAsync(
+					"SELECT version FROM ftindex.fulltextIndexState WHERE itemID=?", item.id
+				);
+				assert.equal(version, 1);
+			}
+			finally {
+				extraction.reject(new Error("Extraction failed"));
+				await queue;
+				getFullText.restore();
+			}
+		});
+
 		it("should not count unindexable attachments as not indexed", async function () {
 			let before = (await Zotero.FullText.getIndexStats()).unindexedQueue;
 			// A Word document can't be full-text indexed, so it shouldn't inflate "not indexed"
@@ -253,6 +287,58 @@ describe("Zotero.FullText", function () {
 			assert.equal(synced, Zotero.FullText.SYNC_STATE_MISSING);
 			// No longer pending, so the drain won't keep retrying it
 			assert.equal(await Zotero.FullText.getAttachmentExtractionQueueCount(), 0);
+		});
+
+		it("should record an attachment as missing before extracting it", async function () {
+			let item = await importFileAttachment('test.pdf');
+			await Zotero.DB.queryAsync("DELETE FROM fulltextItems WHERE itemID=?", item.id);
+			await Zotero.DB.queryAsync("DELETE FROM ftindex.fulltextContent WHERE rowid=?", item.id);
+			await Zotero.DB.queryAsync("DELETE FROM ftindex.fulltextContentCJK WHERE rowid=?", item.id);
+			await Zotero.DB.queryAsync("DELETE FROM ftindex.fulltextIndexState WHERE itemID=?", item.id);
+
+			// Hold the extraction open, as if it hung or Zotero quit partway through
+			let extraction = Zotero.Promise.defer();
+			let started = Zotero.Promise.defer();
+			let getFullText = sinon.stub(Zotero.PDFWorker, 'getFullText').callsFake((itemID) => {
+				if (itemID != item.id) {
+					return Promise.resolve({ text: '', extractedPages: 0, totalPages: 1 });
+				}
+				started.resolve();
+				return extraction.promise;
+			});
+			let queue;
+			try {
+				queue = Zotero.FullText.processAttachmentExtractionQueue();
+				await started.promise;
+				// The item has already left the queue, so it won't be retried on the next launch
+				let synced = await Zotero.DB.valueQueryAsync(
+					"SELECT synced FROM fulltextItems WHERE itemID=?", item.id
+				);
+				assert.equal(synced, Zotero.FullText.SYNC_STATE_MISSING);
+			}
+			finally {
+				extraction.reject(new Error("Extraction failed"));
+				await queue;
+				getFullText.restore();
+			}
+		});
+
+		it("should replace the missing entry when extraction succeeds", async function () {
+			let item = await importFileAttachment('test.pdf');
+			let word = (await Zotero.File.getContentsAsync(Zotero.FullText.getItemCacheFile(item).path))
+				.match(/[a-z]{5,}/i)[0];
+			await Zotero.DB.queryAsync("DELETE FROM fulltextItems WHERE itemID=?", item.id);
+			await Zotero.DB.queryAsync("DELETE FROM ftindex.fulltextContent WHERE rowid=?", item.id);
+			await Zotero.DB.queryAsync("DELETE FROM ftindex.fulltextContentCJK WHERE rowid=?", item.id);
+			await Zotero.DB.queryAsync("DELETE FROM ftindex.fulltextIndexState WHERE itemID=?", item.id);
+
+			await Zotero.FullText.processAttachmentExtractionQueue();
+
+			let synced = await Zotero.DB.valueQueryAsync(
+				"SELECT synced FROM fulltextItems WHERE itemID=?", item.id
+			);
+			assert.equal(synced, Zotero.FullText.SYNC_STATE_UNSYNCED);
+			assert.include(await contentSearch(item, word), item.id);
 		});
 
 		it("should skip unindexed attachments while indexing is disabled and index them when re-enabled", async function () {
