@@ -32,6 +32,7 @@ pref("extensions.zotero.automaticTags",true);
 pref("extensions.zotero.hideContextAnnotationRows", true);
 pref("extensions.zotero.fontSize", "1.00");
 pref("extensions.zotero.layout", "standard");
+pref("extensions.zotero.showNonBreakingSpaces", false);
 pref("extensions.zotero.recursiveCollections", false);
 pref("extensions.zotero.autoRecognizeFiles", true);
 pref("extensions.zotero.autoRenameFiles", true);
