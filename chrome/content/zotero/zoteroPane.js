@@ -323,6 +323,15 @@ var ZoteroPane = new function () {
 			progressQueue.addListener('nonempty', nonemptyListener);
 			_progressQueueListeners.push([progressQueue, 'nonempty', nonemptyListener]);
 			
+			let processingListener = function () {
+				button.toggleAttribute('processing', progressQueue.getProcessedTotal() < progressQueue.getTotal());
+			};
+			processingListener();
+			for (let name of ['rowadded', 'rowupdated', 'rowdeleted', 'empty']) {
+				progressQueue.addListener(name, processingListener);
+				_progressQueueListeners.push([progressQueue, name, processingListener]);
+			}
+			
 			progressQueueButtons.appendChild(button);
 		}
 		
