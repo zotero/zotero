@@ -1038,6 +1038,9 @@
 			<menuitem class="menuitem-iconic zotero-menuitem-relate-items" data-l10n-id="item-menu-relate-items" oncommand="ZoteroPane_Local.relateSelectedItems();"/>
 			<menuitem class="menuitem-iconic zotero-menuitem-unrelate-items" data-l10n-id="item-menu-unrelate-items" oncommand="ZoteroPane_Local.unrelateSelectedItems();"/>
 			<menuseparator/>
+			<menuitem class="menuitem-iconic zotero-menuitem-copy-citation" label="&copyCitationCmd.label;" key="key_copyCitation" oncommand="ZoteroPane_Local.copySelectedItemsToClipboard(true);"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-copy-bibliography" label="&copyBibliographyCmd.label;" key="key_copyBibliography" oncommand="ZoteroPane_Local.copySelectedItemsToClipboard();"/>
+			<menuitem class="menuitem-iconic zotero-menuitem-copy-export" key="key_copyBibliography" oncommand="ZoteroPane_Local.copySelectedItemsToClipboard();"/>
 			<menuitem class="menuitem-iconic zotero-menuitem-export" oncommand="Zotero_File_Interface.exportItems();"/>
 			<menuitem class="menuitem-iconic zotero-menuitem-create-bibliography" oncommand="Zotero_File_Interface.bibliographyFromItems();"/>
 			<menuitem class="menuitem-iconic zotero-menuitem-create-report" oncommand="Zotero_Report_Interface.loadItemReport()"/>
